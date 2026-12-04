@@ -17,7 +17,7 @@ applications.
 
 ## Precedence
 
-When present (CLIs; services normally use only defaults, environment, and
+**CFG-001** When present (CLIs; services normally use only defaults, environment, and
 flags), configuration layers resolve from lower to higher precedence:
 
 ```text
@@ -29,13 +29,13 @@ built-in defaults
 → command-line or invocation overrides
 ```
 
-A project MAY omit layers but MUST NOT reorder layers silently. Invocation
+**CFG-002** A project MAY omit layers but MUST NOT reorder layers silently. Invocation
 overrides affect only that invocation unless an explicit write command is
 used.
 
 ## Authority is separate from precedence
 
-Higher precedence does not grant unlimited authority. Every setting belongs to
+**CFG-003** Higher precedence does not grant unlimited authority. Every setting belongs to
 an authority class, such as presentation, operation, security, credential,
 executable discovery, storage, or policy. A committed project file MUST NOT,
 without explicit authorization:
@@ -46,27 +46,27 @@ without explicit authorization:
 - redirect logs, caches, or durable state outside permitted roots; or
 - enable a new network or output destination.
 
-Rejected settings produce actionable diagnostics rather than being ignored.
+**CFG-004** Rejected settings produce actionable diagnostics rather than being ignored.
 
 ## File and value behavior
 
-- Configuration file locations and path anchors are documented.
-- Project policy and mutable operational state use separate locations.
-- Unknown keys and unsupported versions follow an explicit fail or
+- **CFG-005** Configuration file locations and path anchors are documented.
+- **CFG-006** Project policy and mutable operational state use separate locations.
+- **CFG-007** Unknown keys and unsupported versions follow an explicit fail or
   compatibility-warning policy.
-- Relative paths resolve against the configuration file or another documented
+- **CFG-008** Relative paths resolve against the configuration file or another documented
   anchor, never an accidental current directory.
-- Environment variables use a project-specific uppercase prefix.
-- Empty, absent, null, and default values have distinct documented semantics.
-- Configuration schemas are versioned when the file is a public contract.
-- Deprecated keys identify their replacement and removal horizon.
+- **CFG-009** Environment variables use a project-specific uppercase prefix.
+- **CFG-010** Empty, absent, null, and default values have distinct documented semantics.
+- **CFG-011** Configuration schemas are versioned when the file is a public contract.
+- **CFG-012** Deprecated keys identify their replacement and removal horizon.
 
-Secrets are injected, referenced, or obtained from an approved secret store.
+**CFG-013** Secrets are injected, referenced, or obtained from an approved secret store.
 No configuration file at any layer contains a secret value.
 
 ## Effective configuration and provenance
 
-Applications with layered configuration MUST expose a diagnostic view of the
+**CFG-014** Applications with layered configuration MUST expose a diagnostic view of the
 effective configuration. It reports, in deterministic key order:
 
 - every supported key exactly once;
@@ -76,13 +76,13 @@ effective configuration. It reports, in deterministic key order:
 - overridden sources when useful; and
 - rejected settings with reasons.
 
-Sensitive paths, credentials, tokens, personal data, and secret-shaped values
+**CFG-015** Sensitive paths, credentials, tokens, personal data, and secret-shaped values
 undergo the normal redaction policy. Diagnostic output MUST be available in a stable
 machine-readable form for applications that expose machine interfaces.
 
 ## Testing
 
-Tests cover precedence permutations, authority restrictions, missing and
+**CFG-016** Tests cover precedence permutations, authority restrictions, missing and
 malformed files, unknown keys, deprecated values, path anchoring, environment
 isolation, redaction, and deterministic provenance output. Tests MUST NOT read
 the developer's real home configuration or ambient credentials.
