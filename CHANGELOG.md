@@ -94,6 +94,14 @@ existing files or settings; see *Migration*.
 - Skill descriptions updated; new skills `standard-operations` and
   `standard-language-guides`.
 
+- AI-agent accessibility: the read-only MCP resource server becomes SHOULD
+  (MAY until the shared server exists); the Markdown product guide and
+  generative-discovery files stay required.
+- Agent building: skills state only the skill fields; a missing persona means
+  the company default; skills need evaluation cases only when they run on
+  their own; a model or technique comparison becomes an ADR only when the
+  choice changes.
+
 ### Removed
 
 - `security-and-software-supply-chain.md`, split into the three security

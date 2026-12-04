@@ -18,13 +18,16 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
 
 ## Agent definition
 
-**ABL-001** Every agent definition states the fields below in one reviewable
-place.
+**ABL-001** Every agent and sub-agent definition states the fields below in
+one reviewable place. A skill states only the skill fields (`ABL-030` to
+`ABL-033`); repository instructions follow `ABL-028` and `ABL-029`.
 
 - **ABL-002** **Job:** one job with a clear result (*Unix Philosophy*). An
   agent that needs two unrelated jobs becomes two agents or one agent with two
   skills.
-- **ABL-003** **Persona:** the target level (low, medium, or high) of each of
+- **ABL-003** **Persona:** the deviations from the company default
+  (`ABL-019`); a definition without a persona uses the default. A deviation
+  states the target level (low, medium, or high) of each changed trait of
   the *Big Five (OCEAN) Personality Traits*, with one line on the observable
   behavior each level means for this job.
 - **ABL-004** **Context:** whom the agent works for, its team, and the
@@ -41,7 +44,8 @@ place.
 - **ABL-009** **Model and runtime:** the model class and the reason for it,
   and the harness or runtime the agent runs in.
 - **ABL-010** **Evaluation:** the cases and the metric that show the agent
-  does its job.
+  does its job. A skill needs them only when it runs on its own as an
+  automated step, for example in a batch run.
 - **ABL-011** **Review cadence:** how often the agent's results are reviewed
   (see [Design and evaluation](#design-and-evaluation)).
 - **ABL-012** **Owner and version:** the person accountable for the agent,
@@ -181,8 +185,9 @@ such as `CLAUDE.md` are thin pointers to it (`DOC-079`).
   an unchanged job is handled under the evaluation rules below.
 - **ABL-038** Model and technique choices are compared with the current
   *SOTA (State-of-the-Art)* when the agent is designed and when it is
-  reviewed; the comparison is dated and recorded as an *ADR according to
-  Nygard*.
+  reviewed; the dated comparison is recorded in the design or review notes.
+  An *ADR according to Nygard* is written when the model or technique choice
+  changes.
 - **ABL-039** Evaluation scores are tracked across runs on a *Control Chart
   (Shewhart)*. Change instructions or models for a special-cause signal or a
   planned improvement, never in reaction to a single run inside the control

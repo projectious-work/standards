@@ -44,9 +44,9 @@ Full standard: `standards/open-source-documentation-strategy.md`. Sections:
 
 ## AI-agent accessibility and generative discovery
 
-Every public product offers three AI access paths over one released truth: a
-canonical AI-readable Markdown product guide, public generative-discovery
-files, and a read-only MCP resource server. Documentation stays usable
+Every public product offers an AI-readable Markdown product guide and public
+generative-discovery files over one released truth, and SHOULD offer a
+read-only MCP resource server (MAY until the shared server exists). Documentation stays usable
 without MCP; MCP tools exist only for real product functionality; mutating
 tools need explicit authorization design. AI-facing surfaces are versioned
 and verified with the release.

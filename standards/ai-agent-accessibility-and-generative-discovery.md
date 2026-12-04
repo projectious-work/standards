@@ -42,8 +42,9 @@ harness integration are outside this standard.
 
 ## Required access paths
 
-**AIA-007** Every in-scope project MUST provide all three access paths below.
-They are complementary: users can read the product documentation directly,
+**AIA-007** Every in-scope project MUST provide the AI-readable product
+documentation and the public generative-discovery files below, and SHOULD
+provide the MCP access path. The paths are complementary: users can read the product documentation directly,
 discover it through public generative surfaces, or connect an MCP client.
 
 ### AI-readable product documentation
@@ -114,8 +115,9 @@ or repository authority.
 
 ### MCP access
 
-**AIA-018** Every in-scope project MUST provide a documented, readily usable,
-read-only MCP resource server.
+**AIA-018** Every in-scope project SHOULD provide a documented, readily
+usable, read-only MCP resource server once the shared server implementation
+(`AIA-019`) exists; until then it MAY provide one.
 
 **AIA-019** A shared projectious.work server implementation configured by a
 small per-project manifest SHOULD be used for the baseline instead of
@@ -235,9 +237,10 @@ unreleased features as available.
 **AIA-037** The GitHub release notes and documentation changelog SHOULD state
 material changes to public schemas, MCP resources, tools, or discovery paths.
 
-**AIA-038** The documentation site and local stdio MCP server are release
-surfaces. A project that cannot provide one of them is not conformant and
-MUST document the gap visibly until it is resolved.
+**AIA-038** The documentation site and, where provided, the local stdio MCP
+server are release surfaces. A project without the documentation site is not
+conformant and MUST document the gap visibly until it is resolved. A project
+without an MCP server states that visibly in its README and documentation.
 
 ## Relationship to other standards
 
@@ -263,9 +266,9 @@ MUST document the gap visibly until it is resolved.
 
 ## Agent briefing
 
-> Every public product offers three AI access paths over one released truth: a
-> canonical AI-readable Markdown product guide, public generative-discovery
-> files, and a read-only MCP resource server. Documentation stays usable
+> Every public product offers an AI-readable Markdown product guide and public
+> generative-discovery files over one released truth, and SHOULD offer a
+> read-only MCP resource server (MAY until the shared server exists). Documentation stays usable
 > without MCP; MCP tools exist only for real product functionality; mutating
 > tools need explicit authorization design. AI-facing surfaces are versioned
 > and verified with the release.
