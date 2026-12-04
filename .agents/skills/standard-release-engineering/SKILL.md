@@ -29,6 +29,7 @@ Full standard: `standards/software-verification-and-release-engineering.md`. Sec
 - Regression, isolation, and reliability
 - Release artifacts and provenance
 - Release record
+- Retired rules
 
 ## Human-controlled host-phase execution standard
 

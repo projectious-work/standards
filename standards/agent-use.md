@@ -74,8 +74,8 @@ Open work follows *GTD — Getting Things Done*:
 - **AUS-011** **Clarify:** each open item has one concrete next action and an
   owner.
 - **AUS-012** **Reflect:** open issues, pull requests, and roadmap items are
-  reviewed at least weekly; stale items are closed, rescheduled, or
-  reassigned.
+  reviewed at least weekly in active repositories and at least monthly in
+  the others; stale items are closed, rescheduled, or reassigned.
 
 ## Knowledge
 
@@ -102,9 +102,9 @@ organize, distill, express. Its organization maps to the repository:
 - **AUS-017** The retrospective of the
   [spec-driven cycle](spec-driven-development-cycle.md#11-retrospect-and-improve)
   is the default Check and Act step for development work.
-- **AUS-018** A correction that people give agents repeatedly is adopted in
-  the Act step as a deterministic check (`ABL-025`), not as a new line in
-  agent instructions.
+
+A correction that people give agents repeatedly is adopted in the Act step
+as the deterministic check `ABL-025` requires.
 
 ## Adoption
 
@@ -115,6 +115,10 @@ organize, distill, express. Its organization maps to the repository:
 - **AUS-020** Introducing agent-based work in a team or for a client follows
   *Kotter's 8-Step Change Model*. Short-term wins come from real delivered
   work, and the change is anchored in that team's standards and guidance.
+
+## Retired rules
+
+- AUS-018: retired in v3.0.0; see `ABL-025`
 
 ## Agent briefing
 

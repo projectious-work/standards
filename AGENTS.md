@@ -52,12 +52,12 @@ Details: `standards/agent-execution-budget.md`.
 
 ### Always on: working agreement
 
-Read `standards.toml` first (writing language, approval mode). Never: secrets
-in code or config (`SDC-001`), hand fixes in running containers (`VER-028`),
-hardcoded stand-ins for live values (`VER-027`), placeholders or test data in
-production (`VER-026`). Merge per `approval.mode`; risky changes and failing
-checks go to a person (`GIT-058`). Fix the code, not the prompt (`ABL-025`).
-Unasked: no scope, dependency, interface, check, or release changes (`WRK-003`).
+Read `standards.toml` first. Never: secrets in code or config (`SDC-001`),
+hand fixes in running containers (`VER-028`), hardcoded stand-ins for live
+values (`VER-027`), placeholders or test data in production (`VER-026`).
+Merge per `approval.mode`; risky changes and failing checks go to a person
+(`GIT-058`). Fix the code, not the prompt (`ABL-025`). Unasked (`WRK-003`): no
+scope, dependency, interface, check, delete, merge, release, or outward change.
 Details: `standards/working-agreement.md`.
 
 <!-- END COMPANY_STANDARDS -->

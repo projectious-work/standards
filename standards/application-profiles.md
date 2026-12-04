@@ -110,9 +110,11 @@ and exit-code rules do not apply unless the project also ships a CLI.
 ### MCP server (`mcp-server`)
 
 **PRF-012** Applies
-[agent-native product interfaces](agent-native-product-interfaces.md). A
-local stdio server follows the CLI stream rules; a remote server also follows
-the Service or worker profile, including
+[AI-agent accessibility](ai-agent-accessibility-and-generative-discovery.md)
+for read-only resource servers, and
+[agent-native product interfaces](agent-native-product-interfaces.md) for
+consequential tools. A local stdio server follows the CLI stream rules; a
+remote server also follows the Service or worker profile, including
 [operations and deployment](operations-and-deployment.md).
 
 ### AI agent (`agent`)
@@ -159,7 +161,7 @@ deviation as an exception to the factor's rule ID.
 | ID | Factor | Company position |
 |---|---|---|
 | **PRF-019** | I Codebase | Followed: one repository per product; supported versions are `lts/*` branches ([branching](git-branching-and-releases.md)). |
-| **PRF-020** | II Dependencies | Followed: declared and pinned ([software supply chain](software-supply-chain.md#dependency-policy)). |
+| **PRF-020** | II Dependencies | Followed: declared, with applications pinned by lockfile and libraries declaring ranges ([software supply chain](software-supply-chain.md#dependency-policy), `SSC-003`). |
 | **PRF-021** | III Config | **Deviation for CLIs:** layered files (system, user, project) plus environment and flags under the [configuration standard](application-configuration.md). Services and workers are environment-first. |
 | **PRF-022** | IV Backing services | Followed by services, workers, and MCP servers that use them. |
 | **PRF-023** | V Build, release, run | **Deviation:** no CI; the release is local and human-controlled. Stages stay separate: an immutable validated candidate, then bounded publication ([host-phase execution](human-controlled-host-phase-execution.md)). |

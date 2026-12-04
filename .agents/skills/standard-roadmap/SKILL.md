@@ -11,12 +11,12 @@ Binding company standard. The rules below are the summary; the linked file is au
 
 ## Product roadmap and development evidence standard
 
-Keep `roadmap.yaml` the only roadmap source; generate pages, check drift.
-Status is observed state: never upgrade on existing code or a merged PR.
+`roadmap.yaml` is the only roadmap source; validate it against the schema,
+generate pages, check drift. Status is observed state; never bulk-promote.
 `done` needs agreed scope, tests, docs, and a dev note if non-trivial;
-`released` also needs a named published `release`. Tasks go to "the ticket
-system" (`tickets.system`). Dev notes: `docs/dev-notes/<roadmap-id>-<slug>.md`
-or `<YYYY-MM-DD>-<slug>.md`, dated entries. Never bulk-promote.
+`released` also needs a published `release`; show unreleased work as Done —
+awaiting release. Tasks go to the ticket system (`tickets.system`). Dev notes:
+`docs/dev-notes/<roadmap-id>-<slug>.md` or `<YYYY-MM-DD>-<slug>.md`, dated entries.
 
 Full standard: `standards/product-roadmap-and-development-evidence.md`. Sections:
 

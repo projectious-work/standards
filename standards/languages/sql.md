@@ -12,9 +12,9 @@ rollout follow the [operations and deployment standard](../operations-and-deploy
 
 | ID | Job | Choice |
 |---|---|---|
-| **LNG-SQL-001** | Style source | The rules of SQLFluff for the repository's dialect, set in a committed `.sqlfluff` |
+| **LNG-SQL-001** | Style source | No single recognized SQL style guide exists; the company deviates by using the SQLFluff rules for the repository's dialect, set in a committed `.sqlfluff`, as the style source |
 | **LNG-SQL-002** | Doc comments | `--` comments for files and statements; `COMMENT ON` for tables and columns where the engine supports it |
-| **LNG-SQL-003** | Formatter | `sqlfluff fix` |
+| **LNG-SQL-003** | Formatter | `sqlfluff format` |
 | **LNG-SQL-004** | Linter | `sqlfluff lint` |
 | **LNG-SQL-005** | Test runner | The host language's test runner against the same database engine and major version as production, started in a disposable container |
 
@@ -51,7 +51,7 @@ host language's guide; whichever is used binds parameters through the driver.
 
 ## Agent briefing
 
-> SQL: SQLFluff lint and fix with the dialect in `.sqlfluff`; `COMMENT ON`
+> SQL: SQLFluff lint and format with the dialect in `.sqlfluff`; `COMMENT ON`
 > for tables and columns. Parameterized queries only; no `SELECT *`; explicit
 > `JOIN`; named constraints. Every schema change is a versioned migration per
 > `operations-and-deployment.md`; tests run against the production engine

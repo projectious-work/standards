@@ -43,7 +43,8 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
 
 ## Commits and review
 
-- **REF-012** Refactoring happens on `chore/` branches; its commits use the `refactor:` type
+- **REF-012** Refactoring beyond Boy Scout cleanups (`REF-010`) happens on
+  `chore/` branches; its commits use the `refactor:` type
   ([Conventional Commits](git-branching-and-releases.md#commit-messages))
   and contain no behavior change.
 - **REF-013** Generated output, golden fixtures, and public contracts are unchanged by a

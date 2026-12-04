@@ -17,7 +17,7 @@ Terraform rules for repositories that declare `terraform` in
 | **LNG-TF-005** | Formatter | `terraform fmt` |
 | **LNG-TF-006** | Linter | `terraform validate` and TFLint with a committed `.tflint.hcl` and the provider's ruleset |
 | **LNG-TF-007** | Types | A `type` constraint and, where values are restricted, a `validation` block on every variable |
-| **LNG-TF-008** | Test runner | `terraform test` |
+| **LNG-TF-008** | Test runner | `terraform test`; local-fast tests use `command = plan` and `mock_provider`, and tests that apply real resources are opt-in integration tests |
 
 ## Verification commands
 
@@ -55,7 +55,7 @@ terraform test
   not used against shared environments.
 - **LNG-TF-017** Resources and variables use `snake_case` names without
   repeating the resource type; files follow the style guide's layout
-  (`main.tf`, `variables.tf`, `outputs.tf`, `versions.tf`).
+  (`main.tf`, `variables.tf`, `outputs.tf`, `terraform.tf`, `providers.tf`).
 - **LNG-TF-018** Changes made outside Terraform are not left in place; drift
   is imported or reverted.
 

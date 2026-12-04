@@ -160,6 +160,21 @@ class LintTest(TempDir):
         self.assertProblem(p, "a.md:5: link gone.md points to a missing file")
         self.assertEqual(len([x for x in p if "link" in x]), 2, p)
 
+    def test_duplicate_reported_at_stray_occurrence(self):
+        # a.md sorts first and mentions BBB-001 in bold; b.md owns it.
+        p = self.problems("# A\n\n- **AAA-001** One; see **BBB-001**.\n" + BRIEFING)
+        self.assertProblem(p, "a.md:3: rule ID BBB-001 is already defined at b.md:3")
+        self.assertFalse(any(x.startswith("b.md:3: rule ID BBB-001 is already")
+                             for x in p), p)
+
+    def test_unclosed_fence_warns(self):
+        warnings = []
+        text = "# A\n\n- **AAA-001** One.\n" + BRIEFING + "\n```text\nnever closed\n"
+        problems = standards.lint_bundle(self.bundle(text), warnings)[0]
+        self.assertEqual(problems, [])
+        self.assertTrue(any(w.startswith("a.md:9: code fence is never closed")
+                            for w in warnings), warnings)
+
     def test_github_slug(self):
         self.assertEqual(standards.github_slug("B. Verb–resource style (kubectl)"),
                          "b-verbresource-style-kubectl")
@@ -235,6 +250,36 @@ class SettingsTest(TempDir):
         p = self.check(VALID_SETTINGS.replace("2027-01-01", "2026-05-31"))
         self.assertProblem(p, "repository.exceptions[0].expires: exception "
                               "expired on 2026-05-31")
+
+    def test_scalar_repository_does_not_crash(self):
+        p = self.check('schema = 1\nrepository = 1\n[approval]\nmode = "owner"\n')
+        self.assertProblem(p, "repository: 1 is not an object")
+
+    def test_boolean_is_not_a_number(self):
+        p = self.check(VALID_SETTINGS.replace("schema = 1", "schema = true"))
+        self.assertProblem(p, "schema: True is not 1")
+        self.assertTrue(standards.json_eq(1, 1.0))
+        self.assertFalse(standards.json_eq(True, 1))
+        self.assertFalse(standards.json_eq([1], [True]))
+
+    def test_pattern_dollar_rejects_trailing_newline(self):
+        p = self.check(VALID_SETTINGS + '\n[writing]\nlanguage = "en\\n"\n')
+        self.assertProblem(p, "writing.language: 'en\\n' does not match")
+        self.assertEqual(self.check(VALID_SETTINGS + '\n[writing]\nlanguage = "en"\n'), [])
+
+    def test_unsupported_schema_keyword_fails_loudly(self):
+        schema = {"type": "object", "patternProperties": {}}
+        with self.assertRaises(SystemExit) as cm:
+            standards.validate({}, schema, schema, [], [])
+        self.assertIn("unsupported keyword(s) patternProperties", str(cm.exception.code))
+
+    def test_else_branch_message(self):
+        schema = {"type": "object", "if": {"properties": {"mode": {"const": "x"}}},
+                  "else": {"not": {"required": ["extra"]}}}
+        errors = []
+        standards.validate({"mode": "y", "extra": 1}, schema, schema, [], errors)
+        self.assertEqual(errors, [("(top level)", "must not set extra (because "
+                                   "mode is not 'x')", "remove it")])
 
     def test_unquoted_date(self):
         p = self.check(VALID_SETTINGS.replace('"2027-01-01"', "2027-01-01"))
@@ -354,7 +399,16 @@ class SpecsTest(TempDir):
         self.version("payments", 1, "concept", root="spec")
         self.assertFails("spec/: specifications ['payments'] live outside "
                          "docs/specs/; fix: on a chore/ branch run "
-                         "`git mv spec docs/specs`")
+                         "`mkdir -p docs && git mv spec docs/specs`")
+
+    def test_unmigrated_legacy_root_is_not_reported_deleted(self):
+        self.version("payments", 1, kind=None, basis=None, status="frozen",
+                     root="spec", security=False)
+        commit_all(self.repo)
+        code, out = self.run_check(base="main")
+        self.assertEqual(code, 1, out)
+        self.assertIn("spec/: specifications ['payments'] live outside", out)
+        self.assertNotIn("was deleted", out)
 
     def test_migration_moved_identical_passes_with_base(self):
         self.version("shop-concept", 1, "concept", status="frozen", root="spec")
@@ -403,6 +457,106 @@ class SpecsTest(TempDir):
         code, out = self.run_check()
         self.assertIn("files do not match FREEZE.sha256", out)
         self.assertIn("tag spec/shop-concept/v1 is missing", out)
+
+    def concept_and_feature_frozen(self):
+        self.version("shop-concept", 1, "concept", status="frozen")
+        self.version("payments", 1, "feature", ["shop-concept@v1"], status="frozen")
+        commit_all(self.repo)
+        self.tag("shop-concept", 1)
+        self.tag("payments", 1)
+
+    def test_frozen_feature_on_concept_survives_new_architecture(self):
+        self.concept_and_feature_frozen()
+        git(self.repo, "branch", "before")
+        self.version("shop-architecture", 1, "architecture", ["shop-concept@v1"])
+        self.assertPasses()
+        self.assertPasses(base="before")
+        # A new feature version must name the architecture.
+        self.version("payments", 2, "feature", ["shop-concept@v1"],
+                     extra="")
+        put(self.repo / "docs/specs/payments/v2/CHANGES.md", "Nothing.\n")
+        self.assertFails("docs/specs/payments/v2/SPEC.toml: a feature names one "
+                         "or more architecture versions", base="before")
+
+    def test_feature_frozen_on_branch_must_name_architecture_with_base(self):
+        self.version("shop-concept", 1, "concept", status="frozen")
+        self.version("shop-architecture", 1, "architecture", ["shop-concept@v1"])
+        commit_all(self.repo)
+        self.tag("shop-concept", 1)
+        git(self.repo, "branch", "before")
+        self.version("payments", 1, "feature", ["shop-concept@v1"], status="frozen")
+        self.assertFails("a feature names one or more architecture versions",
+                         base="before")
+
+    def test_non_ascii_file_name_in_frozen_version(self):
+        vdir = self.version("shop-concept", 1, "concept")
+        put(vdir / "diagrams/übersicht.md", "x\n")
+        put(vdir / "SPEC.toml", (vdir / "SPEC.toml").read_text().replace("draft", "frozen"))
+        put(vdir / "FREEZE.sha256", standards.freeze_lines(vdir))
+        commit_all(self.repo)
+        self.tag("shop-concept", 1)
+        self.assertPasses()
+        self.assertPasses(base="main")
+        put(vdir / "diagrams/übersicht.md", "changed\n")
+        self.assertFails("frozen at main but changed", base="main")
+
+    def test_ignored_files_do_not_count_untracked_files_do(self):
+        vdir = self.version("shop-concept", 1, "concept", status="frozen")
+        commit_all(self.repo)
+        self.tag("shop-concept", 1)
+        put(self.repo / ".git/info/exclude", ".DS_Store\n")
+        put(vdir / ".DS_Store", "junk")
+        self.assertPasses()
+        self.assertPasses(base="main")
+        put(vdir / "extra.md", "new\n")
+        code, out = self.run_check(base="main")
+        self.assertIn("files do not match FREEZE.sha256", out)
+        self.assertIn("content differs from tag", out)
+        self.assertIn("frozen at main but changed", out)
+
+    def test_symlinks_are_rejected(self):
+        vdir = self.version("shop-concept", 1, "concept")
+        os.symlink("overview.md", vdir / "link.md")
+        os.symlink(vdir, self.repo / "docs/specs/shop-concept/v2")
+        os.symlink(self.repo / "docs/specs/shop-concept",
+                   self.repo / "docs/specs/other")
+        code, out = self.run_check()
+        self.assertEqual(code, 1, out)
+        for where in ("docs/specs/shop-concept/v1/link.md",
+                      "docs/specs/shop-concept/v2", "docs/specs/other"):
+            self.assertIn(f"error: {where}: is a symlink", out)
+        self.assertNotIn("docs/specs/shop-concept/v2: missing", out)
+
+    def test_crlf_freeze_manifest(self):
+        vdir = self.version("shop-concept", 1, "concept", status="frozen")
+        crlf = standards.freeze_lines(vdir).replace("\n", "\r\n")
+        (vdir / "FREEZE.sha256").write_bytes(crlf.encode())
+        code, out = self.run_check()
+        self.assertNotIn("files do not match FREEZE.sha256", out)
+
+    def test_bad_spec_field_types(self):
+        vdir = self.version("shop-concept", 1, "concept", extra="")
+        text = (vdir / "SPEC.toml").read_text()
+        put(vdir / "SPEC.toml", text.replace('kind = "concept"', 'kind = ["concept"]'))
+        self.assertFails("kind ['concept'] must be one of")
+        put(vdir / "SPEC.toml", text.replace("version = 1", "version = true"))
+        self.assertFails("slug/version must be 'shop-concept'/1")
+
+    def test_changes_md_lists_exactly_the_changed_files(self):
+        self.version("shop-concept", 1, "concept")
+        v2 = self.version("shop-concept", 2, "concept")
+        put(v2 / "CHANGES.md", "Changed `overview.md` and `journeys.md`.\n")
+        put(v2 / "requirements.md", (v2 / "requirements.md").read_text() + "- R-002 x\n")
+        code, out = self.run_check()
+        self.assertIn("v2/CHANGES.md: does not list changed file requirements.md", out)
+        self.assertNotIn("SPEC.toml", out)
+        self.assertIn("v2/CHANGES.md: lists unchanged file journeys.md", out)
+        self.assertNotIn("does not list changed file overview.md", out)
+
+    def test_draft_with_freeze_manifest(self):
+        vdir = self.version("shop-concept", 1, "concept")
+        put(vdir / "FREEZE.sha256", standards.freeze_lines(vdir))
+        self.assertFails("draft must not contain FREEZE.sha256")
 
     def test_layout_rules(self):
         self.version("shop-concept", 1, "concept")
@@ -455,10 +609,112 @@ class InstallTest(TempDir):
         self.assertIn("error: standards.toml: missing", r.stdout)
         self.assertNotIn("modified:", r.stdout)
 
+    def test_non_release_tag_is_not_a_version(self):
+        src = self.make_source(with_graph=False)
+        git(src, "tag", "-d", "v9.9.9")
+        git(src, "tag", "spec/foo/v1")
+        target = self.tmp / "target"
+        init_repo(target)
+        r = subprocess.run([sys.executable, str(src / "scripts/standards.py"),
+                            "install", str(target)], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("HEAD is not a release tag", r.stderr)
+
+    def test_ignored_files_are_not_vendored(self):
+        src = self.make_source(with_graph=False)
+        put(src / ".git/info/exclude", ".DS_Store\n")
+        put(src / "standards/.DS_Store", "junk")
+        dest = self.install(src)
+        self.assertFalse((dest / ".DS_Store").exists())
+        lock = json.loads((dest / "lock.json").read_text())
+        self.assertNotIn(".DS_Store", lock["files"])
+        self.assertIn("README.md", lock["files"])
+
+    def test_consumer_check_end_to_end(self):
+        dest = self.install(self.make_source(with_graph=False))
+        target = dest.parent
+        put(target / "standards.toml",
+            'schema = 1\n\n[repository]\nprofiles = ["cli"]\n\n'
+            '[approval]\nmode = "owner"\n')
+
+        def check():
+            r = subprocess.run([sys.executable, str(dest / "standards.py"), "check"],
+                               capture_output=True, text=True)
+            return r.returncode, r.stdout
+
+        code, out = check()
+        for bad in ("modified:", "stale:", "standards.toml invalid"):
+            self.assertNotIn(bad, out)
+        if "bundle lint" not in out:  # standards/ may be mid-edit upstream
+            self.assertEqual(code, 0, out)
+            self.assertIn(": ok", out)
+        # Local edit of a vendored file.
+        readme = dest / "README.md"
+        original = readme.read_text(encoding="utf-8")
+        put(readme, original + "\nlocal edit\n")
+        code, out = check()
+        self.assertEqual(code, 1, out)
+        self.assertIn("modified: .standards/README.md; fix: reinstall a release", out)
+        self.assertIn("FAILED (vendored files modified", out)
+        put(readme, original)
+        # Stale generated view.
+        skill = target / ".agents/skills/standard-security/SKILL.md"
+        put(skill, skill.read_text(encoding="utf-8") + "\nedited\n")
+        code, out = check()
+        self.assertEqual(code, 1, out)
+        self.assertIn("stale: .agents/skills/standard-security/SKILL.md", out)
+        self.assertIn("generated views stale", out)
+        self.assertNotIn("modified:", out)
+        # Invalid settings.
+        put(skill, skill.read_text(encoding="utf-8").replace("\nedited\n", ""))
+        put(target / "standards.toml", "schema = 2\n")
+        code, out = check()
+        self.assertEqual(code, 1, out)
+        self.assertIn("standards.toml: schema: 2 is not 1", out)
+        self.assertIn("standards.toml invalid", out)
+        # sync refuses after a local edit of the bundle.
+        put(readme, original + "x")
+        r = subprocess.run([sys.executable, str(dest / "standards.py"), "sync"],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("was edited; reinstall a release", r.stderr)
+
     def test_install_without_git_graph(self):
         dest = self.install(self.make_source(with_graph=False))
         self.assertFalse((dest / "git-graph.py").exists())
         self.assertTrue((dest / "standards.py").is_file())
+
+
+# ---------- command line ----------
+
+class CliTest(unittest.TestCase):
+    def run_script(self, *args):
+        return subprocess.run([sys.executable, str(SCRIPTS / "standards.py"), *args],
+                              capture_output=True, text=True)
+
+    def test_no_arguments_is_a_usage_error_on_stderr(self):
+        r = self.run_script()
+        self.assertEqual(r.returncode, 2)
+        self.assertEqual(r.stdout, "")
+        self.assertTrue(r.stderr.rstrip().splitlines()[-1].startswith("error:"),
+                        r.stderr)
+
+    def test_help_opens_with_examples(self):
+        r = self.run_script("--help")
+        self.assertEqual(r.returncode, 0)
+        self.assertTrue(r.stdout.startswith("examples:"), r.stdout[:80])
+        self.assertIn("Python 3.11", r.stdout)
+
+    def test_unknown_command_and_bad_base(self):
+        self.assertEqual(self.run_script("frobnicate").returncode, 2)
+        self.assertEqual(self.run_script("check-specs", "--base=").returncode, 2)
+        self.assertEqual(self.run_script("install").returncode, 2)
+        self.assertEqual(self.run_script("install", "a", "b").returncode, 2)
+
+    def test_double_dash_ends_options(self):
+        r = self.run_script("install", "--", "-h-not-an-option")
+        self.assertEqual(r.returncode, 1, r.stderr)
+        self.assertIn("is not a directory", r.stderr)
 
 
 if __name__ == "__main__":

@@ -13,7 +13,7 @@ releases, so the pinned compiler version is part of the code.
 |---|---|---|
 | **LNG-ZIG-001** | Style sources | The style guide in the official Zig language reference for the pinned version |
 | **LNG-ZIG-002** | Doc comments | `///` for declarations and `//!` for files; no tool checks presence, so review does |
-| **LNG-ZIG-003** | Versions and packages | One exact compiler version, recorded in `build.zig.zon` (`minimum_zig_version`) and installed by that exact version in every environment; dependencies in `build.zig.zon` with content hashes |
+| **LNG-ZIG-003** | Versions and packages | One exact compiler version, pinned in a committed version file that the environment's installer reads (for example `mise.toml` or `.zig-version`); `minimum_zig_version` in `build.zig.zon` equals it; dependencies in `build.zig.zon` with content hashes |
 | **LNG-ZIG-004** | Formatter | `zig fmt` |
 | **LNG-ZIG-005** | Linter | None beyond the compiler, which rejects unused locals and parameters; `zig fmt --check` and the build are the static checks |
 | **LNG-ZIG-006** | Test runner | `zig build test`, using `std.testing.allocator` |

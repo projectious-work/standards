@@ -17,9 +17,8 @@ Annex A has 93 controls in four themes: 5 organizational (37), 6 people (8),
 security, and most organizational topics are outside these engineering
 standards; they belong to the organization's ISMS.
 
-Rule IDs follow [Rule IDs](README.md#rule-ids). The configuration, logging,
-CLI, compatibility, host-phase, and user-interface standards are cited by
-section link.
+Rule IDs follow [Rule IDs](README.md#rule-ids). Where no single rule ID
+fits, a standard is cited by section link.
 
 ## Mapping rules
 
@@ -31,9 +30,9 @@ section link.
   change.
 - **ISO-003** Every rule ID cited in this mapping MUST resolve to a defined
   or retired rule ID.
-- **ISO-004** A repository that uses this mapping as audit input keeps the
-  evidence of each [conformity check](#conformity-checks) at the location the
-  table names. A missing record counts as a failed check.
+- **ISO-004** A repository that uses this mapping as audit input MUST keep
+  the evidence of each [conformity check](#conformity-checks) at the
+  location the table names. A missing record counts as a failed check.
 - **ISO-005** Control numbers and titles follow ISO/IEC 27001:2022. Adopting
   a later edition is a standards change.
 
@@ -62,7 +61,7 @@ The company standards are controlled documents:
   version and an annotated tag `vX.Y.Z` (`GIT-036`, `GIT-039`).
 - **Approved:** every change merges only with the approval its repository
   declares (`GIT-050`); standards changes are approved by the owner.
-- **Changelogged:** every change is recorded in `CHANGELOG.md` under
+- **Changelogged:** every user-visible change is recorded in `CHANGELOG.md` under
   *Keep a Changelog* (`DOC-058`, `DOC-059`).
 - **Distributed and pinned:** a consuming repository records the installed
   version and checks it for local edits and drift
@@ -82,7 +81,7 @@ more; **ISMS** means the control is outside these standards.
 |---|---|---|---|
 | 5.1 | Policies for information security | The standards as topic-specific engineering policies; [document control](#document-control) | partial |
 | 5.2 | Information security roles and responsibilities | `ABL-007`, `ABL-012`, `GIT-050`, `VER-007` | partial |
-| 5.3 | Segregation of duties | `GIT-052`, `ANI-038`, `VER-007`, `PRF-006` | mapped |
+| 5.3 | Segregation of duties | `GIT-052`, `ANI-038`, `VER-007`, `PRF-006` | partial |
 | 5.4 | Management responsibilities | — | ISMS |
 | 5.5 | Contact with authorities | — | ISMS |
 | 5.6 | Contact with special interest groups | — | ISMS |
@@ -105,7 +104,7 @@ more; **ISMS** means the control is outside these standards.
 | 5.23 | Information security for use of cloud services | `OPS-010`, `OPS-011`; [operations and deployment](operations-and-deployment.md) | partial |
 | 5.24 | Information security incident management planning and preparation | `OPS-016`, `SEC-001`, `DOC-047` | partial |
 | 5.25 | Assessment and decision on information security events | `SEC-022`, `SEC-023` | partial |
-| 5.26 | Response to information security incidents | `SSC-028`, `SEC-027`, `OPS-016` | partial |
+| 5.26 | Response to information security incidents | `SSC-028`, `GIT-039`, `OPS-016` | partial |
 | 5.27 | Learning from information security incidents | `SEC-025`, `VER-029`, `VER-031` | mapped |
 | 5.28 | Collection of evidence | `VER-040`, `SSC-018`; [evidence integrity](application-output-logging-and-evidence.md#evidence-integrity) | partial |
 | 5.29 | Information security during disruption | `OPS-016` | partial |
@@ -155,7 +154,7 @@ more; **ISMS** means the control is outside these standards.
 | Control | Title | Company rules | Coverage |
 |---|---|---|---|
 | 8.1 | User end point devices | — | ISMS |
-| 8.2 | Privileged access rights | `OPS-006`, `SEC-011`, `SDC-004`, `GIT-065` | mapped |
+| 8.2 | Privileged access rights | `OPS-006`, `HCP-018`, `SDC-004`, `GIT-065` | mapped |
 | 8.3 | Information access restriction | `SEC-016`, `SEC-018`, `ANI-031`, `AIA-023` | mapped |
 | 8.4 | Access to source code | `GIT-067`, `GIT-068`, `GIT-070` | partial |
 | 8.5 | Secure authentication | `SEC-015`, `SDC-004`, `ANI-036` | partial |
@@ -164,14 +163,14 @@ more; **ISMS** means the control is outside these standards.
 | 8.8 | Management of technical vulnerabilities | `SSC-025`, `SSC-026`, `SSC-027`, `SSC-028`, `SSC-029`, `SEC-025` | mapped |
 | 8.9 | Configuration management | `OPS-007`, `SDC-003`, `LNG-011`; [application configuration](application-configuration.md) | mapped |
 | 8.10 | Information deletion | `SDC-012`, `SDC-014` | mapped |
-| 8.11 | Data masking | `SDC-006`; [redaction](application-output-logging-and-evidence.md#redaction-and-data-handling) | mapped |
+| 8.11 | Data masking | `LOG-010`, `LOG-011` | mapped |
 | 8.12 | Data leakage prevention | `SEC-005`, `SDC-009`, `ANI-039`, `AIA-023` | mapped |
 | 8.13 | Information backup | `OPS-016` | mapped |
 | 8.14 | Redundancy of information processing facilities | `OPS-016` | partial |
 | 8.15 | Logging | [output, logging, and evidence](application-output-logging-and-evidence.md) | mapped |
 | 8.16 | Monitoring activities | `OPS-001`, `OPS-016` | partial |
 | 8.17 | Clock synchronization | — | ISMS |
-| 8.18 | Use of privileged utility programs | `SEC-011`, `OPS-013` | partial |
+| 8.18 | Use of privileged utility programs | `HCP-018`, `OPS-013` | partial |
 | 8.19 | Installation of software on operational systems | `OPS-007`, `VER-021`, `VER-028`; [host-phase execution](human-controlled-host-phase-execution.md) | mapped |
 | 8.20 | Networks security | `OPS-010`, `OPS-011` | mapped |
 | 8.21 | Security of network services | `OPS-012`, `SDC-017`, `SEC-012`, `SEC-013` | mapped |
@@ -183,7 +182,7 @@ more; **ISMS** means the control is outside these standards.
 | 8.27 | Secure system architecture and engineering principles | `ARC-001`, `SEC-004`, `ANI-006`, `ANI-013` | mapped |
 | 8.28 | Secure coding | `SEC-006`, `SEC-007`, `SEC-008`, `SEC-009`, `ARC-027`, `ARC-028`; [language guides](language-guides.md) | mapped |
 | 8.29 | Security testing in development and acceptance | `SEC-003`, `SEC-025`, `SSC-026`, `VER-031`, `ANI-050` | mapped |
-| 8.30 | Outsourced development | `GIT-050`, `VER-015` (every author, including AI agents, passes the same review and approval) | partial |
+| 8.30 | Outsourced development | `GIT-050`, `VER-015` | partial |
 | 8.31 | Separation of development, test and production environments | `OPS-017`, `OPS-018`, `SSC-016`, `GIT-043` | mapped |
 | 8.32 | Change management | `GIT-050`, `GIT-058`, `VER-014`, `VER-015`, `OPS-020`; [change classification](compatibility-and-machine-interfaces.md#change-classification) | mapped |
 | 8.33 | Test information | `SDC-007`, `OPS-017`, `VER-026` | mapped |

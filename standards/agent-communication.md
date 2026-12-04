@@ -89,7 +89,7 @@ length. They MUST NOT remove safety or confirmation behavior.
 ## Written artifacts
 
 **COM-020** Deliverables keep the structure their own standard defines. Only
-rules 1, 6, 7, and 10 apply to them; state, next actions, and estimates do
+`COM-003`, `COM-008`, `COM-009`, and `COM-012` apply to them; state, next actions, and estimates do
 not.
 
 - **COM-021** **Pull request description:** *BLUF* first line (what changed
@@ -117,9 +117,9 @@ reply that follows this standard.
 
 ## Pre-send check
 
-**COM-027** Before sending, apply rules 7, 10, and 11 once more. Then check:
-from the first and the last line alone, does the reader know what just
-happened and what to do next? If yes, send.
+**COM-027** Before sending, apply `COM-009`, `COM-012`, and `COM-013` once
+more. Then check: from the first and the last line alone, does the reader
+know what just happened and what to do next? If yes, send.
 
 ## Origin
 

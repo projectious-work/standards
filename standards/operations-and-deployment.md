@@ -41,14 +41,17 @@ and threat modelling in [application security](application-security.md).
 - **OPS-007** Container images MUST be pinned by digest, built from a
   maintained base image, and rebuilt when that base image receives security
   updates.
-- **OPS-008** Every workload MUST declare CPU and memory requests and limits.
-- **OPS-009** Workloads MUST NOT automount a service-account token. A
-  workload that calls the platform API mounts a token scoped to that need.
+- **OPS-008** Every workload MUST declare a memory request and limit and a
+  CPU request; a CPU limit SHOULD be set where noisy neighbours matter.
+- **OPS-009** On platforms that mount service-account tokens, workloads MUST
+  NOT automount one. A workload that calls the platform API mounts a token
+  scoped to that need.
 
 ## Network and exposure
 
-- **OPS-010** Network policy MUST default to deny for ingress and egress;
-  each allowed flow is explicit and documented.
+- **OPS-010** Ingress MUST default to deny; egress SHOULD default to deny
+  where the platform supports network policy. Each allowed flow is explicit
+  and documented.
 - **OPS-011** Data stores, caches, queues, and admin interfaces MUST NOT be
   reachable from the public internet.
 - **OPS-012** External endpoints MUST serve HTTPS only, using the TLS rules
@@ -58,8 +61,8 @@ and threat modelling in [application security](application-security.md).
 
 - **OPS-013** Production MUST NOT expose debug endpoints, profilers,
   interactive consoles, or verbose error pages.
-- **OPS-014** Production MUST NOT seed data. Demo, sample, and test data
-  never enter a production data store.
+
+Production holds no seed, demo, sample, or test data (`VER-026`).
 
 ## Runbook
 
@@ -70,7 +73,8 @@ and threat modelling in [application security](application-security.md).
   - **Incidents:** detection, severity, escalation contacts by role, first
     actions, and communication.
   - **Backup and restore:** what is backed up, frequency, location,
-    encryption, and a restore procedure tested at a recorded date.
+    encryption, and a restore procedure tested at a recorded date within
+    the last 12 months.
   - **Retention and deletion:** the retention period and deletion procedure
     of each data store, as required by `SDC-012`.
   - **Recovery targets:** the recovery point objective (RPO) and recovery
@@ -102,11 +106,15 @@ and threat modelling in [application security](application-security.md).
 - **OPS-023** Every migration MUST be tested on synthetic data before it is
   deployed, including a run against a copy of the previous schema version.
 
+## Retired rules
+
+- OPS-014: retired in v3.0.0; see `VER-026`
+
 ## Agent briefing
 
 > Every service has liveness and readiness endpoints. Containers run
-> non-root, read-only, without capabilities or privilege, with pinned images,
-> resource limits, and no automounted service-account token. Default-deny
-> network, no public data stores, HTTPS only; no debug endpoints or seeding in
-> production. Every instance has a runbook; test instances hold synthetic data.
-> Migrations are versioned, reviewed, forward-only, and expand/contract.
+> non-root, read-only, with all capabilities dropped except those recorded,
+> no privilege, pinned images, resource limits, and no automounted token.
+> Default-deny ingress, no public data stores, HTTPS only; no debug endpoints
+> or test data in production. Every instance has a runbook; test instances
+> hold synthetic data. Migrations are versioned, forward-only, expand/contract.

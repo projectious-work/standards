@@ -28,8 +28,9 @@ Usage inside a consumer repository:
     python3 .standards/standards.py sync    # regenerate skills and AGENTS.md
     python3 .standards/standards.py check-specs [--base <ref>]
 
-Every command accepts -h/--help; --version prints the bundle version.
-Exit codes: 0 success, 1 check failures or operational errors, 2 usage errors.
+Every command accepts -h/--help; --version prints the bundle version; `--`
+ends option parsing. Exit codes: 0 success, 1 check failures or operational
+errors, 2 usage errors. Requires Python 3.11 or later (tomllib) and git.
 
 `sync`, `sync --check`, and `check` also lint the bundle: rule IDs
 (definition, prefix, uniqueness, references, retired IDs), agent briefings,
@@ -204,6 +205,14 @@ usage (consumer repository, as .standards/standards.py):
   standards.py check | sync | check-specs [--base <ref>]
 options: -h, --help   show this help; --version   print the bundle version"""
 
+EXAMPLES = """\
+examples:
+  python3 .standards/standards.py check                 # in a consumer repository
+  python3 .standards/standards.py check-specs --base main
+  python3 scripts/standards.py install ../my-app        # from a release tag
+  python3 scripts/standards.py sync --check             # in the standards repository
+"""
+
 
 def fail(msg):
     """Operational error: exit 1 with cause, location, and fix in msg."""
@@ -211,7 +220,8 @@ def fail(msg):
 
 
 def usage_error(msg):
-    print(f"error: {msg}\n{USAGE}", file=sys.stderr)
+    """Usage error: print the usage, then the error last; exit 2."""
+    print(f"{USAGE}\nerror: {msg}", file=sys.stderr)
     sys.exit(2)
 
 
@@ -346,13 +356,14 @@ FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 CODE_SPAN = re.compile(r"(?<!`)(`+)(?!`)((?:(?!\n[ \t]*\n).)+?)(?<!`)\1(?!`)", re.S)
 
 
-def strip_fences(text):
-    """Blank fenced code blocks, keeping line numbers."""
-    out, fence = [], None
-    for line in text.splitlines(keepends=True):
+def strip_fences(text, unclosed=None):
+    """Blank fenced code blocks, keeping line numbers. If a fence is never
+    closed, append its 1-based start line to the list `unclosed`."""
+    out, fence, start = [], None, 0
+    for n, line in enumerate(text.splitlines(keepends=True), 1):
         m = FENCE.match(line)
         if fence is None and m:
-            fence = m.group(1)
+            fence, start = m.group(1), n
             out.append("\n")
         elif fence is not None:
             if m and m.group(1)[0] == fence[0] and len(m.group(1)) >= len(fence) \
@@ -361,6 +372,8 @@ def strip_fences(text):
             out.append("\n")
         else:
             out.append(line)
+    if fence is not None and unclosed is not None:
+        unclosed.append(start)
     return "".join(out)
 
 
@@ -477,13 +490,20 @@ def retired_and_former(bundle, path, text, problems):
     return retired, former
 
 
-def lint_rule_ids(bundle, problems):
-    """Check rule-ID definitions and references; return (defined, retired)."""
+def lint_rule_ids(bundle, problems, warnings=None):
+    """Check rule-ID definitions and references; return (defined, retired).
+    Unclosed code fences are reported to `warnings` when it is a list."""
     prefixes = rule_prefixes(bundle, problems)
     defined, retired, former, refs, per_file = {}, {}, set(), [], {}
+    owned = {}  # rule ID -> whether its recorded definition has the right prefix
     for path in standard_files(bundle):
         name, raw = rel(bundle, path), read(path)
-        text = strip_fences(raw)
+        unclosed = []
+        text = strip_fences(raw, unclosed)
+        if warnings is not None:
+            warnings += [f"{name}:{n}: code fence is never closed; the rest of "
+                         "the file is ignored by the rule-ID lint; fix: close it"
+                         for n in unclosed]
         prose, spans = split_code(text)
         r, f = retired_and_former(bundle, path, text, problems)
         for rid, n in r.items():
@@ -514,12 +534,19 @@ def lint_rule_ids(bundle, problems):
             elif id_prefix(rid) != want:
                 problems.append(f"{where}: rule ID {rid} has the wrong prefix "
                                 f"for {name}; fix: use {want}-<NNN>")
-            if rid in defined:
+            ok_prefix = want is not None and id_prefix(rid) == want
+            if rid not in defined:
+                defined[rid], owned[rid] = where, ok_prefix
+            elif ok_prefix and not owned[rid]:
+                # The earlier occurrence is the stray one: report it there.
+                problems.append(f"{defined[rid]}: rule ID {rid} is already "
+                                f"defined at {where}; fix: reference it as "
+                                f"`{rid}` or give this rule the next free ID")
+                defined[rid], owned[rid] = where, True
+            else:
                 problems.append(f"{where}: rule ID {rid} is already defined at "
                                 f"{defined[rid]}; fix: give this rule the next "
                                 "free ID")
-            else:
-                defined[rid] = where
         per_file[name] = count
     for name in sorted(prefixes):
         if not (bundle / name).is_file():
@@ -596,10 +623,11 @@ def lint_links(bundle, problems):
                                     "heading's GitHub anchor")
 
 
-def lint_bundle(bundle):
-    """Return (problems, defined rule IDs, retired rule IDs)."""
+def lint_bundle(bundle, warnings=None):
+    """Return (problems, defined rule IDs, retired rule IDs); append
+    non-failing findings to `warnings` when it is a list."""
     problems = []
-    defined, retired = lint_rule_ids(bundle, problems)
+    defined, retired = lint_rule_ids(bundle, problems, warnings)
     lint_briefings(bundle, problems)
     lint_links(bundle, problems)
     return problems, defined, retired
@@ -625,9 +653,32 @@ def load_toml(text):
     try:
         import tomllib
     except ImportError:
-        fail("this command needs Python 3.11 or later (tomllib); "
-             "run it with a newer python3")
+        fail(f"reading TOML needs Python 3.11 or later (tomllib), but this is "
+             f"Python {sys.version.split()[0]}; fix: run the command with "
+             "python3.11 or newer")
     return tomllib.loads(text)
+
+
+def json_eq(a, b):
+    """Equality as JSON Schema defines it: booleans never equal numbers,
+    1 equals 1.0, and arrays and objects compare element-wise."""
+    if isinstance(a, bool) or isinstance(b, bool):
+        return type(a) is type(b) and a == b
+    num = (int, float)
+    if isinstance(a, num) and isinstance(b, num):
+        return a == b
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(map(json_eq, a, b))
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(json_eq(a[k], b[k]) for k in a)
+    return type(a) is type(b) and a == b
+
+
+def json_pattern(pattern):
+    """ECMA-262 '$' never matches before a trailing newline; Python's does."""
+    if pattern.endswith("$") and not pattern.endswith("\\$"):
+        return pattern[:-1] + r"\Z"
+    return pattern
 
 
 def type_ok(value, kind):
@@ -643,16 +694,35 @@ def key_path(path):
         or "(top level)"
 
 
-def describe_if(schema):
-    conds = [f"{k} is {v['const']!r}" for k, v in
+def describe_if(schema, negate=False):
+    verb = "is not" if negate else "is"
+    conds = [f"{k} {verb} {v['const']!r}" for k, v in
              schema.get("properties", {}).items() if "const" in v]
-    return " and ".join(conds) or "the condition holds"
+    joiner = " or " if negate else " and "
+    return joiner.join(conds) or ("the condition fails" if negate
+                                  else "the condition holds")
+
+
+SCHEMA_KEYWORDS = {
+    # validated
+    "$ref", "type", "const", "enum", "minLength", "pattern", "format",
+    "minimum", "maximum", "minItems", "uniqueItems", "items", "required",
+    "properties", "additionalProperties", "allOf", "if", "then", "else", "not",
+    # annotations only
+    "$schema", "$id", "$defs", "$comment", "title", "description", "default",
+    "examples",
+}
 
 
 def validate(value, schema, root, path, errors):
     """Append (key path, cause, fix) for every violation of a JSON Schema
     subset: exactly the keywords repository-settings-v1 uses."""
     at = key_path(path)
+    unknown = set(schema) - SCHEMA_KEYWORDS
+    if unknown:
+        fail(f"schema: unsupported keyword(s) {', '.join(sorted(unknown))} at "
+             f"{at}; fix: extend validate() in standards.py or use the "
+             "supported subset")
     if "$ref" in schema:
         ref = schema["$ref"]
         if not ref.startswith("#/$defs/"):
@@ -661,19 +731,21 @@ def validate(value, schema, root, path, errors):
     if "type" in schema and not type_ok(value, schema["type"]):
         fix = (f"quote it: \"{value}\"" if isinstance(value, datetime.date)
                else f"use a {schema['type']}")
-        errors.append((at, f"{value!r} is not a {schema['type']}", fix))
+        article = "an" if schema["type"][0] in "aeiou" else "a"
+        errors.append((at, f"{value!r} is not {article} {schema['type']}", fix))
         return
-    if "const" in schema and value != schema["const"]:
+    if "const" in schema and not json_eq(value, schema["const"]):
         errors.append((at, f"{value!r} is not {schema['const']!r}",
                        f"set it to {schema['const']!r}"))
-    if "enum" in schema and value not in schema["enum"]:
+    if "enum" in schema and not any(json_eq(value, e) for e in schema["enum"]):
         errors.append((at, f"{value!r} is not allowed",
                        "use one of " + ", ".join(map(repr, schema["enum"]))))
     if isinstance(value, str):
         if len(value) < schema.get("minLength", 0):
             errors.append((at, "is too short", f"use at least "
                            f"{schema['minLength']} character(s)"))
-        if "pattern" in schema and not re.search(schema["pattern"], value):
+        if "pattern" in schema and not re.search(json_pattern(schema["pattern"]),
+                                                 value):
             errors.append((at, f"{value!r} does not match {schema['pattern']}",
                            "correct the value"))
         if schema.get("format") == "date":
@@ -699,7 +771,7 @@ def validate(value, schema, root, path, errors):
         if schema.get("uniqueItems"):
             seen = []
             for item in value:
-                if item in seen:
+                if any(json_eq(item, s) for s in seen):
                     errors.append((at, f"{item!r} is listed twice",
                                    "remove the duplicate"))
                 seen.append(item)
@@ -728,7 +800,7 @@ def validate(value, schema, root, path, errors):
         probe = []
         validate(value, schema["if"], root, path, probe)
         branch, cond = (("then", describe_if(schema["if"])) if not probe
-                        else ("else", "not " + describe_if(schema["if"])))
+                        else ("else", describe_if(schema["if"], negate=True)))
         if branch in schema:
             found = []
             validate(value, schema[branch], root, path, found)
@@ -747,7 +819,7 @@ def check_settings(repo, bundle, defined, retired, today=None):
     """Return problems in <repo>/standards.toml as 'location: cause; fix'."""
     path, schema_path = repo / SETTINGS, bundle / SETTINGS_SCHEMA
     if not path.is_file():
-        example = "\n".join("    " + l for l in SETTINGS_EXAMPLE.splitlines())
+        example = "\n".join(("    " + l).rstrip() for l in SETTINGS_EXAMPLE.splitlines())
         return [f"{SETTINGS}: missing; fix: create it in the repository root, "
                 f"for example:\n{example}"]
     if not schema_path.is_file():
@@ -756,11 +828,12 @@ def check_settings(repo, bundle, defined, retired, today=None):
         data = load_toml(read(path))
     except ValueError as e:
         return [f"{SETTINGS}: not valid TOML ({e}); fix: correct the syntax"]
-    errors = []
-    validate(data, json.loads(read(schema_path)), json.loads(read(schema_path)),
-             [], errors)
+    errors, schema = [], json.loads(read(schema_path))
+    validate(data, schema, schema, [], errors)
     today = today or datetime.date.today()
-    exceptions = data.get("repository", {}).get("exceptions", [])
+    repository = data.get("repository")
+    exceptions = (repository.get("exceptions", [])
+                  if isinstance(repository, dict) else [])
     for i, exc in enumerate(exceptions if isinstance(exceptions, list) else []):
         if not isinstance(exc, dict):
             continue
@@ -799,13 +872,30 @@ def lock_data(bundle, version, commit):
                       for p in bundle_files(bundle)}}
 
 
-def git(repo, *args, stdin=None):
+GIT_TIMEOUT = 300
+
+
+def git(repo, *args, stdin=None, strip=True):
+    """Run git with an argument list; return stdout, or None on failure.
+    Output is decoded as UTF-8 whatever the locale; undecodable bytes are
+    kept as surrogate escapes so paths still round-trip."""
     try:
-        r = subprocess.run(["git", "-C", str(repo), *args], input=stdin,
-                           capture_output=True, text=True)
+        r = subprocess.run(["git", "-C", str(repo), "-c", "core.quotepath=off",
+                            *args], input=stdin, capture_output=True,
+                           encoding="utf-8", errors="surrogateescape",
+                           timeout=GIT_TIMEOUT, stdin=None if stdin is not None
+                           else subprocess.DEVNULL,
+                           env={**os.environ, "GIT_OPTIONAL_LOCKS": "0",
+                                "GIT_TERMINAL_PROMPT": "0"})
     except FileNotFoundError:
         fail("git is required but was not found; install git and rerun")
-    return r.stdout.strip() if r.returncode == 0 else None
+    except subprocess.TimeoutExpired:
+        fail(f"git {args[0]} in {repo} timed out after {GIT_TIMEOUT} s; fix: "
+             "check the repository (for example a lock or a slow filesystem) "
+             "and rerun")
+    if r.returncode != 0:
+        return None
+    return r.stdout.strip() if strip else r.stdout
 
 
 # ---------- specifications ----------
@@ -822,9 +912,34 @@ KINDS = ("concept", "architecture", "feature")
 SECURITY_HEADING = "## Security and data"
 
 
+def version_files(vdir):
+    """Paths (relative, POSIX) of the files of a version directory that Git
+    tracks or would track: ignored files such as .DS_Store are left out.
+    Outside a Git work tree, every file below vdir. Includes symlinks."""
+    out = git(vdir, "ls-files", "-z", "--cached", "--others",
+              "--exclude-standard", "--", ".", strip=False)
+    if out is None:
+        return sorted(p.relative_to(vdir).as_posix() for p in vdir.rglob("*")
+                      if p.is_file() or p.is_symlink())
+    return sorted({f for f in out.split("\0") if f and
+                   ((vdir / f).is_symlink() or (vdir / f).is_file())})
+
+
 def spec_files(vdir):
-    return sorted(p.relative_to(vdir).as_posix() for p in vdir.rglob("*")
-                  if p.is_file() and p.name != "FREEZE.sha256")
+    """Regular files of a version directory except its FREEZE.sha256."""
+    return [f for f in version_files(vdir)
+            if f != "FREEZE.sha256" and not (vdir / f).is_symlink()]
+
+
+def symlinks_in(vdir):
+    """Symlinks anywhere below vdir, relative POSIX paths (not followed)."""
+    found = []
+    for top, dirs, files in os.walk(vdir):
+        for name in dirs + files:
+            p = Path(top) / name
+            if p.is_symlink():
+                found.append(p.relative_to(vdir).as_posix())
+    return sorted(found)
 
 
 def freeze_lines(vdir):
@@ -834,6 +949,7 @@ def freeze_lines(vdir):
 def parse_freeze(text):
     entries = {}
     for line in text.splitlines():
+        line = line.rstrip("\r")
         m = re.match(r"([0-9a-f]{64}) [ *](.+)$", line)
         if m:
             entries[m.group(2)] = m.group(1)
@@ -844,27 +960,39 @@ def parse_freeze(text):
 
 def tree_blobs(repo, rev, path):
     """{relative path: blob id} of <rev>:<path>, or None if absent."""
-    out = git(repo, "ls-tree", "-r", f"{rev}:{path}")
+    out = git(repo, "ls-tree", "-r", "-z", f"{rev}:{path}", strip=False)
     if out is None:
         return None
     blobs = {}
-    for line in out.splitlines():
-        meta, name = line.split("\t", 1)
-        blobs[name] = meta.split()[2]
+    for entry in out.split("\0"):
+        if entry:
+            meta, name = entry.split("\t", 1)
+            blobs[name] = meta.split()[2]
     return blobs
 
 
 def dir_blobs(repo, vdir):
     """{relative path: blob id} of the working-tree directory, hashed as Git
-    would store it, so it compares with tree_blobs wherever the tree lived."""
-    files = sorted(p for p in vdir.rglob("*") if p.is_file())
-    if not files:
-        return {}
-    out = git(repo, "hash-object", "--stdin-paths",
-              stdin="".join(f"{p.relative_to(repo).as_posix()}\n" for p in files))
-    if out is None:
-        fail(f"cannot hash {vdir}; run check-specs inside a Git repository")
-    return dict(zip((p.relative_to(vdir).as_posix() for p in files), out.split()))
+    would store it, so it compares with tree_blobs wherever the tree lived.
+    Only files Git tracks or would track count; a symlink hashes as its
+    target path, as Git stores it."""
+    files = version_files(vdir)
+    regular = [f for f in files if not (vdir / f).is_symlink()]
+    blobs = {}
+    if regular:
+        # --stdin-paths reads paths relative to the top of the work tree.
+        prefix = git(vdir, "rev-parse", "--show-prefix", strip=False)
+        out = None if prefix is None else git(
+            vdir, "hash-object", "--stdin-paths",
+            stdin="".join(f"{prefix.strip()}{f}\n" for f in regular))
+        if out is None:
+            fail(f"cannot hash {vdir}; run check-specs inside a Git repository")
+        blobs.update(zip(regular, out.split()))
+    for f in files:
+        if (vdir / f).is_symlink():
+            blobs[f] = git(vdir, "hash-object", "--stdin", "--no-filters",
+                           stdin=os.readlink(vdir / f))
+    return blobs
 
 
 def stored_version(repo, rev, slug, n):
@@ -881,11 +1009,12 @@ def base_versions(root, base):
     if git(root, "rev-parse", "-q", "--verify", f"{base}^{{commit}}") is None:
         fail(f"--base {base}: unknown ref; fix: pass an existing branch, tag, "
              "or commit")
-    listing = git(root, "ls-tree", "-r", "--name-only", base, "--",
-                  SPEC_ROOT, LEGACY_SPEC_ROOT) or ""
+    listing = git(root, "ls-tree", "-r", "-z", "--name-only", base, "--",
+                  SPEC_ROOT, LEGACY_SPEC_ROOT, strip=False) or ""
     found = {}
-    for line in listing.splitlines():
-        m = re.match(rf"^({SPEC_ROOT}|{LEGACY_SPEC_ROOT})/([^/]+)/v([1-9]\d*)/(.+)$", line)
+    for line in listing.split("\0"):
+        m = re.match(rf"^({SPEC_ROOT}|{LEGACY_SPEC_ROOT})/([^/]+)/v([1-9]\d*)/(.+)$",
+                     line, re.S)
         if not m:
             continue
         key = (m.group(2), int(m.group(3)))
@@ -911,13 +1040,24 @@ def legacy_spec_dirs(root):
         q.is_dir() and VERSION_DIR.fullmatch(q.name) for q in p.iterdir()))
 
 
+SYMLINK_FIX = ("fix: replace it with a regular file or directory; "
+               "specifications contain no symlinks (SEC-007)")
+
+
 def scan_specs(root, errors):
-    """Return {slug: [N, ...]} of well-formed slug and version directories."""
+    """Return {slug: [N, ...]} of well-formed slug and version directories.
+    Symlinked slug or version directories are reported and skipped."""
     spec_root, slugs = root / SPEC_ROOT, {}
+    if spec_root.is_symlink():
+        errors.append(f"{SPEC_ROOT}: is a symlink; {SYMLINK_FIX}")
+        return slugs
     if not spec_root.is_dir():
         return slugs
     for sdir in sorted(spec_root.iterdir()):
         where = f"{SPEC_ROOT}/{sdir.name}"
+        if sdir.is_symlink():
+            errors.append(f"{where}: is a symlink; {SYMLINK_FIX}")
+            continue
         if not sdir.is_dir():
             errors.append(f"{where}: unexpected file; fix: {SPEC_ROOT}/ holds "
                           "only slug directories")
@@ -926,16 +1066,24 @@ def scan_specs(root, errors):
             errors.append(f"{where}: invalid slug; fix: use lowercase words "
                           "joined by '-', not ending in -v<N>")
             continue
-        versions = sorted(int(p.name[1:]) for p in sdir.iterdir()
-                          if p.is_dir() and VERSION_DIR.fullmatch(p.name))
-        others = sorted(p.name for p in sdir.iterdir()
-                        if not (p.is_dir() and VERSION_DIR.fullmatch(p.name)))
+        entries = sorted(sdir.iterdir())
+        for p in entries:
+            if p.is_symlink():
+                errors.append(f"{where}/{p.name}: is a symlink; {SYMLINK_FIX}")
+        is_version = [p for p in entries if not p.is_symlink() and p.is_dir()
+                      and VERSION_DIR.fullmatch(p.name)]
+        versions = sorted(int(p.name[1:]) for p in is_version)
+        others = sorted(p.name for p in entries
+                        if p not in is_version and not p.is_symlink())
         if others:
             errors.append(f"{where}: unexpected entries {others}; fix: a slug "
                           "directory holds only v1 ... vN")
         if versions != list(range(1, len(versions) + 1)):
             errors.append(f"{where}: versions {['v%d' % n for n in versions]} "
                           "must be v1..vN without gaps")
+        for n in versions:
+            for link in symlinks_in(sdir / f"v{n}"):
+                errors.append(f"{where}/v{n}/{link}: is a symlink; {SYMLINK_FIX}")
         slugs[sdir.name] = versions
     return slugs
 
@@ -972,7 +1120,10 @@ def has_security_section(path):
 
 def check_fields(v, errors):
     where, meta, slug, n = v["where"] + "/SPEC.toml", v["meta"], v["slug"], v["n"]
-    if meta.get("slug") != slug or meta.get("version") != n:
+    version = meta.get("version")
+    if meta.get("slug") != slug or not (
+            isinstance(version, int) and not isinstance(version, bool)
+            and version == n):
         errors.append(f"{where}: slug/version must be {slug!r}/{n} "
                       "(the directory names)")
     expected = f"{slug}@v{n - 1}" if n > 1 else None
@@ -990,8 +1141,11 @@ def check_fields(v, errors):
             errors.append(f"{where}: {key} must be a list of strings")
 
 
-def check_basis(v, versions, has_arch, errors):
-    """Check `basis` against the kind rules of the specification standard."""
+def check_basis(v, versions, has_arch, errors, settled=False):
+    """Check `basis` against the kind rules of the specification standard.
+    A settled version (frozen, or with --base frozen at base) keeps the basis
+    it was frozen with: a feature on exactly one concept stays valid after
+    the repository gains an architecture specification."""
     where, kind, basis = v["where"] + "/SPEC.toml", v["kind"], v["meta"].get("basis")
     if basis is None:
         errors.append(f"{where}: basis is required (a list, empty for a concept)")
@@ -1024,6 +1178,8 @@ def check_basis(v, versions, has_arch, errors):
             k != "concept" for _, k in kinds)):
         errors.append(f"{where}: an architecture names at most one concept "
                       f"in basis ({'; '.join(wrong)})")
+    elif kind == "feature" and settled and [k for _, k in kinds] == ["concept"]:
+        pass
     elif kind == "feature" and has_arch and (not kinds or any(
             k != "architecture" for _, k in kinds)):
         errors.append(f"{where}: a feature names one or more architecture "
@@ -1087,6 +1243,9 @@ def check_against_base(root, base, at_base, errors):
     for (slug, n), info in sorted(at_base.items()):
         vdir = root / SPEC_ROOT / slug / f"v{n}"
         where = f"{SPEC_ROOT}/{slug}/v{n}"
+        if not vdir.is_dir() and info["path"].startswith(LEGACY_SPEC_ROOT + "/") \
+                and (root / info["path"]).is_dir():
+            continue  # not migrated yet; reported as a legacy spec/ root
         if not vdir.is_dir():
             errors.append(f"{where}: exists at {base} ({info['path']}) but was "
                           "deleted; fix: restore it, versions are never deleted")
@@ -1102,7 +1261,8 @@ def cmd_check_specs(root, base):
     if legacy:
         errors.append(f"{LEGACY_SPEC_ROOT}/: specifications {legacy} live outside "
                       f"{SPEC_ROOT}/; fix: on a chore/ branch run "
-                      f"`git mv {LEGACY_SPEC_ROOT} {SPEC_ROOT}` (SPL-045)")
+                      f"`mkdir -p docs && git mv {LEGACY_SPEC_ROOT} {SPEC_ROOT}` "
+                      "(SPL-045)")
     at_base = base_versions(root, base) if base else {}
     versions = {}
     for slug, numbers in scan_specs(root, errors).items():
@@ -1121,7 +1281,9 @@ def cmd_check_specs(root, base):
                 "kind": "feature" if is_legacy else meta.get("kind")}
     kinds_by_slug = {}
     for v in versions.values():
-        kinds_by_slug.setdefault(v["slug"], set()).add(v["kind"])
+        kind = v["kind"]
+        kinds_by_slug.setdefault(v["slug"], set()).add(
+            kind if kind is None or isinstance(kind, str) else repr(kind))
     for slug, kinds in sorted(kinds_by_slug.items()):
         if len(kinds) > 1:
             errors.append(f"{SPEC_ROOT}/{slug}: kind differs between versions "
@@ -1132,7 +1294,9 @@ def cmd_check_specs(root, base):
         v = versions[key]
         check_fields(v, errors)
         if not v["legacy"]:
-            check_basis(v, versions, has_arch, errors)
+            settled = (at_base.get(key, {}).get("frozen", False) if base
+                       else v["status"] == "frozen")
+            check_basis(v, versions, has_arch, errors, settled)
             if not has_security_section(v["dir"] / "requirements.md"):
                 errors.append(f"{v['where']}/requirements.md: no non-empty "
                               f"'{SECURITY_HEADING}' section; fix: add it "
@@ -1200,18 +1364,47 @@ def apply(target, bundle, prefix, version, consumer, check):
     return True
 
 
-def report(problems):
+def report(problems, warnings=()):
+    for w in warnings:
+        print(f"warning: {w}", file=sys.stderr)
     for p in problems:
         print(f"error: {p}")
     return not problems
 
 
 def lint_and_settings(repo, bundle, settings):
-    """Bundle lint, plus standards.toml when settings is true; print all."""
-    problems, defined, retired = lint_bundle(bundle)
+    """Bundle lint, plus standards.toml when settings is true; print all.
+    Return (lint ok, settings ok)."""
+    warnings = []
+    problems, defined, retired = lint_bundle(bundle, warnings)
+    lint_ok = report(problems, warnings)
+    settings_ok = True
     if settings:
-        problems += check_settings(repo, bundle, defined, retired)
-    return report(problems)
+        settings_ok = report(check_settings(repo, bundle, defined, retired))
+    return lint_ok, settings_ok
+
+
+RELEASE_TAG = re.compile(r"v\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?")
+
+
+def bundle_sources(source_root):
+    """Bundle-relative paths of the files Git tracks under standards/.
+    Ignored or untracked files are never vendored; symlinks are refused."""
+    out = git(source_root, "ls-files", "-z", "--", "standards", strip=False)
+    if out is None:
+        fail(f"{source_root}: cannot list standards/ with git ls-files; run "
+             "install from a git checkout of the standards repository")
+    files = []
+    for name in sorted(f for f in out.split("\0") if f):
+        path = source_root / name
+        if path.is_symlink() or not path.is_file():
+            fail(f"{name}: not a regular file (symlink or missing); fix: "
+                 "replace it with a regular file in the standards repository")
+        files.append(Path(name).relative_to("standards").as_posix())
+    if not files:
+        fail(f"{source_root}/standards: no tracked files; run install from a "
+             "checkout of the standards repository")
+    return files
 
 
 def cmd_install(source_root, target, allow_unreleased):
@@ -1224,12 +1417,14 @@ def cmd_install(source_root, target, allow_unreleased):
         fail(f"{source_root}: not a clean git checkout; commit or discard "
              "changes and rerun")
     commit = git(source_root, "rev-parse", "HEAD")
-    version = git(source_root, "describe", "--tags", "--exact-match")
-    if not version:
+    version = git(source_root, "describe", "--tags", "--exact-match",
+                  "--match", "v[0-9]*", "HEAD")
+    if not (version and RELEASE_TAG.fullmatch(version)):
         if not allow_unreleased:
-            fail("HEAD is not a release tag; check out a tag or pass "
-                 "--allow-unreleased")
+            fail("HEAD is not a release tag (vMAJOR.MINOR.PATCH); check out a "
+                 "tag or pass --allow-unreleased")
         version = f"unreleased-{commit[:12]}"
+    files = bundle_sources(source_root)
     dest = target / VENDOR_DIR
     if dest.is_symlink():
         fail(f"{dest} is a symlink; remove it and rerun")
@@ -1243,8 +1438,10 @@ def cmd_install(source_root, target, allow_unreleased):
             fail(f"{dest} exists and was not installed by this script; "
                  "move it away and rerun")
         shutil.rmtree(dest)
-    shutil.copytree(source_root / "standards", dest,
-                    ignore=shutil.ignore_patterns("__pycache__"))
+    for name in files:
+        out = dest / name
+        out.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source_root / "standards" / name, out)
     shutil.copy2(Path(__file__), dest / "standards.py")
     graph = source_root / "scripts" / "git-graph.py"
     if graph.is_file():
@@ -1277,43 +1474,67 @@ def verify_lock(bundle, lock):
 def parse_base(rest):
     if not rest:
         return None
-    if len(rest) == 2 and rest[0] == "--base":
+    if len(rest) == 2 and rest[0] == "--base" and rest[1]:
         return rest[1]
-    if len(rest) == 1 and rest[0].startswith("--base="):
+    if len(rest) == 1 and rest[0].startswith("--base=") and rest[0] != "--base=":
         return rest[0][len("--base="):]
-    usage_error(f"check-specs: unexpected arguments {' '.join(rest)}")
+    usage_error(f"check-specs: unexpected arguments {' '.join(rest)}; "
+                "expected --base <ref>")
 
 
 def consumer_main(cmd, rest):
     target, bundle, lock = consumer_context()
     if cmd == "check" and not rest:
-        ok = verify_lock(bundle, lock)
-        ok = apply(target, bundle, f"{VENDOR_DIR}/", lock["version"], True,
-                   check=True) and ok
-        ok = lint_and_settings(target, bundle, settings=True) and ok
-        print(f"company standards {lock['version']}: {'ok' if ok else 'DRIFT'}")
-        sys.exit(0 if ok else 1)
+        failed = []
+        if not verify_lock(bundle, lock):
+            failed.append("vendored files modified")
+        if not apply(target, bundle, f"{VENDOR_DIR}/", lock["version"], True,
+                     check=True):
+            failed.append("generated views stale")
+        lint_ok, settings_ok = lint_and_settings(target, bundle, settings=True)
+        if not lint_ok:
+            failed.append("bundle lint")
+        if not settings_ok:
+            failed.append(f"{SETTINGS} invalid")
+        status = "ok" if not failed else "FAILED (" + ", ".join(failed) + ")"
+        print(f"company standards {lock['version']}: {status}")
+        sys.exit(0 if not failed else 1)
     if cmd == "sync" and not rest:
         if not verify_lock(bundle, lock):
             fail(f"{VENDOR_DIR}/ was edited; reinstall a release instead")
         apply(target, bundle, f"{VENDOR_DIR}/", lock["version"], True, check=False)
-        sys.exit(0 if lint_and_settings(target, bundle, settings=False) else 1)
+        sys.exit(0 if all(lint_and_settings(target, bundle, settings=False)) else 1)
     if cmd == "check-specs":
         return cmd_check_specs(target, parse_base(rest))
     usage_error(f"unknown command or arguments: {' '.join([cmd, *rest]).strip()}")
 
 
+def split_operands(rest):
+    """Split arguments at the first `--`: (options, operands). Before `--`,
+    tokens not starting with '-' are operands too."""
+    if "--" in rest:
+        i = rest.index("--")
+        before, after = rest[:i], rest[i + 1:]
+    else:
+        before, after = rest, []
+    opts = [a for a in before if a.startswith("-")]
+    return opts, [a for a in before if not a.startswith("-")] + after
+
+
 def source_main(root, cmd, rest):
-    if cmd == "install" and rest and not rest[0].startswith("-") \
-            and set(rest[1:]) <= {"--allow-unreleased"}:
-        return cmd_install(root, Path(rest[0]).resolve(),
-                           "--allow-unreleased" in rest)
+    if cmd == "install":
+        opts, operands = split_operands(rest)
+        if len(operands) != 1 or not set(opts) <= {"--allow-unreleased"}:
+            usage_error("install: expected one <consumer-repo> and optionally "
+                        "--allow-unreleased")
+        return cmd_install(root, Path(operands[0]).resolve(),
+                           "--allow-unreleased" in opts)
     if cmd == "check-specs":
         return cmd_check_specs(root, parse_base(rest))
     if cmd == "sync" and rest in ([], ["--check"]):
         check = rest == ["--check"]
         ok = apply(root, root / "standards", "standards/", "", False, check=check)
-        ok = lint_and_settings(root, root / "standards", settings=check) and ok
+        ok = all(lint_and_settings(root, root / "standards", settings=check)) and ok
         sys.exit(0 if ok else 1)
     usage_error(f"unknown command or arguments: {' '.join([cmd, *rest]).strip()}")
 
@@ -1321,9 +1542,12 @@ def source_main(root, cmd, rest):
 def main(argv):
     script_dir = Path(__file__).resolve().parent
     consumer = (script_dir / LOCK).is_file()
-    if not argv or "-h" in argv or "--help" in argv:
-        print(__doc__.strip())
-        sys.exit(0 if argv else 2)
+    if not argv:
+        usage_error("a command is required; run with --help for details")
+    options = argv[:argv.index("--")] if "--" in argv else argv
+    if "-h" in options or "--help" in options:
+        print(EXAMPLES + "\n" + __doc__.strip())
+        sys.exit(0)
     if argv == ["--version"]:
         if consumer:
             print(consumer_context()[2]["version"])

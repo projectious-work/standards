@@ -29,3 +29,4 @@ Full standard: `standards/agent-use.md`. Sections:
 - Knowledge
 - Improvement
 - Adoption
+- Retired rules

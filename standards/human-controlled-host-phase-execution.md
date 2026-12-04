@@ -13,12 +13,12 @@ artifacts.
 Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/6554641a11fdf99fdbdf09cc0602268e3db88966); see
 [README](README.md#conventions).
 
-Host execution is an exception boundary, not a general escape hatch. A project
+**HCP-033** Host execution is an exception boundary, not a general escape hatch. A project
 MUST keep deterministic preparation, compilation, and all checks that can run
 safely in the restricted environment on that side of the boundary. Only
 irreducibly host-authoritative work crosses it.
 
-Repositories that use this standard declare the **host-gated release overlay**
+**HCP-034** Repositories that use this standard declare the **host-gated release overlay**
 from [Application profiles](application-profiles.md).
 
 ## Normative security boundary
@@ -118,9 +118,9 @@ invocation path and target identity, and preserves the invocation basename for
 wrappers or multicall tools. Ambient `PATH` lookup, caller overrides, and
 unchecked helper discovery remain prohibited.
 
-**HCP-018** Missing prerequisites MAY produce OS-specific, non-executing installation
-guidance. The gate MUST NOT install system packages, invoke elevation, or
-change system configuration.
+**HCP-018** A gate MUST report a missing prerequisite and MAY give OS-specific,
+non-executing installation guidance. The gate MUST NOT install system packages,
+invoke elevation, or change system configuration.
 
 ## Capability adapters
 

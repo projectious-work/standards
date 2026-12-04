@@ -12,8 +12,8 @@ Binding company standard. The rules below are the summary; the linked file is au
 ## Open-source documentation strategy
 
 Docs and changelog change with the code and describe shipped behavior; user
-docs follow *Diátaxis*, most important first. Managed docs: `docs/specs/`,
-`docs/adrs/`, `docs/dev-notes/`, outside user navigation. Language per
+docs follow *Diátaxis Framework*, most important first. Managed docs:
+`docs/specs/`, `docs/adrs/`, `docs/dev-notes/`, outside user navigation. Language per
 `writing.language`; identifiers English. Text meets *Plain Language (ISO
 24495)*. README is a landing page; examples are executable promises; deploy
 locally to `gh-pages`; a release needs the minimum release documentation gate.

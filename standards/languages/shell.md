@@ -11,7 +11,7 @@ Shell is for short glue scripts; it is the wrong language for logic.
 | ID | Job | Choice |
 |---|---|---|
 | **LNG-SH-001** | Style source | Google Shell Style Guide |
-| **LNG-SH-002** | Interpreter | Bash, started with `#!/usr/bin/env bash`; POSIX `sh` only where Bash is unavailable on the target |
+| **LNG-SH-002** | Interpreter | Bash, started with `#!/usr/bin/env bash`; POSIX `sh` only where Bash is unavailable on the target, and then `LNG-SH-012` and `LNG-SH-013` do not apply |
 | **LNG-SH-003** | Doc comments | A file header comment (purpose, usage) and a comment on every non-trivial function (globals, arguments, outputs, returns), as in the Google guide |
 | **LNG-SH-004** | Formatter | shfmt (`-i 2 -ci`) |
 | **LNG-SH-005** | Linter | ShellCheck with no global exclusions |

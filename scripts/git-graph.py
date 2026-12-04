@@ -9,7 +9,7 @@ multi-select), Releases (SemVer tags with CHANGELOG sections), and
 Specifications (docs/specs/<slug>/vN/ with freeze tags). Python 3.11+
 standard library only; git is called with argument lists, never a shell.
 """
-import argparse, base64, hashlib, html, json, os, re, subprocess, sys, tomllib
+import argparse, base64, hashlib, html, json, os, re, subprocess, sys
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -67,9 +67,16 @@ def repo_name(repo: str) -> str:
     return Path(top).name or top
 
 
+FIELDS = 6  # hash, parents, author, date, subject, body
+
+
 def load_commits(repo: str, branches: list[str], limit: int) -> list[dict]:
-    """Read commits newest first in topological order."""
-    fmt = "%H%x00%P%x00%an%x00%aI%x00%s%x00%B%x1e"
+    """Read commits newest first in topological order.
+
+    Every field ends in NUL, which git never prints inside a field, so free
+    text such as commit bodies can never act as a delimiter.
+    """
+    fmt = "%H%x00%P%x00%an%x00%aI%x00%s%x00%B%x00"
     args = ["log", "--topo-order", "--parents", f"--format={fmt}", "-n", str(limit)]
     if branches:
         args += branches
@@ -77,11 +84,19 @@ def load_commits(repo: str, branches: list[str], limit: int) -> list[dict]:
         args.append("--all")
         if git(repo, "rev-parse", "--verify", "-q", "HEAD", check=False).strip():
             args.append("HEAD")
+    try:
+        out = git(repo, *args, "--")
+    except ToolError as err:
+        if not branches:
+            raise
+        raise ToolError(err.cause, "--branch " + " ".join(branches),
+                        "check the --branch REF names, for example with "
+                        "'git rev-parse --verify REF'") from err
+    parts = out.split("\x00")
     commits = []
-    for rec in git(repo, *args, "--").split("\x1e"):
-        f = rec.lstrip("\n").split("\x00")
-        if len(f) < 6:
-            continue
+    for i in range(0, len(parts) - FIELDS + 1, FIELDS):
+        f = parts[i:i + FIELDS]
+        f[0] = f[0].lstrip("\n")
         found = CHERRY.findall(f[5])
         commits.append({"h": f[0], "p": f[1].split(), "a": f[2], "d": f[3], "s": f[4],
                         "m": f[5].strip(), "r": [], "cp": found[-1] if found else None})
@@ -191,8 +206,8 @@ def build_releases(repo: str, refs: list[dict], commits: list[dict]) -> list[dic
         line = "main" if r["h"] in main_set else next(
             (n for n, s in lts_sets if r["h"] in s), "unknown")
         ver = r["n"][1:]
-        key = [int(m.group(1)), int(m.group(2)), int(m.group(3)),
-               0 if m.group(4) else 1, m.group(4) or ""]
+        key = (int(m.group(1)), int(m.group(2)), int(m.group(3)),
+               0 if m.group(4) else 1, prerelease_key(m.group(4)))
         out.append({"v": ver, "tag": r["n"], "ann": r["ann"], "pre": bool(m.group(4)),
                     "d": r["d"], "h": r["h"], "line": line,
                     "log": changelog_section(repo, r["n"], ver), "key": key})
@@ -200,6 +215,14 @@ def build_releases(repo: str, refs: list[dict], commits: list[dict]) -> list[dic
     for o in out:
         del o["key"]
     return out
+
+
+def prerelease_key(pre: str | None) -> tuple:
+    """SemVer 2.0.0 precedence of a pre-release: numeric identifiers compare
+    as numbers and sort before alphanumeric ones; a longer list wins a tie."""
+    if not pre:
+        return ()
+    return tuple((0, int(x), "") if x.isdigit() else (1, 0, x) for x in pre.split("."))
 
 
 def fmt_field(v: object) -> str:
@@ -216,6 +239,13 @@ def build_specs(repo: str, refs: list[dict]) -> dict:
         m = SPEC_TAG.match(r["n"]) if r["k"] == "tag" else None
         if m:
             tags[(m.group(1), int(m.group(2)))] = r
+    try:
+        import tomllib
+    except ImportError as err:
+        raise ToolError(f"Python {sys.version.split()[0]} has no tomllib; "
+                        "git-graph.py needs Python 3.11 or later",
+                        "interpreter " + sys.executable,
+                        "run it with python3.11 or newer") from err
     dirs: dict[tuple[str, int], str] = {}
     for path in git(repo, "ls-tree", "-r", "-z", "--name-only", "HEAD", check=False).split("\x00"):
         m = SPEC_DIR.match(path)
@@ -483,6 +513,7 @@ function applyFilters() {
   }
   const keep = new Set(vis);
   for (const i of [...sel]) if (!keep.has(i)) sel.delete(i);
+  if (anchor !== null && !keep.has(anchor)) anchor = null;
   shown = BATCH;
   renderRows();
 }
@@ -593,7 +624,7 @@ body.addEventListener("keydown", (e) => {
     e.preventDefault();
     const to = Math.max(0, Math.min(vis.length - 1, move));
     while (to >= shown && shown < vis.length) { shown += BATCH; renderRows(); }
-    if (e.shiftKey) { if (anchor === null) anchor = focusI; sel.clear(); range(anchor, vis[to]).forEach((j) => sel.add(j)); paintSel(); }
+    if (e.shiftKey) { if (anchor === null || !vis.includes(anchor)) anchor = focusI; sel.clear(); range(anchor, vis[to]).forEach((j) => sel.add(j)); paintSel(); }
     setFocus(vis[to]);
   } else if (key === " ") {
     e.preventDefault();

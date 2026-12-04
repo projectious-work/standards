@@ -13,10 +13,10 @@ Binding company standard. The rules below are the summary; the linked file is au
 
 Threat-model every external surface with *STRIDE*; review web interfaces
 against the *OWASP Top 10*. Validate untrusted input where it enters and
-before use; call tools with argument arrays, never shell strings. Errors and
-logs expose nothing private. Lock down headers, CORS, and cookies; authorize
-identity and tenant, never by IP. Review changes step by step; report every
-finding with rule ID, file:line, severity, and disposition.
+before use; call tools with argument arrays, shell strings only if reviewed.
+Errors and logs expose nothing private. Lock down headers, CORS, and cookies;
+authorize identity and tenant, never by IP. Review changes step by step;
+report every finding with rule ID, file:line, severity, and disposition.
 
 Full standard: `standards/application-security.md`. Sections:
 
@@ -26,15 +26,16 @@ Full standard: `standards/application-security.md`. Sections:
 - Web and identity
 - Security review of a change
 - Security regressions and response
+- Retired rules
 
 ## Secrets, data, and cryptography standard
 
-Never commit secrets; generate every secret fresh per instance; plain
+Never commit secrets; secrets distinct per environment and instance; plain
 variables for switches, secrets for credentials; tokens least privilege
-with expiry. Fixtures are synthetic. Classify data (public, internal,
-confidential, restricted) and define retention and deletion for every store.
-No own cryptography: TLS 1.2+, only allow-table algorithms, confidential
-data encrypted at rest, keys in a secret store, randomness from the OS.
+with expiry. Fixtures are synthetic. Classify every repository and data
+store (public, internal, confidential, restricted); define retention and
+deletion. No own cryptography: verified TLS 1.2+, allow-table algorithms,
+confidential data encrypted at rest, keys in a secret store, OS randomness.
 
 Full standard: `standards/secrets-data-and-cryptography.md`. Sections:
 
@@ -42,14 +43,15 @@ Full standard: `standards/secrets-data-and-cryptography.md`. Sections:
 - Secrets and sensitive data
 - Data classification, retention, and deletion
 - Cryptography
+- Retired rules
 
 ## Software supply chain standard
 
-Every direct dependency has a purpose; pin it, commit the lockfile, and
-test upgrades. Vendored code keeps its licence; check every licence against
-the table. Dependency alerts and security updates are on in the repository
-host; static security analysis runs locally on every pull request; no CI.
-Ship an SBOM, checksums, and signatures for every published output, and
+Every direct dependency has a purpose; applications pin it in a committed
+lockfile, libraries declare ranges; test upgrades. Check every licence
+against the table. Dependency alerts and security updates are host
+settings; static security analysis runs locally on pull requests; no CI.
+Published artifacts ship an SBOM, checksums, and signatures or attestations;
 verify the published artifact. Fix vulnerabilities within the deadlines.
 
 Full standard: `standards/software-supply-chain.md`. Sections:
@@ -59,6 +61,7 @@ Full standard: `standards/software-supply-chain.md`. Sections:
 - Licences
 - Release supply chain
 - Vulnerability handling and fix deadlines
+- Retired rules
 
 ## ISO/IEC 27001:2022 control mapping
 

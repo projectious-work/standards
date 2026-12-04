@@ -21,7 +21,9 @@ reports local edits and drift. The exact version is recorded in `lock.json`.
 - Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/6554641a11fdf99fdbdf09cc0602268e3db88966),
   pinned to catalog commit `6554641a` (2026-11-06): the canonical meaning
   applies, and a standard states only where the company deviates. Adopting a
-  later catalog revision is a standards change.
+  later catalog revision is a standards change. A standard MAY use the short form of
+  a catalog title (for example *Hexagonal Architecture* for "Hexagonal
+  Architecture (Ports & Adapters)") when the short form is unambiguous.
 - MUST, MUST NOT, SHOULD, and MAY are used as in RFC 2119; lowercase forms are
   ordinary prose.
 - Each standard ends with an `## Agent briefing`, the binding summary loaded
@@ -59,8 +61,13 @@ rule exactly.
   intent is unchanged; a rule with a new intent gets a new ID. A removed rule
   is listed under `## Retired rules` in its standard as
   `- SEC-014: retired in vX.Y.Z; <reason or successor ID>`.
-- `python3 scripts/standards.py sync --check` verifies format, uniqueness,
-  prefixes, and references.
+- Renaming: a rule whose ID changes for a reason other than retirement (for
+  example IDs that predate this convention) lists the old IDs in a
+  `## Former rule IDs` table (`Former ID | Rule ID`); references to former IDs
+  stay resolvable.
+- The checker verifies format, uniqueness, prefixes, and references:
+  `python3 .standards/standards.py check` in a consuming repository, and
+  `python3 scripts/standards.py sync --check` in the standards repository.
 
 | File | Prefix |
 |---|---|

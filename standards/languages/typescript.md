@@ -46,7 +46,7 @@ pnpm exec vitest run
 - **LNG-TS-014** No `any`: `@typescript-eslint/no-explicit-any` is an error;
   unknown data is typed `unknown` and narrowed.
 - **LNG-TS-015** No floating promises: `@typescript-eslint/no-floating-promises`
-  and `no-misused-promises` are errors; every promise is awaited, returned,
+  and `@typescript-eslint/no-misused-promises` are errors; every promise is awaited, returned,
   or handled.
 - **LNG-TS-016** Data crossing a trust boundary (HTTP bodies, files,
   environment, messages) is parsed with a Zod schema at the adapter; type

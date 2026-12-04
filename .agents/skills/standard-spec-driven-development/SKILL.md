@@ -15,8 +15,8 @@ Baseline frozen, test-ready feature versions and their `basis`; concept or
 architecture changes come first. Map each normative requirement, plan, and
 review independently. For user-facing behavior, write acceptance tests in a
 fresh session from the specifications only; implement in parallel without
-seeing them; loop until all pass, classifying each failure. No requirement
-changes silently; small changes first freeze the next version.
+seeing them; loop until all pass. Verify against the same baseline. No
+requirement changes silently; small changes first freeze the next version.
 
 Full standard: `standards/spec-driven-development-cycle.md`. Sections:
 

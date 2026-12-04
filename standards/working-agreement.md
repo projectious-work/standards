@@ -31,7 +31,7 @@ standard it links to.
 | No secrets in code or configuration. | `SDC-001` |
 | No fixes by hand in a running container; change the code, image, or configuration and rebuild. | `VER-028` |
 | Values are computed from their live sources, not hardcoded stand-ins. | `VER-027` |
-| Placeholders, dummy data, and test data never reach production. | `VER-026`, `OPS-014` |
+| Placeholders, dummy data, and test data never reach production. | `VER-026` |
 | Merge approval follows the declared mode; risky changes and failing checks always go to a person. | `GIT-050`, `GIT-058` |
 | Fix the code, not the prompt: a repeated correction becomes a deterministic check. | `ABL-025` |
 
@@ -46,7 +46,9 @@ standard it links to.
     instructions;
   - disable, skip, or weaken a test or check;
   - delete data, history, branches, or files outside the task; or
-  - merge, tag, release, publish, deploy, or send an outward-facing message.
+  - merge, tag, release, publish, deploy, or send an outward-facing message,
+    except a merge under a declared pre-approved class (`GIT-053`,
+    `GIT-060`).
 - **WRK-004** When the task seems to need one of these, the agent asks first
   and lists the item as a separate open question; it never does it silently.
   A request does not replace the approval that another standard requires
@@ -65,9 +67,9 @@ standard it links to.
 
 ## Agent briefing
 
-> Read `standards.toml` first (writing language, approval mode). Never: secrets
-> in code or config (`SDC-001`), hand fixes in running containers (`VER-028`),
-> hardcoded stand-ins for live values (`VER-027`), placeholders or test data in
-> production (`VER-026`). Merge per `approval.mode`; risky changes and failing
-> checks go to a person (`GIT-058`). Fix the code, not the prompt (`ABL-025`).
-> Unasked: no scope, dependency, interface, check, or release changes (`WRK-003`).
+> Read `standards.toml` first. Never: secrets in code or config (`SDC-001`),
+> hand fixes in running containers (`VER-028`), hardcoded stand-ins for live
+> values (`VER-027`), placeholders or test data in production (`VER-026`).
+> Merge per `approval.mode`; risky changes and failing checks go to a person
+> (`GIT-058`). Fix the code, not the prompt (`ABL-025`). Unasked (`WRK-003`): no
+> scope, dependency, interface, check, delete, merge, release, or outward change.

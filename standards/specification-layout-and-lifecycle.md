@@ -17,8 +17,8 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
 | ID | Kind | Contract | `basis` |
 |---|---|---|---|
 | **SPL-001** | `concept` | The product concept: problem, users, scope, and non-goals. | empty |
-| **SPL-002** | `architecture` | The architecture contract. Its structure follows *arc42 Architecture Documentation* and *C4-Diagrams* as the [architecture standard](software-architecture-and-code-design.md#architecture-documentation) defines. | the concept version it implements, or empty when it covers the concept itself (SPL-005) |
-| **SPL-003** | `feature` | One feature, module, or element of the product: its observable behavior. | the architecture versions it builds on; the concept version only when the product has no architecture specification |
+| **SPL-002** | `architecture` | The architecture contract. Its structure follows *arc42 Architecture Documentation* and *C4-Diagrams* as the [architecture standard](software-architecture-and-code-design.md#architecture-documentation) defines. | the concept version it implements, or empty when it covers the concept itself (`SPL-005`) |
+| **SPL-003** | `feature` | One feature, module, or element of the product: its observable behavior. | the architecture versions it builds on; the concept version only when the repository has no architecture specification |
 
 - **SPL-004** All three kinds are frozen, versioned, self-sufficient
   specifications with the same names, layout, lifecycle, and freeze rules
@@ -133,8 +133,8 @@ decisions = ["ADR-0007"]
 | **SPL-023** | `kind` | Required; `concept`, `architecture`, or `feature`; the same in every version of the slug. |
 | **SPL-024** | `status` | Required; `draft` or `frozen`. |
 | **SPL-025** | `supersedes` | `<slug>@v<N-1>` for `N > 1`; omitted for `v1`. |
-| **SPL-026** | `basis` | Required list of `<slug>@v<N>` references, which may be empty only where [Specification kinds](#specification-kinds) allows it. A `concept` has an empty list. An `architecture` names at most one `concept`. A `feature` names one or more `architecture` versions, or exactly one `concept` when the repository has no `architecture` specification. Every reference resolves to an existing version of another slug of the required kind; in a frozen version, to a frozen one. |
-| **SPL-027** | `roadmap`, `issues`, `decisions` | Optional lists of roadmap item IDs, ticket references, and architecture decision records. |
+| **SPL-026** | `basis` | Required list of `<slug>@v<N>` references, which may be empty only where [Specification kinds](#specification-kinds) allows it. A `concept` has an empty list. An `architecture` names at most one `concept`. A `feature` names one or more `architecture` versions, or exactly one `concept` when the repository has no `architecture` specification. Every reference resolves to an existing version of another slug of the required kind; in a frozen version, to a frozen one. A frozen `feature` version whose `basis` names a `concept` stays valid after an `architecture` specification is added; the requirement to name an `architecture` applies to draft versions and to versions frozen after it exists. |
+| **SPL-027** | `roadmap`, `issues`, `decisions` | Optional lists of roadmap item IDs, ticket references, and architecture decision records; a decision is cited as `ADR-NNNN`, the number of `docs/adrs/NNNN-<slug>.md`. |
 
 - **SPL-028** **Requirement IDs** (for example `PAY-012`) are unique per slug
   and never reused across versions; a removed requirement keeps its ID
@@ -180,14 +180,14 @@ decisions = ["ADR-0007"]
    [spec-driven cycle](spec-driven-development-cycle.md#4-review-the-plan-against-the-complete-baseline);
    on its small-change path, the owner's request replaces the review, but the
    version must still be test-ready.
-3. **SPL-037** **Freeze.** After owner approval, the last commit on the branch
-   sets `status = "frozen"` and adds `FREEZE.sha256`. The branch is
-   squash-merged into `main` with the title `docs(spec): freeze <slug>@v<N>`,
-   and the squash commit is tagged `spec/<slug>/v<N>` by the agent or person
-   who merged it. The frozen version is the contract. A freeze is a risky
-   change under the
-   [Git standard](git-branching-and-releases.md#approval-and-merge-authority)
-   and always needs a person's approval.
+3. **SPL-037** **Freeze.** After the owner approves the content (`SDD-032`),
+   the last commit on the branch sets `status = "frozen"` and adds
+   `FREEZE.sha256`. The branch is squash-merged into `main` with the title
+   `docs(spec): freeze <slug>@v<N>`, and the squash commit is tagged
+   `spec/<slug>/v<N>` by the agent or person who merged it. The frozen
+   version is the contract. A freeze is a risky change under the
+   [Git standard](git-branching-and-releases.md#approval-and-merge-authority):
+   its merge always needs a person's approval (`GIT-058`).
 4. **SPL-038** **Change.** A frozen version is never edited or deleted, and
    moved only by the [migration below](#migration-from-spec-to-docsspecs).
    Every change, including a typo, creates `v<N+1>` as a full copy with its
@@ -195,7 +195,8 @@ decisions = ["ADR-0007"]
    freeze. All versions stay in the tree.
 5. **SPL-039** **Implement.** Implementation pull requests (`feat/`, `fix/`,
    `chore/`) carry one `Spec: <slug>@v<N>` line per specification, naming a
-   frozen version. They never change files under `docs/specs/`.
+   frozen version. They never change files under `docs/specs/`, except the
+   one-time migration of `SPL-045`.
 
 ### Work in flight when a new version freezes
 
@@ -251,15 +252,15 @@ including the next version of such a slug, meets all rules above.
 
 **SPL-045** A repository with specifications under `spec/` moves them once:
 
-1. On a `chore/` branch, run `git mv spec docs/specs` and change nothing else
-   in that commit; update paths in documentation and agent instructions in a
+1. On a `chore/` branch, run `mkdir -p docs && git mv spec docs/specs` and
+   change nothing else in that commit; update paths in documentation and agent instructions in a
    second commit on the same branch.
 2. Squash-merge with the title `chore: move specifications to docs/specs`.
 3. Keep every tag: `spec/<slug>/v<N>` tags, branch names, and `<slug>@v<N>`
    references are unchanged.
 
 `FREEZE.sha256` manifests stay valid, since they list paths relative to the
-version directory (SPL-032).
+version directory (`SPL-032`).
 
 ## Agent briefing
 

@@ -8,7 +8,8 @@ All notable changes to the standards are listed here. The format follows
 
 Major release: standards gain rule IDs, repository settings, and new
 standards for security, operations, language guides, and governance.
-Products must act on the items marked **Breaking**; see *Migration*.
+All new rules apply from adoption. Items marked **Breaking** need changes to
+existing files or settings; see *Migration*.
 
 ### Added
 
@@ -49,7 +50,8 @@ Products must act on the items marked **Breaking**; see *Migration*.
   Three, never swallow errors, never cross bounded contexts, code as agent
   input (no workarounds; nuance-heavy constructs lint-banned outside their
   layer), comments and doc comments, feature-flag registry and guarded debug
-  code, ADRs at `docs/adrs/NNNN-<slug>.md`.
+  code (release flags required in deployed services and user interfaces),
+  ADRs at `docs/adrs/NNNN-<slug>.md`. **Breaking** for the ADR location.
 - Agents: fix the code, not the prompt (repeated corrections become
   deterministic checks), `AGENTS.md` as canonical instructions, agent
   inventory entries.
@@ -78,8 +80,10 @@ Products must act on the items marked **Breaking**; see *Migration*.
   branch names, tags, and `<slug>@vN` references are unchanged. **Breaking**
 - Development notes move to `docs/dev-notes/` with dated entries; the roadmap
   standard alone owns them. **Breaking**
+- Rules stated in two standards now have one owner; the other side points to
+  it and its ID is listed under `## Retired rules`.
 - Architecture documentation is the content of a frozen `architecture`
-  specification instead of free documentation.
+  specification instead of free documentation. **Breaking**
 - Language idioms move from the architecture standard to the language guides.
 - The application profiles' applicability record becomes `standards.toml`.
 - Agent-native interface rules `PW-AGENT-*` are renumbered `ANI-*`; the old
@@ -95,14 +99,22 @@ Products must act on the items marked **Breaking**; see *Migration*.
 
 ### Migration
 
-1. Install v3.0.0, then create `standards.toml` in the repository root.
-2. `git mv spec docs/specs` and `git mv dev-notes docs/dev-notes` in one
-   `chore/` pull request; frozen hash manifests and tags stay valid.
-3. Add `kind` and `basis` to new specification versions and a
-   `## Security and data` section to their `requirements.md`; frozen legacy
+1. Install v3.0.0 (the scripts need Python 3.11 or newer), then create
+   `standards.toml` in the repository root.
+2. On one `chore/` branch: commit `mkdir -p docs && git mv spec docs/specs`
+   alone, then commit `git mv dev-notes docs/dev-notes` with updated `devNote`
+   paths and documentation links, and squash-merge per `SPL-045`. Frozen hash
+   manifests and tags stay valid.
+3. Move existing ADRs to `docs/adrs/NNNN-<slug>.md`; move architecture
+   documentation into an `architecture` specification at its next change.
+4. Before the next specification version freezes, draft and freeze a
+   `concept` or `architecture` specification (`SPL-005`; a small product MAY
+   use one `architecture` specification with a `## Concept` section).
+5. New specification versions carry `kind` and `basis` and a
+   `## Security and data` section in `requirements.md`; frozen legacy
    versions stay valid as `feature`.
-4. Update links to `security-and-software-supply-chain.md`.
-5. Run `python3 .standards/standards.py check` and
+6. Update links to `security-and-software-supply-chain.md`.
+7. Run `python3 .standards/standards.py check` and
    `python3 .standards/standards.py check-specs --base main`.
 
 ## [2.3.0] - 2026-11-08

@@ -12,11 +12,11 @@ Binding company standard. The rules below are the summary; the linked file is au
 ## Operations and deployment standard
 
 Every service has liveness and readiness endpoints. Containers run
-non-root, read-only, without capabilities or privilege, with pinned images,
-resource limits, and no automounted service-account token. Default-deny
-network, no public data stores, HTTPS only; no debug endpoints or seeding in
-production. Every instance has a runbook; test instances hold synthetic data.
-Migrations are versioned, reviewed, forward-only, and expand/contract.
+non-root, read-only, with all capabilities dropped except those recorded,
+no privilege, pinned images, resource limits, and no automounted token.
+Default-deny ingress, no public data stores, HTTPS only; no debug endpoints
+or test data in production. Every instance has a runbook; test instances
+hold synthetic data. Migrations are versioned, forward-only, expand/contract.
 
 Full standard: `standards/operations-and-deployment.md`. Sections:
 
@@ -28,3 +28,4 @@ Full standard: `standards/operations-and-deployment.md`. Sections:
 - Runbook
 - Test instances
 - Database migrations
+- Retired rules

@@ -64,9 +64,9 @@ serialization are details behind interfaces.
 - **ARC-017** Every piece of knowledge has one authoritative representation
   (*DRY (Don't Repeat Yourself)*). Code that only looks alike is not
   duplication.
-- **ARC-018** An abstraction is extracted at the third occurrence of the same
-  knowledge, not before (Rule of Three). Two occurrences stay duplicated
-  unless they already represent one fact.
+- **ARC-018** Code that only looks alike is abstracted at its third
+  occurrence, not before (Rule of Three). Duplicated knowledge (one fact) is
+  unified at once (`ARC-017`).
 
 ## Code conventions
 
@@ -75,7 +75,7 @@ serialization are details behind interfaces.
   without a linter configuration enforces the language's standard formatter
   and static checks (for example `gofmt` and `go vet`) in its verification
   scripts; adopting a linter commits its configuration and names the tool in
-  the project specification.
+  the `architecture` specification.
 - **ARC-020** Clean-code rules are enforced by the language's linter, not by
   prose in review comments or agent instructions. A recurring review finding
   becomes a lint rule, a type, or an API change.
@@ -126,8 +126,8 @@ they see. Rules for agent instructions are in the
 
 - **ARC-030** Comments are written in the repository's comment language:
   `writing.surfaces.comments` in `standards.toml`, defaulting to
-  `writing.language`, which defaults to English. Code identifiers are always
-  English.
+  `writing.language`, which defaults to English. Code identifiers follow
+  `DOC-015`.
 - **ARC-031** A comment explains why, not what; it is short. Code that needs a
   comment to say what it does is renamed or restructured first.
 - **ARC-032** A comment is updated in the same change as the code it
@@ -148,8 +148,9 @@ they see. Rules for agent instructions are in the
 
 ## Feature flags and debug code
 
-- **ARC-038** A new user-visible feature ships behind a release flag until it
-  is released.
+- **ARC-038** In deployed services and user-interface applications, a new
+  user-visible feature ships behind a release flag until it is released.
+  Other profiles MAY use release flags.
 - **ARC-039** Every flag is listed in a committed flag registry with these
   fields: `name`; `kind` (`release`, `operational`, or `experiment`); `owner`;
   `created` (date); `remove-by` (date, required for `release` and
@@ -199,7 +200,7 @@ test style follows the
 
 > Ports in the core, adapters at the edge, dependencies inward (*Hexagonal
 > Architecture*); *Clean Architecture* inside; *Deep Modules* per bounded
-> context, never crossed. *KISS*, *YAGNI*, Rule of Three; never swallow errors.
-> Linter enforces style and function length; nuance-heavy constructs are
-> lint-banned outside their layer; fix root causes. Comments say why; public
-> elements documented; features behind registered flags; ADRs in `docs/adrs/`.
+> context, never crossed. *KISS Principle*, *YAGNI*, Rule of Three; never
+> swallow errors. Linter enforces style and function length; nuance-heavy
+> constructs are lint-banned outside their layer; fix root causes. Comments
+> say why; public elements documented; registered flags; ADRs in `docs/adrs/`.

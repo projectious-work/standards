@@ -80,8 +80,9 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
 ## Writing language
 
 - **DOC-013** Each repository declares the natural language of its
-  human-facing text in `writing.language` of `standards.toml` (a BCP 47 tag,
-  default `en`; see the
+  human-facing text in `writing.language` of `standards.toml` (a BCP 47
+  language tag such as `en`, `de-CH`, `zh-Hant`, or `es-419`; default `en`;
+  see the
   [schema](schemas/repository-settings-v1.schema.json)). `writing.surfaces`
   MAY override it per surface: `docs`, `ui`, `comments`, `commits`,
   `pull_requests`.
@@ -198,7 +199,7 @@ product, but the content covers these questions:
 10. **Security:** trust model, supported versions, reporting, and links to the
     canonical policy.
 
-**DOC-037** The four *Diátaxis* modes SHOULD remain visibly distinct (*MECE
+**DOC-037** The four *Diátaxis Framework* modes SHOULD remain visibly distinct (*MECE
 Principle*) whatever the generator; "Getting started" is the tutorial and
 "Concepts" the explanation.
 
@@ -372,9 +373,9 @@ source tag); Contributors (credits and the full comparison link).
 **DOC-062** The release title and summary use product language, not an internal ticket or
 commit subject. Prereleases are marked as prereleases and explain their test
 audience and support limitations. The final release links to the matching
-documentation version and migration guide. Assets have predictable names and
-include checksums; signatures, attestations, and SBOMs are published when the
-project release policy requires them.
+documentation version and migration guide. Assets have predictable names;
+checksums, signatures or attestations, and SBOMs follow `SSC-013` and
+`SSC-014`.
 
 **DOC-063** The documentation site's **Releases** destination provides the current stable
 version, supported lines, install/upgrade link, recent release summaries, and a
@@ -535,8 +536,8 @@ item is checked after publication:
 ## Agent briefing
 
 > Docs and changelog change with the code and describe shipped behavior; user
-> docs follow *Diátaxis*, most important first. Managed docs: `docs/specs/`,
-> `docs/adrs/`, `docs/dev-notes/`, outside user navigation. Language per
+> docs follow *Diátaxis Framework*, most important first. Managed docs:
+> `docs/specs/`, `docs/adrs/`, `docs/dev-notes/`, outside user navigation. Language per
 > `writing.language`; identifiers English. Text meets *Plain Language (ISO
 > 24495)*. README is a landing page; examples are executable promises; deploy
 > locally to `gh-pages`; a release needs the minimum release documentation gate.

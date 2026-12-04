@@ -14,8 +14,8 @@ hardening (capabilities, read-only filesystems, resource limits) is in the
 |---|---|---|
 | **LNG-DKR-001** | Style source | Docker's Dockerfile best practices documentation |
 | **LNG-DKR-002** | Documentation | Comments on non-obvious steps; OCI image annotations (`org.opencontainers.image.*` labels) for source, version, and licence |
-| **LNG-DKR-003** | Linter | hadolint with a committed `.hadolint.yaml`; BuildKit build checks (`docker build --check`) |
 | **LNG-DKR-004** | Formatter | None established; hadolint and review cover layout |
+| **LNG-DKR-003** | Linter | hadolint with a committed `.hadolint.yaml`; BuildKit build checks (`docker build --check`) |
 | **LNG-DKR-005** | Tests | The image is built in the local-fast gate; the product's tests run against the built image where the profile requires it |
 
 ## Verification commands
@@ -40,11 +40,11 @@ docker build .
 
 - **LNG-DKR-010** Builds are multi-stage: build tools stay in build stages;
   the final stage contains only the runtime and the artifact.
-- **LNG-DKR-011** Every base image is pinned by digest
-  (`FROM image:tag@sha256:...`); the tag stays for readability. Digest
-  updates follow the [software supply-chain standard](../software-supply-chain.md).
-- **LNG-DKR-012** The final image runs as a non-root user with a numeric
-  UID set by `USER`.
+- **LNG-DKR-011** Base images are pinned by digest (`OPS-007`) in the form
+  `FROM image:tag@sha256:...`; the tag stays for readability. Digest updates
+  follow the [software supply-chain standard](../software-supply-chain.md).
+- **LNG-DKR-012** The final image runs as a non-root user (`OPS-003`) with a
+  numeric UID set by `USER`.
 - **LNG-DKR-013** The final image is minimal: a distroless, `scratch`, or
   slim base without shells or package managers unless the product needs
   them.

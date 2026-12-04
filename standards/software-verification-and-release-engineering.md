@@ -85,7 +85,7 @@ and model-checked with formal methods, for example TLA+; the model lives with
 the code, and its checked properties are cited in the evidence.
 
 Feature flags are tested in both states; that rule is owned by the
-[architecture standard](software-architecture-and-code-design.md).
+[architecture standard](software-architecture-and-code-design.md) (`ARC-040`).
 
 ## Review the proof, not the diff
 
@@ -171,8 +171,8 @@ was interrupted.
 
 ## Implementation integrity
 
-- **VER-026** Product code and production systems contain no dummy, test, or placeholder
-  data or implementations. Unfinished functionality is either not exposed or
+- **VER-026** Product code and production systems contain no dummy, test,
+  seed, demo, or placeholder data or implementations. Unfinished functionality is either not exposed or
   shows an explicit not-yet-implemented state that its interface contract
   defines, never a fake result. A machine interface with a closed set of
   result or error codes does not expose unfinished operations unless that set
@@ -190,7 +190,7 @@ Test doubles and fixtures remain legitimate inside test code.
   coverage.
 - **VER-030** A user-visible defect has a public-boundary assertion when
   feasible.
-- **VER-031** Security defects add negative refusal or redaction fixtures.
+- Security defects add the permanent negative test that `SEC-025` requires.
 - **VER-032** Tests use temporary roots and controlled environments.
 - **VER-033** Tests do not depend on a developer home, locale, credentials, network, or
   mutable global state unless explicitly classified as integration tests.
@@ -206,18 +206,21 @@ Test doubles and fixtures remain legitimate inside test code.
 
 ## Release artifacts and provenance
 
-**VER-038** Releases originate from clean worktrees. The annotated release tag is created
-on the squash commit, and its tree MUST equal the approved candidate tree.
-Repositories publish the artifacts appropriate to their profile plus:
+**VER-038** Releases originate from clean worktrees. The annotated release
+tag is created on the squash commit, and its tree MUST equal the approved
+candidate tree. Repositories publish the artifacts appropriate to their
+profile plus:
 
-- checksums;
 - source/tag reference;
-- human-curated release notes;
-- installation and verification guidance;
-- SBOMs and signatures or attestations when required by the security profile.
+- human-curated release notes; and
+- installation and verification guidance.
 
-**VER-039** Build metadata identifies product version, source commit, toolchain, and
-supported contract versions.
+Checksums, SBOMs, and signatures or attestations follow the
+[software supply-chain standard](software-supply-chain.md#release-supply-chain)
+(`SSC-013`, `SSC-014`).
+
+**VER-039** Build metadata (`SSC-013`) also identifies the product version and
+the supported contract versions.
 
 ## Release record
 
@@ -240,8 +243,12 @@ They do not silently weaken the normal release identity or evidence contract.
 **VER-043** Repositories select assurance controls according to release risk and document
 each applicable control as passed, not applicable with rationale, or covered by
 an owned risk-accepted exception. A common vocabulary is encouraged; one
-company-wide phase count, CI provider, registry, signing product, or
+company-wide phase count, registry, signing product, or
 implementation language is not required.
+
+## Retired rules
+
+- VER-031: retired in v3.0.0; see `SEC-025`
 
 ## Agent briefing
 

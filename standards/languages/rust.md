@@ -13,9 +13,9 @@ general rules are in the [language guides standard](../language-guides.md).
 | **LNG-RS-002** | Doc comments | rustdoc (`///` items, `//!` crates and modules); `missing_docs` denied; `cargo doc` runs with warnings denied |
 | **LNG-RS-003** | Versions and packages | Cargo; `rust-toolchain.toml` pins the toolchain; `Cargo.lock` committed for binaries |
 | **LNG-RS-004** | Formatter | rustfmt |
-| **LNG-RS-005** | Linter | Clippy with warnings denied |
+| **LNG-RS-005** | Linter | Clippy with warnings denied; restriction and pedantic lints this guide names are enabled in `[lints.clippy]` of `Cargo.toml` |
 | **LNG-RS-006** | Test runner | `cargo test`; cargo-nextest allowed as the runner |
-| **LNG-RS-007** | Function length | Clippy `too_many_lines`, starting at `too-many-lines-threshold = 100` |
+| **LNG-RS-007** | Function length | Clippy `too_many_lines` (pedantic), enabled as `too_many_lines = "deny"` in `[lints.clippy]`, starting at `too-many-lines-threshold = 100` in `clippy.toml` |
 
 ## Verification commands
 
@@ -39,7 +39,9 @@ cargo test --all-features
 ## Rules
 
 - **LNG-RS-012** No `unwrap` or `expect` outside tests and proven
-  invariants: Clippy `unwrap_used` and `expect_used` are denied; a proven
+  invariants: Clippy `unwrap_used` and `expect_used` are denied in
+  `[lints.clippy]`, and `clippy.toml` sets `allow-unwrap-in-tests = true` and
+  `allow-expect-in-tests = true`; a proven
   invariant uses `expect` with the invariant as its message and
   `#[expect(clippy::expect_used, reason = "...")]`.
 - **LNG-RS-013** Errors propagate with `?`; applications add context

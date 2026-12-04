@@ -187,10 +187,41 @@ class HistoryTests(unittest.TestCase):
         self.assertEqual(data["commits"][0]["s"], "fix: a\u2028b\u2029c")
 
 
+class RecordSeparatorTests(unittest.TestCase):
+    def test_record_and_unit_separators_in_body_survive(self):
+        r = Repo()
+        self.addCleanup(r.cleanup)
+        r.commit("feat: first")
+        r.commit("fix: second\n\nbody \x1e with RS \x1f and US\nlast line")
+        r.commit("chore: third")
+        _, data = generate(r)
+        self.assertEqual([c["s"] for c in data["commits"]],
+                         ["chore: third", "fix: second", "feat: first"])
+        self.assertEqual(data["commits"][1]["m"],
+                         "fix: second\n\nbody \x1e with RS \x1f and US\nlast line")
+        self.assertEqual(len(data["commits"][1]["p"]), 1)
+
+
 class ReleaseTests(unittest.TestCase):
     def setUp(self):
         self.r = Repo()
         self.addCleanup(self.r.cleanup)
+
+    def test_prerelease_precedence(self):
+        self.r.commit("feat: one")
+        for tag in ("v1.0.0-rc.2", "v1.0.0-rc.10", "v1.0.0-alpha", "v1.0.0-alpha.1",
+                    "v1.0.0-1", "v1.0.0"):
+            self.r.git("tag", tag)
+        _, data = generate(self.r)
+        self.assertEqual([x["tag"] for x in data["releases"]],
+                         ["v1.0.0", "v1.0.0-rc.10", "v1.0.0-rc.2", "v1.0.0-alpha.1",
+                          "v1.0.0-alpha", "v1.0.0-1"])
+
+    def test_prerelease_key(self):
+        k = gg.prerelease_key
+        self.assertLess(k("rc.2"), k("rc.10"))
+        self.assertLess(k("1"), k("alpha"))
+        self.assertLess(k("alpha"), k("alpha.1"))
 
     def test_semver_tags_lines_and_changelog(self):
         r = self.r
@@ -338,6 +369,26 @@ class CliTests(unittest.TestCase):
         self.assertEqual(run("--all", "--branch", "main").returncode, 2)
         self.assertEqual(run("--max-commits", "0").returncode, 2)
         self.assertEqual(run("--branch", "--evil").returncode, 2)
+
+    def test_bad_branch_names_the_branch(self):
+        r = Repo()
+        self.addCleanup(r.cleanup)
+        r.commit("feat: x")
+        p = run("--repo", r.path, "--branch", "nope", "-o", "-")
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("location: --branch nope", p.stderr)
+        self.assertIn("fix: check the --branch REF names", p.stderr)
+
+    def test_missing_tomllib_is_a_clean_error(self):
+        code = ("import importlib.util, sys; sys.modules['tomllib'] = None; "
+                f"s = importlib.util.spec_from_file_location('g', {str(SCRIPT)!r}); "
+                "m = importlib.util.module_from_spec(s); s.loader.exec_module(m); "
+                "\ntry:\n    m.build_specs('.', [])\nexcept m.ToolError as e:\n"
+                "    print('ToolError', e.cause, e.fix)")
+        p = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("ToolError", p.stdout)
+        self.assertIn("Python 3.11 or later", p.stdout)
 
     def test_help_and_version(self):
         h = run("--help")

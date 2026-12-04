@@ -14,9 +14,9 @@ Binding company standard. The rules below are the summary; the linked file is au
 *GitHub Flow*, *Conventional Commits*, *50/72 Rule*: `feat/`, `fix/`,
 `chore/`, `spec/` from `main`; unclear target: stop. Squash-merge only with
 approval per `approval.mode` (owner, second-person, pre-approved classes);
-risky changes always need a person. Feature: specs first; fix and hotfix cite
-`Spec:`. `release/vX.Y.Z` holds only `chore(release): vX.Y.Z`; tag the squash
-commit. `lts/vN`: fix `main` first, then `git cherry-pick -x`.
+risky changes and failing checks always need a person. Feature: specs first;
+fix and hotfix cite `Spec:`. `release/vX.Y.Z` holds only `chore(release):
+vX.Y.Z`; tag the squash commit. `lts/vN`: `main` first, `cherry-pick -x`.
 
 Full standard: `standards/git-branching-and-releases.md`. Sections:
 
@@ -31,3 +31,4 @@ Full standard: `standards/git-branching-and-releases.md`. Sections:
 - Protection and audit requirements
 - History view
 - Migration from version lines
+- Authoritative references

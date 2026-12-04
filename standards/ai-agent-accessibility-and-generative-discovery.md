@@ -26,8 +26,8 @@ harness integration are outside this standard.
    documentation, Markdown, generative-discovery files, and MCP resources
    describe the same released contract (*SSOT*). Generated projections are
    preferred to manually duplicated facts.
-2. **AIA-002** **Documentation remains independently useful.** An agent must
-   not need an MCP client to install, understand, or use the product.
+2. **AIA-002** **Documentation remains independently useful.** An agent MUST
+   NOT need an MCP client to install, understand, or use the product.
 3. **AIA-003** **MCP adds structured access** through read-only resources;
    tools follow [Optional MCP product tools](#optional-mcp-product-tools).
 4. **AIA-004** **Released facts only.** Maturity, versions, compatibility,
@@ -195,7 +195,7 @@ authorization design, and human control.
 ## Project manifest and shared implementation
 
 **AIA-032** The company SHOULD maintain a versioned manifest schema and
-reusable Level 1 resource-server implementation. The manifest SHOULD contain
+reusable read-only resource-server implementation. The manifest SHOULD contain
 references rather than copied prose and SHOULD declare:
 
 - product identifier, title, description, version, and canonical site;
@@ -210,7 +210,7 @@ versions, and start without scanning the entire repository.
 
 **AIA-034** Until the shared implementation and manifest schema exist, a
 project MAY ship an equivalent project-local read-only server. This temporary
-implementation must still meet the verification and boundary requirements in
+implementation MUST still meet the verification and boundary requirements in
 this standard.
 
 ## Release and verification requirements

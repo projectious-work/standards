@@ -10,9 +10,9 @@ rules are in the [language guides standard](../language-guides.md).
 | ID | Job | Choice |
 |---|---|---|
 | **LNG-GO-001** | Style sources | *Effective Go* and Go Code Review Comments; the Google Go Style Guide where both are silent |
-| **LNG-GO-002** | Doc comments | Go doc comments (go.dev/doc/comment), presence checked by the `revive` `exported` rule |
+| **LNG-GO-002** | Doc comments | Go doc comments (go.dev/doc/comment), presence checked by the `revive` `exported` rule, with golangci-lint's default comment exclusions disabled in `.golangci.yml` |
 | **LNG-GO-003** | Versions and packages | Go modules; `go` and `toolchain` lines in `go.mod`; `go.sum` committed |
-| **LNG-GO-004** | Formatter | `gofmt` and `goimports` |
+| **LNG-GO-004** | Formatter | `goimports` (a superset of `gofmt`) |
 | **LNG-GO-005** | Linter | `go vet` and golangci-lint with a committed `.golangci.yml`; starting linters include `errcheck`, `staticcheck`, `revive`, `errorlint`, `gosec`, `funlen` |
 | **LNG-GO-006** | Test runner | `go test` with the race detector |
 | **LNG-GO-007** | Function length | golangci-lint `funlen`, starting at 100 lines and 60 statements |
@@ -22,7 +22,7 @@ rules are in the [language guides standard](../language-guides.md).
 **LNG-GO-008** The local-fast gate runs:
 
 ```sh
-test -z "$(gofmt -l .)"
+test -z "$(goimports -l .)"
 go vet ./...
 golangci-lint run
 go test -race ./...
@@ -55,7 +55,7 @@ go test -race ./...
 
 ## Agent briefing
 
-> Go: *Effective Go*, Go Code Review Comments, Go doc comments. `gofmt`,
+> Go: *Effective Go*, Go Code Review Comments, Go doc comments. `goimports`,
 > `go vet`, golangci-lint, `go test -race`. Check every error; wrap with
 > `%w` and context; compare with `errors.Is`/`As`. `context.Context` first on
 > every blocking call; every goroutine has an owner and a stop path; no

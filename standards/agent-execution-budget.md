@@ -38,7 +38,9 @@ and how long loops may continue.
 - **BUD-008** An external or independent review gate runs at most **2
   rounds**. After that, the primary agent decides open points against the
   baseline, records the decisions with rationale, and does not renegotiate
-  rejected findings.
+  rejected findings. Decisions that another standard reserves for a person
+  (an `accepted` disposition under `SEC-023`, a risky change under
+  `GIT-058`) go to that person.
 - **BUD-009** Low-severity findings become owned follow-up work, not merge
   blockers.
 - **BUD-010** Fixes from one review round are applied and pushed as one

@@ -23,13 +23,14 @@ support is still uneven across compilers and platform toolchains.
 ## Verification commands
 
 **LNG-C-009** The local-fast gate runs the formatter check, the build with
-warnings as errors, clang-tidy, and the sanitizer test build:
+warnings as errors, clang-tidy, the sanitizer test build, and Doxygen:
 
 ```sh
 clang-format --dry-run --Werror $(git ls-files '*.c' '*.h')
 cmake --preset asan-ubsan && cmake --build --preset asan-ubsan
 run-clang-tidy -p build/asan-ubsan
 ctest --preset asan-ubsan
+doxygen Doxyfile
 ```
 
 ## Libraries
@@ -50,7 +51,10 @@ ctest --preset asan-ubsan
 - **LNG-C-015** Unsafe functions are banned: `gets`, `strcpy`, `strcat`,
   `sprintf`, `vsprintf`, `strtok`, `atoi`, `atol`, and unbounded `scanf`
   conversions. Enforced by clang-tidy `bugprone-unsafe-functions` and a
-  `#pragma GCC poison` header; bounded alternatives (`snprintf`, `strtol`
+  `#pragma GCC poison` header included after the system headers. The check
+  is configured with `bugprone-unsafe-functions.CustomFunctions` (clang-tidy
+  19 or newer) listing these functions, since its defaults cover only `gets`
+  and the Annex K set. Bounded alternatives (`snprintf`, `strtol`
   with error checks) are used instead.
 - **LNG-C-016** Every return value that reports an error is checked (CERT
   ERR33-C); errors propagate as return codes with the failing operation's

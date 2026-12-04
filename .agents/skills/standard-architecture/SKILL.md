@@ -13,10 +13,10 @@ Binding company standard. The rules below are the summary; the linked file is au
 
 Ports in the core, adapters at the edge, dependencies inward (*Hexagonal
 Architecture*); *Clean Architecture* inside; *Deep Modules* per bounded
-context, never crossed. *KISS*, *YAGNI*, Rule of Three; never swallow errors.
-Linter enforces style and function length; nuance-heavy constructs are
-lint-banned outside their layer; fix root causes. Comments say why; public
-elements documented; features behind registered flags; ADRs in `docs/adrs/`.
+context, never crossed. *KISS Principle*, *YAGNI*, Rule of Three; never
+swallow errors. Linter enforces style and function length; nuance-heavy
+constructs are lint-banned outside their layer; fix root causes. Comments
+say why; public elements documented; registered flags; ADRs in `docs/adrs/`.
 
 Full standard: `standards/software-architecture-and-code-design.md`. Sections:
 

@@ -99,8 +99,9 @@ pull-request number, but never 72.
 see the
 [documentation standard](open-source-documentation-strategy.md#writing-language));
 pull-request titles and descriptions use `writing.surfaces.pull_requests`.
-Conventional Commit types, scopes, footer tokens such as `BREAKING CHANGE:`
-and `Spec:`, and code identifiers stay English.
+Conventional Commit types, scopes, and footer tokens such as
+`BREAKING CHANGE:` and `Spec:` stay English; code identifiers follow
+`DOC-015`.
 
 **GIT-020** The squash-merge title MUST be a valid Conventional Commit whose
 type matches the branch prefix:
@@ -139,9 +140,9 @@ branch or pull request; an unclear target is a stop condition.
 
 ### Keeping `main` green
 
-**GIT-025** Repositories have no CI pipelines, so verification runs locally
-or in the development container. After every merge the author verifies the
-merge commit on the target branch.
+**GIT-025** Verification runs locally or in the development container
+(`VER-002`). After every merge the author verifies the merge commit on the
+target branch.
 
 **GIT-026** A red `main` or `lts/*` branch is fixed forward immediately,
 before new work builds on it.
@@ -170,10 +171,8 @@ an intentionally failing test.
   the ticket closed with the reason none is needed, is done before the next
   release of that line that is not itself a hotfix release.
 - **GIT-031** **Cleanups.** Clean-ups of code the change touches anyway
-  (*Boy Scout Rule*, see the [refactoring standard](refactoring.md)) are
-  separate commits on the branch, typed `refactor` or `style`, so reviewers
-  see them apart from the change. Larger findings get their own `chore/`
-  branch.
+  follow the [refactoring standard](refactoring.md) (`REF-010`, `REF-011`);
+  their commits on the branch are typed `refactor` or `style`.
 
 ## Specifications
 
@@ -184,8 +183,8 @@ Specifications are written before development, following the
    [layout lifecycle](specification-layout-and-lifecycle.md#lifecycle):
    branch `spec/[<issue>-]<slug>-v<N>`, freeze, squash merge, tag
    `spec/<slug>/v<N>` on the squash commit. Frozen versions never change.
-2. **GIT-033** Implementation branches never change `docs/specs/`. Their pull
-   requests carry one `Spec: <slug>@v<N>` line per specification they
+2. **GIT-033** Implementation branches never change `docs/specs/`, except
+   the one-time migration of `SPL-045`. Their pull requests carry one `Spec: <slug>@v<N>` line per specification they
    implement (none for pure chores).
 3. **GIT-034** A phase with separate acceptance-test and implementation
    tracks keeps them on `<prefix>/<slug>-tests` and `<prefix>/<slug>-impl`,
@@ -302,7 +301,9 @@ least:
 - deletion of history or data, including force-pushes and branch deletion
   of `main` or `lts/*`;
 - changes that remove, skip, or weaken a test or check;
-- any change with a failing or skipped required check; and
+- any change with a failing or skipped required check: a person decides
+  whether it is fixed first or merged under a recorded exception
+  (`VER-042`); an agent never merges it on its own; and
 - a change an agent cannot classify with certainty.
 
 **GIT-059** Changes to the approval settings themselves (`approval` in
@@ -312,7 +313,8 @@ every mode.
 **GIT-060** The pre-approved classes are the only standing permission. They
 never authorize anything outside the declared classes, and an agent that
 merges under them records the class and the check results in the pull
-request.
+request. `approval.pre_approved` counts as the explicit request of `WRK-003`
+for those classes only.
 
 ### Approval channels
 
@@ -328,7 +330,7 @@ relevant checks and risks, and received explicit approval MAY perform the
 merge on the approver's behalf. The agent records the approver and the
 approval channel in the merge or release evidence.
 
-**GIT-063** General standing permission (other than GIT-060), silence, an
+**GIT-063** General standing permission (other than `GIT-060`), silence, an
 ambiguous "looks good", or approval for a different revision does not
 authorize a merge.
 
@@ -351,7 +353,7 @@ routine path.
 and, for a release, the version. An unclear target is a stop condition, not
 permission to infer one. Before merging, it asks for explicit approval unless
 a valid approval for the exact revision is already recorded or the change is
-pre-approved under GIT-053. After approval, it may merge, tag, and continue
+pre-approved under `GIT-053`. After approval, it may merge, tag, and continue
 the authorized release sequence; publication that needs the host follows the
 [host-phase standard](human-controlled-host-phase-execution.md). A
 platform result such as GitHub's `REVIEW_REQUIRED` means the repository settings still demand a
@@ -407,11 +409,20 @@ repository migrates once:
    topic branches that use other prefixes to the prefixes above, or merge and
    delete them.
 
+## Authoritative references
+
+- [GitHub flow](https://docs.github.com/en/get-started/using-github/github-flow).
+- [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/).
+- [Git tag documentation](https://git-scm.com/docs/git-tag), including
+  annotated and signed release tags.
+- [git cherry-pick `-x`](https://git-scm.com/docs/git-cherry-pick).
+- [Semantic Versioning 2.0.0](https://semver.org/).
+
 ## Agent briefing
 
 > *GitHub Flow*, *Conventional Commits*, *50/72 Rule*: `feat/`, `fix/`,
 > `chore/`, `spec/` from `main`; unclear target: stop. Squash-merge only with
 > approval per `approval.mode` (owner, second-person, pre-approved classes);
-> risky changes always need a person. Feature: specs first; fix and hotfix cite
-> `Spec:`. `release/vX.Y.Z` holds only `chore(release): vX.Y.Z`; tag the squash
-> commit. `lts/vN`: fix `main` first, then `git cherry-pick -x`.
+> risky changes and failing checks always need a person. Feature: specs first;
+> fix and hotfix cite `Spec:`. `release/vX.Y.Z` holds only `chore(release):
+> vX.Y.Z`; tag the squash commit. `lts/vN`: `main` first, `cherry-pick -x`.

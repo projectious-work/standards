@@ -174,8 +174,9 @@ they reject it.
 status against implementation and release evidence.
 
 **RMP-045** A repository with development notes in a root `dev-notes/`
-directory moves them with `git mv dev-notes docs/dev-notes` in one `chore/`
-pull request and updates every `devNote` path in the same change.
+directory moves them with `mkdir -p docs && git mv dev-notes docs/dev-notes`
+in one `chore/` pull request and updates every `devNote` path in the same
+change.
 
 ## Appendix: `roadmap.yaml` example (informative)
 
@@ -208,9 +209,9 @@ groups:
 
 ## Agent briefing
 
-> Keep `roadmap.yaml` the only roadmap source; generate pages, check drift.
-> Status is observed state: never upgrade on existing code or a merged PR.
+> `roadmap.yaml` is the only roadmap source; validate it against the schema,
+> generate pages, check drift. Status is observed state; never bulk-promote.
 > `done` needs agreed scope, tests, docs, and a dev note if non-trivial;
-> `released` also needs a named published `release`. Tasks go to "the ticket
-> system" (`tickets.system`). Dev notes: `docs/dev-notes/<roadmap-id>-<slug>.md`
-> or `<YYYY-MM-DD>-<slug>.md`, dated entries. Never bulk-promote.
+> `released` also needs a published `release`; show unreleased work as Done —
+> awaiting release. Tasks go to the ticket system (`tickets.system`). Dev notes:
+> `docs/dev-notes/<roadmap-id>-<slug>.md` or `<YYYY-MM-DD>-<slug>.md`, dated entries.

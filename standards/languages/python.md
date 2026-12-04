@@ -40,8 +40,8 @@ uv run pytest
 ## Rules
 
 - **LNG-PY-013** Every function signature, public attribute, and module-level
-  constant has type hints. `Any` and `# type: ignore` carry the error code and
-  a reason.
+  constant has type hints. `# type: ignore[<code>]` carries the error code and
+  a reason; `Any` carries a reason comment.
 - **LNG-PY-014** Data crossing a trust boundary is parsed into a validated
   model (Pydantic) at the adapter; the core works with typed objects
   (dataclasses or models), never with raw dictionaries from outside.

@@ -38,7 +38,8 @@ Related topics have their own owners:
   *STRIDE*. An external surface is any interface that receives data or
   requests from outside the process's trust boundary: network endpoints,
   command-line arguments and files from users, plugins, imported archives,
-  and agent tools.
+  and agent tools. The threat model is proportionate: a small CLI MAY use one
+  *STRIDE* table that covers all its surfaces.
 - **SEC-003** Every web or HTTP interface MUST be reviewed against the
   current *OWASP Top 10*, and the review result is kept with the threat
   model.
@@ -59,19 +60,17 @@ Related topics have their own owners:
   [architecture standard](software-architecture-and-code-design.md#code-conventions)).
 - **SEC-007** File operations MUST account for traversal, symlinks, special
   files, permissions, partial writes, and races.
-- **SEC-008** Programs MUST invoke external tools with an argument array,
-  never with a shell command string. A shell is used only when shell
-  semantics are explicitly required and reviewed, and untrusted values are
-  never interpolated into it.
+- **SEC-008** Programs MUST invoke external tools with an argument array. A
+  shell command string is used only where shell semantics are required,
+  reviewed, and recorded, and untrusted values are never interpolated into
+  it.
 - **SEC-009** Programs invoking external tools MUST control the working
   directory, forwarded environment variables, stdin, timeouts, cancellation,
   and captured output.
-- **SEC-010** Host gates MUST resolve implementations by reviewed capability
-  probes rather than product names. A fixed package-manager symlink is
-  acceptable only when both the invocation path and the canonical target are
-  validated and evidenced.
-- **SEC-011** Missing prerequisites MUST produce advisory instructions;
-  trusted gates MUST NOT elevate privileges or modify system configuration.
+
+Host gates resolve tools and handle missing prerequisites as the
+[human-controlled host-phase execution standard](human-controlled-host-phase-execution.md)
+defines (`HCP-017`, `HCP-018`).
 
 ## Web and identity
 
@@ -86,9 +85,10 @@ Related topics have their own owners:
   forwarded headers such as `X-Forwarded-For`. Such values MAY inform rate
   limits and logs only when set by a trusted proxy.
 - **SEC-015** Session cookies MUST be `Secure` and `HttpOnly`, set
-  `SameSite` (`Lax` or `Strict`), use the narrowest `Path` and `Domain`
-  (prefer the `__Host-` prefix), and expire. The session identifier is
-  renewed at login and invalidated at logout.
+  `SameSite` (`Lax` or `Strict`), use the `__Host-` prefix (`Path=/`, no
+  `Domain`) unless a narrower scope is required, and have a bounded
+  lifetime. The session identifier is renewed at login and invalidated at
+  logout.
 - **SEC-016** An allowlist entry MUST match both the identity and the tenant.
   An identity allowed in one tenant gains nothing in another.
 - **SEC-017** Host, service, and instance names MUST be neutral: they do not
@@ -112,14 +112,18 @@ where they apply.
 - **SEC-019** Every change that touches an external surface, authentication,
   authorization, secrets, sensitive data, cryptography, dependencies, or
   deployment MUST receive a security review before merge. An agent or a
-  person MAY perform it.
+  person MAY perform it. A dependency-only update satisfies this rule with
+  the evidence of `SSC-004` and `SSC-012` and a vulnerability scan; the full
+  steps of `SEC-020` apply when the update adds a dependency or changes its
+  licence.
 - **SEC-020** The reviewer MUST follow these steps in order:
   1. List the changed files and classify each as surface, logic, data,
      dependency, configuration, or deployment.
   2. Identify the external surfaces and trust boundaries the change touches,
      and compare them with the documented security model and threat model.
-  3. Check every changed surface against `SEC-006` to `SEC-018`, and web or
-     HTTP changes against the *OWASP Top 10*.
+  3. Check every changed surface against `SEC-006` to `SEC-018` and the
+     host-gate rules `HCP-017` and `HCP-018`, and web or HTTP changes
+     against the *OWASP Top 10*.
   4. Check secrets, data handling, classification, retention, and
      cryptography against the secrets, data, and cryptography standard.
   5. Check identity and authorization against the identity and
@@ -160,14 +164,21 @@ where they apply.
   fixture that fails without the fix.
 - **SEC-026** Public communication about a vulnerability MUST use
   coordinated disclosure and safe release notes.
-- **SEC-027** Published vulnerable tags MUST NOT be moved; corrected versions
-  are released normally.
+
+Published vulnerable tags are never moved; a corrected version is released
+normally (`GIT-039`).
+
+## Retired rules
+
+- SEC-010: retired in v3.0.0; see `HCP-017`
+- SEC-011: retired in v3.0.0; see `HCP-018`
+- SEC-027: retired in v3.0.0; see `GIT-039`
 
 ## Agent briefing
 
 > Threat-model every external surface with *STRIDE*; review web interfaces
 > against the *OWASP Top 10*. Validate untrusted input where it enters and
-> before use; call tools with argument arrays, never shell strings. Errors and
-> logs expose nothing private. Lock down headers, CORS, and cookies; authorize
-> identity and tenant, never by IP. Review changes step by step; report every
-> finding with rule ID, file:line, severity, and disposition.
+> before use; call tools with argument arrays, shell strings only if reviewed.
+> Errors and logs expose nothing private. Lock down headers, CORS, and cookies;
+> authorize identity and tenant, never by IP. Review changes step by step;
+> report every finding with rule ID, file:line, severity, and disposition.
