@@ -17,36 +17,36 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
 
 ## Principles
 
-- Design reviews use *Dieter Rams' 10 Principles of Good Design* as
+- **UID-001** Design reviews use *Dieter Rams' 10 Principles of Good Design* as
   criteria. "As little design as possible" decides between otherwise equal
   options.
-- Interfaces show the primary task and its state first; advanced options
+- **UID-002** Interfaces show the primary task and its state first; advanced options
   unfold on demand (*Progressive Disclosure*). Destructive consequences,
   security state, and errors are never hidden behind disclosure.
-- Interface text follows the
+- **UID-003** Interface text follows the
   [documentation quality rules](open-source-documentation-strategy.md#quality-accessibility-and-maintenance).
 
 ## Interaction and components
 
-- Native Apple-platform interfaces follow the *Apple Human Interface
+- **UID-004** Native Apple-platform interfaces follow the *Apple Human Interface
   Guidelines*.
-- Other graphical and web interfaces use *Adobe Spectrum* as the reference for
+- **UID-005** Other graphical and web interfaces use *Adobe Spectrum* as the reference for
   component behavior, states, and accessibility where the brand system is
   silent. The reference covers behavior, not Spectrum's visual identity or
   libraries.
-- Terminal interfaces follow their platform's keyboard conventions, work at
+- **UID-006** Terminal interfaces follow their platform's keyboard conventions, work at
   80 columns, and never convey meaning by color alone.
 
 ## Typography
 
-Typography follows *The Elements of Typographic Style (Bringhurst)*: body text
+**UID-007** Typography follows *The Elements of Typographic Style (Bringhurst)*: body text
 measure of 45 to 75 characters, a consistent type scale, steady vertical
 rhythm, and correct typographic characters (quotes, dashes, ellipses) in
 prose.
 
 ## Accessibility
 
-Every graphical and web interface provides keyboard operation, visible focus,
+**UID-008** Every graphical and web interface provides keyboard operation, visible focus,
 sufficient contrast, text alternatives, and reduced-motion behavior, as the
 [documentation-site shell](open-source-documentation-strategy.md#documentation-site-shell)
 requires for documentation sites. Terminal output provides keyboard

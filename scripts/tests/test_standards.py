@@ -1,0 +1,465 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 projectious.work
+"""Tests for scripts/standards.py (stdlib unittest, temporary directories).
+
+Run: python3 -m unittest discover -s scripts/tests -p 'test_standards.py' -v
+"""
+import contextlib, datetime, importlib.util, io, json, os, shutil, subprocess
+import sys, tempfile, unittest
+from pathlib import Path
+
+SCRIPTS = Path(__file__).resolve().parent.parent
+REPO = SCRIPTS.parent
+SPEC = importlib.util.spec_from_file_location("standards", SCRIPTS / "standards.py")
+standards = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(standards)
+
+GIT_ENV = {
+    "GIT_AUTHOR_NAME": "test", "GIT_AUTHOR_EMAIL": "test@example.invalid",
+    "GIT_COMMITTER_NAME": "test", "GIT_COMMITTER_EMAIL": "test@example.invalid",
+    "GIT_AUTHOR_DATE": "2026-01-01T00:00:00Z",
+    "GIT_COMMITTER_DATE": "2026-01-01T00:00:00Z",
+    "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1",
+}
+
+
+def setUpModule():
+    os.environ.update(GIT_ENV)
+
+
+def git(repo, *args):
+    subprocess.run(["git", "-C", str(repo), "-c", "commit.gpgsign=false",
+                    "-c", "tag.gpgsign=false", *args],
+                   check=True, capture_output=True, text=True)
+
+
+def init_repo(path):
+    path.mkdir(parents=True, exist_ok=True)
+    git(path, "init", "-q", "-b", "main")
+
+
+def commit_all(repo, message="change"):
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "--allow-empty", "-m", message)
+
+
+def put(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+class TempDir(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._tmp.name)
+        self.addCleanup(self._tmp.cleanup)
+
+
+# ---------- bundle lint ----------
+
+README = """# Bundle
+
+## Rule IDs
+
+| File | Prefix |
+|---|---|
+| `a.md` | `AAA` |
+| `b.md` | `BBB` |
+| `languages/<language>.md` | `LNG-<LANG>` (see `language-guides.md`) |
+
+## Other
+"""
+
+BRIEFING = "\n## Agent briefing\n\n> Short.\n"
+
+
+class LintTest(TempDir):
+    def bundle(self, a, b="# B\n\n- **BBB-001** Rule.\n" + BRIEFING):
+        put(self.tmp / "README.md", README)
+        put(self.tmp / "a.md", a)
+        put(self.tmp / "b.md", b)
+        return self.tmp
+
+    def problems(self, a, **kw):
+        return standards.lint_bundle(self.bundle(a, **kw))[0]
+
+    def assertProblem(self, problems, text):
+        self.assertTrue(any(text in p for p in problems),
+                        f"{text!r} not in {problems}")
+
+    def test_clean_bundle(self):
+        self.assertEqual(self.problems(
+            "# A\n\n- **AAA-001** Rule; see `BBB-001`.\n" + BRIEFING), [])
+
+    def test_duplicate_id(self):
+        p = self.problems("# A\n\n- **AAA-001** One.\n- **AAA-001** Two.\n" + BRIEFING)
+        self.assertProblem(p, "a.md:4: rule ID AAA-001 is already defined at a.md:3")
+
+    def test_wrong_prefix(self):
+        p = self.problems("# A\n\n- **AAA-001** One.\n- **BBB-002** Two.\n" + BRIEFING)
+        self.assertProblem(p, "a.md:4: rule ID BBB-002 has the wrong prefix")
+
+    def test_code_span_and_fence_are_not_definitions(self):
+        text = ("# A\n\n- **AAA-001** One. Example: `- **AAA-001** x`.\n\n"
+                "```text\n- **AAA-001** fenced\n```\n" + BRIEFING)
+        self.assertEqual(self.problems(text), [])
+
+    def test_unresolved_reference(self):
+        p = self.problems("# A\n\n- **AAA-001** See `BBB-009`.\n" + BRIEFING)
+        self.assertProblem(p, "a.md:3: reference `BBB-009` is not a defined")
+
+    def test_unknown_prefix_reference_is_an_example(self):
+        self.assertEqual(self.problems(
+            "# A\n\n- **AAA-001** Requirement IDs such as `PAY-012`.\n" + BRIEFING), [])
+
+    def test_retired_reference_resolves_and_redefinition_fails(self):
+        ok = ("# A\n\n- **AAA-001** One; replaces `AAA-002`.\n" + BRIEFING +
+              "\n## Retired rules\n\n- AAA-002: retired in v3.0.0; see AAA-001\n")
+        self.assertEqual(self.problems(ok), [])
+        bad = ("# A\n\n- **AAA-001** One.\n- **AAA-002** Again.\n" + BRIEFING +
+               "\n## Retired rules\n\n- AAA-002: retired in v3.0.0; see AAA-001\n")
+        self.assertProblem(self.problems(bad), "rule ID AAA-002 was retired")
+
+    def test_former_id_reference_resolves(self):
+        text = ("# A\n\n- **AAA-001** One.\n" + BRIEFING +
+                "\n## Former rule IDs\n\n| Former ID | ID |\n|---|---|\n"
+                "| `PW-AG-030` | `AAA-001` |\n")
+        b = "# B\n\n- **BBB-001** Was `PW-AG-030`.\n" + BRIEFING
+        self.assertEqual(self.problems(text, b=b), [])
+
+    def test_unnumbered_file_and_missing_prefix(self):
+        put(self.tmp / "c.md", "# C\n\n- **CCC-001** Rule.\n" + BRIEFING)
+        p = self.problems("# A\n\nNo rules.\n" + BRIEFING)
+        self.assertProblem(p, "a.md: defines no rule IDs")
+        self.assertProblem(p, "c.md:3: c.md has no rule-ID prefix")
+
+    def test_language_prefix_from_language_guides(self):
+        put(self.tmp / "language-guides.md", "# L\n\n| Key | Guide | Prefix |\n"
+            "|---|---|---|\n| `python` | [Python](languages/python.md) | `LNG-PY` |\n"
+            + BRIEFING)
+        put(self.tmp / "languages/python.md",
+            "# P\n\n- **LNG-PY-001** Rule.\n- **LNG-GO-002** Bad.\n" + BRIEFING)
+        p = self.problems("# A\n\n- **AAA-001** One.\n" + BRIEFING)
+        self.assertProblem(p, "languages/python.md:4: rule ID LNG-GO-002 has the "
+                              "wrong prefix for languages/python.md; fix: use LNG-PY")
+        self.assertFalse(any("LNG-PY-001" in x for x in p), p)
+
+    def test_briefing_length(self):
+        long = "\n## Agent briefing\n\n" + "> line\n>\n" * 7
+        p = self.problems("# A\n\n- **AAA-001** One.\n" + long)
+        self.assertProblem(p, "a.md: agent briefing has 7 lines")
+        p = self.problems("# A\n\n- **AAA-001** One.\n")
+        self.assertProblem(p, "a.md: no '## Agent briefing' section")
+
+    def test_broken_link_and_anchor(self):
+        text = ("# A\n\n## Some `code` heading\n\n- **AAA-001** See "
+                "[b](b.md#nope), [gone](gone.md), [ok](#some-code-heading), "
+                "[ext](https://example.com) and `[x](not-a-link.md)`.\n" + BRIEFING)
+        p = self.problems(text)
+        self.assertProblem(p, "a.md:5: link b.md#nope points to a missing heading")
+        self.assertProblem(p, "a.md:5: link gone.md points to a missing file")
+        self.assertEqual(len([x for x in p if "link" in x]), 2, p)
+
+    def test_github_slug(self):
+        self.assertEqual(standards.github_slug("B. Verb–resource style (kubectl)"),
+                         "b-verbresource-style-kubectl")
+        self.assertEqual(standards.github_slug("Migration from `spec/` to `docs/specs/`"),
+                         "migration-from-spec-to-docsspecs")
+
+
+# ---------- repository settings ----------
+
+VALID_SETTINGS = """schema = 1
+
+[repository]
+profiles = ["cli", "library"]
+languages = ["python"]
+
+[[repository.exceptions]]
+rule = "SEC-004"
+reason = "test"
+approved_by = "owner"
+expires = "2027-01-01"
+
+[approval]
+mode = "owner"
+"""
+
+
+class SettingsTest(TempDir):
+    TODAY = datetime.date(2026, 6, 1)
+
+    def check(self, text):
+        if text is not None:
+            put(self.tmp / "standards.toml", text)
+        return standards.check_settings(self.tmp, REPO / "standards",
+                                        {"SEC-004"}, {"SEC-099"}, self.TODAY)
+
+    def assertProblem(self, problems, text):
+        self.assertTrue(any(text in p for p in problems),
+                        f"{text!r} not in {problems}")
+
+    def test_valid(self):
+        self.assertEqual(self.check(VALID_SETTINGS), [])
+
+    def test_missing_file(self):
+        p = self.check(None)
+        self.assertEqual(len(p), 1)
+        self.assertIn("standards.toml: missing", p[0])
+        self.assertIn('mode = "owner"', p[0])
+
+    def test_bad_enum(self):
+        p = self.check(VALID_SETTINGS.replace('"library"', '"desktop"'))
+        self.assertProblem(p, "repository.profiles[1]: 'desktop' is not allowed")
+
+    def test_unknown_key(self):
+        self.assertProblem(self.check(VALID_SETTINGS + "colour = 1\n"),
+                           "approval.colour: unknown key")
+
+    def test_pre_approved_without_classes(self):
+        p = self.check(VALID_SETTINGS.replace('mode = "owner"',
+                                              'mode = "pre-approved"'))
+        self.assertProblem(p, "approval: missing required key 'pre_approved' "
+                              "(because mode is 'pre-approved')")
+        p = self.check(VALID_SETTINGS + 'pre_approved = ["docs-only"]\n')
+        self.assertProblem(p, "approval: must not set pre_approved")
+
+    def test_unknown_rule_exception(self):
+        p = self.check(VALID_SETTINGS.replace("SEC-004", "SEC-777"))
+        self.assertProblem(p, "repository.exceptions[0].rule: 'SEC-777' is not "
+                              "a defined rule ID")
+        p = self.check(VALID_SETTINGS.replace("SEC-004", "SEC-099"))
+        self.assertProblem(p, "'SEC-099' is retired")
+
+    def test_expired_exception(self):
+        p = self.check(VALID_SETTINGS.replace("2027-01-01", "2026-05-31"))
+        self.assertProblem(p, "repository.exceptions[0].expires: exception "
+                              "expired on 2026-05-31")
+
+    def test_unquoted_date(self):
+        p = self.check(VALID_SETTINGS.replace('"2027-01-01"', "2027-01-01"))
+        self.assertProblem(p, 'is not a string; fix: quote it: "2027-01-01"')
+
+
+# ---------- check-specs ----------
+
+class SpecsTest(TempDir):
+    def setUp(self):
+        super().setUp()
+        self.repo = self.tmp / "repo"
+        init_repo(self.repo)
+
+    def version(self, slug, n, kind="feature", basis=(), status="draft",
+                root="docs/specs", security=True, extra=""):
+        vdir = self.repo / root / slug / f"v{n}"
+        lines = [f'slug = "{slug}"']
+        if kind:
+            lines.append(f'kind = "{kind}"')
+        lines += [f"version = {n}", f'status = "{status}"']
+        if n > 1:
+            lines.append(f'supersedes = "{slug}@v{n - 1}"')
+        if basis is not None:
+            lines.append("basis = [" + ", ".join(f'"{b}"' for b in basis) + "]")
+        put(vdir / "SPEC.toml", "\n".join(lines) + "\n" + extra)
+        req = "# Requirements\n\n- R-001 The system shall work.\n"
+        if security:
+            req += "\n## Security and data\n\nHandles no secrets or data.\n"
+        put(vdir / "requirements.md", req)
+        put(vdir / "interfaces.toml", "[operations]\n")
+        put(vdir / "journeys.md", "# Journeys\n")
+        put(vdir / "overview.md", f"# {slug} v{n}\n")
+        if status == "frozen":
+            put(vdir / "FREEZE.sha256", standards.freeze_lines(vdir))
+        return vdir
+
+    def run_check(self, base=None):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), self.assertRaises(SystemExit) as cm:
+            standards.cmd_check_specs(self.repo, base)
+        return cm.exception.code, out.getvalue()
+
+    def assertFails(self, text, base=None):
+        code, out = self.run_check(base)
+        self.assertEqual(code, 1, out)
+        self.assertIn(text, out)
+
+    def assertPasses(self, base=None):
+        code, out = self.run_check(base)
+        self.assertEqual(code, 0, out)
+
+    def tag(self, slug, n):
+        git(self.repo, "tag", f"spec/{slug}/v{n}")
+
+    def test_valid_chain(self):
+        self.version("shop-concept", 1, "concept", status="frozen")
+        self.version("shop-architecture", 1, "architecture",
+                     ["shop-concept@v1"], status="frozen")
+        self.version("payments", 1, "feature", ["shop-architecture@v1"])
+        commit_all(self.repo)
+        self.tag("shop-concept", 1)
+        self.tag("shop-architecture", 1)
+        self.assertPasses()
+
+    def test_feature_on_concept_without_architecture(self):
+        self.version("shop-concept", 1, "concept")
+        self.version("payments", 1, "feature", ["shop-concept@v1"])
+        self.assertPasses()
+
+    def test_wrong_basis_kind(self):
+        self.version("shop-concept", 1, "concept")
+        self.version("shop-architecture", 1, "architecture", ["shop-concept@v1"])
+        self.version("payments", 1, "feature", ["shop-concept@v1"])
+        self.assertFails("docs/specs/payments/v1/SPEC.toml: a feature names one "
+                         "or more architecture versions in basis "
+                         "(shop-concept@v1 is a concept)")
+
+    def test_basis_must_resolve_and_be_frozen_when_frozen(self):
+        self.version("shop-concept", 1, "concept")
+        self.version("shop-architecture", 1, "architecture",
+                     ["shop-concept@v1"], status="frozen")
+        self.version("payments", 1, "feature", ["missing@v1"])
+        code, out = self.run_check()
+        self.assertIn("basis entry 'shop-concept@v1' is not frozen", out)
+        self.assertIn("basis entry 'missing@v1' does not resolve", out)
+
+    def test_missing_security_section(self):
+        self.version("shop-concept", 1, "concept", security=False)
+        self.assertFails("docs/specs/shop-concept/v1/requirements.md: no "
+                         "non-empty '## Security and data' section")
+
+    def test_empty_security_section(self):
+        vdir = self.version("shop-concept", 1, "concept", security=False)
+        put(vdir / "requirements.md", "# R\n\n## Security and data\n\n## Next\n\nx\n")
+        self.assertFails("no non-empty '## Security and data' section")
+
+    def test_kind_required_and_consistent(self):
+        self.version("payments", 1, kind=None, basis=None)
+        self.assertFails("docs/specs/payments/v1/SPEC.toml: kind None must be one of")
+
+    def test_legacy_frozen_version_without_kind(self):
+        self.version("payments", 1, kind=None, basis=None, status="frozen",
+                     security=False)
+        commit_all(self.repo)
+        self.tag("payments", 1)
+        self.assertPasses()
+        self.assertPasses(base="main")
+
+    def test_newly_frozen_version_without_kind_fails_with_base(self):
+        commit_all(self.repo, "empty")
+        self.version("payments", 1, kind=None, basis=None, status="frozen")
+        commit_all(self.repo)
+        self.assertFails("kind None must be one of", base="main~1")
+
+    def test_legacy_spec_root(self):
+        self.version("payments", 1, "concept", root="spec")
+        self.assertFails("spec/: specifications ['payments'] live outside "
+                         "docs/specs/; fix: on a chore/ branch run "
+                         "`git mv spec docs/specs`")
+
+    def test_migration_moved_identical_passes_with_base(self):
+        self.version("shop-concept", 1, "concept", status="frozen", root="spec")
+        commit_all(self.repo, "old layout")
+        self.tag("shop-concept", 1)
+        git(self.repo, "branch", "before")
+        (self.repo / "docs").mkdir()
+        git(self.repo, "mv", "spec", "docs/specs")
+        commit_all(self.repo, "chore: move specifications to docs/specs")
+        self.assertPasses(base="before")
+        self.assertPasses()
+
+    def test_moved_and_changed_fails_with_base(self):
+        self.version("shop-concept", 1, "concept", status="frozen", root="spec")
+        commit_all(self.repo, "old layout")
+        git(self.repo, "branch", "before")
+        (self.repo / "docs").mkdir()
+        git(self.repo, "mv", "spec", "docs/specs")
+        new = self.repo / "docs/specs/shop-concept/v1"
+        put(new / "overview.md", "# changed\n")
+        put(new / "FREEZE.sha256", standards.freeze_lines(new))
+        self.assertFails("docs/specs/shop-concept/v1: frozen at before but "
+                         "changed", base="before")
+
+    def test_deleted_version_fails_with_base(self):
+        self.version("shop-concept", 1, "concept")
+        commit_all(self.repo)
+        git(self.repo, "branch", "before")
+        shutil.rmtree(self.repo / "docs/specs/shop-concept")
+        self.assertFails("docs/specs/shop-concept/v1: exists at before "
+                         "(docs/specs/shop-concept/v1) but was deleted",
+                         base="before")
+
+    def test_frozen_content_changed_vs_tag_fails(self):
+        vdir = self.version("shop-concept", 1, "concept", status="frozen")
+        commit_all(self.repo)
+        self.tag("shop-concept", 1)
+        put(vdir / "overview.md", "# changed\n")
+        put(vdir / "FREEZE.sha256", standards.freeze_lines(vdir))
+        self.assertFails("docs/specs/shop-concept/v1: content differs from tag "
+                         "spec/shop-concept/v1")
+
+    def test_missing_tag_and_freeze_mismatch(self):
+        vdir = self.version("shop-concept", 1, "concept", status="frozen")
+        put(vdir / "overview.md", "# edited after freeze\n")
+        code, out = self.run_check()
+        self.assertIn("files do not match FREEZE.sha256", out)
+        self.assertIn("tag spec/shop-concept/v1 is missing", out)
+
+    def test_layout_rules(self):
+        self.version("shop-concept", 1, "concept")
+        self.version("shop-concept", 3, "concept")
+        put(self.repo / "docs/specs/shop-concept/notes.md", "x\n")
+        self.version("bad-v2", 1, "concept")
+        put(self.repo / "docs/specs/README.md", "x\n")
+        code, out = self.run_check()
+        self.assertIn("docs/specs/shop-concept: versions ['v1', 'v3'] must be "
+                      "v1..vN without gaps", out)
+        self.assertIn("docs/specs/shop-concept: unexpected entries ['notes.md']", out)
+        self.assertIn("docs/specs/bad-v2: invalid slug", out)
+        self.assertIn("docs/specs/README.md: unexpected file", out)
+        self.assertIn("docs/specs/shop-concept/v3: missing CHANGES.md", out)
+
+
+# ---------- install ----------
+
+class InstallTest(TempDir):
+    def make_source(self, with_graph):
+        src = self.tmp / "src"
+        shutil.copytree(REPO / "standards", src / "standards")
+        (src / "scripts").mkdir()
+        shutil.copy2(SCRIPTS / "standards.py", src / "scripts/standards.py")
+        shutil.copy2(REPO / "LICENSE-CODE", src / "LICENSE-CODE")
+        if with_graph:
+            put(src / "scripts/git-graph.py", "print('graph')\n")
+        init_repo(src)
+        commit_all(src, "release")
+        git(src, "tag", "v9.9.9")
+        return src
+
+    def install(self, src):
+        target = self.tmp / "target"
+        init_repo(target)
+        r = subprocess.run([sys.executable, str(src / "scripts/standards.py"),
+                            "install", str(target)], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+        return target / ".standards"
+
+    def test_install_copies_git_graph(self):
+        dest = self.install(self.make_source(with_graph=True))
+        self.assertEqual((dest / "git-graph.py").read_text(), "print('graph')\n")
+        lock = json.loads((dest / "lock.json").read_text())
+        self.assertIn("git-graph.py", lock["files"])
+        self.assertEqual(lock["version"], "v9.9.9")
+        r = subprocess.run([sys.executable, str(dest / "standards.py"), "check"],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("error: standards.toml: missing", r.stdout)
+        self.assertNotIn("modified:", r.stdout)
+
+    def test_install_without_git_graph(self):
+        dest = self.install(self.make_source(with_graph=False))
+        self.assertFalse((dest / "git-graph.py").exists())
+        self.assertTrue((dest / "standards.py").is_file())
+
+
+if __name__ == "__main__":
+    unittest.main()
