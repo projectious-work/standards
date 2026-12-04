@@ -33,7 +33,7 @@ cargo test --all-features
 | ID | Class | Libraries |
 |---|---|---|
 | **LNG-RS-009** | Use | serde, thiserror (library errors), anyhow (application errors), clap (CLIs), tracing, tokio (async runtime) |
-| **LNG-RS-010** | Allowed | reqwest (HTTP), proptest (property tests) |
+| **LNG-RS-010** | Allowed | reqwest (HTTP), proptest (property tests), sqlx (database access with checked queries) |
 | **LNG-RS-011** | Avoid | `failure` (deprecated), `lazy_static` and `once_cell` in new code (use `std::sync::LazyLock` and `OnceLock`) |
 
 ## Rules

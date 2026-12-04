@@ -32,8 +32,8 @@ go test -race ./...
 
 | ID | Class | Libraries |
 |---|---|---|
-| **LNG-GO-009** | Use | Standard library first (`net/http`, `log/slog`, `encoding/json`, `testing`); `golang.org/x/sync/errgroup`; `github.com/google/go-cmp` |
-| **LNG-GO-010** | Allowed | `github.com/spf13/cobra` (CLIs with subcommands) |
+| **LNG-GO-009** | Use | Standard library first (`net/http`, `log/slog`, `encoding/json`, `database/sql`, `testing`); `golang.org/x/sync/errgroup`; `github.com/google/go-cmp` |
+| **LNG-GO-010** | Allowed | `github.com/spf13/cobra` (CLIs with subcommands), `github.com/jackc/pgx/v5` (PostgreSQL driver, directly or through `database/sql`) |
 | **LNG-GO-011** | Avoid | `github.com/pkg/errors` (archived; use `%w`), `github.com/sirupsen/logrus` (maintenance mode; use `log/slog`) |
 
 ## Rules

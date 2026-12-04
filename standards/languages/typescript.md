@@ -34,8 +34,8 @@ pnpm exec vitest run
 
 | ID | Class | Libraries |
 |---|---|---|
-| **LNG-TS-010** | Use | Zod (validation at trust boundaries), Vitest |
-| **LNG-TS-011** | Allowed | React (UI), Playwright (browser tests), date-fns (dates) |
+| **LNG-TS-010** | Use | Zod (validation at trust boundaries), Vitest, the built-in `fetch` (HTTP clients), pino (logging) |
+| **LNG-TS-011** | Allowed | React (UI), Playwright (browser tests), date-fns (dates), commander (CLIs), Kysely (typed SQL query builder) with `pg` or postgres.js (PostgreSQL drivers) |
 | **LNG-TS-012** | Avoid | Moment.js (in maintenance mode), `request` (deprecated) |
 
 ## Rules

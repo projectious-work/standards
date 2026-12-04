@@ -46,6 +46,8 @@ existing files or settings; see *Migration*.
   TypeScript/JavaScript, Go, Rust, Zig, C, Shell, SQL, Dockerfile,
   Terraform/HCL, and Ansible: style sources, doc comments, toolchain,
   verification commands, library lists, and language rules.
+  Library lists cover validation, HTTP, CLI, database, logging, and tests
+  where the language has an established choice.
 - `iso-27001-control-mapping.md`: informative mapping of rules to ISO/IEC
   27001:2022 Annex A controls, with conformity evidence; no certification
   claim.
