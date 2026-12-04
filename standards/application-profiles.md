@@ -1,143 +1,208 @@
 # Application profiles for engineering standards
 
-## Purpose
+## Purpose and scope
 
 Company standards describe outcomes that span several kinds of software. This
 document defines applicability profiles so a CLI convention is not imposed on
 a library, and a service requirement is not imposed on a documentation-only
-repository.
+repository. It also owns the repository settings file `standards.toml`, in
+which a repository declares its profiles and the other choices the standards
+leave open.
 
 Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/6554641a11fdf99fdbdf09cc0602268e3db88966); see
 [README](README.md#conventions).
 
-A repository declares one primary profile and any secondary profiles in its
-engineering documentation. It records justified exceptions rather than
-silently ignoring an applicable requirement.
+## Repository settings
+
+- **PRF-001** Every repository has a settings file `standards.toml` at its
+  root. `python3 .standards/standards.py check` validates it against
+  [`schemas/repository-settings-v1.schema.json`](schemas/repository-settings-v1.schema.json);
+  an invalid file is a failing check.
+- **PRF-002** `repository.profiles` lists every profile that applies, by the
+  keys under [Profiles](#profiles); `repository.overlays` lists every active
+  [conditional overlay](#conditional-overlays).
+- **PRF-003** Facts that `standards.toml` cannot express are documented in
+  the repository's engineering documentation: supported platforms,
+  distribution surfaces, component boundaries, and stronger project-specific
+  requirements.
+- **PRF-004** Profile selection is reviewed when the product boundary or the
+  distribution model changes.
+
+The tables of `standards.toml` and the standards that own their meaning:
+
+- `[repository]`: `profiles` and `overlays` (this standard); `languages`
+  ([language guides](language-guides.md)); `exceptions`
+  ([Exceptions](#exceptions)).
+- `[writing]`: [writing language](open-source-documentation-strategy.md#writing-language).
+- `[approval]`: [approval modes](git-branching-and-releases.md#approval-modes).
+- `[tickets]`: [ticket system](product-roadmap-and-development-evidence.md#tickets).
+- `[agents]`: models and AI services
+  ([agent inventory](agent-building.md#agent-inventory)); `review_rounds`
+  MAY lower the review-round limit of `BUD-008` to 1.
+
+Example (informative):
+
+```toml
+schema = 1
+
+[repository]
+profiles = ["cli", "library"]
+languages = ["python", "shell"]
+
+[writing]
+language = "en"
+
+[approval]
+mode = "owner"
+
+[agents]
+models = { primary = "<model-id>" }
+```
+
+### Exceptions
+
+- **PRF-005** A repository never ignores an applicable rule silently. Each
+  deviation is an entry in `repository.exceptions` that names one rule ID,
+  the reason, the person who approved it (`approved_by`), and an expiry date
+  (`expires`).
+- **PRF-006** An exception is reviewed like code and approved by a person.
+  An agent MAY propose an exception; it never approves one.
+- **PRF-007** An expired exception no longer applies: the rule applies again
+  until a renewed exception is reviewed and approved.
+
+## Baseline for every profile
+
+**PRF-008** Every profile applies the
+[application security](application-security.md),
+[secrets, data, and cryptography](secrets-data-and-cryptography.md), and
+[software supply chain](software-supply-chain.md) standards.
+
+The guide of every language in `repository.languages` applies whatever the
+profile (`LNG-007`).
 
 ## Profiles
 
-### CLI application
+### CLI application (`cli`)
 
-Applies configuration precedence, stdout/stderr separation, terminal and
-machine rendering, exit codes, signal handling, cross-platform distribution,
-and black-box command tests. Command grammar follows the
+**PRF-009** Applies configuration precedence, stdout/stderr separation,
+terminal and machine rendering, exit codes, signal handling, cross-platform
+distribution, and black-box command tests. Command grammar follows the
 [command-line interface design standard](command-line-interface-design.md)
 (*Unix Philosophy* and one recorded style).
 
-### Service or worker
+### Service or worker (`service`)
 
-Applies API/protocol compatibility, structured logs, correlation and tracing,
-health and readiness, cancellation, graceful shutdown, deployment
-configuration, data retention, and service-level integration tests. Follows
-*Twelve-Factor App* (see [Twelve-Factor alignment](#twelve-factor-alignment)).
+**PRF-010** Applies API/protocol compatibility, structured logs, correlation
+and tracing, health and readiness, cancellation, graceful shutdown,
+deployment configuration, data retention, service-level integration tests,
+and the [operations and deployment standard](operations-and-deployment.md).
+Follows *Twelve-Factor App* (see
+[Twelve-Factor alignment](#twelve-factor-alignment)).
 
-### User-interface application
+### User-interface application (`ui`)
 
-Applies accessible interaction, local and remote state boundaries, privacy,
-error recovery, visual regression where valuable, API compatibility, and
-user-journey tests, and the [user-interface design standard](user-interface-design.md).
-CLI-only stream and exit-code rules do not apply unless the project also ships
-a CLI.
+**PRF-011** Applies accessible interaction, local and remote state
+boundaries, privacy, error recovery, visual regression where valuable, API
+compatibility, user-journey tests, and the
+[user-interface design standard](user-interface-design.md). CLI-only stream
+and exit-code rules do not apply unless the project also ships a CLI.
 
-### MCP server
+### MCP server (`mcp-server`)
 
-Applies [agent-native product interfaces](agent-native-product-interfaces.md).
-A local stdio server follows the CLI stream rules; a remote server also follows
-the Service or worker profile.
+**PRF-012** Applies
+[agent-native product interfaces](agent-native-product-interfaces.md). A
+local stdio server follows the CLI stream rules; a remote server also follows
+the Service or worker profile, including
+[operations and deployment](operations-and-deployment.md).
 
-### AI agent
+### AI agent (`agent`)
 
-Applies to an agent the company builds or configures: a product agent, a
-sub-agent definition, a skill, or repository agent instructions. Follows the
-[agent building standard](agent-building.md).
+**PRF-013** Applies to an agent the company builds or configures: a product
+agent, a sub-agent definition, a skill, or repository agent instructions.
+Follows the [agent building standard](agent-building.md).
 
-### Library or SDK
+### Library or SDK (`library`)
 
-Applies API compatibility, dependency discipline, supported runtime versions,
-examples as contracts, unit/property tests, and package publication. It
-normally delegates logging and configuration policy to the host application.
+**PRF-014** Applies API compatibility, dependency discipline, supported
+runtime versions, examples as contracts, unit/property tests, and package
+publication. It normally delegates logging and configuration policy to the
+host application.
 
-### Schema, protocol, or process package
+### Schema, protocol, or process package (`schema-package`)
 
-Applies independent contract versioning, metaschema validation, positive and
-negative fixtures, compatibility and migration, generated-reference drift,
-and consumer conformance tests.
+**PRF-015** Applies independent contract versioning, metaschema validation,
+positive and negative fixtures, compatibility and migration,
+generated-reference drift, and consumer conformance tests.
 
-### Infrastructure or template product
+### Infrastructure or template product (`infrastructure`)
 
-Applies declarative-contract validation, provider/tool compatibility,
-credential isolation, plan/review/rollback or teardown evidence, disposable
-end-to-end acceptance, and cost/cleanup controls.
+**PRF-016** Applies declarative-contract validation, provider/tool
+compatibility, credential isolation, plan/review/rollback or teardown
+evidence, disposable end-to-end acceptance, and cost/cleanup controls. A
+product that deploys instances also applies the
+[operations and deployment standard](operations-and-deployment.md).
 
-### Documentation or website
+### Documentation or website (`documentation`)
 
-Applies local reproducible builds, links, accessibility, generated-content
-drift, public metadata, content/release consistency, and the
-[user-interface design standard](user-interface-design.md). Runtime configuration
-and application logging rules are normally not applicable.
+**PRF-017** Applies local reproducible builds, links, accessibility,
+generated-content drift, public metadata, content/release consistency, and
+the [user-interface design standard](user-interface-design.md). Runtime
+configuration and application logging rules are normally not applicable.
 
 ## Twelve-Factor alignment
 
-Services, workers, and remote MCP servers follow *Twelve-Factor App*. Other
-profiles follow it where a factor is meaningful. The company deviations are
-exactly these; a project records any further one in its applicability record.
+**PRF-018** Services, workers, and remote MCP servers follow *Twelve-Factor
+App*. Other profiles follow it where a factor is meaningful. The company
+deviations are exactly those in the table; a repository records any further
+deviation as an exception to the factor's rule ID.
 
-| Factor | Company position |
-|---|---|
-| I Codebase | Followed: one repository per product; supported versions are `lts/*` branches ([branching](git-branching-and-releases.md)). |
-| II Dependencies | Followed: declared and pinned ([security](security-and-software-supply-chain.md)). |
-| III Config | **Deviation for CLIs:** layered files (system, user, project) plus environment and flags under the [configuration standard](application-configuration.md). Services and workers are environment-first. |
-| IV Backing services | Followed by services, workers, and MCP servers that use them. |
-| V Build, release, run | **Deviation:** no CI; the release is local and human-controlled. Stages stay separate: an immutable validated candidate, then bounded publication ([host-phase execution](human-controlled-host-phase-execution.md)). |
-| VI Processes | Followed by services, workers, and MCP servers. CLIs keep state only in documented state locations. |
-| VII Port binding | Followed by services and remote MCP servers. |
-| VIII Concurrency | Followed by services and workers. |
-| IX Disposability | Followed by services, workers, and MCP servers; for CLIs it means signal handling and cancellation. |
-| X Dev/prod parity | **Deviation:** development containers are not the runtime. Host-only properties are proven on real hosts (host-gated release overlay). |
-| XI Logs | Followed by services and workers. **Deviation for CLIs:** logs go to stderr, and file sinks are allowed. **Addition:** evidence is a separate channel ([output, logging, and evidence](application-output-logging-and-evidence.md)). |
-| XII Admin processes | Followed by services: one-off commands use the same build and configuration. A CLI is its own admin surface. |
+| ID | Factor | Company position |
+|---|---|---|
+| **PRF-019** | I Codebase | Followed: one repository per product; supported versions are `lts/*` branches ([branching](git-branching-and-releases.md)). |
+| **PRF-020** | II Dependencies | Followed: declared and pinned ([software supply chain](software-supply-chain.md#dependency-policy)). |
+| **PRF-021** | III Config | **Deviation for CLIs:** layered files (system, user, project) plus environment and flags under the [configuration standard](application-configuration.md). Services and workers are environment-first. |
+| **PRF-022** | IV Backing services | Followed by services, workers, and MCP servers that use them. |
+| **PRF-023** | V Build, release, run | **Deviation:** no CI; the release is local and human-controlled. Stages stay separate: an immutable validated candidate, then bounded publication ([host-phase execution](human-controlled-host-phase-execution.md)). |
+| **PRF-024** | VI Processes | Followed by services, workers, and MCP servers. CLIs keep state only in documented state locations. |
+| **PRF-025** | VII Port binding | Followed by services and remote MCP servers. |
+| **PRF-026** | VIII Concurrency | Followed by services and workers. |
+| **PRF-027** | IX Disposability | Followed by services, workers, and MCP servers; for CLIs it means signal handling and cancellation. |
+| **PRF-028** | X Dev/prod parity | **Deviation:** development containers are not the runtime. Host-only properties are proven on real hosts (host-gated release overlay). |
+| **PRF-029** | XI Logs | Followed by services and workers. **Deviation for CLIs:** logs go to stderr, and file sinks are allowed. **Addition:** evidence is a separate channel ([output, logging, and evidence](application-output-logging-and-evidence.md)). |
+| **PRF-030** | XII Admin processes | Followed by services: one-off commands use the same build and configuration. A CLI is its own admin surface. |
 
-Libraries and SDKs delegate factors III to XII to their host application.
-Documentation and websites apply no runtime factor.
+**PRF-031** Libraries and SDKs delegate factors III to XII to their host
+application. Documentation and websites apply no runtime factor.
 
 ## Conditional overlays
 
-### Host-gated release
+### Host-gated release (`host-gated-release`)
 
-Applies when native-host, container-engine, signing, or publication authority
-is intentionally unavailable in the development environment. It activates the
+**PRF-032** Applies when native-host, container-engine, signing, or
+publication authority is intentionally unavailable in the development
+environment. It activates the
 [human-controlled host-phase execution standard](human-controlled-host-phase-execution.md),
 including the portable producer/verifier handover, lifecycle separation,
 schema-versioned validation manifest, credential-free validation, bounded
 publisher, capability adapters, and conformance cases.
 
-The overlay is selected because of authority and trust boundaries, not because
-of implementation language or a particular container product. Projects record
-the host-only properties being proven and any reviewed non-applicable cases.
+**PRF-033** The overlay is selected because of authority and trust
+boundaries, not because of implementation language or a particular container
+product. Projects record the host-only properties being proven and any
+reviewed non-applicable cases.
 
 ## Composite products
 
-A product MAY declare several profiles. Requirements combine; one profile does
-not weaken another. The repository documents component boundaries so reviewers
-can identify which profile governs each artifact.
-
-## Applicability record
-
-The project records:
-
-- selected profiles and components;
-- supported platforms and distribution surfaces;
-- applicable verification and release gates;
-- stronger project-specific requirements; and
-- non-applicable or deferred company requirements with rationale.
-
-Profile selection is reviewed when the product boundary or distribution model
-changes.
+- **PRF-034** A product MAY declare several profiles. Requirements combine;
+  one profile does not weaken another.
+- **PRF-035** The repository documents component boundaries so reviewers can
+  identify which profile governs each artifact.
 
 ## Agent briefing
 
-> Select standards by product behavior, not implementation language. Declare
-> every applicable profile, combine their requirements, and make exceptions
-> explicit and reviewable. Services, workers, and remote MCP servers follow
-> *Twelve-Factor App* with the listed deviations: layered CLI configuration,
-> local release, development containers, and evidence as a separate channel.
+> Read `standards.toml` (schema-validated): profiles, overlays, languages,
+> writing, approval, tickets, agents. Select standards by product behavior,
+> not language; combine every declared profile. Deviations are exceptions
+> with rule ID, reason, approving person, and expiry. Security, secrets, and
+> supply chain apply to every profile; services, remote MCP servers, and
+> deployed infrastructure add operations. *Twelve-Factor App* with listed deviations.
