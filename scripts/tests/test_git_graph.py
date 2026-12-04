@@ -217,6 +217,12 @@ class ReleaseTests(unittest.TestCase):
                          ["v1.0.0", "v1.0.0-rc.10", "v1.0.0-rc.2", "v1.0.0-alpha.1",
                           "v1.0.0-alpha", "v1.0.0-1"])
 
+    def test_semver_pattern_is_strict(self):
+        for tag in ("v1.2.3", "v1.0.0-rc.1", "v1.0.0-0.3.7"):
+            self.assertTrue(gg.SEMVER.fullmatch(tag), tag)
+        for tag in ("v01.2.3", "v1.2.3-01", "v1.2.3-a..b", "v1.2.3-", "v1.2.3\n"):
+            self.assertFalse(gg.SEMVER.fullmatch(tag), tag)
+
     def test_prerelease_key(self):
         k = gg.prerelease_key
         self.assertLess(k("rc.2"), k("rc.10"))

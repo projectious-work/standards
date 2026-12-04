@@ -9,6 +9,8 @@ multi-select), Releases (SemVer tags with CHANGELOG sections), and
 Specifications (docs/specs/<slug>/vN/ with freeze tags). Python 3.11+
 standard library only; git is called with argument lists, never a shell.
 """
+from __future__ import annotations  # parses on Python < 3.10 to report the version
+
 import argparse, base64, hashlib, html, json, os, re, subprocess, sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -21,7 +23,9 @@ examples:
   git-graph.py --branch main --branch lts/v1 --max-commits 2000
   git-graph.py --output - > graph.html  write the page to stdout
 """
-SEMVER = re.compile(r"^v(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$")
+NUM = r"(?:0|[1-9][0-9]*)"
+PRE_ID = r"(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)"
+SEMVER = re.compile(rf"v({NUM})\.({NUM})\.({NUM})(?:-({PRE_ID}(?:\.{PRE_ID})*))?")  # fullmatch
 SPEC_TAG = re.compile(r"^spec/([^/]+)/v(\d+)$")
 SPEC_DIR = re.compile(r"^(docs/specs|spec)/([^/]+)/v(\d+)/")
 CHERRY = re.compile(r"\(cherry picked from commit ([0-9a-f]{40})\)")
@@ -43,7 +47,9 @@ def git(repo: str, *args: str, check: bool = True) -> str:
            "-c", "log.showSignature=false", *args]
     try:
         p = subprocess.run(cmd, capture_output=True, timeout=600, check=False,
-                           env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"})
+                           stdin=subprocess.DEVNULL,
+                           env={**os.environ, "GIT_OPTIONAL_LOCKS": "0",
+                                "GIT_TERMINAL_PROMPT": "0"})
     except FileNotFoundError as err:
         raise ToolError("git is not installed or not on PATH", "executable 'git'",
                         "install git and retry") from err
@@ -200,7 +206,7 @@ def build_releases(repo: str, refs: list[dict], commits: list[dict]) -> list[dic
                       if (m := LTS.search(n)))
     out = []
     for r in refs:
-        m = SEMVER.match(r["n"]) if r["k"] == "tag" else None
+        m = SEMVER.fullmatch(r["n"]) if r["k"] == "tag" else None
         if not m:
             continue
         line = "main" if r["h"] in main_set else next(
@@ -366,6 +372,12 @@ def main(argv: list[str] | None = None) -> int:
                      help="include only this ref; repeatable")
     ap.add_argument("--version", action="version", version=f"git-graph.py {__version__}")
     args = ap.parse_args(argv)
+    if sys.version_info < (3, 11):
+        sys.stderr.write(f"git-graph: error: Python {sys.version.split()[0]} is too old; "
+                         "git-graph.py needs Python 3.11 or later\n"
+                         f"  location: interpreter {sys.executable}\n"
+                         "  fix: run it with python3.11 or newer\n")
+        return 1
     for b in args.branch:
         if b.startswith("-"):
             ap.error(f"ref '{b}' must not start with '-'")

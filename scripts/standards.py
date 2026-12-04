@@ -714,6 +714,26 @@ SCHEMA_KEYWORDS = {
 }
 
 
+def check_schema_keywords(schema, at="(schema root)"):
+    """Fail on any keyword validate() does not support, anywhere in the
+    schema, not only in the branches a particular file reaches."""
+    if not isinstance(schema, dict):
+        return
+    unknown = set(schema) - SCHEMA_KEYWORDS
+    if unknown:
+        fail(f"schema: unsupported keyword(s) {', '.join(sorted(unknown))} at "
+             f"{at}; fix: extend validate() in standards.py or use the "
+             "supported subset")
+    for key in ("properties", "$defs"):
+        for name, sub in schema.get(key, {}).items():
+            check_schema_keywords(sub, f"{at}/{key}/{name}")
+    for key in ("items", "additionalProperties", "if", "then", "else", "not"):
+        if isinstance(schema.get(key), dict):
+            check_schema_keywords(schema[key], f"{at}/{key}")
+    for i, sub in enumerate(schema.get("allOf", [])):
+        check_schema_keywords(sub, f"{at}/allOf/{i}")
+
+
 def validate(value, schema, root, path, errors):
     """Append (key path, cause, fix) for every violation of a JSON Schema
     subset: exactly the keywords repository-settings-v1 uses."""
@@ -730,8 +750,9 @@ def validate(value, schema, root, path, errors):
         validate(value, root["$defs"][ref[len("#/$defs/"):]], root, path, errors)
     if "type" in schema and not type_ok(value, schema["type"]):
         fix = (f"quote it: \"{value}\"" if isinstance(value, datetime.date)
-               else f"use a {schema['type']}")
+               else None)
         article = "an" if schema["type"][0] in "aeiou" else "a"
+        fix = fix or f"use {article} {schema['type']}"
         errors.append((at, f"{value!r} is not {article} {schema['type']}", fix))
         return
     if "const" in schema and not json_eq(value, schema["const"]):
@@ -750,7 +771,7 @@ def validate(value, schema, root, path, errors):
                            "correct the value"))
         if schema.get("format") == "date":
             try:
-                ok = bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", value)) and \
+                ok = bool(re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value)) and \
                     datetime.date.fromisoformat(value)
             except ValueError:
                 ok = False
@@ -829,6 +850,7 @@ def check_settings(repo, bundle, defined, retired, today=None):
     except ValueError as e:
         return [f"{SETTINGS}: not valid TOML ({e}); fix: correct the syntax"]
     errors, schema = [], json.loads(read(schema_path))
+    check_schema_keywords(schema)
     validate(data, schema, schema, [], errors)
     today = today or datetime.date.today()
     repository = data.get("repository")
@@ -845,9 +867,12 @@ def check_settings(repo, bundle, defined, retired, today=None):
             errors.append((f"{at}.rule", f"{rule!r} {cause}",
                            "name a rule ID defined in the standards, or "
                            "remove the exception"))
+        raw = exc.get("expires")
+        if not (isinstance(raw, str) and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", raw)):
+            continue  # reported by the schema as not a date
         try:
-            expires = datetime.date.fromisoformat(exc.get("expires", ""))
-        except (TypeError, ValueError):
+            expires = datetime.date.fromisoformat(raw)
+        except ValueError:
             continue
         if expires < today:
             errors.append((f"{at}.expires", f"exception expired on {expires}",
@@ -879,14 +904,19 @@ def git(repo, *args, stdin=None, strip=True):
     """Run git with an argument list; return stdout, or None on failure.
     Output is decoded as UTF-8 whatever the locale; undecodable bytes are
     kept as surrogate escapes so paths still round-trip."""
+    env = {**os.environ, "GIT_OPTIONAL_LOCKS": "0", "GIT_TERMINAL_PROMPT": "0"}
+    for var in ("GIT_DIR", "GIT_WORK_TREE", "GIT_OBJECT_DIRECTORY",
+                "GIT_COMMON_DIR"):
+        # git -C <repo> would resolve a relative path against <repo>.
+        if env.get(var) and not os.path.isabs(env[var]):
+            env[var] = os.path.abspath(env[var])
     try:
         r = subprocess.run(["git", "-C", str(repo), "-c", "core.quotepath=off",
                             *args], input=stdin, capture_output=True,
                            encoding="utf-8", errors="surrogateescape",
                            timeout=GIT_TIMEOUT, stdin=None if stdin is not None
                            else subprocess.DEVNULL,
-                           env={**os.environ, "GIT_OPTIONAL_LOCKS": "0",
-                                "GIT_TERMINAL_PROMPT": "0"})
+                           env=env)
     except FileNotFoundError:
         fail("git is required but was not found; install git and rerun")
     except subprocess.TimeoutExpired:
@@ -902,9 +932,9 @@ def git(repo, *args, stdin=None, strip=True):
 
 SPEC_ROOT = "docs/specs"
 LEGACY_SPEC_ROOT = "spec"
-SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
-VERSION_DIR = re.compile(r"v([1-9]\d*)")
-SPEC_REF = re.compile(r"^([a-z0-9]+(?:-[a-z0-9]+)*)@v([1-9]\d*)$")
+SLUG = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")  # use fullmatch
+VERSION_DIR = re.compile(r"v([1-9][0-9]*)")
+SPEC_REF = re.compile(r"([a-z0-9]+(?:-[a-z0-9]+)*)@v([1-9][0-9]*)")  # fullmatch
 SPEC_REQUIRED = ["SPEC.toml", "requirements.md", "journeys.md", "overview.md"]
 SPEC_META = {"SPEC.toml", "CHANGES.md", "FREEZE.sha256"}
 CATALOG_SUFFIXES = (".toml", ".yaml", ".yml", ".json")
@@ -929,6 +959,20 @@ def spec_files(vdir):
     """Regular files of a version directory except its FREEZE.sha256."""
     return [f for f in version_files(vdir)
             if f != "FREEZE.sha256" and not (vdir / f).is_symlink()]
+
+
+CONTROL = re.compile(r"[\x00-\x1f\x7f]")
+
+
+def control_names(vdir):
+    """Relative paths below vdir whose name contains a control character
+    (FREEZE.sha256 and `git hash-object --stdin-paths` cannot carry them)."""
+    found = []
+    for top, dirs, files in os.walk(vdir):
+        for name in dirs + files:
+            if CONTROL.search(name):
+                found.append((Path(top) / name).relative_to(vdir).as_posix())
+    return sorted(found)
 
 
 def symlinks_in(vdir):
@@ -985,7 +1029,7 @@ def dir_blobs(repo, vdir):
         out = None if prefix is None else git(
             vdir, "hash-object", "--stdin-paths",
             stdin="".join(f"{prefix.strip()}{f}\n" for f in regular))
-        if out is None:
+        if out is None or len(out.split()) != len(regular):
             fail(f"cannot hash {vdir}; run check-specs inside a Git repository")
         blobs.update(zip(regular, out.split()))
     for f in files:
@@ -1013,7 +1057,7 @@ def base_versions(root, base):
                   SPEC_ROOT, LEGACY_SPEC_ROOT, strip=False) or ""
     found = {}
     for line in listing.split("\0"):
-        m = re.match(rf"^({SPEC_ROOT}|{LEGACY_SPEC_ROOT})/([^/]+)/v([1-9]\d*)/(.+)$",
+        m = re.match(rf"({SPEC_ROOT}|{LEGACY_SPEC_ROOT})/([^/]+)/v([1-9][0-9]*)/(.+)\Z",
                      line, re.S)
         if not m:
             continue
@@ -1048,9 +1092,12 @@ def scan_specs(root, errors):
     """Return {slug: [N, ...]} of well-formed slug and version directories.
     Symlinked slug or version directories are reported and skipped."""
     spec_root, slugs = root / SPEC_ROOT, {}
-    if spec_root.is_symlink():
-        errors.append(f"{SPEC_ROOT}: is a symlink; {SYMLINK_FIX}")
-        return slugs
+    parts = Path(SPEC_ROOT).parts
+    for i in range(1, len(parts) + 1):
+        link = "/".join(parts[:i])
+        if (root / link).is_symlink():
+            errors.append(f"{link}: is a symlink; {SYMLINK_FIX}")
+            return slugs
     if not spec_root.is_dir():
         return slugs
     for sdir in sorted(spec_root.iterdir()):
@@ -1062,7 +1109,7 @@ def scan_specs(root, errors):
             errors.append(f"{where}: unexpected file; fix: {SPEC_ROOT}/ holds "
                           "only slug directories")
             continue
-        if not SLUG.match(sdir.name) or re.search(r"-v\d+$", sdir.name):
+        if not SLUG.fullmatch(sdir.name) or re.search(r"-v[0-9]+\Z", sdir.name):
             errors.append(f"{where}: invalid slug; fix: use lowercase words "
                           "joined by '-', not ending in -v<N>")
             continue
@@ -1084,7 +1131,14 @@ def scan_specs(root, errors):
         for n in versions:
             for link in symlinks_in(sdir / f"v{n}"):
                 errors.append(f"{where}/v{n}/{link}: is a symlink; {SYMLINK_FIX}")
-        slugs[sdir.name] = versions
+        bad = {n: control_names(sdir / f"v{n}") for n in versions}
+        bad = {n: names for n, names in bad.items() if names}
+        for n, names in bad.items():
+            for name in names:
+                errors.append(f"{where}/v{n}/{name!r}: file name contains a "
+                              "control character; fix: rename it (file names "
+                              "in specifications are printable)")
+        slugs[sdir.name] = [n for n in versions if n not in bad]
     return slugs
 
 
@@ -1155,7 +1209,7 @@ def check_basis(v, versions, has_arch, errors, settled=False):
         return
     kinds = []
     for ref in basis:
-        m = SPEC_REF.match(ref)
+        m = SPEC_REF.fullmatch(ref)
         target = versions.get((m.group(1), int(m.group(2)))) if m else None
         if not m:
             errors.append(f"{where}: basis entry {ref!r} is not '<slug>@v<N>'")
@@ -1189,6 +1243,27 @@ def check_basis(v, versions, has_arch, errors, settled=False):
         errors.append(f"{where}: a feature in a repository without an "
                       "architecture specification names exactly one concept "
                       "in basis" + (f" ({'; '.join(wrong)})" if wrong else ""))
+
+
+def frozen_before_architecture(root, slug, n):
+    """True when the freeze tag spec/<slug>/v<N> exists and its commit holds
+    no architecture specification: the version was settled before the
+    repository had one, so it keeps the basis it was frozen with."""
+    tag = f"refs/tags/spec/{slug}/v{n}"
+    if git(root, "rev-parse", "-q", "--verify", f"{tag}^{{commit}}") is None:
+        return False
+    listing = git(root, "ls-tree", "-r", "-z", "--name-only", tag, "--",
+                  SPEC_ROOT, LEGACY_SPEC_ROOT, strip=False) or ""
+    for path in listing.split("\0"):
+        if not path.endswith("/SPEC.toml"):
+            continue
+        try:
+            meta = load_toml(git(root, "show", f"{tag}:{path}") or "")
+        except ValueError:
+            continue
+        if meta.get("kind") == "architecture":
+            return False
+    return True
 
 
 def check_frozen_state(root, v, require_tag, errors):
@@ -1246,6 +1321,8 @@ def check_against_base(root, base, at_base, errors):
         if not vdir.is_dir() and info["path"].startswith(LEGACY_SPEC_ROOT + "/") \
                 and (root / info["path"]).is_dir():
             continue  # not migrated yet; reported as a legacy spec/ root
+        if vdir.is_dir() and control_names(vdir):
+            continue  # reported by scan_specs; cannot be hashed
         if not vdir.is_dir():
             errors.append(f"{where}: exists at {base} ({info['path']}) but was "
                           "deleted; fix: restore it, versions are never deleted")
@@ -1295,7 +1372,8 @@ def cmd_check_specs(root, base):
         check_fields(v, errors)
         if not v["legacy"]:
             settled = (at_base.get(key, {}).get("frozen", False) if base
-                       else v["status"] == "frozen")
+                       else v["status"] == "frozen"
+                       and frozen_before_architecture(root, *key))
             check_basis(v, versions, has_arch, errors, settled)
             if not has_security_section(v["dir"] / "requirements.md"):
                 errors.append(f"{v['where']}/requirements.md: no non-empty "
@@ -1384,7 +1462,26 @@ def lint_and_settings(repo, bundle, settings):
     return lint_ok, settings_ok
 
 
-RELEASE_TAG = re.compile(r"v\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?")
+NUM = r"(?:0|[1-9][0-9]*)"
+PRE_ID = r"(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)"
+RELEASE_TAG = re.compile(rf"v({NUM})\.({NUM})\.({NUM})(?:-({PRE_ID}(?:\.{PRE_ID})*))?")
+
+
+def release_key(tag):
+    """SemVer 2.0.0 precedence of a release tag (use with RELEASE_TAG)."""
+    m = RELEASE_TAG.fullmatch(tag)
+    pre = m.group(4)
+    ids = tuple((0, int(x), "") if x.isdigit() else (1, 0, x)
+                for x in pre.split(".")) if pre else ()
+    return (int(m.group(1)), int(m.group(2)), int(m.group(3)),
+            0 if pre else 1, ids)
+
+
+def release_tag(source_root):
+    """The highest SemVer release tag (vX.Y.Z[-pre]) on HEAD, or None."""
+    out = git(source_root, "tag", "--points-at", "HEAD", "--list", "v[0-9]*") or ""
+    tags = [t for t in out.splitlines() if RELEASE_TAG.fullmatch(t)]
+    return max(tags, key=release_key) if tags else None
 
 
 def bundle_sources(source_root):
@@ -1417,9 +1514,8 @@ def cmd_install(source_root, target, allow_unreleased):
         fail(f"{source_root}: not a clean git checkout; commit or discard "
              "changes and rerun")
     commit = git(source_root, "rev-parse", "HEAD")
-    version = git(source_root, "describe", "--tags", "--exact-match",
-                  "--match", "v[0-9]*", "HEAD")
-    if not (version and RELEASE_TAG.fullmatch(version)):
+    version = release_tag(source_root)
+    if not version:
         if not allow_unreleased:
             fail("HEAD is not a release tag (vMAJOR.MINOR.PATCH); check out a "
                  "tag or pass --allow-unreleased")
@@ -1461,9 +1557,21 @@ def consumer_context():
     return bundle.parent, bundle, json.loads(read(lock_path))
 
 
+def ignored_files(bundle):
+    """Bundle-relative paths that Git ignores (for example .DS_Store);
+    empty outside a Git work tree."""
+    out = git(bundle, "ls-files", "-z", "--others", "--ignored",
+              "--exclude-standard", "--", ".", strip=False)
+    return {f for f in (out or "").split("\0") if f}
+
+
 def verify_lock(bundle, lock):
     ok = True
     actual = lock_data(bundle, lock["version"], lock["commit"])["files"]
+    extra = set(actual) - set(lock["files"])
+    if extra:
+        for name in extra & ignored_files(bundle):
+            del actual[name]
     for name in sorted(set(lock["files"]) | set(actual)):
         if lock["files"].get(name) != actual.get(name):
             print(f"modified: {VENDOR_DIR}/{name}; fix: reinstall a release")
@@ -1495,7 +1603,8 @@ def consumer_main(cmd, rest):
         if not lint_ok:
             failed.append("bundle lint")
         if not settings_ok:
-            failed.append(f"{SETTINGS} invalid")
+            failed.append(f"{SETTINGS} missing" if not (target / SETTINGS).is_file()
+                          else f"{SETTINGS} invalid")
         status = "ok" if not failed else "FAILED (" + ", ".join(failed) + ")"
         print(f"company standards {lock['version']}: {status}")
         sys.exit(0 if not failed else 1)
@@ -1555,7 +1664,17 @@ def main(argv):
             print(git(script_dir.parent, "describe", "--tags", "--always")
                   or "unreleased")
         return
-    cmd, rest = argv[0], argv[1:]
+    if argv[0] == "--":  # everything after `--` is an operand
+        if len(argv) == 1:
+            usage_error("a command is required; run with --help for details")
+        cmd, rest = argv[1], ["--", *argv[2:]]
+    else:
+        cmd, rest = argv[0], argv[1:]
+    if cmd != "install" and "--" in rest:
+        i = rest.index("--")
+        if rest[i + 1:]:
+            usage_error(f"{cmd}: unexpected operands {' '.join(rest[i + 1:])}")
+        rest = rest[:i]
     if consumer:
         return consumer_main(cmd, rest)
     return source_main(script_dir.parent, cmd, rest)

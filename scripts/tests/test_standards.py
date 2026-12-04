@@ -488,6 +488,48 @@ class SpecsTest(TempDir):
         self.assertFails("a feature names one or more architecture versions",
                          base="before")
 
+    def test_feature_frozen_after_architecture_fails_without_base(self):
+        # Round 2: without --base, only a version whose freeze tag predates
+        # the architecture keeps a concept-only basis.
+        self.version("shop-concept", 1, "concept", status="frozen")
+        commit_all(self.repo)
+        self.tag("shop-concept", 1)
+        self.version("shop-architecture", 1, "architecture", ["shop-concept@v1"])
+        commit_all(self.repo)
+        self.version("cart", 1, "feature", ["shop-concept@v1"], status="frozen")
+        commit_all(self.repo)
+        self.tag("cart", 1)
+        self.assertFails("docs/specs/cart/v1/SPEC.toml: a feature names one or "
+                         "more architecture versions")
+
+    def test_basis_and_slug_reject_trailing_newline(self):
+        self.version("shop-concept", 1, "concept")
+        self.version("payments", 1, "feature", ["shop-concept@v1\\n"])
+        self.assertFails("basis entry 'shop-concept@v1\\n' is not '<slug>@v<N>'")
+        (self.repo / "docs/specs/gg\n").mkdir()
+        self.assertFails("docs/specs/gg\n: invalid slug")
+
+    def test_symlinked_docs_directory_is_rejected(self):
+        outside = self.tmp / "outside"
+        self.version("shop-concept", 1, "concept")
+        shutil.move(str(self.repo / "docs"), str(outside))
+        os.symlink(outside, self.repo / "docs")
+        code, out = self.run_check()
+        self.assertEqual(code, 1, out)
+        self.assertIn("error: docs: is a symlink", out)
+        self.assertNotIn("cannot hash", out)
+
+    def test_control_character_in_file_name_is_rejected(self):
+        vdir = self.version("shop-concept", 1, "concept", status="frozen")
+        commit_all(self.repo)
+        self.tag("shop-concept", 1)
+        put(vdir / "we\nird.md", "x\n")
+        for base in (None, "main"):
+            code, out = self.run_check(base)
+            self.assertEqual(code, 1, out)
+            self.assertIn("file name contains a control character", out)
+            self.assertNotIn("cannot hash", out)
+
     def test_non_ascii_file_name_in_frozen_version(self):
         vdir = self.version("shop-concept", 1, "concept")
         put(vdir / "diagrams/übersicht.md", "x\n")
@@ -679,6 +721,44 @@ class InstallTest(TempDir):
         self.assertEqual(r.returncode, 1)
         self.assertIn("was edited; reinstall a release", r.stderr)
 
+    def test_release_tag_is_the_highest_semver_tag_on_head(self):
+        src = self.make_source(with_graph=False)
+        git(src, "tag", "-a", "-m", "rc", "v9.9.9-rc.1")
+        git(src, "tag", "-a", "-m", "alias", "v9")
+        lock = json.loads((self.install(src) / "lock.json").read_text())
+        self.assertEqual(lock["version"], "v9.9.9")
+
+    def test_release_tag_pattern_is_semver(self):
+        ok = ("v1.2.3", "v0.0.0", "v1.0.0-rc.1", "v1.0.0-0.3.7", "v1.0.0-x-y")
+        bad = ("v1", "v01.2.3", "v1.2.3-", "v1.2.3-a..b", "v1.2.3-01", "v1.2.3\n")
+        for tag in ok:
+            self.assertTrue(standards.RELEASE_TAG.fullmatch(tag), tag)
+        for tag in bad:
+            self.assertFalse(standards.RELEASE_TAG.fullmatch(tag), tag)
+
+    def test_ignored_file_in_vendored_bundle_is_not_a_modification(self):
+        dest = self.install(self.make_source(with_graph=False))
+        target = dest.parent
+        put(target / "standards.toml",
+            'schema = 1\n\n[repository]\nprofiles = ["cli"]\n')
+        put(target / ".gitignore", ".DS_Store\n")
+        put(dest / ".DS_Store", "junk")
+        r = subprocess.run([sys.executable, str(dest / "standards.py"), "check"],
+                           capture_output=True, text=True)
+        self.assertNotIn("modified:", r.stdout)
+        put(dest / "extra.md", "x\n")
+        r = subprocess.run([sys.executable, str(dest / "standards.py"), "check"],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("modified: .standards/extra.md", r.stdout)
+        self.assertNotIn(".DS_Store", r.stdout)
+
+    def test_missing_settings_is_reported_as_missing(self):
+        dest = self.install(self.make_source(with_graph=False))
+        r = subprocess.run([sys.executable, str(dest / "standards.py"), "check"],
+                           capture_output=True, text=True)
+        self.assertIn("FAILED (standards.toml missing)", r.stdout)
+
     def test_install_without_git_graph(self):
         dest = self.install(self.make_source(with_graph=False))
         self.assertFalse((dest / "git-graph.py").exists())
@@ -715,6 +795,15 @@ class CliTest(unittest.TestCase):
         r = self.run_script("install", "--", "-h-not-an-option")
         self.assertEqual(r.returncode, 1, r.stderr)
         self.assertIn("is not a directory", r.stderr)
+
+    def test_double_dash_for_every_command(self):
+        for args in (("check-specs", "--"), ("--", "check-specs"),
+                     ("check-specs", "--base", "HEAD", "--")):
+            r = self.run_script(*args)
+            self.assertEqual(r.returncode, 0, (args, r.stdout, r.stderr))
+        r = self.run_script("check-specs", "--", "extra")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("unexpected operands extra", r.stderr)
 
 
 if __name__ == "__main__":
