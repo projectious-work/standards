@@ -47,8 +47,8 @@ standard it links to.
   - disable, skip, or weaken a test or check;
   - delete data, history, branches, or files outside the task; or
   - merge, tag, release, publish, deploy, or send an outward-facing message,
-    except a merge under a declared pre-approved class (`GIT-053`,
-    `GIT-060`).
+    except work and its merge within a declared pre-approved class
+    (`GIT-053`, `GIT-060`).
 - **WRK-004** When the task seems to need one of these, the agent asks first
   and lists the item as a separate open question; it never does it silently.
   A request does not replace the approval that another standard requires
@@ -72,4 +72,4 @@ standard it links to.
 > values (`VER-027`), placeholders or test data in production (`VER-026`).
 > Merge per `approval.mode`; risky changes and failing checks go to a person
 > (`GIT-058`). Fix the code, not the prompt (`ABL-025`). Unasked (`WRK-003`): no
-> scope, dependency, interface, check, delete, merge, release, or outward change.
+> scope, dependency, interface, weakened check, delete, release, or outward change.

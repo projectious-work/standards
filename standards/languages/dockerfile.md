@@ -14,8 +14,8 @@ hardening (capabilities, read-only filesystems, resource limits) is in the
 |---|---|---|
 | **LNG-DKR-001** | Style source | Docker's Dockerfile best practices documentation |
 | **LNG-DKR-002** | Documentation | Comments on non-obvious steps; OCI image annotations (`org.opencontainers.image.*` labels) for source, version, and licence |
-| **LNG-DKR-004** | Formatter | None established; hadolint and review cover layout |
 | **LNG-DKR-003** | Linter | hadolint with a committed `.hadolint.yaml`; BuildKit build checks (`docker build --check`) |
+| **LNG-DKR-004** | Formatter | None established; hadolint and review cover layout |
 | **LNG-DKR-005** | Tests | The image is built in the local-fast gate; the product's tests run against the built image where the profile requires it |
 
 ## Verification commands

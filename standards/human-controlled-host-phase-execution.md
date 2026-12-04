@@ -13,13 +13,13 @@ artifacts.
 Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/6554641a11fdf99fdbdf09cc0602268e3db88966); see
 [README](README.md#conventions).
 
-**HCP-033** Host execution is an exception boundary, not a general escape hatch. A project
-MUST keep deterministic preparation, compilation, and all checks that can run
-safely in the restricted environment on that side of the boundary. Only
-irreducibly host-authoritative work crosses it.
+**HCP-033** Host execution is an exception boundary, not a general escape
+hatch. A project MUST keep deterministic preparation, compilation, and all
+checks that can run safely in the restricted environment on that side of the
+boundary. Only irreducibly host-authoritative work crosses it.
 
-**HCP-034** Repositories that use this standard declare the **host-gated release overlay**
-from [Application profiles](application-profiles.md).
+**HCP-034** Repositories that use this standard declare the **host-gated
+release overlay** from [Application profiles](application-profiles.md).
 
 ## Normative security boundary
 
@@ -182,15 +182,9 @@ and clipboard state are not evidence.
 [verification standard](software-verification-and-release-engineering.md#change-risk);
 the publisher revalidates the partition.
 
-**HCP-029** Vulnerability results distinguish fix-available blockers, no-fix warnings,
-scanner failure, and reviewed exceptions. Raw scanner output and normalized
-dispositions are retained.
-
-**HCP-030** Content-addressed cache reuse is permitted only when cache identity binds the
-candidate/source and relevant toolchain inputs, all gate commands and probes
-still execute, and evidence records the policy. A force-fresh mode is required
-for cache-sensitive changes. Downloaded caches remain outside repository-wide
-scanner roots or are excluded through an explicit reviewed rule.
+Vulnerability results follow `SSC-018` to `SSC-020`, and cache reuse
+follows `SSC-021` and `SSC-022`; the publisher applies them to the
+candidate it publishes.
 
 ## Conformance
 
@@ -201,6 +195,11 @@ their handover with
 
 **HCP-032** Reference implementations are listed in the conformance document; they are
 examples, not mandatory templates.
+
+## Retired rules
+
+- HCP-029: retired in v3.0.0; see `SSC-018`, `SSC-019`, `SSC-020`
+- HCP-030: retired in v3.0.0; see `SSC-021`, `SSC-022`
 
 ## Agent briefing
 

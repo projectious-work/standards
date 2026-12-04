@@ -25,7 +25,7 @@ follow the [application security scale](application-security.md#security-review-
 - **SSC-003** Dependencies MUST be declared. Applications and tools pin the
   resolved versions in a committed lockfile where the ecosystem supports
   one. Libraries declare compatible version ranges and commit a lockfile for
-  their own development and tests, as their language guide states.
+  their own development and tests where their language guide requires one.
 - **SSC-004** Dependency updates MUST include the relevant tests, advisory
   review, and changelog or migration review. An upgrade is merged only when
   the tests pass on the upgraded versions.
@@ -85,8 +85,10 @@ Supported dependency versions are tested in the release test matrix
   distinct outcomes.
 - **SSC-021** Content-addressed caches MAY be reused only when their
   identity binds the candidate or source and the relevant toolchain inputs,
-  and no validation command is skipped. A repository that reuses caches
-  MUST evidence the selected cache policy and provide a force-fresh mode.
+  and no validation command or runtime probe is skipped. A repository that
+  reuses caches MUST evidence the selected cache policy and cache identity,
+  and a force-fresh mode MUST be available and used for cache-sensitive
+  changes.
 - **SSC-022** Downloaded package and build caches MUST remain outside
   repository scanner roots or use an explicit reviewed exclusion.
 - **SSC-023** External runtime prerequisites MUST be inventoried separately
@@ -108,9 +110,8 @@ Supported dependency versions are tested in the release test matrix
 - **SSC-027** Maintainers MUST follow the security advisories of the
   languages, frameworks, runtimes, and base images in their stack.
 - **SSC-028** A known vulnerability in released or deployed code MUST be
-  fixed, mitigated, or risk-accepted with an `accepted` disposition
-  (`SEC-023`) whose expiry falls within these deadlines, counted from the
-  day it becomes known:
+  fixed or mitigated within these deadlines, counted from the day it
+  becomes known:
 
   | Severity | Deadline |
   |---|---|
@@ -118,6 +119,10 @@ Supported dependency versions are tested in the release test matrix
   | high | 30 days |
   | medium | 90 days |
   | low | 180 days; it SHOULD ship in the next planned release |
+
+  Where that is not possible, the owner records an `accepted` disposition
+  (`SEC-023`) before the deadline; at its expiry the finding is fixed,
+  mitigated, or re-accepted.
 
 - **SSC-029** Repositories MAY tighten these deadlines and MUST NOT loosen
   them.

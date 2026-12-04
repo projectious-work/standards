@@ -41,16 +41,21 @@ and review by the [application security standard](application-security.md).
   copies of real data.
 - **SDC-009** Repositories and release artifacts MUST undergo secret
   scanning.
-
-Redaction before buffering, logging, telemetry, evidence export, test
-artifacts, or error rendering follows `LOG-010`; debug and raw modes follow
-`LOG-011`.
+- **SDC-023** Every profile, including libraries and agents, MUST apply
+  `LOG-010` (redaction before buffering, logging, telemetry, evidence
+  export, test artifacts, or error rendering) and `LOG-011` (debug and raw
+  modes) to anything it buffers, logs, exports, renders, or writes to test
+  artifacts.
 
 ## Data classification, retention, and deletion
 
 - **SDC-010** Every repository, data store, and dataset MUST carry a class
   from this scale and be handled according to it; an item inherits the class
-  of its container unless it is marked otherwise:
+  of its container unless it is marked otherwise. A repository declares its
+  class in `repository.classification` of its `standards.toml`
+  ([repository settings](application-profiles.md#repository-settings)); where
+  the field is absent, a repository published under an open-source licence
+  is `public`:
 
   | Class | Meaning | Handling |
   |---|---|---|
@@ -128,8 +133,8 @@ artifacts, or error rendering follows `LOG-010`; debug and raw modes follow
 
 ## Retired rules
 
-- SDC-006: retired in v3.0.0; see `LOG-010`
-- SDC-008: retired in v3.0.0; see `LOG-011`
+- SDC-006: retired in v3.0.0; see `SDC-023`, `LOG-010`
+- SDC-008: retired in v3.0.0; see `SDC-023`, `LOG-011`
 
 ## Agent briefing
 

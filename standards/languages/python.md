@@ -51,7 +51,8 @@ uv run pytest
 - **LNG-PY-016** Async code makes no blocking calls (synchronous I/O,
   `time.sleep`, blocking subprocess calls); Ruff's `ASYNC` rules are enabled.
 - **LNG-PY-017** Subprocesses are started with an argument list, never with
-  `shell=True`; input safety follows the
+  `shell=True` except where `SEC-008` permits a reviewed shell command
+  string; input safety follows the
   [application security standard](../application-security.md).
 - **LNG-PY-018** No mutable default arguments and no import-time side
   effects beyond definitions; entry points use `if __name__ == "__main__":`
@@ -65,4 +66,4 @@ uv run pytest
 > `ruff format`, `ruff check`, mypy `--strict` or Pyright strict, pytest.
 > Type hints everywhere; validate with Pydantic at trust boundaries; no bare
 > `except`, wrap with `raise ... from`; no blocking calls in async code; no
-> `shell=True`.
+> `shell=True` unless reviewed (`SEC-008`).

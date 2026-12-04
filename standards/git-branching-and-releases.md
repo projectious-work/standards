@@ -183,9 +183,10 @@ Specifications are written before development, following the
    [layout lifecycle](specification-layout-and-lifecycle.md#lifecycle):
    branch `spec/[<issue>-]<slug>-v<N>`, freeze, squash merge, tag
    `spec/<slug>/v<N>` on the squash commit. Frozen versions never change.
-2. **GIT-033** Implementation branches never change `docs/specs/`, except
-   the one-time migration of `SPL-045`. Their pull requests carry one `Spec: <slug>@v<N>` line per specification they
-   implement (none for pure chores).
+2. **GIT-033** Implementation branches never change `docs/specs/`, except the
+   one-time migration of `SPL-045`. Their pull requests carry one
+   `Spec: <slug>@v<N>` line per specification they implement (none for pure
+   chores).
 3. **GIT-034** A phase with separate acceptance-test and implementation
    tracks keeps them on `<prefix>/<slug>-tests` and `<prefix>/<slug>-impl`,
    where `<slug>` names the phase (its roadmap item), not a specification.

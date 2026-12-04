@@ -50,6 +50,7 @@ Full standard: `standards/human-controlled-host-phase-execution.md`. Sections:
 - Operator contract
 - Coverage, vulnerabilities, and caches
 - Conformance
+- Retired rules
 
 ## Host-gated release conformance
 

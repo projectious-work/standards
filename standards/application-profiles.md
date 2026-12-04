@@ -32,7 +32,9 @@ The tables of `standards.toml` and the standards that own their meaning:
 
 - `[repository]`: `profiles` and `overlays` (this standard); `languages`
   ([language guides](language-guides.md)); `exceptions`
-  ([Exceptions](#exceptions)).
+  ([Exceptions](#exceptions)); `classification`
+  ([data classification](secrets-data-and-cryptography.md#data-classification-retention-and-deletion),
+  `SDC-010`).
 - `[writing]`: [writing language](open-source-documentation-strategy.md#writing-language).
 - `[approval]`: [approval modes](git-branching-and-releases.md#approval-modes).
 - `[tickets]`: [ticket system](product-roadmap-and-development-evidence.md#tickets).

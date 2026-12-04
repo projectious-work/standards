@@ -19,7 +19,7 @@ existing files or settings; see *Migration*.
   **Breaking**
 - Repository settings file `standards.toml` (profiles, languages, reviewed
   rule exceptions with expiry, writing language, merge approval mode, ticket
-  system, agent models and services), schema
+  system, agent models and services, repository classification), schema
   `schemas/repository-settings-v1.schema.json`, validated by
   `standards.py check`. **Breaking**
 - `working-agreement.md`: always-on working agreement with the
@@ -28,15 +28,18 @@ existing files or settings; see *Migration*.
   `software-supply-chain.md` (split from the former security standard, see
   *Removed*), adding: threat model per external surface, security headers,
   CORS, cookies, no authorization by client IP or forwarded headers,
-  identity-and-tenant allowlists, neutral host names; a step-by-step security
-  review with severities and dispositions; fresh secrets per instance,
-  least-privilege expiring tokens; data classification, retention and
-  deletion per store; cryptography allow and forbidden tables, TLS 1.2 or
-  newer; a licence table, licence scan, SBOM for every published output,
-  dependency alerts, static security analysis on every pull request, and
+  identity-and-tenant allowlists, neutral host names, gates that never install
+  system packages or elevate; a step-by-step security review with severities
+  and dispositions; secrets distinct per environment and instance,
+  least-privilege expiring tokens, redaction in every profile; a class for
+  every repository (`repository.classification`) and data store, retention and
+  deletion per store; cryptography allow and forbidden tables, verified TLS
+  1.2 or newer; a licence table, licence scan, SBOM for every published
+  package, image, binary, and archive, dependency alerts, static security
+  analysis on every pull request that changes code or dependencies, and
   vulnerability fix deadlines.
 - `operations-and-deployment.md`: health endpoints, hardened containers,
-  resource limits, default-deny network, HTTPS only, no debug endpoints or
+  resource limits, default-deny ingress, HTTPS only, no debug endpoints or
   seeding in production, runbooks with required sections, synthetic-only test
   instances, and database migrations.
 - `language-guides.md` and `languages/` guides for Python,
@@ -100,11 +103,12 @@ existing files or settings; see *Migration*.
 ### Migration
 
 1. Install v3.0.0 (the scripts need Python 3.11 or newer), then create
-   `standards.toml` in the repository root.
+   `standards.toml` in the repository root, including `[agents]`
+   (`ABL-015`).
 2. On one `chore/` branch: commit `mkdir -p docs && git mv spec docs/specs`
    alone, then commit `git mv dev-notes docs/dev-notes` with updated `devNote`
-   paths and documentation links, and squash-merge per `SPL-045`. Frozen hash
-   manifests and tags stay valid.
+   paths, documentation links, and agent-instruction paths, and squash-merge
+   per `SPL-045`. Frozen hash manifests and tags stay valid.
 3. Move existing ADRs to `docs/adrs/NNNN-<slug>.md`; move architecture
    documentation into an `architecture` specification at its next change.
 4. Before the next specification version freezes, draft and freeze a

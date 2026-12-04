@@ -5,13 +5,14 @@
 This document defines reusable acceptance cases for implementations of the
 [human-controlled host-phase execution standard](human-controlled-host-phase-execution.md).
 
-**HGC-040** Projects MAY add stronger cases but MUST NOT silently omit applicable cases.
+**HGC-040** Projects MAY add stronger cases but MUST NOT silently omit
+applicable cases.
 
-**HGC-041** Each case records candidate identity, platform, adapter, outcome, evidence
-paths, and the reason for every skip.
+**HGC-041** Each case records candidate identity, platform, adapter, outcome,
+evidence paths, and the reason for every skip.
 
-**HGC-042** Negative cases pass only when the gate
-refuses safely and produces the expected failure evidence.
+**HGC-042** Negative cases pass only when the gate refuses safely and produces
+the expected failure evidence.
 
 ## Mandatory case groups
 

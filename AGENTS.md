@@ -46,8 +46,9 @@ Details: `standards/agent-communication.md`.
 ### Always on: execution budget
 
 At most 3 sub-agents at once, in waves; keep core work yourself. Review
-gates get 2 rounds, failed verifications 1 rerun, infrastructure failures one
-evidenced report to the owner. Push batches, not findings. Never poll.
+gates get at most 2 rounds (`agents.review_rounds`), failed verifications 1
+rerun, infrastructure failures one evidenced report to the owner. Push
+batches, not findings. Never poll.
 Details: `standards/agent-execution-budget.md`.
 
 ### Always on: working agreement
@@ -57,7 +58,7 @@ hand fixes in running containers (`VER-028`), hardcoded stand-ins for live
 values (`VER-027`), placeholders or test data in production (`VER-026`).
 Merge per `approval.mode`; risky changes and failing checks go to a person
 (`GIT-058`). Fix the code, not the prompt (`ABL-025`). Unasked (`WRK-003`): no
-scope, dependency, interface, check, delete, merge, release, or outward change.
+scope, dependency, interface, weakened check, delete, release, or outward change.
 Details: `standards/working-agreement.md`.
 
 <!-- END COMPANY_STANDARDS -->

@@ -59,14 +59,15 @@ place.
   runtime); the entry does not copy the definition.
 - **ABL-014** A repository keeps its inventory in one committed file, and its
   `AGENTS.md` names that file.
-- **ABL-015** A repository that sends repository content to an external AI
-  service MUST declare the models and services in the `[agents]` table of
-  its `standards.toml`
+- **ABL-015** A repository MUST declare its models and AI services in the
+  `[agents]` table of its `standards.toml`
   ([repository settings](application-profiles.md#repository-settings)):
   `agents.models` maps a role to a model identifier, and `agents.ai_services`
-  lists the external AI services that receive repository content. Where
-  `[agents]` is absent, the agent reports it as an open item (`WRK-002`) and
-  uses only the harness it runs in.
+  lists every external AI service that receives repository content,
+  including the one behind the agent harness. A model or service not
+  declared there is not used. Where `[agents]` is absent, the agent reports
+  it to the owner as an open item and sends repository content to no
+  service other than its own harness.
 
 ## Persona
 

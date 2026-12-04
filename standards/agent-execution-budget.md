@@ -36,7 +36,8 @@ and how long loops may continue.
 ## Review and verification loops
 
 - **BUD-008** An external or independent review gate runs at most **2
-  rounds**. After that, the primary agent decides open points against the
+  rounds**, or fewer where `agents.review_rounds` in `standards.toml` sets
+  it. After that, the primary agent decides open points against the
   baseline, records the decisions with rationale, and does not renegotiate
   rejected findings. Decisions that another standard reserves for a person
   (an `accepted` disposition under `SEC-023`, a risky change under
@@ -64,5 +65,6 @@ and how long loops may continue.
 ## Agent briefing
 
 > At most 3 sub-agents at once, in waves; keep core work yourself. Review
-> gates get 2 rounds, failed verifications 1 rerun, infrastructure failures one
-> evidenced report to the owner. Push batches, not findings. Never poll.
+> gates get at most 2 rounds (`agents.review_rounds`), failed verifications 1
+> rerun, infrastructure failures one evidenced report to the owner. Push
+> batches, not findings. Never poll.

@@ -75,10 +75,11 @@ serialization are details behind interfaces.
   without a linter configuration enforces the language's standard formatter
   and static checks (for example `gofmt` and `go vet`) in its verification
   scripts; adopting a linter commits its configuration and names the tool in
-  the `architecture` specification.
+  the `architecture` specification, or in the `concept` specification where
+  the product has no `architecture` specification.
 - **ARC-020** Clean-code rules are enforced by the language's linter, not by
   prose in review comments or agent instructions. A recurring review finding
-  becomes a lint rule, a type, or an API change.
+  becomes a deterministic check (`ABL-025`).
 - **ARC-021** Language idioms and tools follow the
   [language guide](language-guides.md) of each language the repository
   declares, for example *Effective Go* for Go, *Effective Python* for Python,

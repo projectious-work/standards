@@ -129,7 +129,8 @@ trigger or skipped with a reason. A publisher revalidates that partition.
 
 **VER-020** A release pull request passes:
 
-- the complete supported test and compatibility matrix;
+- the complete supported test and compatibility matrix, including the
+  lowest and highest supported version of every declared dependency range;
 - dependency, license, vulnerability, and secret review;
 - schemas, examples, generated references, and golden output;
 - documentation build, links, migration, changelog, and roadmap consistency
@@ -172,9 +173,10 @@ was interrupted.
 ## Implementation integrity
 
 - **VER-026** Product code and production systems contain no dummy, test,
-  seed, demo, or placeholder data or implementations. Unfinished functionality is either not exposed or
-  shows an explicit not-yet-implemented state that its interface contract
-  defines, never a fake result. A machine interface with a closed set of
+  seed, demo, sample, or placeholder data or implementations. Unfinished
+  functionality is either not exposed or shows an explicit
+  not-yet-implemented state that its interface contract defines, never a
+  fake result. A machine interface with a closed set of
   result or error codes does not expose unfinished operations unless that set
   defines a not-implemented code.
 - **VER-027** Values are computed from their live sources, not hardcoded stand-ins.
@@ -197,9 +199,7 @@ Test doubles and fixtures remain legitimate inside test code.
 - **VER-034** Flaky tests are defects. Quarantine requires an owner, issue, scope, and
   expiry; silent retry-until-green is prohibited.
 - **VER-035** Coverage is a risk signal, not a universal percentage target.
-- **VER-036** Cache reuse does not waive validation: every gate command and runtime probe
-  still runs, the cache policy and identity are evidenced, and a force-fresh
-  mode exists for cache-sensitive changes.
+- Cache reuse never waives validation; it follows `SSC-021` and `SSC-022`.
 - **VER-037** Security-relevant operator interfaces receive structural rendering tests in
   addition to semantic event tests. Layout remains unambiguous at narrow and
   wide sizes.
@@ -249,6 +249,7 @@ implementation language is not required.
 ## Retired rules
 
 - VER-031: retired in v3.0.0; see `SEC-025`
+- VER-036: retired in v3.0.0; see `SSC-021`
 
 ## Agent briefing
 

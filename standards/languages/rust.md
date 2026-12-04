@@ -11,7 +11,7 @@ general rules are in the [language guides standard](../language-guides.md).
 |---|---|---|
 | **LNG-RS-001** | Style sources | Rust API Guidelines and the Rust Style Guide (implemented by rustfmt) |
 | **LNG-RS-002** | Doc comments | rustdoc (`///` items, `//!` crates and modules); `missing_docs` denied; `cargo doc` runs with warnings denied |
-| **LNG-RS-003** | Versions and packages | Cargo; `rust-toolchain.toml` pins the toolchain; `Cargo.lock` committed for binaries |
+| **LNG-RS-003** | Versions and packages | Cargo; `rust-toolchain.toml` pins the toolchain; `Cargo.lock` committed for binaries and libraries |
 | **LNG-RS-004** | Formatter | rustfmt |
 | **LNG-RS-005** | Linter | Clippy with warnings denied; restriction and pedantic lints this guide names are enabled in `[lints.clippy]` of `Cargo.toml` |
 | **LNG-RS-006** | Test runner | `cargo test`; cargo-nextest allowed as the runner |

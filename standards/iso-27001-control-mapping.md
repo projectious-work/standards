@@ -46,7 +46,7 @@ sample it without asking the team.
 | Static security analysis | `SSC-026` | Analyzer result for the exact revision | Pull request |
 | Security review of a change | `SEC-019`, `SEC-021`, `SEC-023`, `SEC-024` | Complete findings list with rule ID, `file:line`, severity, and disposition | Pull request |
 | Secret scanning | `SDC-009` | Scan result for the repository and the release artifacts | Pull request and release record |
-| Software bill of materials (SBOM) | `SSC-014` | SBOM for every published output | Release artifacts, listed in the release record (`VER-040`) |
+| Software bill of materials (SBOM) | `SSC-014` | SBOM for every published package, image, binary, and archive | Release artifacts, listed in the release record (`VER-040`) |
 | Licence scan | `SSC-012` | Scan result against the licence table | Release preparation evidence |
 | Vulnerability handling and fix deadlines | `SSC-018`, `SSC-028` | Raw scanner output, normalized disposition, fix or `accepted` disposition with dates | Release record; findings with their `SEC-023` disposition |
 | Runbook | `OPS-015`, `OPS-016` | Runbook with a dated restore test and recovery targets | Operations documentation of the instance |
@@ -105,7 +105,7 @@ more; **ISMS** means the control is outside these standards.
 | 5.24 | Information security incident management planning and preparation | `OPS-016`, `SEC-001`, `DOC-047` | partial |
 | 5.25 | Assessment and decision on information security events | `SEC-022`, `SEC-023` | partial |
 | 5.26 | Response to information security incidents | `SSC-028`, `GIT-039`, `OPS-016` | partial |
-| 5.27 | Learning from information security incidents | `SEC-025`, `VER-029`, `VER-031` | mapped |
+| 5.27 | Learning from information security incidents | `SEC-025`, `VER-029` | mapped |
 | 5.28 | Collection of evidence | `VER-040`, `SSC-018`; [evidence integrity](application-output-logging-and-evidence.md#evidence-integrity) | partial |
 | 5.29 | Information security during disruption | `OPS-016` | partial |
 | 5.30 | ICT readiness for business continuity | `OPS-016` | partial |
@@ -154,7 +154,7 @@ more; **ISMS** means the control is outside these standards.
 | Control | Title | Company rules | Coverage |
 |---|---|---|---|
 | 8.1 | User end point devices | — | ISMS |
-| 8.2 | Privileged access rights | `OPS-006`, `HCP-018`, `SDC-004`, `GIT-065` | mapped |
+| 8.2 | Privileged access rights | `OPS-006`, `SEC-028`, `HCP-018`, `SDC-004`, `GIT-065` | mapped |
 | 8.3 | Information access restriction | `SEC-016`, `SEC-018`, `ANI-031`, `AIA-023` | mapped |
 | 8.4 | Access to source code | `GIT-067`, `GIT-068`, `GIT-070` | partial |
 | 8.5 | Secure authentication | `SEC-015`, `SDC-004`, `ANI-036` | partial |
@@ -163,14 +163,14 @@ more; **ISMS** means the control is outside these standards.
 | 8.8 | Management of technical vulnerabilities | `SSC-025`, `SSC-026`, `SSC-027`, `SSC-028`, `SSC-029`, `SEC-025` | mapped |
 | 8.9 | Configuration management | `OPS-007`, `SDC-003`, `LNG-011`; [application configuration](application-configuration.md) | mapped |
 | 8.10 | Information deletion | `SDC-012`, `SDC-014` | mapped |
-| 8.11 | Data masking | `LOG-010`, `LOG-011` | mapped |
+| 8.11 | Data masking | `SDC-023`, `LOG-010`, `LOG-011` | mapped |
 | 8.12 | Data leakage prevention | `SEC-005`, `SDC-009`, `ANI-039`, `AIA-023` | mapped |
 | 8.13 | Information backup | `OPS-016` | mapped |
 | 8.14 | Redundancy of information processing facilities | `OPS-016` | partial |
 | 8.15 | Logging | [output, logging, and evidence](application-output-logging-and-evidence.md) | mapped |
 | 8.16 | Monitoring activities | `OPS-001`, `OPS-016` | partial |
 | 8.17 | Clock synchronization | — | ISMS |
-| 8.18 | Use of privileged utility programs | `HCP-018`, `OPS-013` | partial |
+| 8.18 | Use of privileged utility programs | `SEC-028`, `HCP-018`, `OPS-013` | partial |
 | 8.19 | Installation of software on operational systems | `OPS-007`, `VER-021`, `VER-028`; [host-phase execution](human-controlled-host-phase-execution.md) | mapped |
 | 8.20 | Networks security | `OPS-010`, `OPS-011` | mapped |
 | 8.21 | Security of network services | `OPS-012`, `SDC-017`, `SEC-012`, `SEC-013` | mapped |
@@ -181,7 +181,7 @@ more; **ISMS** means the control is outside these standards.
 | 8.26 | Application security requirements | `SEC-001`, `SEC-002`, `SPL-029` | mapped |
 | 8.27 | Secure system architecture and engineering principles | `ARC-001`, `SEC-004`, `ANI-006`, `ANI-013` | mapped |
 | 8.28 | Secure coding | `SEC-006`, `SEC-007`, `SEC-008`, `SEC-009`, `ARC-027`, `ARC-028`; [language guides](language-guides.md) | mapped |
-| 8.29 | Security testing in development and acceptance | `SEC-003`, `SEC-025`, `SSC-026`, `VER-031`, `ANI-050` | mapped |
+| 8.29 | Security testing in development and acceptance | `SEC-003`, `SEC-025`, `SSC-026`, `ANI-050` | mapped |
 | 8.30 | Outsourced development | `GIT-050`, `VER-015` | partial |
 | 8.31 | Separation of development, test and production environments | `OPS-017`, `OPS-018`, `SSC-016`, `GIT-043` | mapped |
 | 8.32 | Change management | `GIT-050`, `GIT-058`, `VER-014`, `VER-015`, `OPS-020`; [change classification](compatibility-and-machine-interfaces.md#change-classification) | mapped |

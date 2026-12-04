@@ -39,6 +39,15 @@
             ]
           }
         },
+        "classification": {
+          "description": "Information class of the repository (secrets-data-and-cryptography.md, SDC-010). Absent: public for a repository published under an open-source licence, otherwise confidential.",
+          "enum": [
+            "public",
+            "internal",
+            "confidential",
+            "restricted"
+          ]
+        },
         "overlays": {
           "type": "array",
           "uniqueItems": true,
@@ -238,22 +247,26 @@
           "type": "object",
           "additionalProperties": {
             "type": "string"
-          }
+          },
+          "description": "Role name to model identifier, for example default or review."
         },
         "ai_services": {
           "type": "array",
           "uniqueItems": true,
           "items": {
             "type": "string"
-          }
+          },
+          "description": "Every external AI service that receives repository content, including the one behind the agent harness."
         },
         "review_rounds": {
           "type": "integer",
           "minimum": 1,
           "maximum": 2,
-          "default": 2
+          "default": 2,
+          "description": "Review-gate rounds; may lower the limit of agent-execution-budget.md BUD-008 to 1."
         }
-      }
+      },
+      "description": "AI models and services the repository uses (agent-building.md, ABL-015)."
     }
   },
   "$defs": {

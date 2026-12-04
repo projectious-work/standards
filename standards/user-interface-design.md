@@ -6,9 +6,9 @@ This standard defines how projectious.work products look and behave for the
 people who use them. It applies to graphical user interfaces, terminal user
 interfaces, human-readable CLI output, documentation sites, and websites.
 
-**UID-009** Brand identity (logo, colors, typefaces, voice, imagery) comes from the
-[brand repository](https://github.com/projectious-work/brand), which is
-authoritative: its released brand contract (documentation, structured data,
+**UID-009** Brand identity (logo, colors, typefaces, voice, imagery) comes
+from the [brand repository](https://github.com/projectious-work/brand), which
+is authoritative: its released brand contract (documentation, structured data,
 generated tokens, and brand MCP server) wins over any other source. Standards
 and skills reference it and never restate brand values. This standard governs
 only how the brand is applied in interfaces.
