@@ -55,6 +55,11 @@ existing files or settings; see *Migration*.
   layer), comments and doc comments, feature-flag registry and guarded debug
   code (release flags required in deployed services and user interfaces),
   ADRs at `docs/adrs/NNNN-<slug>.md`. **Breaking** for the ADR location.
+- Execution budget: models and cost (`BUD-015` to `BUD-020`): cheapest
+  model that does the task reliably, default reasoning effort, do small work
+  yourself or continue the agent holding the context before starting a fresh
+  one, narrow self-sufficient briefs, disjoint file ownership for parallel
+  writers, and recorded usage per delegated batch. Replaces `SDD-025`.
 - Agents: fix the code, not the prompt (repeated corrections become
   deterministic checks), `AGENTS.md` as canonical instructions, agent
   inventory entries.

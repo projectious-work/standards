@@ -45,10 +45,12 @@ Details: `standards/agent-communication.md`.
 
 ### Always on: execution budget
 
-At most 3 sub-agents at once, in waves; keep core work yourself. Review
-gates get at most 2 rounds (`agents.review_rounds`), failed verifications 1
-rerun, infrastructure failures one evidenced report to the owner. Push
-batches, not findings. Never poll.
+At most 3 sub-agents at once, in waves; keep core work yourself. Cheapest
+model that does the task reliably, default effort; small or known work
+yourself, follow-ups to the agent holding the context. Narrow, self-sufficient
+briefs. Review gates get at most 2 rounds (`agents.review_rounds`), failed
+verifications 1 rerun, infrastructure failures one evidenced report to the
+owner. Push batches, not findings. Never poll.
 Details: `standards/agent-execution-budget.md`.
 
 ### Always on: working agreement

@@ -36,6 +36,7 @@ Full standard: `standards/spec-driven-development-cycle.md`. Sections:
 - 10. Complete phase evidence
 - 11. Retrospect and improve
 - Required cycle record
+- Retired rules
 
 ## Specification layout and lifecycle standard
 

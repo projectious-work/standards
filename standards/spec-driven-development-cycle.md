@@ -165,10 +165,8 @@ records:
 - integration owner; and
 - model class chosen for cost, complexity, and risk.
 
-**SDD-025** Use cost-efficient models for bounded inventory, mechanical
-edits, fixtures, and routine checks. Use deeper reasoning for architecture, security,
-migrations, ambiguous failures, synthesis, and conformance review. A single
-agent is preferred when tasks depend on one evolving shared mental model.
+Model classes and the choice between a sub-agent and the primary agent
+follow `BUD-015` to `BUD-017`.
 
 ## 4. Review the plan against the complete baseline
 
@@ -363,6 +361,10 @@ versions (`<slug>@v<N>`), plan, task graph, ownership, traceability matrix,
 designated reviewers, plan-conformance result, integration-loop failure
 classifications, implementation evidence, implementation-conformance result,
 accepted baseline changes, gap closures, and completion approval.
+
+## Retired rules
+
+- SDD-025: retired in v3.0.0; see `BUD-015`, `BUD-017`
 
 ## Agent briefing
 

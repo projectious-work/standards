@@ -33,6 +33,36 @@ and how long loops may continue.
   search, research, inventory, narrowly scoped follow-ups, or a planned
   parallel work package from an approved plan.
 
+## Models and cost
+
+- **BUD-015** Each task runs on the cheapest model that does it reliably.
+  Cost-efficient models take bounded search, inventories, mechanical edits,
+  fixtures, formatting, and routine checks. Deeper reasoning takes
+  architecture, security, migrations, ambiguous failures, synthesis, and
+  conformance review. Within a class, pick the cheapest model the repository
+  declares (`ABL-015`).
+- **BUD-016** Reasoning effort stays at the default. Raise it only for a task
+  of the deeper class or after a failure that shallow reasoning caused; a
+  vague brief is fixed by a better brief, not by more effort.
+- **BUD-017** Before delegating, choose the cheapest route:
+  - do it yourself when it takes a few tool calls or the target is known;
+  - continue an agent that already holds the context for a follow-up instead
+    of starting a fresh one;
+  - start a fresh agent only for independent parallel work, a broad search
+    whose details you do not need, or a review that must not be anchored on
+    your conclusions;
+  - keep work in one agent when it depends on one evolving shared mental
+    model.
+- **BUD-018** A brief is self-sufficient and narrow: goal, owned files or
+  scope, decisions already made, what is ruled out, and the report format.
+  It points to files instead of pasting them. The report returns
+  conclusions and evidence, not file dumps.
+- **BUD-019** Agents that write at the same time own disjoint files or work
+  in isolated worktrees; the primary agent integrates and runs the checks.
+- **BUD-020** Each delegated batch records the agents started, their model
+  classes, review rounds, and the usage the harness reports. Recurring waste
+  becomes an improvement item and, where possible, a check (`ABL-025`).
+
 ## Review and verification loops
 
 - **BUD-008** An external or independent review gate runs at most **2
@@ -64,7 +94,9 @@ and how long loops may continue.
 
 ## Agent briefing
 
-> At most 3 sub-agents at once, in waves; keep core work yourself. Review
-> gates get at most 2 rounds (`agents.review_rounds`), failed verifications 1
-> rerun, infrastructure failures one evidenced report to the owner. Push
-> batches, not findings. Never poll.
+> At most 3 sub-agents at once, in waves; keep core work yourself. Cheapest
+> model that does the task reliably, default effort; small or known work
+> yourself, follow-ups to the agent holding the context. Narrow, self-sufficient
+> briefs. Review gates get at most 2 rounds (`agents.review_rounds`), failed
+> verifications 1 rerun, infrastructure failures one evidenced report to the
+> owner. Push batches, not findings. Never poll.
