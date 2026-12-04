@@ -30,3 +30,66 @@ reports local edits and drift. The exact version is recorded in `lock.json`.
   *Progressive Disclosure*.
 - Each topic has one owning standard (*MECE Principle*); other standards
   refer to it instead of restating it (*DRY (Don't Repeat Yourself)*).
+- Every normative rule has a stable rule ID; see [Rule IDs](#rule-ids).
+- Repository-specific choices (profiles, languages, writing language, merge
+  approval mode, ticket system, agent settings) are declared in the
+  repository's `standards.toml`; see the
+  [application profiles standard](application-profiles.md) and
+  [`schemas/repository-settings-v1.schema.json`](schemas/repository-settings-v1.schema.json).
+
+## Rule IDs
+
+Rule IDs let reviews, findings, exceptions, and control mappings cite one
+rule exactly.
+
+- Format: `<PREFIX>-<NNN>`, for example `SEC-004`; language guides use
+  `LNG-<LANG>-<NNN>`, for example `LNG-PY-012`. `NNN` has three digits.
+- Definition: the ID in bold at the start of the rule's list item, paragraph,
+  or the `ID` column of a rule table, for example
+  `- **SEC-004** Validate untrusted input where it enters.` Each ID is defined
+  exactly once in the bundle, in the file that owns its prefix.
+- Reference: the ID in code format, for example `` `SEC-004` ``. Every
+  reference resolves to a defined or retired ID.
+- What gets an ID: every normative statement in the body of a standard. Purpose
+  and scope, informative examples, references, and the `## Agent briefing`
+  carry no IDs. One ID covers one decision.
+- Stability: IDs are assigned in reading order when a standard is first
+  numbered and are never renumbered or reused. A rule keeps its ID while its
+  intent is unchanged; a rule with a new intent gets a new ID. A removed rule
+  is listed under `## Retired rules` in its standard as
+  `- SEC-014: retired in vX.Y.Z; <reason or successor ID>`.
+- `python3 scripts/standards.py sync --check` verifies format, uniqueness,
+  prefixes, and references.
+
+| File | Prefix |
+|---|---|
+| `agent-building.md` | `ABL` |
+| `agent-communication.md` | `COM` |
+| `agent-execution-budget.md` | `BUD` |
+| `agent-native-product-interfaces.md` | `ANI` |
+| `agent-use.md` | `AUS` |
+| `ai-agent-accessibility-and-generative-discovery.md` | `AIA` |
+| `application-configuration.md` | `CFG` |
+| `application-output-logging-and-evidence.md` | `LOG` |
+| `application-profiles.md` | `PRF` |
+| `application-security.md` | `SEC` |
+| `command-line-interface-design.md` | `CLI` |
+| `compatibility-and-machine-interfaces.md` | `CMP` |
+| `git-branching-and-releases.md` | `GIT` |
+| `host-gated-release-conformance.md` | `HGC` |
+| `human-controlled-host-phase-execution.md` | `HCP` |
+| `iso-27001-control-mapping.md` | `ISO` |
+| `language-guides.md` | `LNG` |
+| `languages/<language>.md` | `LNG-<LANG>` (see `language-guides.md`) |
+| `open-source-documentation-strategy.md` | `DOC` |
+| `operations-and-deployment.md` | `OPS` |
+| `product-roadmap-and-development-evidence.md` | `RMP` |
+| `refactoring.md` | `REF` |
+| `secrets-data-and-cryptography.md` | `SDC` |
+| `software-architecture-and-code-design.md` | `ARC` |
+| `software-supply-chain.md` | `SSC` |
+| `software-verification-and-release-engineering.md` | `VER` |
+| `spec-driven-development-cycle.md` | `SDD` |
+| `specification-layout-and-lifecycle.md` | `SPL` |
+| `user-interface-design.md` | `UID` |
+| `working-agreement.md` | `WRK` |
