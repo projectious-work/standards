@@ -3,97 +3,108 @@
 ## Purpose and scope
 
 This standard defines how projectious.work software projects express future
-direction and connect completed and released outcomes to implementation evidence.
-It applies once a project discusses future work beyond the current release.
+direction, track work in tickets, and connect completed and released outcomes
+to implementation evidence. It applies once a project discusses future work
+beyond the current release.
 
 Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/6554641a11fdf99fdbdf09cc0602268e3db88966); see
 [README](README.md#conventions).
 
-The canonical roadmap MUST be machine-readable YAML in `roadmap.yaml`, or at a
-documented project-specific path. A rendered website or Markdown roadmap MAY be
-generated from it, but MUST NOT become a competing source of truth.
+**RMP-001** The canonical roadmap MUST be machine-readable YAML in
+`roadmap.yaml`, or at a documented project-specific path. A rendered website
+or Markdown roadmap MAY be generated from it, but MUST NOT become a competing
+source of truth.
 
 ## Principles
 
-- Roadmaps communicate outcomes and commitment, not implementation inventory.
-- Status is observed state. It is not a substitute for evidence.
-- Dates are optional and appear only when the project will maintain them.
-- Stable identifiers survive title, grouping, and sequencing changes.
-- Planned behavior is never presented as released documentation.
+- **RMP-002** Roadmaps communicate outcomes and commitment, not
+  implementation inventory.
+- **RMP-003** Status is observed state. It is not a substitute for evidence.
+- **RMP-004** Dates are optional and appear only when the project will
+  maintain them.
+- **RMP-005** Stable identifiers survive title, grouping, and sequencing
+  changes.
+- **RMP-006** Planned behavior is never presented as released documentation.
 
 ## Required model
 
-The roadmap schema MUST be versioned through a top-level `schemaVersion`
-field. It MUST support groups (`id`, `title`) containing ordered items or
-phases with these fields:
+**RMP-007** The roadmap schema MUST be versioned through a top-level
+`schemaVersion` field. It MUST support groups (`id`, `title`) containing
+ordered items or phases with these fields:
 
-| Field | Requirement |
-|---|---|
-| `id` | Stable and unique within the project; never reused. |
-| `title` | Short, outcome-oriented name. |
-| `summary` | User or operator outcome, not only a component name. |
-| `status` | One of `idea`, `planned`, `in_progress`, `done`, `released`, or `cancelled`. |
-| `kind` | Optional. `feature` (default) or `phase` for an ordered delivery phase. |
-| `target` | Optional release, milestone, or date. |
-| `dependencies` | Optional stable IDs whose outcomes are prerequisites. |
-| `issues` | Optional external tracking references. |
-| `decisions` | Optional governing decision references. |
-| `specs` | Frozen `<slug>@v<N>` versions defining the item; a phase lists its features' versions. Required before `in_progress`. |
-| `devNote` | Required when a non-trivial item becomes `done`; retained when released. |
-| `release` | Required for `released`; the published release tag (`vX.Y.Z`) containing the outcome. |
-| `rationale` | Required for `cancelled` unless `decisions` gives the reason. |
+| ID | Field | Requirement |
+|---|---|---|
+| **RMP-008** | `id` | Stable and unique within the project; never reused. |
+| **RMP-009** | `title` | Short, outcome-oriented name. |
+| **RMP-010** | `summary` | User or operator outcome, not only a component name. |
+| **RMP-011** | `status` | One of `idea`, `planned`, `in_progress`, `done`, `released`, or `cancelled`. |
+| **RMP-012** | `kind` | Optional. `feature` (default) or `phase` for an ordered delivery phase. |
+| **RMP-013** | `target` | Optional release, milestone, or date. |
+| **RMP-014** | `dependencies` | Optional stable IDs whose outcomes are prerequisites. |
+| **RMP-015** | `issues` | Optional ticket references in the repository's ticket system. |
+| **RMP-016** | `decisions` | Optional governing decision references. |
+| **RMP-017** | `specs` | Frozen `<slug>@v<N>` versions defining the item; a phase lists its features' versions. Required before `in_progress`. |
+| **RMP-018** | `devNote` | Required when a non-trivial item becomes `done`; retained when released. |
+| **RMP-019** | `release` | Required for `released`; the published release tag (`vX.Y.Z`) containing the outcome. |
+| **RMP-020** | `rationale` | Required for `cancelled` unless `decisions` gives the reason. |
 
-Projects MAY extend this model with product-specific fields. Extensions MUST
-not redefine the standard fields or statuses.
+**RMP-021** Projects MAY extend this model with product-specific fields.
+Extensions MUST not redefine the standard fields or statuses.
 
 ## Status semantics
 
-- `idea`: exploratory and non-committal.
-- `planned`: outcome and rough scope agreed, intended and sequenced, but
-  implementation has not started.
-- `in_progress`: active implementation has visible ownership and evidence.
-- `done`: the item meets its *Definition of Done*, which is: agreed scope
-  implemented and merged into `main` (or its `lts/*` line); verification passes
-  without unexplained skips; specification, conformance matrix (where one
-  exists, it MUST be accepted), and version-appropriate documentation agree; development evidence is
-  complete. Items built through the
+- **RMP-022** `idea`: exploratory and non-committal.
+- **RMP-023** `planned`: outcome and rough scope agreed, intended and
+  sequenced, but implementation has not started.
+- **RMP-024** `in_progress`: active implementation has visible ownership and
+  evidence.
+- **RMP-025** `done`: the item meets its *Definition of Done*, which is:
+  agreed scope implemented and merged into `main` (or its `lts/*` line);
+  verification passes without unexplained skips; specification, conformance
+  matrix (where one exists, it MUST be accepted), and version-appropriate
+  documentation agree; development evidence is complete. Items built through
+  the
   [spec-driven cycle](spec-driven-development-cycle.md#10-complete-phase-evidence)
   also meet its §10 list. Publication and release-wide gates may still be
   pending.
-- `released`: available in the named published release and supported by conformance
-  evidence, documentation, and a development note when required.
-- `cancelled`: intentionally not proceeding; rationale or a decision reference
-  is present.
+- **RMP-026** `released`: available in the named published release and
+  supported by conformance evidence, documentation, and a development note
+  when required.
+- **RMP-027** `cancelled`: intentionally not proceeding; rationale or a
+  decision reference is present.
 
-The normal progression is `planned` → `in_progress` → `done` → `released`.
-Merging code alone is insufficient. Incomplete item-level acceptance remains
-`in_progress`; a pending release alone does not.
+**RMP-028** The normal progression is `planned` → `in_progress` → `done` →
+`released`. Merging code alone is insufficient. Incomplete item-level
+acceptance remains `in_progress`; a pending release alone does not.
 
-Statuses record facts that already hold. `done` is set by a separate `chore/`
-pull request after the item's merge commit is verified; `released` (with
-`release: vX.Y.Z`) is set by a separate `chore/` pull request after
-publication and post-publication verification. A prerelease does not make an
-item `released`.
+**RMP-029** Statuses record facts that already hold. `done` is set by a
+separate `chore/` pull request after the item's merge commit is verified;
+`released` (with `release: vX.Y.Z`) is set by a separate `chore/` pull
+request after publication and post-publication verification. A prerelease
+does not make an item `released`.
 
-Changing an item to `released` additionally requires the applicable release gates,
-publication, and release evidence. Several dependent items MAY become `done`
-before a shared release gate and become `released` together in one named release.
-An internal foundation MAY remain `done` when no separate release claim applies.
+**RMP-030** Changing an item to `released` additionally requires the
+applicable release gates, publication, and release evidence. Several
+dependent items MAY become `done` before a shared release gate and become
+`released` together in one named release. An internal foundation MAY remain
+`done` when no separate release claim applies.
 
-Implementation dependencies MAY be satisfied by `done` or `released` outcomes.
-A dependency requiring released availability MUST explicitly require `released`
-in the consuming item's acceptance criteria or a documented schema extension.
-`target` expresses intent and MUST NOT substitute for actual release evidence.
+**RMP-031** Implementation dependencies MAY be satisfied by `done` or
+`released` outcomes. A dependency requiring released availability MUST
+explicitly require `released` in the consuming item's acceptance criteria or
+a documented schema extension. `target` expresses intent and MUST NOT
+substitute for actual release evidence.
 
-Public roadmaps MUST distinguish completion from availability. Display unreleased
-`done` outcomes as **Done — awaiting release**; internal-only foundations MAY use
-**Done — internal foundation** when that scope is explicit. Neither label grants
-a released support claim. Reopen an item as `in_progress` if its completion
-evidence no longer supports the agreed scope.
+**RMP-032** Public roadmaps MUST distinguish completion from availability.
+Display unreleased `done` outcomes as **Done — awaiting release**;
+internal-only foundations MAY use **Done — internal foundation** when that
+scope is explicit. Neither label grants a released support claim. Reopen an
+item as `in_progress` if its completion evidence no longer supports the
+agreed scope.
 
 ### Relationship to the spec-driven development cycle
 
-Projects that follow the [spec-driven development
+**RMP-033** Projects that follow the [spec-driven development
 cycle](spec-driven-development-cycle.md) map its events to statuses:
 
 | Cycle event | Roadmap status |
@@ -104,38 +115,67 @@ cycle](spec-driven-development-cycle.md) map its events to statuses:
 | Phase evidence complete | `done` |
 | Published with release evidence | `released` |
 
+## Tickets
+
+- **RMP-034** Each repository names its ticket system in `tickets.system` of
+  `standards.toml` (default: GitHub Issues), with `tickets.url` where the
+  system is not implied by the repository. The system is exchangeable;
+  standards and agent instructions say "the ticket system" and never depend
+  on one product.
+- **RMP-035** Tasks, defects, and follow-up work belong in the ticket system.
+  Roadmap items link to their tickets through `issues`; branch names and
+  `SPEC.toml` carry ticket numbers as the
+  [Git](git-branching-and-releases.md#branch-names) and
+  [layout](specification-layout-and-lifecycle.md#names) standards define.
+
 ## Development notes
 
-Non-trivial roadmap phases and material architectural changes maintain a note
-at `dev-notes/<roadmap-id>-<slug>.md`. The note evolves during implementation
-and records:
-
-- roadmap item, scope, status, and intended reader;
-- implemented behavior and important boundaries;
-- decisions, alternatives, and deviations;
-- tests and manual validation, including known gaps;
-- security, compatibility, migration, and operational consequences;
-- documentation and examples changed; and
-- unresolved follow-up work linked to owned tracking items.
-
-Development notes explain why and what was proven. They do not narrate commits
-or replace stable user documentation. Tasks belong in the issue tracker;
-roadmap items link to them through `issues`.
+- **RMP-036** Non-trivial roadmap items, material architectural changes,
+  migrations, and major release efforts maintain a development note. A small
+  fix MAY omit it when its pull request states why no development-note impact
+  exists.
+- **RMP-037** Development notes live in `docs/dev-notes/`, one file per
+  effort: `docs/dev-notes/<roadmap-id>-<slug>.md` for a roadmap item (for
+  example `docs/dev-notes/RM-12-guided-first-upload.md`), and
+  `docs/dev-notes/<YYYY-MM-DD>-<slug>.md`, dated when the work started, for
+  work without a roadmap item. `<slug>` follows the
+  [branch-name slug rules](git-branching-and-releases.md#branch-names).
+- **RMP-038** The note grows by dated entries headed
+  `## YYYY-MM-DD <topic>`, newest last. An earlier entry is not rewritten; a
+  correction is a new entry that names the one it corrects.
+- **RMP-039** Across its entries, the note records:
+  - roadmap item, scope, status, and intended reader;
+  - implemented behavior and important boundaries;
+  - decisions, alternatives, and deviations;
+  - tests and manual validation, including known gaps;
+  - security, compatibility, migration, and operational consequences;
+  - documentation and examples changed; and
+  - unresolved follow-up work linked to owned tickets.
+- **RMP-040** Development notes explain why and what was proven. They do not
+  narrate commits or replace stable user documentation.
 
 ## Validation
 
-Projects MUST validate roadmap YAML against the declared schema. Validation
-MUST reject duplicate IDs, unknown statuses, missing done or released evidence
-(including `released` without `release` and non-trivial `done` or `released`
-without `devNote`), broken internal references such as unknown `dependencies`,
-and references to absent development notes. Generated
-roadmap pages MUST be reproducible locally and checked for drift.
+**RMP-041** Projects MUST validate roadmap YAML against the declared schema.
+Validation MUST reject duplicate IDs, unknown statuses, missing done or
+released evidence (including `released` without `release` and non-trivial
+`done` or `released` without `devNote`), broken internal references such as
+unknown `dependencies`, and references to absent development notes.
 
-Schema status enums, evidence conditions, validators, and renderers MUST support
-`done` and `released` together. During migration, validators MAY read the former status
-`shipped` as `released`; afterwards they reject it. Adoption MUST NOT
-bulk-promote existing items: reconcile each status against implementation and
-release evidence.
+**RMP-042** Generated roadmap pages MUST be reproducible locally and checked
+for drift.
+
+**RMP-043** Schema status enums, evidence conditions, validators, and
+renderers MUST support `done` and `released` together. During migration,
+validators MAY read the former status `shipped` as `released`; afterwards
+they reject it.
+
+**RMP-044** Adoption MUST NOT bulk-promote existing items: reconcile each
+status against implementation and release evidence.
+
+**RMP-045** A repository with development notes in a root `dev-notes/`
+directory moves them with `git mv dev-notes docs/dev-notes` in one `chore/`
+pull request and updates every `devNote` path in the same change.
 
 ## Appendix: `roadmap.yaml` example (informative)
 
@@ -152,7 +192,7 @@ groups:
         release: v2.4.0
         issues: [PROJ-101]
         specs: [guided-first-upload@v1]
-        devNote: dev-notes/RM-12-guided-first-upload.md
+        devNote: docs/dev-notes/RM-12-guided-first-upload.md
       - id: RM-13
         title: Bulk import
         summary: Users import a whole folder in one step.
@@ -171,5 +211,6 @@ groups:
 > Keep `roadmap.yaml` the only roadmap source; generate pages, check drift.
 > Status is observed state: never upgrade on existing code or a merged PR.
 > `done` needs agreed scope, tests, docs, and a dev note if non-trivial;
-> `released` also needs a named published `release`. Show unreleased work as
-> Done — awaiting release. Validate against the schema; never bulk-promote.
+> `released` also needs a named published `release`. Tasks go to "the ticket
+> system" (`tickets.system`). Dev notes: `docs/dev-notes/<roadmap-id>-<slug>.md`
+> or `<YYYY-MM-DD>-<slug>.md`, dated entries. Never bulk-promote.

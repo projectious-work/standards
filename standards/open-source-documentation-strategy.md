@@ -29,56 +29,91 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
 
 ## Principles
 
-1. **Documentation follows implementation.** Every user-visible change updates
-   its documentation in the same change. Phase notes or development notes
-   explain how the system grew; stable pages distill the implemented result.
-2. **The repository is the source of truth (*Docs-as-Code*).** Documentation,
+1. **DOC-001** **Documentation follows implementation.** Every user-visible
+   change updates its documentation in the same change, and documentation
+   describes shipped behavior. Development notes explain how the system grew;
+   stable pages distill the implemented result.
+2. **DOC-002** **The repository is the source of truth (*Docs-as-Code*).** Documentation,
    examples, media, build configuration, and changelog entries (the source of
    release notes) live with the code;
    no wiki-only source. Unlike common Docs-as-Code setups, there is no CI
    pipeline (see principle 6).
-3. **Write for distinct audiences.** A new user, experienced operator,
+3. **DOC-003** **Write for distinct audiences.** A new user, experienced operator,
    integrator, contributor, security reporter, and maintainer need different
    paths through the same product truth.
-4. **The README is a landing page and map.** It proves value and gets a reader
+4. **DOC-004** **The README is a landing page and map.** It proves value and gets a reader
    to a first success; it does not duplicate the complete manual. Detail
    unfolds from README to Getting Started to guides to reference
    (*Progressive Disclosure*).
-5. **Examples are executable promises.** Commands, configuration, output, and
+5. **DOC-005** **Examples are executable promises.** Commands, configuration, output, and
    API examples are versioned and tested where practical.
-6. **Local-first delivery.** Documentation builds, checks, and deploys through
+6. **DOC-006** **Local-first delivery.** Documentation builds, checks, and deploys through
    documented local commands. Project repositories contain no GitHub Actions
    workflows.
-7. **Honest status beats marketing.** Maturity, supported versions, platform
+7. **DOC-007** **Honest status beats marketing.** Maturity, supported versions, platform
    limits, security boundaries, breaking changes, and known defects are
    visible before adoption.
-8. **Public by default, private where safety requires it.** Product decisions,
+8. **DOC-008** **Public by default, private where safety requires it.** Product decisions,
    roadmaps, and contribution processes are public. Vulnerability reports and
    code-of-conduct incidents use private channels.
 
+## Repository documentation layout
+
+- **DOC-009** Project documentation lives under `docs/`. Managed project
+  documentation has fixed directories with one owning standard each:
+
+  | Directory | Contents | Owning standard |
+  |---|---|---|
+  | `docs/specs/` | Specifications, `docs/specs/<slug>/v<N>/` | [Specification layout](specification-layout-and-lifecycle.md) |
+  | `docs/adrs/` | Architecture decision records, `docs/adrs/NNNN-<slug>.md` | [Architecture](software-architecture-and-code-design.md#architecture-documentation) |
+  | `docs/dev-notes/` | Development notes | [Roadmap and development evidence](product-roadmap-and-development-evidence.md#development-notes) |
+
+- **DOC-010** Managed directories are excluded from the public user
+  documentation navigation and search by default. A project that publishes
+  them labels them as project records, not user documentation.
+- **DOC-011** Everything else under `docs/` is user and contributor
+  documentation as this standard defines it.
+- **DOC-012** Code comments and doc comments follow the
+  [architecture standard](software-architecture-and-code-design.md); this
+  standard does not restate them.
+
+## Writing language
+
+- **DOC-013** Each repository declares the natural language of its
+  human-facing text in `writing.language` of `standards.toml` (a BCP 47 tag,
+  default `en`; see the
+  [schema](schemas/repository-settings-v1.schema.json)). `writing.surfaces`
+  MAY override it per surface: `docs`, `ui`, `comments`, `commits`,
+  `pull_requests`.
+- **DOC-014** Every text on a surface uses the language that applies to it.
+  Commit messages and pull requests follow the
+  [Git standard](git-branching-and-releases.md#commit-messages).
+- **DOC-015** Code identifiers, configuration keys, and machine-interface
+  names are always English, whatever the writing language.
+
 ## Required public surfaces
 
-| Surface | Purpose | Requirement |
-|---|---|---|
-| GitHub About panel | Discovery and immediate orientation | Required |
-| Root `README.md` | Product landing page and first success | Required |
-| Documentation site | Task-oriented user and contributor documentation | Required for released software |
-| `CONTRIBUTING.md` | Contribution contract and local development | Required |
-| `SECURITY.md` | Supported versions and private reporting | Required |
-| `LICENSE` | Legal permission and conditions | Required |
-| `CODE_OF_CONDUCT.md` | Community behavior and private enforcement contact | Required for public contribution |
-| `CHANGELOG.md` | Cumulative, versioned user-visible changes | Required |
-| GitHub Releases | Per-version notes, tags, and downloadable artifacts | Required for released software |
-| Roadmap | Direction with explicit commitment status | Required once future work is discussed publicly |
-| Support guidance | Correct channel for questions, bugs, and security | Required; MAY be a README/docs section or `SUPPORT.md` |
+| ID | Surface | Purpose | Requirement |
+|---|---|---|---|
+| **DOC-016** | GitHub About panel | Discovery and immediate orientation | Required |
+| **DOC-017** | Root `README.md` | Product landing page and first success | Required |
+| **DOC-018** | Documentation site | Task-oriented user and contributor documentation | Required for released software |
+| **DOC-019** | `CONTRIBUTING.md` | Contribution contract and local development | Required |
+| **DOC-020** | `SECURITY.md` | Supported versions and private reporting | Required |
+| **DOC-021** | `LICENSE` | Legal permission and conditions | Required |
+| **DOC-022** | `CODE_OF_CONDUCT.md` | Community behavior and private enforcement contact | Required for public contribution |
+| **DOC-023** | `CHANGELOG.md` | Cumulative, versioned user-visible changes | Required |
+| **DOC-024** | GitHub Releases | Per-version notes, tags, and downloadable artifacts | Required for released software |
+| **DOC-025** | Roadmap | Direction with explicit commitment status | Required once future work is discussed publicly |
+| **DOC-026** | Support guidance | Correct channel for questions, bugs, and security | Required; MAY be a README/docs section or `SUPPORT.md` |
 
-`GOVERNANCE.md`, `MAINTAINERS.md`, `AUTHORS`, `CITATION.cff`, and a public
+**DOC-027** `GOVERNANCE.md`, `MAINTAINERS.md`, `AUTHORS`, `CITATION.cff`, and a public
 support forum are added when project scale, research use, or contributor
 ownership makes them useful. They are not empty ceremony.
 
 ## GitHub repository presentation
 
-The repository's upper-right About panel MUST contain:
+**DOC-028** The repository's upper-right About panel MUST contain:
 
 - a short, plain-language description that says what the product does and for
   whom;
@@ -87,18 +122,19 @@ The repository's upper-right About panel MUST contain:
   primary implementation language;
 - an intentional social-preview image using the project logo and name.
 
-The description is one sentence, avoids roadmap claims, and matches the first
-README description. The website link points to the documentation root, not the
-company homepage. Topics are reviewed when the product scope changes.
+**DOC-029** The description is one sentence, avoids roadmap claims, and
+matches the first README description. The website link points to the
+documentation root, not the company homepage. Topics are reviewed when the
+product scope changes.
 
-The repository overview SHOULD also expose an accurate latest release,
+**DOC-030** The repository overview SHOULD also expose an accurate latest release,
 packages when applicable, a complete community profile, and a useful issue
 tracker. Stale metadata is a release defect.
 
 ## Documentation-site shell
 
-Every project documentation site provides a recognizable header with these
-primary destinations:
+**DOC-031** Every project documentation site provides a recognizable header
+with these primary destinations:
 
 | Header item | Destination |
 |---|---|
@@ -110,16 +146,16 @@ primary destinations:
 | **Light/dark switcher** | Explicit theme selection respecting system preference initially |
 | **GitHub** | The canonical source repository |
 
-On narrow screens the same destinations MAY move into an accessible menu, but
-none disappear. The project logo and name link to the documentation homepage.
+**DOC-032** On narrow screens the same destinations MAY move into an
+accessible menu, but none disappear. The project logo and name link to the documentation homepage.
 The active section is visually and semantically identifiable.
 
-The footer contains, at minimum, links to documentation, GitHub,
+**DOC-033** The footer contains, at minimum, links to documentation, GitHub,
 `CONTRIBUTING.md`, `SECURITY.md`, `LICENSE`, releases, and projectious.work.
 Copyright and trademark wording matches the repository license and brand
 policy.
 
-The shell MUST provide:
+**DOC-034** The shell MUST provide:
 
 - responsive layouts usable on phones and desktop screens;
 - keyboard navigation, visible focus, meaningful landmarks, sufficient
@@ -130,15 +166,16 @@ The shell MUST provide:
 - no secrets, internal-only links, customer data, or unpublished operational
   evidence.
 
-Search indexes user-facing documentation and important standalone pages. It
+**DOC-035** Search indexes user-facing documentation and important
+standalone pages. It
 does not expose generated build files, private source material, or duplicate
 version content without labels.
 
 ## Documentation information architecture
 
-The content model follows the *Diátaxis Framework* (tutorials, how-to
-guides, reference, explanation). The precise sidebar reflects the product,
-but the content covers these questions:
+**DOC-036** The content model follows the *Diátaxis Framework* (tutorials,
+how-to guides, reference, explanation). The precise sidebar reflects the
+product, but the content covers these questions:
 
 1. **Overview:** what the product is, its value, intended users, maturity, and
    explicit non-goals.
@@ -161,14 +198,20 @@ but the content covers these questions:
 10. **Security:** trust model, supported versions, reporting, and links to the
     canonical policy.
 
-The four *Diátaxis* modes SHOULD remain visibly distinct (*MECE Principle*) whatever the
-generator; "Getting started" is the tutorial and "Concepts" the explanation.
-Public API symbols and schemas are documented close to source and linked from
-the reference section.
+**DOC-037** The four *Diátaxis* modes SHOULD remain visibly distinct (*MECE
+Principle*) whatever the generator; "Getting started" is the tutorial and
+"Concepts" the explanation.
+
+**DOC-038** Every page, section, and release note follows the inverted
+pyramid: the most important information first (what the reader gets or must
+do), then supporting detail, then background.
+
+**DOC-039** Public API symbols and schemas are documented close to source and
+linked from the reference section.
 
 ## Documentation homepage
 
-The homepage answers within one screen:
+**DOC-040** The homepage answers within one screen:
 
 - what the product is;
 - who it is for;
@@ -176,14 +219,15 @@ The homepage answers within one screen:
 - its maturity or current stable version; and
 - how to install it or enter Getting Started.
 
-It then provides a short demonstration, major capabilities, important
+**DOC-041** It then provides a short demonstration, major capabilities, important
 boundaries, a minimal workflow, and routes to documentation, roadmap, releases,
 GitHub, and contribution. Avoid a generic marketing page that hides commands
 or supported behavior.
 
 ## README standard
 
-The root `README.md` uses this default order, adapting labels where needed:
+**DOC-042** The root `README.md` uses this default order, adapting labels
+where needed:
 
 1. centered project logo, project name, and one-line value proposition;
 2. a restrained badge row for maturity/status, license, documentation, and
@@ -207,9 +251,11 @@ The root `README.md` uses this default order, adapting labels where needed:
 14. support and security-reporting links;
 15. changelog/releases, license, code of conduct, and acknowledgements.
 
-Relative links are used for repository files so they work from clones and
-non-default branches. Public documentation links use canonical HTTPS URLs.
-Commands are tested against the maintained release. The README does not claim
+**DOC-043** Relative links are used for repository files so they work from
+clones and non-default branches. Public documentation links use canonical
+HTTPS URLs. Commands are tested against the maintained release.
+
+**DOC-044** The README does not claim
 planned behavior as released behavior and does not exceed what a new reader can
 scan comfortably.
 
@@ -217,7 +263,7 @@ scan comfortably.
 
 ### `CONTRIBUTING.md`
 
-The contribution guide welcomes contributions and states:
+**DOC-045** The contribution guide welcomes contributions and states:
 
 - supported contribution types and where to discuss larger changes;
 - prerequisites and the canonical development environment;
@@ -230,12 +276,12 @@ The contribution guide welcomes contributions and states:
 - the release process or a link to its maintained guide;
 - links to the code of conduct, security policy, license, and support channel.
 
-The fastest contributor path appears first. Maintainer-only procedures do not
+**DOC-046** The fastest contributor path appears first. Maintainer-only procedures do not
 obscure the external contribution path.
 
 ### `SECURITY.md`
 
-The security policy states supported versions, affected surfaces, what is out
+**DOC-047** The security policy states supported versions, affected surfaces, what is out
 of scope, a private reporting mechanism, the information needed to reproduce a
 problem, handling of secrets/personal data, expected acknowledgement window,
 and coordinated-disclosure policy. It explicitly says not to open a public
@@ -243,7 +289,7 @@ issue for an undisclosed vulnerability.
 
 ### `LICENSE`
 
-Every public repository contains the complete text of its approved open-source
+**DOC-048** Every public repository contains the complete text of its approved open-source
 license at the root. The README names and links it. Source headers are added
 only where the license or project policy requires them. Third-party licenses,
 vendored assets, fonts, themes, and media retain required notices in a
@@ -251,68 +297,66 @@ vendored assets, fonts, themes, and media retain required notices in a
 
 ### `CODE_OF_CONDUCT.md`
 
-The code of conduct names expected behavior, scope, enforcement process, and a
+**DOC-049** The code of conduct names expected behavior, scope, enforcement process, and a
 private incident-reporting address. It links back to contributor guidance and
 must identify who can act on reports without exposing reporters.
 
 ### Templates and support
 
-Public projects SHOULD provide issue forms or templates for bugs, feature
+**DOC-050** Public projects SHOULD provide issue forms or templates for bugs, feature
 requests, and documentation problems plus a pull-request template with testing
 and documentation-impact prompts. These may live under `.github/`; the ban is
 on `.github/workflows/`, not community templates.
 
-Questions, bugs, security reports, and conduct reports have distinct channels.
-If GitHub Issues is not a support forum, say so and link the correct location.
+**DOC-051** Questions, bugs, security reports, and conduct reports have
+distinct channels. If the ticket system is not a support forum, say so and
+link the correct location.
 
 ## Roadmap communication
 
-The canonical machine-readable roadmap and its evidence rules follow the
+**DOC-052** The canonical machine-readable roadmap and its evidence rules
+follow the
 [product roadmap and development evidence standard](product-roadmap-and-development-evidence.md).
 Public roadmap pages SHOULD be generated from, or mechanically checked against,
 that source rather than maintained independently.
 
-Statuses, their evidence, and dependency rules follow that standard; public
+**DOC-053** Statuses, their evidence, and dependency rules follow that standard; public
 pages label unreleased completed work **Done — awaiting release**, and
 completion does not authorize a released support claim.
 
-Items state the user outcome rather than only an internal component name.
+**DOC-054** Items state the user outcome rather than only an internal component name.
 Dates appear only when the project is prepared to maintain them. Removed or
 reshaped ideas do not require a deprecation process; released contracts do.
 
 ## Development notes and implementation consistency
 
-Significant roadmap phases, architectural changes, migrations, and major
-release efforts maintain evolving implementation notes under `dev-notes/`.
-Small fixes MAY omit a note when the review records why no development-note
-impact exists.
+**DOC-055** When development notes are needed, where they live, and what they
+record follow the
+[roadmap standard](product-roadmap-and-development-evidence.md#development-notes);
+so do the `done` and `released` gates.
 
-A development note records implemented behavior, boundaries, decisions,
-deviations, validation, security and compatibility consequences,
-documentation changes, and owned follow-up work. It explains the path from
-intent to observed result; it does not narrate commits or replace stable user
-documentation.
+**DOC-056** A disagreement between code and documentation is corrected or
+explicitly tracked; documentation MUST NOT silently redefine a contract to
+match accidental behavior.
 
-The `done` and `released` gates follow the roadmap standard. A disagreement
-between code and documentation is corrected or explicitly tracked;
-documentation MUST NOT silently redefine a contract to match accidental
-behavior.
-
-Generated CLI, API, schema, configuration, and machine-interface reference
+**DOC-057** Generated CLI, API, schema, configuration, and machine-interface reference
 material has a local drift check. Maintained examples are executable promises
 and validate against the current implementation or published schema where
 practical.
 
 ## Changelog and release notes
 
-`CHANGELOG.md` is the curated cumulative history in *Keep a Changelog* format.
-Commit history is not a substitute.
+**DOC-058** `CHANGELOG.md` is the curated cumulative history in *Keep a
+Changelog* format. Commit history is not a substitute.
 
-Every published GitHub release has a human-curated description. Generated
+**DOC-059** Every user-visible change adds its changelog entry under
+`Unreleased` in the same change.
+
+**DOC-060** Every published GitHub release has a human-curated description. Generated
 notes MAY supply pull-request links and contributor credits, but they are input
 to the release note, not the final narrative.
 
-A release note has a title `<project> vX.Y.Z — <short outcome-oriented
+**DOC-061** A release note has a title `<project> vX.Y.Z — <short outcome-oriented
 title>`, then two to four sentences on who should care, the most important
 outcome, compatibility, and whether action is required. Then these sections,
 omitting only genuinely empty optional ones: Highlights (the two or three
@@ -325,32 +369,32 @@ disclosure summary and advisory link, never an unpatched issue); Known issues
 Artifacts and verification (checksums, signatures or attestations, SBOMs,
 source tag); Contributors (credits and the full comparison link).
 
-The release title and summary use product language, not an internal ticket or
+**DOC-062** The release title and summary use product language, not an internal ticket or
 commit subject. Prereleases are marked as prereleases and explain their test
 audience and support limitations. The final release links to the matching
 documentation version and migration guide. Assets have predictable names and
 include checksums; signatures, attestations, and SBOMs are published when the
 project release policy requires them.
 
-The documentation site's **Releases** destination provides the current stable
+**DOC-063** The documentation site's **Releases** destination provides the current stable
 version, supported lines, install/upgrade link, recent release summaries, and a
 clear route to GitHub Releases for assets and complete history.
 
 ## Versioned documentation
 
-The default documentation describes the current stable release. When supported
+**DOC-064** The default documentation describes the current stable release. When supported
 versions have materially different interfaces, preserve versioned snapshots or
 an equivalent selector. Archived pages display their version, support state,
 and a link to current documentation.
 
-Development documentation is visibly labeled and MUST NOT replace stable docs
+**DOC-065** Development documentation is visibly labeled and MUST NOT replace stable docs
 before release. URLs for established pages remain stable; redirects accompany
 moves. Migration pages remain available as long as affected supported users
 may need them.
 
 ## Local build and verification
 
-Each repository exposes discoverable local commands, either as focused scripts
+**DOC-066** Each repository exposes discoverable local commands, either as focused scripts
 or subcommands of a transparent maintenance script:
 
 ```text
@@ -361,8 +405,8 @@ docs-deploy --dry-run  build the exact artifact without publishing
 docs-deploy            publish the reviewed artifact to gh-pages
 ```
 
-Names MAY vary, but `CONTRIBUTING.md` and the documentation-site README list the
-exact commands and prerequisites. The implementation:
+**DOC-067** Names MAY vary, but `CONTRIBUTING.md` and the documentation-site
+README list the exact commands and prerequisites. The implementation:
 
 - uses a committed dependency manifest and lockfile;
 - does not install mutable global dependencies silently;
@@ -377,18 +421,20 @@ exact commands and prerequisites. The implementation:
 - writes generated output only to ignored build directories;
 - reports the source commit and generator/tool versions.
 
-Every implementation change includes a documentation-impact assessment. A
-change with no documentation update states why. Release checks build the site
+**DOC-068** Every implementation change includes a documentation-impact
+assessment. A change with no documentation update states why.
+
+**DOC-069** Release checks build the site
 from a clean checkout and inspect the rendered result, not only Markdown
 syntax.
 
 ## GitHub Pages deployment
 
-Published documentation uses the repository's `gh-pages` branch as the Pages
-source, served from its root. Project-authored GitHub Actions and files under
-`.github/workflows/` are prohibited.
+**DOC-070** Published documentation uses the repository's `gh-pages` branch
+as the Pages source, served from its root. Project-authored GitHub Actions
+and files under `.github/workflows/` are prohibited.
 
-The local deployment command:
+**DOC-071** The local deployment command:
 
 1. requires an authenticated, explicitly authorized publisher;
 2. fetches remote state and requires the approved source commit and a clean
@@ -403,7 +449,7 @@ The local deployment command:
 9. verifies GitHub Pages is configured for `gh-pages` at `/`;
 10. probes the canonical HTTPS URL and key routes after publication.
 
-`gh-pages` contains generated output only and is never a development or review
+**DOC-072** `gh-pages` contains generated output only and is never a development or review
 branch. Its documented replacement/force-push behavior is a narrow exception
 to the company prohibition on rewriting `main`, `lts/*`, and `release/*`. Never edit
 the branch by hand. The deploy command must not expose authentication tokens in
@@ -411,20 +457,23 @@ arguments, logs, generated files, or Git history.
 
 ## Quality, accessibility, and maintenance
 
-Documentation is reviewed with the same seriousness as code.
+**DOC-073** Documentation is reviewed with the same seriousness as code.
 
-Text meets *Plain Language (ISO 24495)*: readers find, understand, and use
-what they need. Prose follows *Plain English according to Strunk & White*:
-short sentences, active voice, concrete words, no filler. German text follows
-*Gutes Deutsch nach Wolf Schneider*. Procedures, CLI and error messages, and
-agent instructions follow the writing rules of *Simplified Technical English
-(ASD-STE100)*; its controlled dictionary is not required. Documentation, CLI
+**DOC-074** Text meets *Plain Language (ISO 24495)*: readers find,
+understand, and use what they need. English prose follows *Plain English
+according to Strunk & White*: short sentences, active voice, concrete words,
+no filler. German text follows *Gutes Deutsch nach Wolf Schneider*.
+Procedures, CLI and error messages, and agent instructions follow the writing
+rules of *Simplified Technical English (ASD-STE100)*; its controlled
+dictionary is not required.
+
+**DOC-075** Documentation, CLI
 messages, release notes, and commit messages use the product's Ubiquitous
 Language (*Domain-Driven Design according to Evans*): the same terms as the
 specification and the code. Visual design of documentation sites follows the
 [user-interface design standard](user-interface-design.md).
 
-Required quality checks cover:
+**DOC-076** Required quality checks cover:
 
 - correctness against the released interface and supported platforms;
 - tested commands, examples, schemas, and sample output;
@@ -439,28 +488,28 @@ Required quality checks cover:
 - rendered-site smoke tests for homepage, Getting Started, Documentation,
   Roadmap, Releases, Security, and not-found routes.
 
-Analytics are optional, privacy-preserving, documented, and disabled until a
+**DOC-077** Analytics are optional, privacy-preserving, documented, and disabled until a
 project has a justified question to answer. Do not add tracking merely because
 a theme supports it.
 
-Each major documentation area has an owner. Repeated support questions become
+**DOC-078** Each major documentation area has an owner. Repeated support questions become
 documentation improvements. Stale pages are corrected, explicitly archived,
 or removed with redirects; they are not left discoverable as silent traps.
 
 ## AI-agent and machine-consumption guidance
 
-`AGENTS.md` remains the canonical provider-neutral agent entry point and links
+**DOC-079** `AGENTS.md` remains the canonical provider-neutral agent entry point and links
 the same build, test, documentation, branching, and release contracts used by
 humans. Provider-specific files are thin pointers.
 
-Machine-readable schemas, CLI help, generated reference, `llms.txt`, or MCP
+**DOC-080** Machine-readable schemas, CLI help, generated reference, `llms.txt`, or MCP
 documentation resources MAY improve discovery, but they do not replace the
 human documentation or create a second source of truth. Generated references
 must have drift checks against implementation.
 
 ## Minimum release documentation gate
 
-A release is not publishable until the pre-publication items pass; the last
+**DOC-081** A release is not publishable until the pre-publication items pass; the last
 item is checked after publication:
 
 - README status, installation, quick start, and compatibility match the
@@ -485,9 +534,9 @@ item is checked after publication:
 
 ## Agent briefing
 
-> Documentation follows implementation in the same change and lives in the
-> repository. The README is a landing page and map (*Progressive Disclosure*).
-> Text meets *Plain Language (ISO 24495)*; procedures use *ASD-STE100* rules.
-> Examples are executable promises. Docs deploy locally to `gh-pages` without
-> GitHub Actions. Status and limits are honest; a release needs the minimum
-> release documentation gate.
+> Docs and changelog change with the code and describe shipped behavior; user
+> docs follow *Diátaxis*, most important first. Managed docs: `docs/specs/`,
+> `docs/adrs/`, `docs/dev-notes/`, outside user navigation. Language per
+> `writing.language`; identifiers English. Text meets *Plain Language (ISO
+> 24495)*. README is a landing page; examples are executable promises; deploy
+> locally to `gh-pages`; a release needs the minimum release documentation gate.
