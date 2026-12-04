@@ -50,9 +50,10 @@ rule exactly.
   exactly once in the bundle, in the file that owns its prefix.
 - Reference: the ID in code format, for example `` `SEC-004` ``. Every
   reference resolves to a defined or retired ID.
-- What gets an ID: every normative statement in the body of a standard. Purpose
-  and scope, informative examples, references, and the `## Agent briefing`
-  carry no IDs. One ID covers one decision.
+- What gets an ID: every normative statement of a standard, wherever it
+  stands, including a binding sentence in `## Purpose and scope`. Descriptive
+  text, informative examples, references, and the `## Agent briefing` carry no
+  IDs. One ID covers one decision.
 - Stability: IDs are assigned in reading order when a standard is first
   numbered and are never renumbered or reused. A rule keeps its ID while its
   intent is unchanged; a rule with a new intent gets a new ID. A removed rule
