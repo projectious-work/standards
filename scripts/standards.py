@@ -59,6 +59,7 @@ ANCHORS = ("https://github.com/llm-coding/Semantic-Anchors/tree/"
 ALWAYS_ON = [
     ("communication", "agent-communication.md"),
     ("execution budget", "agent-execution-budget.md"),
+    ("working agreement", "working-agreement.md"),
 ]
 
 # One skill per group: (skill name, description, standard files).
@@ -113,13 +114,14 @@ SKILLS = [
      "to such code.",
      ["language-guides.md"]),
     ("standard-application-engineering",
-     "Company application engineering standards: application profiles, "
-     "Twelve-Factor alignment, CLI command grammar (Unix, kubectl, or "
+     "Company application engineering standards: repository settings "
+     "(standards.toml: profiles, overlays, languages, exceptions), "
+     "application profiles, Twelve-Factor alignment, CLI command grammar (Unix, kubectl, or "
      "OpenStackClient style), layered configuration, output/logging/evidence "
      "channels, and compatibility of machine interfaces. Use when building or "
      "changing a CLI, service, worker, or MCP server's commands, options, "
      "configuration, output, logs, JSON results, schemas, or public contracts, "
-     "or when deciding which standards apply to a product.",
+     "or when deciding which standards apply to a repository.",
      ["application-profiles.md", "command-line-interface-design.md",
       "application-configuration.md",
       "application-output-logging-and-evidence.md",
@@ -133,15 +135,18 @@ SKILLS = [
      ["agent-native-product-interfaces.md"]),
     ("standard-agent-building",
      "Company standard for building AI agents. Use when defining or changing "
-     "an agent, sub-agent, skill, or repository agent instructions: job, "
-     "persona (Big Five levels), instructions, tools, model choice, and "
-     "evaluation.",
+     "an agent, sub-agent, skill, agent inventory entry, standards.toml "
+     "[agents], or repository agent instructions (AGENTS.md company block, "
+     "harness pointer files): job, persona (Big Five levels), instructions, "
+     "tools, model and runtime, owner and version, evaluation, and turning "
+     "repeated corrections into deterministic checks.",
      ["agent-building.md"]),
     ("standard-agent-use",
      "Company standard for working with AI agents. Use when deciding what to "
-     "delegate to agents, capturing open work, keeping agent memory or "
-     "knowledge notes, improving an agent workflow, or introducing agent "
-     "work in a team or for a client.",
+     "delegate, planning verification-heavy agent work, capturing open work, "
+     "keeping agent memory or knowledge notes, improving an agent workflow "
+     "(repeated corrections become checks), or introducing agent work in a "
+     "team or for a client.",
      ["agent-use.md"]),
     ("standard-ui-design",
      "Company user-interface design standard. Use when designing or "
@@ -156,7 +161,7 @@ SKILLS = [
      "dependencies or licences, signing releases, reviewing a change for "
      "security, or responding to a vulnerability.",
      ["application-security.md", "secrets-data-and-cryptography.md",
-      "software-supply-chain.md"]),
+      "software-supply-chain.md", "iso-27001-control-mapping.md"]),
     ("standard-operations",
      "Company operations and deployment standard. Use when deploying or "
      "changing a service, worker, remote MCP server, or any deployed "

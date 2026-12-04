@@ -1,6 +1,6 @@
 ---
 name: standard-architecture
-description: Company software architecture, code design, and refactoring standards. Use when designing module boundaries, ports and adapters, use cases, writing architecture docs (arc42, C4, ADR), splitting large files, extracting libraries, or doing any refactoring larger than a rename.
+description: Company software architecture, code design, and refactoring standards. Use when designing module boundaries, ports and adapters, use cases, writing the architecture specification (arc42, C4) or an ADR, writing comments and doc comments, adding feature flags or debug code, handling errors, splitting large files, extracting libraries, or doing any refactoring larger than a rename.
 ---
 
 # standard-architecture
@@ -12,11 +12,11 @@ Binding company standard. The rules below are the summary; the linked file is au
 ## Software architecture and code design standard
 
 Ports in the core, adapters at the edge, dependencies inward (*Hexagonal
-Architecture*); rules in entities and use cases (*Clean Architecture*);
-feature *Deep Modules* own their data and talk only through module APIs.
-*KISS Principle*, *YAGNI*; *Design by Contract* inside, defensive checks at
-trust boundaries. The formatter and linter decide style. Document with
-*arc42*, *C4-Diagrams*, and *ADR according to Nygard*.
+Architecture*); *Clean Architecture* inside; *Deep Modules* per bounded
+context, never crossed. *KISS*, *YAGNI*, Rule of Three; never swallow errors.
+Linter enforces style and function length; nuance-heavy constructs are
+lint-banned outside their layer; fix root causes. Comments say why; public
+elements documented; features behind registered flags; ADRs in `docs/adrs/`.
 
 Full standard: `standards/software-architecture-and-code-design.md`. Sections:
 
@@ -26,6 +26,9 @@ Full standard: `standards/software-architecture-and-code-design.md`. Sections:
 - Inside the core: Clean Architecture
 - Modules
 - Code conventions
+- Code as agent input
+- Comments and documentation in code
+- Feature flags and debug code
 - Testing consequences
 - Architecture documentation
 
@@ -34,8 +37,9 @@ Full standard: `standards/software-architecture-and-code-design.md`. Sections:
 Name the *Code Smells*, learn why code exists (*Chesterton's Fence*), secure
 behavior with characterization tests, apply *Refactoring Catalog* steps one
 at a time with green tests at every commit, use the *Mikado Method* for large
-changes, extract *Deep Modules*, limit scope by the *Boy Scout Rule*, and
-keep behavior changes out of `refactor:` commits.
+changes, extract *Deep Modules*, limit scope by the *Boy Scout Rule* with
+cleanups in their own commit, and keep behavior changes out of `refactor:`
+commits.
 
 Full standard: `standards/refactoring.md`. Sections:
 

@@ -1,6 +1,6 @@
 ---
 name: standard-roadmap
-description: Company product roadmap and development-evidence standard. Use when creating or changing roadmap.yaml, starting or finishing a roadmap phase or feature, changing an item's status (idea, planned, in_progress, done, released, cancelled), writing development notes, or preparing a release.
+description: Company product roadmap and development-evidence standard. Use when creating or changing roadmap.yaml, changing an item's status, linking tickets in the configured ticket system, writing development notes in docs/dev-notes/, or preparing a release.
 ---
 
 # standard-roadmap
@@ -14,8 +14,9 @@ Binding company standard. The rules below are the summary; the linked file is au
 Keep `roadmap.yaml` the only roadmap source; generate pages, check drift.
 Status is observed state: never upgrade on existing code or a merged PR.
 `done` needs agreed scope, tests, docs, and a dev note if non-trivial;
-`released` also needs a named published `release`. Show unreleased work as
-Done — awaiting release. Validate against the schema; never bulk-promote.
+`released` also needs a named published `release`. Tasks go to "the ticket
+system" (`tickets.system`). Dev notes: `docs/dev-notes/<roadmap-id>-<slug>.md`
+or `<YYYY-MM-DD>-<slug>.md`, dated entries. Never bulk-promote.
 
 Full standard: `standards/product-roadmap-and-development-evidence.md`. Sections:
 
@@ -23,6 +24,7 @@ Full standard: `standards/product-roadmap-and-development-evidence.md`. Sections
 - Principles
 - Required model
 - Status semantics
+- Tickets
 - Development notes
 - Validation
 - Appendix: `roadmap.yaml` example (informative)

@@ -1,6 +1,6 @@
 ---
 name: standard-release-engineering
-description: Company verification and release-engineering standards, including human-controlled host phases. Use when defining test layers or verification gates, preparing or publishing a release, building release artifacts and provenance, or running release work that needs the host outside the dev container.
+description: Company verification and release-engineering standards, including human-controlled host phases. Use when attaching verification evidence to a change (review the proof, not the diff), choosing test layers, property-based tests, or formal methods, defining local verification gates, preparing or publishing a release or release candidate, building artifacts and provenance, or running release work that needs the host.
 ---
 
 # standard-release-engineering
@@ -11,15 +11,19 @@ Binding company standard. The rules below are the summary; the linked file is au
 
 ## Software verification and release-engineering standard
 
-Verify a release branch before its squash merge and tag the squash commit.
-Select checks by product profile and change risk, verify exact candidate
-artifacts, and independently verify what was published.
+Review the proof, not the diff: every change carries its evidence (commands
+and results, screenshots or recordings for UI); for UI, drive the running
+app. All gates run locally (no CI). Property-based tests for large input
+spaces; feature flags tested in both states. Select checks by profile and
+change risk, verify exact candidate artifacts, and independently verify
+what was published.
 
 Full standard: `standards/software-verification-and-release-engineering.md`. Sections:
 
 - Purpose and relationship to branching
 - Release identity and chain of custody
 - Test layers
+- Review the proof, not the diff
 - Verification gates
 - Implementation integrity
 - Regression, isolation, and reliability

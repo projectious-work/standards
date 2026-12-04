@@ -1,6 +1,6 @@
 ---
 name: standard-security
-description: Company security and software-supply-chain standard. Use when handling untrusted input, paths, subprocesses, secrets or sensitive data, adding or updating dependencies, signing or attesting releases, or responding to a vulnerability.
+description: Company application security, secrets, data, cryptography, and software-supply-chain standard. Use when handling untrusted input, paths, subprocesses, web sessions, or authorization, handling secrets or classified data, choosing cryptography, adding or updating dependencies or licences, signing releases, reviewing a change for security, or responding to a vulnerability.
 ---
 
 # standard-security
@@ -9,20 +9,70 @@ description: Company security and software-supply-chain standard. Use when handl
 
 Binding company standard. The rules below are the summary; the linked file is authoritative. Read only the section the task needs.
 
-## Security and software-supply-chain standard
+## Application security standard
 
-Identify the trust boundary before coding; model abuse with *STRIDE* and
-check web interfaces against the *OWASP Top 10*. Validate untrusted input
-where it enters and before filesystem or process use. Preserve argument and
-path boundaries, redact before data leaves the core, review every direct
-dependency, and verify the final published artifact, not only the build.
+Threat-model every external surface with *STRIDE*; review web interfaces
+against the *OWASP Top 10*. Validate untrusted input where it enters and
+before use; call tools with argument arrays, never shell strings. Errors and
+logs expose nothing private. Lock down headers, CORS, and cookies; authorize
+identity and tenant, never by IP. Review changes step by step; report every
+finding with rule ID, file:line, severity, and disposition.
 
-Full standard: `standards/security-and-software-supply-chain.md`. Sections:
+Full standard: `standards/application-security.md`. Sections:
 
 - Purpose and scope
 - Security model
 - Input, filesystem, and process safety
-- Secrets and sensitive data
-- Dependency policy
-- Release supply chain
+- Web and identity
+- Security review of a change
 - Security regressions and response
+
+## Secrets, data, and cryptography standard
+
+Never commit secrets; generate every secret fresh per instance; plain
+variables for switches, secrets for credentials; tokens least privilege
+with expiry. Fixtures are synthetic. Classify data (public, internal,
+confidential, restricted) and define retention and deletion for every store.
+No own cryptography: TLS 1.2+, only allow-table algorithms, confidential
+data encrypted at rest, keys in a secret store, randomness from the OS.
+
+Full standard: `standards/secrets-data-and-cryptography.md`. Sections:
+
+- Purpose and scope
+- Secrets and sensitive data
+- Data classification, retention, and deletion
+- Cryptography
+
+## Software supply chain standard
+
+Every direct dependency has a purpose; pin it, commit the lockfile, and
+test upgrades. Vendored code keeps its licence; check every licence against
+the table. Dependency alerts and security updates are on in the repository
+host; static security analysis runs locally on every pull request; no CI.
+Ship an SBOM, checksums, and signatures for every published output, and
+verify the published artifact. Fix vulnerabilities within the deadlines.
+
+Full standard: `standards/software-supply-chain.md`. Sections:
+
+- Purpose and scope
+- Dependency policy
+- Licences
+- Release supply chain
+- Vulnerability handling and fix deadlines
+
+## ISO/IEC 27001:2022 control mapping
+
+Informative map from rule IDs to ISO/IEC 27001:2022 Annex A controls; never
+claim certification or conformity. People, physical, and most organizational
+controls belong to the organization's ISMS. Conformity checks leave evidence
+where listed: SAST, SBOM, licence scan, vulnerability deadlines, secret scan,
+runbooks, approvals. Update the mapping in the same change as a mapped rule;
+every cited ID resolves.
+
+Full standard: `standards/iso-27001-control-mapping.md`. Sections:
+
+- Purpose and scope
+- Mapping rules
+- Conformity checks
+- Document control
+- Annex A mapping

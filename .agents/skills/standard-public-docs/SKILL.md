@@ -1,6 +1,6 @@
 ---
 name: standard-public-docs
-description: Company open-source documentation and AI-agent accessibility standards. Use when writing or restructuring a public README, documentation site, community files, changelog, release notes, gh-pages deployment, llms.txt or other generative-discovery files, or a product's read-only MCP resource server.
+description: Company open-source documentation and AI-agent accessibility standards. Use when writing or restructuring a README, documentation site, docs/ layout (managed docs/specs, docs/adrs, docs/dev-notes), community files, changelog, release notes, writing-language settings, gh-pages deployment, llms.txt or other generative-discovery files, or a read-only MCP resource server.
 ---
 
 # standard-public-docs
@@ -11,17 +11,19 @@ Binding company standard. The rules below are the summary; the linked file is au
 
 ## Open-source documentation strategy
 
-Documentation follows implementation in the same change and lives in the
-repository. The README is a landing page and map (*Progressive Disclosure*).
-Text meets *Plain Language (ISO 24495)*; procedures use *ASD-STE100* rules.
-Examples are executable promises. Docs deploy locally to `gh-pages` without
-GitHub Actions. Status and limits are honest; a release needs the minimum
-release documentation gate.
+Docs and changelog change with the code and describe shipped behavior; user
+docs follow *Diátaxis*, most important first. Managed docs: `docs/specs/`,
+`docs/adrs/`, `docs/dev-notes/`, outside user navigation. Language per
+`writing.language`; identifiers English. Text meets *Plain Language (ISO
+24495)*. README is a landing page; examples are executable promises; deploy
+locally to `gh-pages`; a release needs the minimum release documentation gate.
 
 Full standard: `standards/open-source-documentation-strategy.md`. Sections:
 
 - Purpose and scope
 - Principles
+- Repository documentation layout
+- Writing language
 - Required public surfaces
 - GitHub repository presentation
 - Documentation-site shell

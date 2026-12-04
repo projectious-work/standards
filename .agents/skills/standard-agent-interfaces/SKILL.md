@@ -31,3 +31,4 @@ Full standard: `standards/agent-native-product-interfaces.md`. Sections:
 - Transport and deployment
 - Verification and release
 - Relationship to other standards
+- Former rule IDs

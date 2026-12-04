@@ -1,6 +1,6 @@
 ---
 name: standard-git-branching
-description: Company Git branching and release standard (GitHub Flow with Conventional Commits). Use when creating or naming feat/fix/chore/spec branches, choosing a merge target, writing a squash-merge title, cutting a release/* branch, tagging, maintaining lts/* lines, or cherry-picking fixes.
+description: Company Git branching and release standard (GitHub Flow with Conventional Commits). Use when creating or naming feat/fix/chore/spec branches, running the feature, fix, or hotfix workflow, choosing a merge target, deciding who approves a merge (approval modes, risky changes), writing a squash-merge title or commit, cutting a release/* branch or release candidate, tagging, maintaining lts/* lines, cherry-picking fixes, or viewing history with git-graph.
 ---
 
 # standard-git-branching
@@ -12,21 +12,22 @@ Binding company standard. The rules below are the summary; the linked file is au
 ## Git branching and release standard
 
 *GitHub Flow*, *Conventional Commits*, *50/72 Rule*: `feat/`, `fix/`,
-`chore/`, `spec/` from `main` as `[<issue>-]<slug>`; unclear target: stop.
-Squash-merge after explicit owner approval; title type matches the prefix.
-`release/vX.Y.Z` holds only `chore(release): vX.Y.Z`; tag the squash commit.
-Specs: tag `spec/<slug>/vN`. `lts/vN`: names `lts<N>-…`; fix `main` first,
-then `git cherry-pick -x`. Never develop on `release/*` or bypass protection.
+`chore/`, `spec/` from `main`; unclear target: stop. Squash-merge only with
+approval per `approval.mode` (owner, second-person, pre-approved classes);
+risky changes always need a person. Feature: specs first; fix and hotfix cite
+`Spec:`. `release/vX.Y.Z` holds only `chore(release): vX.Y.Z`; tag the squash
+commit. `lts/vN`: fix `main` first, then `git cherry-pick -x`.
 
 Full standard: `standards/git-branching-and-releases.md`. Sections:
 
 - Purpose and scope
 - Branches
 - Normal flow
+- Workflows
 - Specifications
 - Releases and tags
 - Long-term support
 - Approval and merge authority
 - Protection and audit requirements
+- History view
 - Migration from version lines
-- Authoritative references

@@ -50,4 +50,14 @@ gates get 2 rounds, failed verifications 1 rerun, infrastructure failures one
 evidenced report to the owner. Push batches, not findings. Never poll.
 Details: `standards/agent-execution-budget.md`.
 
+### Always on: working agreement
+
+Read `standards.toml` first (writing language, approval mode). Never: secrets
+in code or config (`SDC-001`), hand fixes in running containers (`VER-028`),
+hardcoded stand-ins for live values (`VER-027`), placeholders or test data in
+production (`VER-026`). Merge per `approval.mode`; risky changes and failing
+checks go to a person (`GIT-058`). Fix the code, not the prompt (`ABL-025`).
+Unasked: no scope, dependency, interface, check, or release changes (`WRK-003`).
+Details: `standards/working-agreement.md`.
+
 <!-- END COMPANY_STANDARDS -->

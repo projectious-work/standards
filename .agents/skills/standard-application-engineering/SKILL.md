@@ -1,6 +1,6 @@
 ---
 name: standard-application-engineering
-description: Company application engineering standards: application profiles, Twelve-Factor alignment, CLI command grammar (Unix, kubectl, or OpenStackClient style), layered configuration, output/logging/evidence channels, and compatibility of machine interfaces. Use when building or changing a CLI, service, worker, or MCP server's commands, options, configuration, output, logs, JSON results, schemas, or public contracts, or when deciding which standards apply to a product.
+description: Company application engineering standards: repository settings (standards.toml: profiles, overlays, languages, exceptions), application profiles, Twelve-Factor alignment, CLI command grammar (Unix, kubectl, or OpenStackClient style), layered configuration, output/logging/evidence channels, and compatibility of machine interfaces. Use when building or changing a CLI, service, worker, or MCP server's commands, options, configuration, output, logs, JSON results, schemas, or public contracts, or when deciding which standards apply to a repository.
 ---
 
 # standard-application-engineering
@@ -11,20 +11,22 @@ Binding company standard. The rules below are the summary; the linked file is au
 
 ## Application profiles for engineering standards
 
-Select standards by product behavior, not implementation language. Declare
-every applicable profile, combine their requirements, and make exceptions
-explicit and reviewable. Services, workers, and remote MCP servers follow
-*Twelve-Factor App* with the listed deviations: layered CLI configuration,
-local release, development containers, and evidence as a separate channel.
+Read `standards.toml` (schema-validated): profiles, overlays, languages,
+writing, approval, tickets, agents. Select standards by product behavior,
+not language; combine every declared profile. Deviations are exceptions
+with rule ID, reason, approving person, and expiry. Security, secrets, and
+supply chain apply to every profile; services, remote MCP servers, and
+deployed infrastructure add operations. *Twelve-Factor App* with listed deviations.
 
 Full standard: `standards/application-profiles.md`. Sections:
 
-- Purpose
+- Purpose and scope
+- Repository settings
+- Baseline for every profile
 - Profiles
 - Twelve-Factor alignment
 - Conditional overlays
 - Composite products
-- Applicability record
 
 ## Command-line interface design standard
 

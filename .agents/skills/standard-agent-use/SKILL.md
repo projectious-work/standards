@@ -1,6 +1,6 @@
 ---
 name: standard-agent-use
-description: Company standard for working with AI agents. Use when deciding what to delegate to agents, capturing open work, keeping agent memory or knowledge notes, improving an agent workflow, or introducing agent work in a team or for a client.
+description: Company standard for working with AI agents. Use when deciding what to delegate, planning verification-heavy agent work, capturing open work, keeping agent memory or knowledge notes, improving an agent workflow (repeated corrections become checks), or introducing agent work in a team or for a client.
 ---
 
 # standard-agent-use
@@ -12,16 +12,17 @@ Binding company standard. The rules below are the summary; the linked file is au
 ## Agent use standard
 
 Map work (*Value Stream Mapping*); smallest setup (*KISS Principle*). Agents
-draft, people send, unless authority grants a bounded message class. Batch
-runs: plan questions first, resumable progress, a category and action per
-item, escalations as one batch. Simulated personas: labelled, never evidence.
-Open work per *GTD*; knowledge per *BASB*; improve per *PDCA*; adopt with
-*Team Topologies* and *Kotter's 8-Step Change Model*.
+draft, people send, unless authority grants a bounded message class. Most
+effort goes to verification. Batch runs: plan questions first, resumable
+progress, a category and action per item, one escalation batch. Simulated
+personas are never evidence. *GTD*, *BASB*, *PDCA*: repeated corrections
+become checks. Adopt with *Team Topologies* and *Kotter's 8-Step Change Model*.
 
 Full standard: `standards/agent-use.md`. Sections:
 
 - Purpose and scope
 - What to delegate
+- Verification
 - Batch work
 - Simulated reviewers
 - Open work

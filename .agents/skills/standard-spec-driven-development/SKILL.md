@@ -1,6 +1,6 @@
 ---
 name: standard-spec-driven-development
-description: Company spec-driven development cycle. Use when implementing a roadmap phase or material change against a specification: baselining the spec, building requirement inventories, planning and reviewing work packages, freezing the contract, writing acceptance tests, verifying, or closing phase evidence; also for specification layout (spec/<slug>/vN/), SPEC.toml, freezing and tagging spec versions, and Spec: references.
+description: Company spec-driven development cycle. Use when implementing a roadmap phase or material change against specifications: concept, architecture, and feature kinds and their basis, baselining, requirement inventories, planning and reviewing work packages, freezing, acceptance tests, verification, phase evidence; also specification layout (docs/specs/<slug>/vN/), SPEC.toml, the security and data section, freezing and tagging, Spec: references, and migrating from spec/.
 ---
 
 # standard-spec-driven-development
@@ -11,12 +11,12 @@ Binding company standard. The rules below are the summary; the linked file is au
 
 ## Spec-driven development cycle standard
 
-Baseline frozen, test-ready specification versions for every feature, map
-each normative requirement, plan, and review independently. For user-facing
-behavior, write acceptance tests in a fresh session from the specifications
-only; implement in parallel without seeing them; loop until all pass,
-classifying each failure. Verify against the same baseline. No requirement
-disappears or changes silently; small changes first freeze the next version.
+Baseline frozen, test-ready feature versions and their `basis`; concept or
+architecture changes come first. Map each normative requirement, plan, and
+review independently. For user-facing behavior, write acceptance tests in a
+fresh session from the specifications only; implement in parallel without
+seeing them; loop until all pass, classifying each failure. No requirement
+changes silently; small changes first freeze the next version.
 
 Full standard: `standards/spec-driven-development-cycle.md`. Sections:
 
@@ -39,19 +39,21 @@ Full standard: `standards/spec-driven-development-cycle.md`. Sections:
 
 ## Specification layout and lifecycle standard
 
-Every feature has a specification; fixes cite it and add a version only when
-it was wrong. Versions live in self-sufficient `spec/<slug>/vN/` directories
-(`SPEC.toml`, *EARS* requirements, interface catalog, journeys). Freeze =
-owner approval, `FREEZE.sha256`, squash merge, tag `spec/<slug>/vN`. Frozen
-versions are never edited or deleted; any change is `vN+1` via its own `spec/`
-branch. Read only the latest frozen version; cite it as `Spec: <slug>@vN`.
+Kinds: `concept` → `architecture` → `feature`, linked by `basis` in
+`SPEC.toml`; a change starts at the highest affected kind. Versions live in
+self-sufficient `docs/specs/<slug>/vN/` (`SPEC.toml`, *EARS* requirements
+with `## Security and data`, interface catalog, journeys). Freeze = approval,
+`FREEZE.sha256`, squash merge, tag `spec/<slug>/vN`; frozen versions never
+change, any change is `vN+1`. Read the latest frozen version; cite `Spec: <slug>@vN`.
 
 Full standard: `standards/specification-layout-and-lifecycle.md`. Sections:
 
 - Purpose and scope
+- Specification kinds
 - What gets a specification
 - Names
 - Contents of a version
 - Lifecycle
 - Reading rule for agents
 - Validation
+- Migration from `spec/` to `docs/specs/`

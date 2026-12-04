@@ -1,6 +1,6 @@
 ---
 name: standard-agent-building
-description: Company standard for building AI agents. Use when defining or changing an agent, sub-agent, skill, or repository agent instructions: job, persona (Big Five levels), instructions, tools, model choice, and evaluation.
+description: Company standard for building AI agents. Use when defining or changing an agent, sub-agent, skill, agent inventory entry, standards.toml [agents], or repository agent instructions (AGENTS.md company block, harness pointer files): job, persona (Big Five levels), instructions, tools, model and runtime, owner and version, evaluation, and turning repeated corrections into deterministic checks.
 ---
 
 # standard-agent-building
@@ -11,19 +11,22 @@ Binding company standard. The rules below are the summary; the linked file is au
 
 ## Agent building standard
 
-Definition: job (*Unix Philosophy*), context, *Big Five (OCEAN) Personality
-Traits* persona (default O medium, C high, E low, A medium, N low), tools,
-authority (rest needs a person's approval), model, examples, evaluation,
-review cadence. Names show role and AI. Skills: when and when not, inputs,
-outputs, `references/` on need. No praise, threats, rewards, or urgency.
-*DMADV*, *SOTA*, *Control Chart*; quarterly reviews end in an approved diff.
+Definition: job (*Unix Philosophy*), *Big Five (OCEAN) Personality Traits*
+persona (default O medium, C high, E low, A medium, N low), tools, authority,
+model, evaluation, owner, version; every agent in the inventory; models and
+AI services in `standards.toml` `[agents]`. Fix the code, not the prompt: a
+repeated correction becomes a check. `AGENTS.md`: company block plus own
+rules. No praise, threats, or urgency. *DMADV*, *SOTA*, *Control Chart*.
 
 Full standard: `standards/agent-building.md`. Sections:
 
 - Purpose and scope
 - Agent definition
+- Agent inventory
 - Persona
 - Instructions
+- Fix the code, not the prompt
+- Repository agent instructions
 - Skills
 - Tools and topology
 - Design and evaluation

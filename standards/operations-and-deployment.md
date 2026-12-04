@@ -5,7 +5,7 @@
 This standard defines how projectious.work software runs once deployed:
 health signals, container hardening, network exposure, production hygiene,
 runbooks, test instances, and database migrations. It applies to the
-[service or worker profile](application-profiles.md#service-or-worker), to
+[service or worker profile](application-profiles.md#service-or-worker-service), to
 remote MCP servers, and to every deployed instance of any product.
 
 Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/6554641a11fdf99fdbdf09cc0602268e3db88966); see
