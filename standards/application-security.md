@@ -1,0 +1,173 @@
+# Application security standard
+
+## Purpose and scope
+
+This standard defines the minimum application security practices for
+projectious.work software: the security model, safe handling of input,
+files, and processes, web and identity controls, security review of a
+change, and the response to security defects. Projects add stronger controls
+according to their trust boundary, data sensitivity, deployment model, and
+release profile.
+
+Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/6554641a11fdf99fdbdf09cc0602268e3db88966); see
+[README](README.md#conventions).
+
+Related topics have their own owners:
+
+- secrets, data classification, retention, and cryptography:
+  [secrets, data, and cryptography](secrets-data-and-cryptography.md);
+- dependencies, licences, release supply chain, and vulnerability deadlines:
+  [software supply chain](software-supply-chain.md);
+- deployed instances, containers, and networks:
+  [operations and deployment](operations-and-deployment.md);
+- identity and authorization of agent-facing operations:
+  [agent-native product interfaces](agent-native-product-interfaces.md#identity-and-authorization).
+
+## Security model
+
+- **SEC-001** Every released application MUST document its security model:
+  - protected assets and sensitive data;
+  - trust boundaries and privileged actors;
+  - credentials and authorization model;
+  - external processes, services, plugins, and network destinations;
+  - persistence, retention, and deletion responsibilities (see
+    [data classification, retention, and deletion](secrets-data-and-cryptography.md#data-classification-retention-and-deletion));
+  - likely abuse and failure paths; and
+  - the supported security-reporting process.
+- **SEC-002** Every external surface MUST have a threat model built with
+  *STRIDE*. An external surface is any interface that receives data or
+  requests from outside the process's trust boundary: network endpoints,
+  command-line arguments and files from users, plugins, imported archives,
+  and agent tools.
+- **SEC-003** Every web or HTTP interface MUST be reviewed against the
+  current *OWASP Top 10*, and the review result is kept with the threat
+  model.
+- **SEC-004** Security-sensitive behavior MUST fail closed.
+- **SEC-005** Error messages, diagnostics, and logs MUST NOT expose
+  credentials, personal data, private content, internal paths beyond what
+  the caller needs, or unsafe recovery instructions. Redaction mechanics are
+  owned by the
+  [output, logging, and evidence standard](application-output-logging-and-evidence.md#redaction-and-data-handling).
+
+## Input, filesystem, and process safety
+
+- **SEC-006** Applications MUST validate all untrusted input: structured
+  data, versions, sizes, paths, archives, URLs, and encodings. Validation
+  happens where untrusted data enters, and again before use in a filesystem
+  or process operation (*Defensive Programming according to McConnell*; see
+  the
+  [architecture standard](software-architecture-and-code-design.md#code-conventions)).
+- **SEC-007** File operations MUST account for traversal, symlinks, special
+  files, permissions, partial writes, and races.
+- **SEC-008** Programs MUST invoke external tools with an argument array,
+  never with a shell command string. A shell is used only when shell
+  semantics are explicitly required and reviewed, and untrusted values are
+  never interpolated into it.
+- **SEC-009** Programs invoking external tools MUST control the working
+  directory, forwarded environment variables, stdin, timeouts, cancellation,
+  and captured output.
+- **SEC-010** Host gates MUST resolve implementations by reviewed capability
+  probes rather than product names. A fixed package-manager symlink is
+  acceptable only when both the invocation path and the canonical target are
+  validated and evidenced.
+- **SEC-011** Missing prerequisites MUST produce advisory instructions;
+  trusted gates MUST NOT elevate privileges or modify system configuration.
+
+## Web and identity
+
+- **SEC-012** HTTP responses MUST set security headers appropriate to the
+  content: `Strict-Transport-Security`, a restrictive
+  `Content-Security-Policy` for HTML, `X-Content-Type-Options: nosniff`,
+  framing control (`frame-ancestors` or `X-Frame-Options`), and a
+  `Referrer-Policy`.
+- **SEC-013** CORS MUST NOT combine a wildcard or reflected origin with
+  credentials. Allowed origins are an explicit list.
+- **SEC-014** Authorization MUST NOT rely on the client IP address or on
+  forwarded headers such as `X-Forwarded-For`. Such values MAY inform rate
+  limits and logs only when set by a trusted proxy.
+- **SEC-015** Session cookies MUST be `Secure` and `HttpOnly`, set
+  `SameSite` (`Lax` or `Strict`), use the narrowest `Path` and `Domain`
+  (prefer the `__Host-` prefix), and expire. The session identifier is
+  renewed at login and invalidated at logout.
+- **SEC-016** An allowlist entry MUST match both the identity and the tenant.
+  An identity allowed in one tenant gains nothing in another.
+- **SEC-017** Host, service, and instance names MUST be neutral: they do not
+  reveal customers, internal project names, software versions, or more of an
+  instance's purpose than operation needs.
+- **SEC-018** Every request to a protected operation MUST be authorized on
+  the server side for that operation and resource, following
+  *Principle of Least Privilege*; hiding a control in the interface is not
+  authorization.
+
+## Security review of a change
+
+A security review checks a change against this standard, the
+[secrets, data, and cryptography standard](secrets-data-and-cryptography.md),
+the [software supply chain standard](software-supply-chain.md), the
+[operations standard](operations-and-deployment.md) where the change is
+deployed, and the identity and authorization rules of
+[agent-native product interfaces](agent-native-product-interfaces.md#identity-and-authorization)
+where they apply.
+
+- **SEC-019** Every change that touches an external surface, authentication,
+  authorization, secrets, sensitive data, cryptography, dependencies, or
+  deployment MUST receive a security review before merge. An agent or a
+  person MAY perform it.
+- **SEC-020** The reviewer MUST follow these steps in order:
+  1. List the changed files and classify each as surface, logic, data,
+     dependency, configuration, or deployment.
+  2. Identify the external surfaces and trust boundaries the change touches,
+     and compare them with the documented security model and threat model.
+  3. Check every changed surface against `SEC-006` to `SEC-018`, and web or
+     HTTP changes against the *OWASP Top 10*.
+  4. Check secrets, data handling, classification, retention, and
+     cryptography against the secrets, data, and cryptography standard.
+  5. Check identity and authorization against the identity and
+     authorization rules that apply.
+  6. Check added or upgraded dependencies and licences against the software
+     supply chain standard.
+  7. Check deployment changes against the operations standard.
+  8. Confirm that security fixes carry the negative tests of `SEC-025`.
+  9. Record every finding, then record the review result.
+- **SEC-021** Each finding MUST state the violated rule ID, the location as
+  `file:line`, the severity, a short description, and a disposition. A
+  finding with no matching rule names the closest rule and says why.
+- **SEC-022** Severity MUST use this scale:
+
+  | Severity | Meaning |
+  |---|---|
+  | critical | Exploitable remotely without authentication, or exposes secrets or restricted data; fix before merge. |
+  | high | Exploitable with low effort or limited access, or breaks a trust boundary; fix before merge. |
+  | medium | Exploitable only under specific conditions, or weakens a control; fix before release. |
+  | low | Defence-in-depth gap with no known exploit path. |
+  | info | Observation or hardening suggestion; no rule is violated. |
+
+  Where a CVSS score exists, the qualitative CVSS rating maps to the same
+  names.
+- **SEC-023** Disposition MUST be one of: `fixed` (with the fixing commit),
+  `accepted` (with owner approval, reason, and expiry), `deferred` (with a
+  tracked issue and a deadline within the
+  [fix deadlines](software-supply-chain.md#vulnerability-handling-and-fix-deadlines)
+  of `SSC-028`),
+  or `false positive` (with the reason).
+- **SEC-024** The findings list MUST be complete. Findings are never
+  truncated, sampled, or summarized away; a long list is grouped, not cut.
+  A review with no findings says so and lists the steps performed.
+
+## Security regressions and response
+
+- **SEC-025** Every security fix MUST add a permanent negative test or
+  fixture that fails without the fix.
+- **SEC-026** Public communication about a vulnerability MUST use
+  coordinated disclosure and safe release notes.
+- **SEC-027** Published vulnerable tags MUST NOT be moved; corrected versions
+  are released normally.
+
+## Agent briefing
+
+> Threat-model every external surface with *STRIDE*; review web interfaces
+> against the *OWASP Top 10*. Validate untrusted input where it enters and
+> before use; call tools with argument arrays, never shell strings. Errors and
+> logs expose nothing private. Lock down headers, CORS, and cookies; authorize
+> identity and tenant, never by IP. Review changes step by step; report every
+> finding with rule ID, file:line, severity, and disposition.
