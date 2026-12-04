@@ -7,12 +7,13 @@ company strategy live in other repositories.
 ## Working here
 
 - A standard changes in `standards/<file>.md`, including its
-  `## Agent briefing`. Then run `python3 scripts/standards.py sync`; never edit
+  `## Agent briefing` and the rule IDs of changed rules (see
+  `standards/README.md#rule-ids`). Then run `python3 scripts/standards.py sync`; never edit
   generated skills or the block below by hand.
 - `python3 scripts/standards.py sync --check` must exit 0 before a merge.
 - Branches, commit titles, and releases follow
-  `standards/git-branching-and-releases.md`. Squash merges; the owner approves
-  every merge. No GitHub Actions.
+  `standards/git-branching-and-releases.md`. Squash merges; merge approval mode
+  is `owner` (`standards.toml`): the owner approves every merge. No GitHub Actions.
 - Releases are listed in `CHANGELOG.md` (*Keep a Changelog*) and tagged
   `vX.Y.Z`. A change to a rule is at least a minor version; a rule that
   products must newly act on, or a renamed file, is a major version.
