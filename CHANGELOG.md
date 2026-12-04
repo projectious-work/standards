@@ -55,6 +55,11 @@ existing files or settings; see *Migration*.
   layer), comments and doc comments, feature-flag registry and guarded debug
   code (release flags required in deployed services and user interfaces),
   ADRs at `docs/adrs/NNNN-<slug>.md`. **Breaking** for the ADR location.
+- Session pause and resume (`AUS-021` to `AUS-027`) with the procedure
+  skills `s-pause` and `s-resume`: a verified handover in
+  `.agents/handover.md` on the work branch.
+- The standards are self-sufficient: rules, skills, and scripts depend on no
+  external process tool or agent framework.
 - Execution budget: models and cost (`BUD-015` to `BUD-020`): cheapest
   model that does the task reliably, default reasoning effort, do small work
   yourself or continue the agent holding the context before starting a fresh
@@ -96,8 +101,10 @@ existing files or settings; see *Migration*.
 - The application profiles' applicability record becomes `standards.toml`.
 - Agent-native interface rules `PW-AGENT-*` are renumbered `ANI-*`; the old
   IDs stay resolvable through a former-ID table.
-- Skill descriptions updated; new skills `standard-operations` and
-  `standard-language-guides`.
+- Generated skills are renamed from `standard-<group>` to `s-<group>`
+  (`ABL-042` reserves the `s-` prefix); `sync` and `install` remove the old
+  `standard-*` skills and links. New skills `s-operations` and
+  `s-language-guides`; skill descriptions updated. **Breaking**
 
 - AI-agent accessibility: the read-only MCP resource server becomes SHOULD
   (MAY until the shared server exists); the Markdown product guide and

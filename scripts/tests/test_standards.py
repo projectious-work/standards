@@ -651,6 +651,44 @@ class InstallTest(TempDir):
         self.assertIn("error: standards.toml: missing", r.stdout)
         self.assertNotIn("modified:", r.stdout)
 
+    def test_skills_use_prefix_and_legacy_skills_are_removed(self):
+        src = self.make_source(with_graph=False)
+        target = self.tmp / "target"
+        init_repo(target)
+        legacy = target / ".agents/skills/standard-security"
+        put(legacy / "SKILL.md", standards.GENERATED + "\nold\n")
+        (target / ".claude/skills").mkdir(parents=True)
+        (target / ".claude/skills/standard-security").symlink_to(
+            "../../.agents/skills/standard-security")
+        own = target / ".agents/skills/standard-own"
+        put(own / "SKILL.md", "not generated\n")
+        r = subprocess.run([sys.executable, str(src / "scripts/standards.py"),
+                            "install", str(target)], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+        self.assertFalse(legacy.exists())
+        self.assertFalse((target / ".claude/skills/standard-security").is_symlink())
+        self.assertTrue(own.exists(), "a repository's own skill is kept")
+        names = sorted(d.name for d in (target / ".agents/skills").iterdir())
+        for name in names:
+            if name != "standard-own":
+                self.assertTrue(name.startswith(standards.SKILL_PREFIX), name)
+        self.assertIn("s-pause", names)
+        self.assertIn("s-resume", names)
+        pause = (target / ".agents/skills/s-pause/SKILL.md").read_text()
+        self.assertIn("name: s-pause", pause)
+        self.assertIn("**AUS-023**", pause)
+        self.assertNotIn("**AUS-025**", pause)
+        resume = (target / ".agents/skills/s-resume/SKILL.md").read_text()
+        self.assertIn("**AUS-025**", resume)
+        self.assertNotIn("**AUS-023**", resume)
+
+    def test_procedure_without_section_fails(self):
+        bundle = self.tmp / "b"
+        put(bundle / "agent-use.md", "# Agent use\n\n## Other\n\ntext\n")
+        with self.assertRaises(SystemExit):
+            standards.procedure_text(bundle, "", "s-pause", "d", "agent-use.md",
+                                     "Session pause and resume", "Pause")
+
     def test_non_release_tag_is_not_a_version(self):
         src = self.make_source(with_graph=False)
         git(src, "tag", "-d", "v9.9.9")
@@ -700,11 +738,11 @@ class InstallTest(TempDir):
         self.assertIn("FAILED (vendored files modified", out)
         put(readme, original)
         # Stale generated view.
-        skill = target / ".agents/skills/standard-security/SKILL.md"
+        skill = target / ".agents/skills/s-security/SKILL.md"
         put(skill, skill.read_text(encoding="utf-8") + "\nedited\n")
         code, out = check()
         self.assertEqual(code, 1, out)
-        self.assertIn("stale: .agents/skills/standard-security/SKILL.md", out)
+        self.assertIn("stale: .agents/skills/s-security/SKILL.md", out)
         self.assertIn("generated views stale", out)
         self.assertNotIn("modified:", out)
         # Invalid settings.

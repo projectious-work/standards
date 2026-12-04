@@ -116,6 +116,46 @@ as the deterministic check `ABL-025` requires.
   *Kotter's 8-Step Change Model*. Short-term wins come from real delivered
   work, and the change is anchored in that team's standards and guidance.
 
+## Session pause and resume
+
+Work that spans sessions, machines, people, or agents survives the break
+through a written handover, not through any one tool's memory. The `s-pause`
+and `s-resume` skills carry these rules.
+
+- **AUS-021** The state of interrupted work lives in one handover file,
+  `.agents/handover.md`, committed on the work branch. It is removed in the
+  change that completes the work and never reaches `main`.
+
+### Pause
+
+- **AUS-022** Pausing stops new work and lets running sub-agents finish or
+  stops them; no agent keeps writing after the pause.
+- **AUS-023** The handover records, in this order:
+  1. goal and scope, with the ticket, specification (`<slug>@vN`), or roadmap
+     item;
+  2. branch, last commit, and whether it is pushed;
+  3. what is done, with the checks run and their results;
+  4. what is in progress, including uncommitted changes;
+  5. decisions taken and who took them, and decisions open for a person;
+  6. next actions in order, the first one doable in 2 minutes; and
+  7. known risks and unverified claims.
+- **AUS-024** Work in progress is committed on the work branch together with
+  the handover (`chore: pause <topic>`); it is never discarded or left only in
+  a stash. Pushing follows the repository's approval rules; an agent pushes
+  only when the owner asked for it.
+
+### Resume
+
+- **AUS-025** Resuming reads `standards.toml`, `AGENTS.md`, and the handover,
+  then checks the handover against the repository before changing anything:
+  fetch, branch, last commit, working tree, and a rerun of the checks it
+  names. Every difference is reported, never reconciled silently.
+- **AUS-026** Without a handover, the state is rebuilt from the branch, the
+  log, open pull requests, and the ticket system, and reported as unverified.
+- **AUS-027** The resume report states the verified state, what changed since
+  the pause, the open decisions, and the next action. Work continues with the
+  first next action only when no open decision blocks it.
+
 ## Retired rules
 
 - AUS-018: retired in v3.0.0; see `ABL-025`
@@ -123,8 +163,8 @@ as the deterministic check `ABL-025` requires.
 ## Agent briefing
 
 > Map work (*Value Stream Mapping*); smallest setup (*KISS Principle*). Agents
-> draft, people send, unless authority grants a bounded message class. Most
-> effort goes to verification. Batch runs: plan questions first, resumable
-> progress, a category and action per item, one escalation batch. Simulated
-> personas are never evidence. *GTD*, *BASB*, *PDCA*: repeated corrections
-> become checks. Adopt with *Team Topologies* and *Kotter's 8-Step Change Model*.
+> draft, people send, unless authority grants a bounded message class; most
+> effort goes to verification. Batch runs: questions first, resumable progress,
+> one escalation batch. Simulated personas are never evidence. *GTD*, *BASB*,
+> *PDCA*: repeated corrections become checks. Pause and resume via a verified
+> `.agents/handover.md`. Adopt with *Team Topologies* and *Kotter's 8-Step Change Model*.

@@ -32,6 +32,9 @@ reports local edits and drift. The exact version is recorded in `lock.json`.
   *Progressive Disclosure*.
 - Each topic has one owning standard (*MECE Principle*); other standards
   refer to it instead of restating it (*DRY (Don't Repeat Yourself)*).
+- The standards are self-sufficient: the rules, the generated `s-*` skills,
+  and the scripts depend on no external process tool or agent framework. A
+  repository MAY use such tools in addition; a standard never requires one.
 - Every normative rule has a stable rule ID; see [Rule IDs](#rule-ids).
 - Repository-specific choices (profiles, languages, writing language, merge
   approval mode, ticket system, agent settings) are declared in the

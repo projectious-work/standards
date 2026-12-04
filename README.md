@@ -35,9 +35,10 @@ Each standard loads in three levels so only what a task needs enters context:
 1. **Always on:** the communication, execution-budget, and working-agreement
    briefings, written
    into the repository's `AGENTS.md` between `COMPANY_STANDARDS` markers.
-2. **Skills:** one `standard-*` skill per standard group in
-   `.agents/skills/` (with `.claude/skills/` symlinks), loaded when the task
-   matches.
+2. **Skills:** one `s-*` skill per standard group, plus the procedure
+   skills `s-pause` and `s-resume`, in `.agents/skills/` (with
+   `.claude/skills/` symlinks), loaded when the task matches. The standards
+   depend on no external process tool.
 3. **Full standard:** the file the skill names; it is authoritative.
 
 ## Use in a repository

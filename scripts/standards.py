@@ -8,8 +8,10 @@ https://github.com/projectious-work/standards. A consumer repository vendors
 it as `.standards/` (including this script and, when present, `git-graph.py`)
 and gets two generated views:
 
-- one skill per standard group in `.agents/skills/standard-*/SKILL.md`, with
-  `.claude/skills/standard-*` symlinks to them;
+- one skill per standard group, plus procedure skills such as `s-pause` and
+  `s-resume`, in `.agents/skills/s-*/SKILL.md`, with `.claude/skills/s-*`
+  symlinks to them (skills from older versions named `standard-*` are
+  removed on sync);
 - an always-on block in the repository's `AGENTS.md` between the
   COMPANY_STANDARDS markers.
 
@@ -66,7 +68,7 @@ ALWAYS_ON = [
 # One skill per group: (skill name, description, standard files).
 # Add a file to a list, or a new tuple, to extend the generated skills.
 SKILLS = [
-    ("standard-git-branching",
+    ("s-git-branching",
      "Company Git branching and release standard (GitHub Flow with "
      "Conventional Commits). Use when creating or naming feat/fix/chore/spec "
      "branches, running the feature, fix, or hotfix workflow, choosing a "
@@ -75,7 +77,7 @@ SKILLS = [
      "branch or release candidate, tagging, maintaining lts/* lines, "
      "cherry-picking fixes, or viewing history with git-graph.",
      ["git-branching-and-releases.md"]),
-    ("standard-release-engineering",
+    ("s-release-engineering",
      "Company verification and release-engineering standards, including "
      "human-controlled host phases. Use when attaching verification evidence "
      "to a change (review the proof, not the diff), choosing test layers, "
@@ -86,7 +88,7 @@ SKILLS = [
      ["software-verification-and-release-engineering.md",
       "human-controlled-host-phase-execution.md",
       "host-gated-release-conformance.md"]),
-    ("standard-spec-driven-development",
+    ("s-spec-driven-development",
      "Company spec-driven development cycle. Use when implementing a roadmap "
      "phase or material change against specifications: concept, "
      "architecture, and feature kinds and their basis, baselining, "
@@ -97,7 +99,7 @@ SKILLS = [
      "migrating from spec/.",
      ["spec-driven-development-cycle.md",
       "specification-layout-and-lifecycle.md"]),
-    ("standard-architecture",
+    ("s-architecture",
      "Company software architecture, code design, and refactoring standards. "
      "Use when designing module boundaries, ports and adapters, use cases, "
      "writing the architecture specification (arc42, C4) or an ADR, writing "
@@ -105,7 +107,7 @@ SKILLS = [
      "handling errors, splitting large files, extracting libraries, or doing "
      "any refactoring larger than a rename.",
      ["software-architecture-and-code-design.md", "refactoring.md"]),
-    ("standard-language-guides",
+    ("s-language-guides",
      "Company language-guide standard (toolchains, style sources, doc "
      "comments, library lists, and language rules for Python, "
      "TypeScript/JavaScript, Go, Rust, Zig, C, Shell, SQL, Dockerfile, "
@@ -114,7 +116,7 @@ SKILLS = [
      "in standards.toml repository.languages, or when adding a dependency "
      "to such code.",
      ["language-guides.md"]),
-    ("standard-application-engineering",
+    ("s-application-engineering",
      "Company application engineering standards: repository settings "
      "(standards.toml: profiles, overlays, languages, exceptions), "
      "application profiles, Twelve-Factor alignment, CLI command grammar (Unix, kubectl, or "
@@ -127,14 +129,14 @@ SKILLS = [
       "application-configuration.md",
       "application-output-logging-and-evidence.md",
       "compatibility-and-machine-interfaces.md"]),
-    ("standard-agent-interfaces",
+    ("s-agent-interfaces",
      "Company standard for agent-native product interfaces. Use when a "
      "product exposes MCP tools or other agent-facing operations that "
      "validate, mutate, deploy, or administer state: MCP/CLI parity, "
      "application core, tool schemas, authorization and approval, durable "
      "operations, prompt/tool injection, and transport security.",
      ["agent-native-product-interfaces.md"]),
-    ("standard-agent-building",
+    ("s-agent-building",
      "Company standard for building AI agents. Use when defining or changing "
      "an agent, sub-agent, skill, agent inventory entry, standards.toml "
      "[agents], or repository agent instructions (AGENTS.md company block, "
@@ -142,19 +144,19 @@ SKILLS = [
      "tools, model and runtime, owner and version, evaluation, and turning "
      "repeated corrections into deterministic checks.",
      ["agent-building.md"]),
-    ("standard-agent-use",
+    ("s-agent-use",
      "Company standard for working with AI agents. Use when deciding what to "
      "delegate, planning verification-heavy agent work, capturing open work, "
      "keeping agent memory or knowledge notes, improving an agent workflow "
      "(repeated corrections become checks), or introducing agent work in a "
      "team or for a client.",
      ["agent-use.md"]),
-    ("standard-ui-design",
+    ("s-ui-design",
      "Company user-interface design standard. Use when designing or "
      "reviewing a GUI, TUI, human-readable CLI output, documentation site, or "
      "website: design principles, components, typography, and accessibility.",
      ["user-interface-design.md"]),
-    ("standard-security",
+    ("s-security",
      "Company application security, secrets, data, cryptography, and "
      "software-supply-chain standard. Use when handling untrusted input, "
      "paths, subprocesses, web sessions, or authorization, handling secrets "
@@ -163,14 +165,14 @@ SKILLS = [
      "security, or responding to a vulnerability.",
      ["application-security.md", "secrets-data-and-cryptography.md",
       "software-supply-chain.md", "iso-27001-control-mapping.md"]),
-    ("standard-operations",
+    ("s-operations",
      "Company operations and deployment standard. Use when deploying or "
      "changing a service, worker, remote MCP server, or any deployed "
      "instance: health endpoints, container hardening, resource limits, "
      "network exposure, production hygiene, runbooks, test instances, or "
      "database migrations.",
      ["operations-and-deployment.md"]),
-    ("standard-public-docs",
+    ("s-public-docs",
      "Company open-source documentation and AI-agent accessibility "
      "standards. Use when writing or restructuring a README, documentation "
      "site, docs/ layout (managed docs/specs, docs/adrs, docs/dev-notes), "
@@ -179,7 +181,7 @@ SKILLS = [
      "a read-only MCP resource server.",
      ["open-source-documentation-strategy.md",
       "ai-agent-accessibility-and-generative-discovery.md"]),
-    ("standard-roadmap",
+    ("s-roadmap",
      "Company product roadmap and development-evidence standard. Use when "
      "creating or changing roadmap.yaml, changing an item's status, linking "
      "tickets in the configured ticket system, writing development notes in "
@@ -188,8 +190,29 @@ SKILLS = [
 ]
 
 # Further files a skill lists as read-on-demand paths: skill -> bundle globs.
+# Skill name prefix (ABL-042) and prefixes of skills generated by older versions.
+SKILL_PREFIX = "s-"
+LEGACY_SKILL_PREFIXES = ("standard-",)
+
+# Procedure skills: (name, description, file, section, subsection). The skill
+# contains the section's introduction and the subsection's rules verbatim.
+PROCEDURES = [
+    ("s-pause",
+     "Company procedure to pause work so another session, person, or agent "
+     "can resume it. Use when stopping mid-task, ending a session with work "
+     "open, or handing work over; writes and commits .agents/handover.md. "
+     "Not for finished work (merge it instead).",
+     "agent-use.md", "Session pause and resume", "Pause"),
+    ("s-resume",
+     "Company procedure to resume paused or interrupted work. Use at the "
+     "start of a session that continues earlier work: reads and verifies "
+     ".agents/handover.md against the repository, reports the state, then "
+     "continues. Not for starting new work.",
+     "agent-use.md", "Session pause and resume", "Resume"),
+]
+
 ON_DEMAND = {
-    "standard-language-guides": ["languages/*.md"],
+    "s-language-guides": ["languages/*.md"],
 }
 
 
@@ -289,7 +312,7 @@ def skill_text(bundle, prefix, skill, desc, files):
 def block_text(bundle, prefix, version, consumer):
     if consumer:
         intro = (f"Company standards {version} from <{SOURCE_URL}>, vendored in "
-                 f"`{prefix}` (license: `{prefix}README.md`). `standard-*` "
+                 f"`{prefix}` (license: `{prefix}README.md`). `s-*` "
                  "skills load on demand; the full standard they name is "
                  f"authoritative. *Italic* terms are [Semantic Anchors]({ANCHORS}): "
                  "canonical meaning applies; standards state only deviations. "
@@ -297,7 +320,7 @@ def block_text(bundle, prefix, version, consumer):
                  f"`python3 {prefix}standards.py check`.")
     else:
         intro = ("Generated from `standards/` by `scripts/standards.py sync`; "
-                 "`standard-*` skills load on demand. *Italic* terms are "
+                 "`s-*` skills load on demand. *Italic* terms are "
                  f"[Semantic Anchors]({ANCHORS}): canonical meaning applies; "
                  "standards state only deviations.")
     lines = [BEGIN, "", intro, ""]
@@ -325,11 +348,38 @@ def agents_text(agents_path, block):
     return pre + block.rstrip("\n") + post
 
 
+def procedure_text(bundle, prefix, skill, desc, f, section, sub):
+    text = read(bundle / f)
+    m = re.search(rf"^## {re.escape(section)}\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+    if not m:
+        fail(f"{f} has no '## {section}' section for skill {skill}")
+    body = m.group(1)
+    intro = re.split(r"^### ", body, maxsplit=1, flags=re.M)[0].strip()
+    s = re.search(rf"^### {re.escape(sub)}\n(.*?)(?=^### |\Z)", body, re.M | re.S)
+    if not s:
+        fail(f"{f} has no '### {sub}' subsection for skill {skill}")
+    return "\n".join([
+        f"---\nname: {skill}\ndescription: {desc}\n---\n",
+        f"# {skill}\n", GENERATED + "\n",
+        f"Binding company procedure from `{prefix}{f}` ({section}). Follow "
+        "the rules in order.\n",
+        intro + "\n",
+        f"## {sub}\n",
+        s.group(1).strip() + "\n"])
+
+
+def skill_names():
+    return [s for s, _, _ in SKILLS] + [p[0] for p in PROCEDURES]
+
+
 def expected_outputs(target, bundle, prefix, version, consumer):
     out = {}
     for skill, desc, files in SKILLS:
         out[target / ".agents/skills" / skill / "SKILL.md"] = \
             skill_text(bundle, prefix, skill, desc, files)
+    for skill, desc, f, section, sub in PROCEDURES:
+        out[target / ".agents/skills" / skill / "SKILL.md"] = \
+            procedure_text(bundle, prefix, skill, desc, f, section, sub)
     out[target / "AGENTS.md"] = agents_text(
         target / "AGENTS.md", block_text(bundle, prefix, version, consumer))
     return out
@@ -1394,7 +1444,7 @@ def cmd_check_specs(root, base):
 
 def apply(target, bundle, prefix, version, consumer, check):
     outputs = expected_outputs(target, bundle, prefix, version, consumer)
-    known = {s for s, _, _ in SKILLS}
+    known = set(skill_names())
     problems, actions = [], []
     for p, text in outputs.items():
         if p.is_symlink() or (p.exists() and not p.is_file()):
@@ -1416,11 +1466,16 @@ def apply(target, bundle, prefix, version, consumer, check):
                  f"{link_dest(skill)}; remove or rename it and rerun")
         problems.append(l)
         actions.append(("link", l, link_dest(skill)))
-    for d in sorted((target / ".agents/skills").glob("standard-*")):
+    patterns = (SKILL_PREFIX,) + LEGACY_SKILL_PREFIXES
+    generated_dirs = sorted({d for pat in patterns
+                             for d in (target / ".agents/skills").glob(pat + "*")})
+    generated_links = sorted({l for pat in patterns
+                              for l in (target / ".claude/skills").glob(pat + "*")})
+    for d in generated_dirs:
         if d.name not in known and is_generated_skill_dir(d):
             problems.append(d)
             actions.append(("rmdir", d, None))
-    for l in sorted((target / ".claude/skills").glob("standard-*")):
+    for l in generated_links:
         if l.name not in known and is_generated_link(l):
             problems.append(l)
             actions.append(("unlink", l, None))
