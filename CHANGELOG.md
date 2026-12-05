@@ -100,6 +100,10 @@ existing files or settings; see *Migration*.
 - Host-gated release rules have one owner each: handover evidence
   (`HCP-014`), retries (`VER-025`), missing prerequisites (`SEC-028`),
   operator-interface rendering tests (`HCP-027`).
+- Specification lifecycle rules live in the layout standard and the cycle:
+  concept first (`SPL-006`), `Spec:` lines (`SPL-039`), phase merge
+  (`SDD-039`), roadmap status after merge (`RMP-029`); the Git standard points
+  to them.
 - Architecture documentation is the content of a frozen `architecture`
   specification instead of free documentation. **Breaking**
 - Language idioms move from the architecture standard to the language guides.

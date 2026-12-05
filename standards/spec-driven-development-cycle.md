@@ -102,11 +102,8 @@ journeys, schemas, fixtures, and examples, read together with its `basis`
 versions. A roadmap phase is covered by the specification versions of its
 features.
 
-**SDD-016** A change that affects the product concept or architecture first
-produces new `concept` or `architecture` versions, from the highest affected
-kind downwards, as the
-[layout standard](specification-layout-and-lifecycle.md#specification-kinds)
-defines; feature versions follow.
+A change that affects the product concept or architecture first produces
+new `concept` or `architecture` versions (`SPL-006`); feature versions follow.
 
 **SDD-017** Owner decisions a specification depends on are made here, not
 during implementation. While drafting, the agent asks why each requested attribute
@@ -340,8 +337,7 @@ closure is not completion.
   executable contracts;
 - user documentation describes observed behavior;
 - the development note captures decisions, deviations, and validation;
-- roadmap evidence links are updated (the status follows in a separate
-  `chore/` pull request, see the roadmap standard);
+- roadmap evidence links are updated (the status follows `RMP-029`);
 - changelog and release material are updated where applicable; and
 - follow-up work has explicit ownership and location.
 
@@ -365,6 +361,7 @@ accepted baseline changes, gap closures, and completion approval.
 ## Retired rules
 
 - SDD-025: retired in v3.0.0; see `BUD-015`, `BUD-017`
+- SDD-016: retired in v3.0.0; see `SPL-006`
 
 ## Agent briefing
 

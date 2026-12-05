@@ -32,3 +32,4 @@ Full standard: `standards/git-branching-and-releases.md`. Sections:
 - History view
 - Migration from version lines
 - Authoritative references
+- Retired rules

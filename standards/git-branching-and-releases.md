@@ -40,7 +40,7 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
 | **GIT-003** | `feat/<name>` | A feature. | short | `main` or its `lts/*` line |
 | **GIT-004** | `fix/<name>` | A bug fix, including a hotfix. | short | `main` or its `lts/*` line |
 | **GIT-005** | `chore/<name>` | Everything else: refactoring, docs, tests, build, toolchain, dependencies. | short | `main` or its `lts/*` line |
-| **GIT-006** | `spec/<name>-v<N>` | Drafting version N of a specification. | short | `main` |
+| **GIT-006** | `spec/<name>-v<N>` | Drafting version N of a specification (`SPL-013`). | short | `main` |
 | **GIT-007** | `<prefix>/<name>-tests`, `-impl` | Tracks of a spec-driven phase. | short | their phase branch `<prefix>/<name>` |
 | **GIT-008** | `release/vX.Y.Z` | Preparing one release; no development. | short | `main` or its `lts/*` line |
 | **GIT-009** | `lts/vN` | A supported older major (or `lts/vN.M` for a minor line). | until end of support | never merged |
@@ -63,9 +63,8 @@ developed on.
 - **GIT-014** Work for an LTS line starts the name with `lts<N>-` (for
   `lts/vN`) or `lts<N>.<M>-` (for `lts/vN.M`; the only place a `.` is
   allowed), so the merge target is visible.
-- **GIT-015** `spec/[<issue>-]<slug>-v<N>` develops version N of a
-  specification (the first is `-v1`); its directory and tag are defined by
-  the [layout standard](specification-layout-and-lifecycle.md#names).
+- **GIT-015** `spec/` branch names, directories, and tags follow `SPL-012`
+  to `SPL-014`.
 - **GIT-016** `release/` names carry the exact version with `v`, including
   prereleases.
 
@@ -147,22 +146,17 @@ target branch.
 **GIT-026** A red `main` or `lts/*` branch is fixed forward immediately,
 before new work builds on it.
 
-**GIT-027** Acceptance tests written ahead of their implementation merge
-together with the implementation that makes them pass; `main` never carries
-an intentionally failing test.
+**GIT-027** `main` never carries an intentionally failing test; acceptance
+tests written ahead of their implementation merge with it (`SDD-039`).
 
 ## Workflows
 
-- **GIT-028** **Feature.** If the change affects the product concept or
-  architecture, first freeze the next `concept` or `architecture` version;
-  then freeze the feature's specification version (each on its own `spec/`
-  branch, see the
-  [layout standard](specification-layout-and-lifecycle.md#specification-kinds));
-  then implement on `feat/`, citing `Spec: <slug>@v<N>`, following the
+- **GIT-028** **Feature.** First freeze the affected specification versions
+  in the order of `SPL-006`; then implement on `feat/`, citing
+  `Spec: <slug>@v<N>`, following the
   [spec-driven cycle](spec-driven-development-cycle.md).
-- **GIT-029** **Fix.** A short `fix/` branch that cites the specification
-  version stating the correct behavior (`Spec: <slug>@v<N>`). If that version
-  is wrong or silent about the case, its next version freezes first.
+- **GIT-029** **Fix.** A short `fix/` branch that cites a specification
+  version as `SPL-009` requires (`Spec: <slug>@v<N>`).
 - **GIT-030** **Hotfix.** When production is broken, a `fix/` branch MAY land
   without a new specification version. Its pull request cites the
   specification version it restores (`Spec: <slug>@v<N>`) or opens a
@@ -179,30 +173,23 @@ an intentionally failing test.
 Specifications are written before development, following the
 [spec-driven development cycle](spec-driven-development-cycle.md).
 
-1. **GIT-032** Specification versions follow the
-   [layout lifecycle](specification-layout-and-lifecycle.md#lifecycle):
-   branch `spec/[<issue>-]<slug>-v<N>`, freeze, squash merge, tag
-   `spec/<slug>/v<N>` on the squash commit. Frozen versions never change.
-2. **GIT-033** Implementation branches never change `docs/specs/`, except the
-   one-time migration of `SPL-045`. Their pull requests carry one
-   `Spec: <slug>@v<N>` line per specification they implement (none for pure
-   chores).
-3. **GIT-034** A phase with separate acceptance-test and implementation
-   tracks keeps them on `<prefix>/<slug>-tests` and `<prefix>/<slug>-impl`,
-   where `<slug>` names the phase (its roadmap item), not a specification.
-   The integration owner merges them (plain merge, no squash) into the phase
-   branch `<prefix>/<slug>`, which squash-merges into `main` once every
-   acceptance test passes. Track branches are the only branches that do not
-   target `main` or an `lts/*` line; the information barrier of the
-   [spec-driven cycle](spec-driven-development-cycle.md) applies to them.
+- **GIT-032** Specification versions follow the lifecycle of `SPL-035` to
+  `SPL-039`: draft on a `spec/` branch, freeze, squash merge, tag.
+  Implementation pull requests cite them as `SPL-039` requires.
+- **GIT-034** A phase with separate acceptance-test and implementation
+  tracks keeps them on `<prefix>/<slug>-tests` and `<prefix>/<slug>-impl`,
+  where `<slug>` names the phase (its roadmap item), not a specification.
+  The integration owner merges them (plain merge, no squash) into the phase
+  branch `<prefix>/<slug>`, which squash-merges into `main` as `SDD-039`
+  defines. Track branches are the only branches that do not target `main` or
+  an `lts/*` line; the information barrier of `SDD-034` applies to them.
 
 ## Releases and tags
 
 **GIT-035** A release branch contains no development. It holds exactly one
 commit, `chore(release): vX.Y.Z`, which updates the changelog (its entry is
 the curated release notes) and the version metadata. Roadmap statuses change
-afterwards (see the
-[roadmap standard](product-roadmap-and-development-evidence.md)).
+afterwards (`RMP-029`).
 
 **GIT-036** A release follows these steps:
 
@@ -418,6 +405,10 @@ repository migrates once:
   annotated and signed release tags.
 - [git cherry-pick `-x`](https://git-scm.com/docs/git-cherry-pick).
 - [Semantic Versioning 2.0.0](https://semver.org/).
+
+## Retired rules
+
+- GIT-033: retired in v3.0.0; see `SPL-039`
 
 ## Agent briefing
 
