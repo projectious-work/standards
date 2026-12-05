@@ -36,10 +36,17 @@ errors, 2 usage errors. Requires Python 3.11 or later (tomllib) and git.
 
 `sync`, `sync --check`, and `check` also lint the bundle: rule IDs
 (definition, prefix, uniqueness, references, retired IDs), agent briefings,
-and relative links between standards. `check` and `sync --check` validate the
-repository's `standards.toml` against
-`schemas/repository-settings-v1.schema.json`. `check-specs` validates
-`docs/specs/<slug>/v<N>/` as the specification layout standard defines.
+skill descriptions and always-on size, and relative links between standards.
+`check` and `sync --check` validate the repository's `standards.toml` against
+`schemas/repository-settings-v1.schema.json` and run the repository checks:
+no `.github/workflows/`, `roadmap.yaml` against
+`schemas/roadmap-v1.schema.json` (PyYAML when installed, else a stdlib YAML
+subset), harness pointer files that link AGENTS.md, and warnings for a
+missing `[agents]` table and TODO/FIXME markers without a ticket.
+`check-specs` validates `docs/specs/<slug>/v<N>/` as the specification layout
+standard defines, ADR names and SPEC.toml decision references, development
+note names and dated headings, and that `.agents/handover.md` never reaches
+main.
 
 Never edit `.standards/` or the generated views by hand: change the standard
 upstream, release it, and install the new version.
@@ -628,6 +635,9 @@ def lint_rule_ids(bundle, problems, warnings=None):
         if s not in defined and s not in retired:
             problems.append(f"{name}:{n}: reference `{s}` is not a defined or "
                             "retired rule ID; fix: correct the ID or define it")
+        elif name == ISO_MAPPING and s in retired and warnings is not None:
+            warnings.append(f"{name}:{n}: maps retired rule {s}; fix: map its "
+                            "successor or drop it (ISO-002)")
     return set(defined), set(retired)
 
 
@@ -728,6 +738,46 @@ def lint_skills(bundle, problems):
     return total
 
 
+DUPLICATE_OVERLAP = 0.6  # shared word trigrams / trigrams of the shorter rule
+
+
+def rule_texts(bundle):
+    """[(file:line, rule ID, text)] of every rule definition, briefings left out."""
+    units = []
+    for path in standard_files(bundle):
+        text = strip_fences(read(path))
+        text = re.sub(r"^## Agent briefing\n.*?(?=^## |\Z)", "", text,
+                      flags=re.M | re.S)
+        cur = None
+        for n, line in enumerate(text.splitlines(), 1):
+            m = BOLD_ID.search(line)
+            if m:
+                cur = [f"{rel(bundle, path)}:{n}", m.group(1), line]
+                units.append(cur)
+            elif cur and line.strip() and not line.startswith("#"):
+                cur[2] += " " + line
+            elif line.startswith("#"):
+                cur = None
+    return units
+
+
+def lint_duplicates(bundle, warnings):
+    """Warn about rule pairs that share most word trigrams (MECE, DRY)."""
+    shingles = []
+    for where, rid, text in rule_texts(bundle):
+        w = re.findall(r"[a-z0-9]+", text.lower())
+        s = set(zip(w, w[1:], w[2:]))
+        if len(s) >= 6:
+            shingles.append((where, rid, s))
+    for i, (wa, ra, sa) in enumerate(shingles):
+        for wb, rb, sb in shingles[i + 1:]:
+            if wa.startswith("languages/") and wb.startswith("languages/"):
+                continue  # language guides share one template on purpose
+            if len(sa & sb) >= DUPLICATE_OVERLAP * min(len(sa), len(sb)):
+                warnings.append(f"{wa}: rule {ra} repeats {rb} ({wb}); fix: "
+                                "keep one owner and reference it by ID")
+
+
 def lint_bundle(bundle, warnings=None):
     """Return (problems, defined rule IDs, retired rule IDs); append
     non-failing findings to `warnings` when it is a list."""
@@ -787,6 +837,12 @@ def json_pattern(pattern):
     return pattern
 
 
+def schema_name(root):
+    """Bundle-relative path of a schema, from its $id."""
+    sid = root.get("$id", "")
+    return f"schemas/{sid.rsplit('/', 1)[-1]}" if sid else SETTINGS_SCHEMA
+
+
 def type_ok(value, kind):
     if kind == "integer":
         return isinstance(value, int) and not isinstance(value, bool)
@@ -802,8 +858,10 @@ def key_path(path):
 
 def describe_if(schema, negate=False):
     verb = "is not" if negate else "is"
-    conds = [f"{k} {verb} {v['const']!r}" for k, v in
-             schema.get("properties", {}).items() if "const" in v]
+    props = schema.get("properties", {}).items()
+    conds = [f"{k} {verb} {v['const']!r}" for k, v in props if "const" in v]
+    conds += [f"{k} {verb} one of {', '.join(map(repr, v['enum']))}"
+              for k, v in props if "enum" in v]
     joiner = " or " if negate else " and "
     return joiner.join(conds) or ("the condition fails" if negate
                                   else "the condition holds")
@@ -909,7 +967,7 @@ def validate(value, schema, root, path, errors):
         for key in schema.get("required", []):
             if key not in value:
                 errors.append((at, f"missing required key {key!r}",
-                               f"add {key} (see {SETTINGS_SCHEMA})"))
+                               f"add {key} (see {schema_name(root)})"))
         props = schema.get("properties", {})
         extra = schema.get("additionalProperties", True)
         for key, item in value.items():
@@ -984,6 +1042,496 @@ def check_settings(repo, bundle, defined, retired, today=None):
             errors.append((f"{at}.expires", f"exception expired on {expires}",
                            "renew it with a fresh approval or remove it"))
     return [f"{SETTINGS}: {a}: {c}; fix: {f}" for a, c, f in errors]
+
+
+# ---------- YAML subset (roadmap.yaml) ----------
+
+class YamlSubsetError(ValueError):
+    pass
+
+
+YAML_UNSUPPORTED = re.compile(r"^(?:[&*!|>{%@`]|\?\s)")
+YAML_KEY = re.compile(r"""^("[^"]*"|'[^']*'|[^\s"'#\[\]{},&*!|>%@`-][^:#]*?|-[^\s:#][^:#]*?)\s*:(?:\s+(.*)|)$""")
+
+
+def yaml_strip_comment(text):
+    out, quote = [], None
+    for i, ch in enumerate(text):
+        if quote:
+            if ch == quote:
+                quote = None
+        elif ch in "\"'" and (i == 0 or text[i - 1] in " [,:"):
+            quote = ch
+        elif ch == "#" and (i == 0 or text[i - 1] in " \t"):
+            break
+        out.append(ch)
+    return "".join(out).rstrip()
+
+
+def yaml_scalar(text, n):
+    """Resolve a flow scalar or a flat flow sequence as PyYAML's safe_load
+    does for the common cases (YAML 1.1 core types)."""
+    s = text.strip()
+    if s.startswith("["):
+        if not s.endswith("]"):
+            raise YamlSubsetError(f"line {n}: unterminated flow sequence")
+        inner, items, cur, quote = s[1:-1], [], "", None
+        for ch in inner:
+            if quote:
+                quote = None if ch == quote else quote
+            elif ch in "\"'":
+                quote = ch
+            elif ch in "[]{}":
+                raise YamlSubsetError(f"line {n}: nested flow collections")
+            elif ch == ",":
+                items.append(cur)
+                cur = ""
+                continue
+            cur += ch
+        if cur.strip() or items:
+            items.append(cur)
+        return [yaml_scalar(x, n) for x in items if x.strip() or len(items) > 1]
+    if s.startswith('"'):
+        if len(s) < 2 or not s.endswith('"'):
+            raise YamlSubsetError(f"line {n}: unterminated double-quoted string")
+        try:
+            return json.loads(s)
+        except ValueError:
+            raise YamlSubsetError(f"line {n}: unsupported escape in {s}")
+    if s.startswith("'"):
+        if len(s) < 2 or not s.endswith("'"):
+            raise YamlSubsetError(f"line {n}: unterminated single-quoted string")
+        return s[1:-1].replace("''", "'")
+    if YAML_UNSUPPORTED.match(s) or re.search(r":(\s|$)", s):
+        raise YamlSubsetError(f"line {n}: unsupported YAML syntax {s[:20]!r}")
+    if s in ("", "~", "null", "Null", "NULL"):
+        return None
+    if s in ("true", "True", "TRUE"):
+        return True
+    if s in ("false", "False", "FALSE"):
+        return False
+    if re.fullmatch(r"[-+]?(0|[1-9][0-9]*)", s):
+        return int(s)
+    if re.fullmatch(r"[-+]?([0-9]+\.[0-9]*|\.[0-9]+)([eE][-+]?[0-9]+)?", s):
+        return float(s)
+    if re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", s):
+        try:
+            return datetime.date.fromisoformat(s)
+        except ValueError:
+            pass
+    return s
+
+
+def load_yaml_subset(text):
+    """Parse block mappings and sequences, flow sequences of scalars, and
+    scalars; enough for roadmap.yaml without PyYAML. Raise YamlSubsetError
+    for anything else."""
+    lines = []
+    for n, raw in enumerate(text.splitlines(), 1):
+        body = yaml_strip_comment(raw)
+        if not body.strip() or (not lines and body.strip() == "---"):
+            continue
+        indent = len(body) - len(body.lstrip(" "))
+        if body[indent:indent + 1] == "\t":
+            raise YamlSubsetError(f"line {n}: tab in indentation")
+        lines.append([indent, body.strip(), n])
+
+    def continuation(i, indent, value):
+        """Fold deeper-indented plain lines into a multi-line scalar."""
+        while i < len(lines) and lines[i][0] > indent:
+            value += " " + lines[i][1]
+            i += 1
+        return value, i
+
+    def block(i, indent):
+        if lines[i][1] == "-" or lines[i][1].startswith("- "):
+            return sequence(i, indent)
+        return mapping(i, indent)
+
+    def sequence(i, indent):
+        out = []
+        while i < len(lines) and lines[i][0] == indent and \
+                (lines[i][1] == "-" or lines[i][1].startswith("- ")):
+            _, text, n = lines[i]
+            rest = text[1:].lstrip(" ")
+            if not rest:
+                i += 1
+                if i < len(lines) and lines[i][0] > indent:
+                    value, i = block(i, lines[i][0])
+                else:
+                    value = None
+            elif YAML_KEY.match(rest) and not rest.startswith(("[", '"', "'")):
+                lines[i] = [indent + len(text) - len(rest), rest, n]
+                value, i = mapping(i, lines[i][0])
+            else:
+                value, i = continuation(i + 1, indent, rest)
+                value = yaml_scalar(value, n)
+            out.append(value)
+        if i < len(lines) and lines[i][0] > indent:
+            raise YamlSubsetError(f"line {lines[i][2]}: unexpected indentation")
+        return out, i
+
+    def mapping(i, indent):
+        out = {}
+        while i < len(lines) and lines[i][0] == indent:
+            _, text, n = lines[i]
+            m = YAML_KEY.match(text)
+            if not m or text.startswith("- "):
+                raise YamlSubsetError(f"line {n}: expected 'key: value'")
+            key = yaml_scalar(m.group(1), n)
+            if key in out:
+                raise YamlSubsetError(f"line {n}: duplicate key {key!r}")
+            i += 1
+            if m.group(2) is not None and m.group(2).strip():
+                value, i = continuation(i, indent, m.group(2))
+                value = yaml_scalar(value, n)
+            elif i < len(lines) and (lines[i][0] > indent or (
+                    lines[i][0] == indent and (lines[i][1] == "-"
+                                               or lines[i][1].startswith("- ")))):
+                value, i = block(i, lines[i][0])
+            else:
+                value = None
+            out[key] = value
+        if i < len(lines) and lines[i][0] > indent:
+            raise YamlSubsetError(f"line {lines[i][2]}: unexpected indentation")
+        return out, i
+
+    if not lines:
+        return None
+    value, i = block(0, lines[0][0])
+    if i < len(lines):
+        raise YamlSubsetError(f"line {lines[i][2]}: unexpected content")
+    return value
+
+
+def load_yaml(text):
+    """PyYAML's safe_load when installed, else the stdlib subset parser."""
+    try:
+        import yaml
+    except ImportError:
+        return load_yaml_subset(text)
+    try:
+        return yaml.safe_load(text)
+    except yaml.YAMLError as e:
+        raise ValueError(str(e).replace("\n", " "))
+
+
+# ---------- repository checks (check, sync --check) ----------
+
+WORKFLOWS = ".github/workflows"
+ROADMAP = "roadmap.yaml"
+ROADMAP_SCHEMA = "schemas/roadmap-v1.schema.json"
+DEV_NOTES = "docs/dev-notes"
+ADRS = "docs/adrs"
+HANDOVER = ".agents/handover.md"
+HARNESS_POINTERS = ("CLAUDE.md", "GEMINI.md", ".github/copilot-instructions.md",
+                    ".cursorrules", ".windsurfrules", ".clinerules")
+ISO_MAPPING = "iso-27001-control-mapping.md"
+MARKER = re.compile(r"\b(TO" r"DO|FIX" r"ME)\b(\s*\(([^)\n]*)\))?")
+TICKET = re.compile(r"#[0-9]+|\b[A-Z][A-Z0-9]+-[0-9]+\b|://")
+TODO_LIMIT = 20
+TODO_MAX_BYTES = 1_000_000
+INDEX_FILES = {"README.md", "index.md"}
+
+
+def check_workflows(repo, problems):
+    d = repo / WORKFLOWS
+    if d.exists() or d.is_symlink():
+        problems.append(f"{WORKFLOWS}/: exists; the company has no CI and "
+                        "workflow files are prohibited; fix: remove the "
+                        "directory and run the gates locally (VER-002, "
+                        "DOC-070)")
+
+
+def roadmap_items(data):
+    """[(group index, item index, item)] of a roadmap that passed the schema."""
+    out = []
+    for g, group in enumerate(data.get("groups") or []):
+        for i, item in enumerate(group.get("items") or []):
+            out.append((g, i, item))
+    return out
+
+
+def spec_status(repo, ref):
+    """Status of docs/specs/<slug>/v<N>/SPEC.toml, or None if absent."""
+    m = SPEC_REF.fullmatch(ref)
+    path = repo / SPEC_ROOT / m.group(1) / f"v{m.group(2)}" / "SPEC.toml"
+    if not path.is_file():
+        return None
+    try:
+        return load_toml(read(path)).get("status", "")
+    except (OSError, ValueError):
+        return ""
+
+
+def check_roadmap(repo, bundle, problems, warnings):
+    """Validate roadmap.yaml against the roadmap schema and the RMP-041
+    reference rules. Return the item IDs, or None without a usable roadmap."""
+    path, schema_path = repo / ROADMAP, bundle / ROADMAP_SCHEMA
+    if not path.is_file():
+        return None
+    if not schema_path.is_file():
+        problems.append(f"{schema_path}: missing; fix: reinstall the standards")
+        return None
+    try:
+        data = load_yaml(read(path))
+    except YamlSubsetError as e:
+        warnings.append(f"{ROADMAP}: not validated, {e} is outside the YAML "
+                        "subset standards.py reads without PyYAML; fix: "
+                        "install PyYAML or simplify the file (RMP-041)")
+        return None
+    except ValueError as e:
+        problems.append(f"{ROADMAP}: not valid YAML ({e}); fix: correct the "
+                        "syntax")
+        return None
+    errors, schema = [], json.loads(read(schema_path))
+    check_schema_keywords(schema)
+    validate(data, schema, schema, [], errors)
+    problems += [f"{ROADMAP}: {a}: {c}; fix: {f} (RMP-041)" for a, c, f in errors]
+    if errors or not isinstance(data, dict):
+        return None
+    seen, groups = {}, {}
+    for g, group in enumerate(data["groups"]):
+        at = f"groups[{g}].id"
+        if group["id"] in groups:
+            problems.append(f"{ROADMAP}: {at}: {group['id']!r} is also "
+                            f"{groups[group['id']]}; fix: use a unique ID "
+                            "(RMP-041)")
+        groups.setdefault(group["id"], at)
+    items = roadmap_items(data)
+    for g, i, item in items:
+        at = f"groups[{g}].items[{i}]"
+        if item["id"] in seen:
+            problems.append(f"{ROADMAP}: {at}.id: {item['id']!r} is also "
+                            f"{seen[item['id']]}; fix: give each item its own "
+                            "ID, never reused (RMP-008, RMP-041)")
+        seen.setdefault(item["id"], f"{at}.id")
+    for g, i, item in items:
+        at = f"groups[{g}].items[{i}]"
+        for dep in item.get("dependencies", []):
+            if dep not in seen:
+                problems.append(f"{ROADMAP}: {at}.dependencies: {dep!r} is "
+                                "not an item ID; fix: correct the reference "
+                                "(RMP-014, RMP-041)")
+        note = item.get("devNote")
+        if note and not (repo / note).is_file():
+            problems.append(f"{ROADMAP}: {at}.devNote: {note} does not exist; "
+                            "fix: add the note or correct the path (RMP-041)")
+        for ref in item.get("specs", []):
+            status = spec_status(repo, ref)
+            if status is None:
+                problems.append(f"{ROADMAP}: {at}.specs: {ref} does not "
+                                f"resolve to {SPEC_ROOT}/<slug>/v<N>; fix: "
+                                "correct the reference (RMP-017)")
+            elif status != "frozen" and item["status"] in (
+                    "in_progress", "done", "released"):
+                problems.append(f"{ROADMAP}: {at}.specs: {ref} is not frozen "
+                                f"but the item is {item['status']}; fix: "
+                                "freeze it first (RMP-017)")
+    return set(seen)
+
+
+def check_harness_pointers(repo, problems):
+    for name in HARNESS_POINTERS:
+        path = repo / name
+        if path.is_file() and "AGENTS.md" not in read(path):
+            problems.append(f"{name}: harness pointer file does not link "
+                            "AGENTS.md; fix: make it a thin pointer to "
+                            "AGENTS.md with no rules of its own (ABL-029, "
+                            "DOC-079)")
+
+
+def check_agents_table(repo, warnings):
+    path = repo / SETTINGS
+    if not path.is_file():
+        return  # reported by check_settings
+    try:
+        data = load_toml(read(path))
+    except ValueError:
+        return
+    if "agents" not in data:
+        warnings.append(f"{SETTINGS}: no [agents] table; fix: declare "
+                        "agents.models and agents.ai_services, or report it "
+                        "to the owner as an open item (ABL-015)")
+
+
+def tracked_text_files(repo, exclude):
+    """Repository files Git tracks or would track, minus excluded prefixes."""
+    out = git(repo, "ls-files", "-z", "--cached", "--others",
+              "--exclude-standard", strip=False)
+    if out is None:
+        return []
+    return sorted(f for f in set(out.split("\0")) if f
+                  and not any(f == e or f.startswith(e + "/") for e in exclude)
+                  and (repo / f).is_file() and not (repo / f).is_symlink())
+
+
+def check_todos(repo, exclude, warnings):
+    found = []
+    for name in tracked_text_files(repo, exclude):
+        path = repo / name
+        try:
+            if path.stat().st_size > TODO_MAX_BYTES:
+                continue
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        for m in MARKER.finditer(text):
+            if not (m.group(3) and TICKET.search(m.group(3))):
+                found.append(f"{name}:{line_of(text, m.start())}: "
+                             f"{m.group(1)} without a ticket; fix: write "
+                             f"{m.group(1)}(#123): ... (ARC-034)")
+    warnings += found[:TODO_LIMIT]
+    if len(found) > TODO_LIMIT:
+        warnings.append(f"... and {len(found) - TODO_LIMIT} more "
+                        f"{'TO' 'DO'}/{'FIX' 'ME'} markers without a ticket")
+
+
+def generated_paths(repo):
+    """Generated skill directories and links, relative to repo."""
+    return [f"{base}/{s}" for s in skill_names()
+            for base in (".agents/skills", ".claude/skills")]
+
+
+def check_repository(repo, bundle, exclude):
+    """Deterministic repository checks; return (problems, warnings)."""
+    problems, warnings = [], []
+    check_workflows(repo, problems)
+    check_roadmap(repo, bundle, problems, warnings)
+    check_harness_pointers(repo, problems)
+    check_agents_table(repo, warnings)
+    check_todos(repo, list(exclude) + generated_paths(repo), warnings)
+    return problems, warnings
+
+
+# ---------- documentation records (check-specs) ----------
+
+ADR_NAME = re.compile(r"([0-9]{4})-([a-z0-9]+(?:-[a-z0-9]+)*)\.md")
+ADR_REF = re.compile(r"ADR-([0-9]{4})")
+DATED_NAME = re.compile(r"([0-9]{4}-[0-9]{2}-[0-9]{2})-([a-z0-9]+(?:-[a-z0-9]+)*)\.md")
+SLUG_MD = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\.md")
+ENTRY = re.compile(r"([0-9]{4}-[0-9]{2}-[0-9]{2}) +\S")
+
+
+def iso_date(text):
+    try:
+        return datetime.date.fromisoformat(text)
+    except ValueError:
+        return None
+
+
+def adr_numbers(root, errors):
+    """{number: file name} of docs/adrs/; report bad names and reuse."""
+    found, d = {}, root / ADRS
+    if not d.is_dir():
+        return found
+    for p in sorted(d.iterdir()):
+        if p.name in INDEX_FILES or p.is_dir() or p.suffix != ".md":
+            continue
+        m = ADR_NAME.fullmatch(p.name)
+        if not m:
+            errors.append(f"{ADRS}/{p.name}: not named NNNN-<slug>.md; fix: "
+                          "rename it with the next four-digit number and a "
+                          "lowercase slug (ARC-048)")
+        elif m.group(1) in found:
+            errors.append(f"{ADRS}/{p.name}: number {m.group(1)} is also "
+                          f"used by {found[m.group(1)]}; fix: numbers are "
+                          "never reused, give it the next free number "
+                          "(ARC-048)")
+        else:
+            found[m.group(1)] = p.name
+    return found
+
+
+def check_decisions(v, adrs, errors):
+    """SPEC.toml decisions cite ADR-NNNN of an existing ADR (SPL-027)."""
+    value = v["meta"].get("decisions", [])
+    if not isinstance(value, list):
+        return  # reported by check_fields
+    for ref in value:
+        if not isinstance(ref, str):
+            continue
+        m = ADR_REF.fullmatch(ref)
+        if not m:
+            errors.append(f"{v['where']}/SPEC.toml: decision {ref!r} is not "
+                          "'ADR-NNNN'; fix: cite the number of "
+                          f"{ADRS}/NNNN-<slug>.md (SPL-027)")
+        elif m.group(1) not in adrs:
+            errors.append(f"{v['where']}/SPEC.toml: decision {ref} has no "
+                          f"{ADRS}/{m.group(1)}-<slug>.md; fix: add the ADR "
+                          "or correct the number (SPL-027, ARC-048)")
+
+
+def roadmap_ids(root):
+    """Item IDs of roadmap.yaml: empty without a roadmap, None when it
+    cannot be read (then dev-note names are not checked)."""
+    path = root / ROADMAP
+    if not path.is_file():
+        return set()
+    try:
+        data = load_yaml(read(path))
+    except ValueError:
+        return None
+    ids = set()
+    groups = data.get("groups") if isinstance(data, dict) else None
+    for group in groups if isinstance(groups, list) else []:
+        items = group.get("items") if isinstance(group, dict) else None
+        for item in items if isinstance(items, list) else []:
+            if isinstance(item, dict) and isinstance(item.get("id"), str):
+                ids.add(item["id"])
+    return ids
+
+
+def check_dev_notes(root, roadmap_ids, errors):
+    """File names (RMP-037) and dated entry headings (RMP-038)."""
+    d = root / DEV_NOTES
+    if not d.is_dir():
+        return
+    for p in sorted(d.iterdir()):
+        if p.name in INDEX_FILES or p.is_dir() or p.suffix != ".md":
+            continue
+        where = f"{DEV_NOTES}/{p.name}"
+        m = DATED_NAME.fullmatch(p.name)
+        named = bool(m and iso_date(m.group(1)))
+        if not named and roadmap_ids:
+            named = any(p.name.startswith(f"{i}-") and
+                        SLUG_MD.fullmatch(p.name[len(i) + 1:])
+                        for i in roadmap_ids)
+        if not named and roadmap_ids is not None:
+            errors.append(f"{where}: not named <roadmap-id>-<slug>.md or "
+                          "<YYYY-MM-DD>-<slug>.md; fix: rename it (RMP-037)")
+        prev = None
+        text = strip_fences(read(p))
+        for n, line in enumerate(text.splitlines(), 1):
+            if not line.startswith("## "):
+                continue
+            e = ENTRY.match(line[3:])
+            day = iso_date(e.group(1)) if e else None
+            if day is None:
+                errors.append(f"{where}:{n}: heading is not '## YYYY-MM-DD "
+                              "<topic>'; fix: date the entry (RMP-038)")
+            elif prev and day < prev:
+                errors.append(f"{where}:{n}: entry {day} comes after {prev}; "
+                              "fix: add entries newest last and never "
+                              "reorder them (RMP-038)")
+            prev = day or prev
+
+
+def check_handover(root, base, errors, warnings):
+    """.agents/handover.md never reaches main (AUS-021)."""
+    branch = git(root, "symbolic-ref", "-q", "--short", "HEAD")
+    if base and git(root, "cat-file", "-e", f"{base}:{HANDOVER}") is not None:
+        errors.append(f"{HANDOVER}: present at {base}; fix: remove it in a "
+                      "chore/ change, it never reaches main (AUS-021)")
+    if not (root / HANDOVER).exists():
+        return
+    if branch in ("main", base):
+        errors.append(f"{HANDOVER}: present on {branch}; fix: remove it, it "
+                      "never reaches main (AUS-021)")
+    elif base:
+        warnings.append(f"{HANDOVER}: present on {branch or 'HEAD'}; fix: "
+                        "remove it in the change that completes the work, "
+                        f"before merging into {base} (AUS-021)")
 
 
 # ---------- bundle and lock ----------
@@ -1473,10 +2021,12 @@ def cmd_check_specs(root, base):
                           f"({', '.join(sorted(map(str, kinds)))}); fix: keep "
                           "one kind per slug")
     has_arch = any(v["kind"] == "architecture" for v in versions.values())
+    adrs = adr_numbers(root, errors)
     for key in sorted(versions):
         v = versions[key]
         check_fields(v, errors)
         if not v["legacy"]:
+            check_decisions(v, adrs, errors)
             settled = (at_base.get(key, {}).get("frozen", False) if base
                        else v["status"] == "frozen"
                        and frozen_before_architecture(root, *key))
@@ -1490,6 +2040,11 @@ def cmd_check_specs(root, base):
         check_changes(v, errors)
     if base:
         check_against_base(root, base, at_base, errors)
+    warnings = []
+    check_dev_notes(root, roadmap_ids(root), errors)
+    check_handover(root, base, errors, warnings)
+    for w in warnings:
+        print(f"warning: {w}", file=sys.stderr)
     for e in errors:
         print(f"error: {e}")
     print(f"specifications: {'ok' if not errors else f'{len(errors)} error(s)'}")
@@ -1716,6 +2271,8 @@ def consumer_main(cmd, rest):
         if not settings_ok:
             failed.append(f"{SETTINGS} missing" if not (target / SETTINGS).is_file()
                           else f"{SETTINGS} invalid")
+        if not report(*check_repository(target, bundle, [VENDOR_DIR])):
+            failed.append("repository checks")
         status = "ok" if not failed else "FAILED (" + ", ".join(failed) + ")"
         print(f"company standards {lock['version']}: {status}")
         sys.exit(0 if not failed else 1)
@@ -1755,6 +2312,11 @@ def source_main(root, cmd, rest):
         check = rest == ["--check"]
         ok = apply(root, root / "standards", "standards/", "", False, check=check)
         ok = all(lint_and_settings(root, root / "standards", settings=check)) and ok
+        if check:
+            problems, warnings = check_repository(root, root / "standards",
+                                                  ["standards"])
+            lint_duplicates(root / "standards", warnings)
+            ok = report(problems, warnings) and ok
         sys.exit(0 if ok else 1)
     usage_error(f"unknown command or arguments: {' '.join([cmd, *rest]).strip()}")
 
