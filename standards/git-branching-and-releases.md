@@ -344,8 +344,7 @@ approval mode (`GIT-050`).
   the deletion of `main` and `lts/*` except at end of support or through an
   explicitly approved recovery procedure.
 - **GIT-069** Squash merge is the only merge method into `main` and `lts/*`.
-  The single exception is the
-  [migration from version lines](#migration-from-version-lines).
+  The single exception is the one-time migration of `MIG-001`.
 - **GIT-070** Restrict tagging rights to the release role or its explicitly
   authorized automation.
 - **GIT-071** Record every release as the
@@ -362,25 +361,6 @@ graph bottom to top, one commit per line with details, filters, multi-select,
 and copy as text; it works for any merge strategy), **Releases** (all release
 tags), and **Specifications** (every specification slug with its kind,
 versions, and freeze tags).
-
-## Migration from version lines
-
-**GIT-072** This standard replaces the earlier promotion model (`vX.x-dev`,
-`vX.x-pre-release`, `vX.x-release`, `vX.x-maintenance`, `phase/*`). Each
-repository migrates once:
-
-1. Inventory every non-`main` branch and its unique commits.
-2. For each released older major, the owner decides: freeze it as `lts/vN`
-   from its last release tag, or retire it after merging anything unique into
-   `main`.
-3. If a newer major line has diverged from `main`, first preserve the current
-   `main` (as `lts/vN` or a tag), then make `main` point at the newer line
-   with its history intact, so existing prerelease tags stay reachable. This
-   is the only permitted non-squash change of `main` and needs explicit owner
-   approval.
-4. Delete the old version-line branches once nothing unique remains. Rename
-   topic branches that use other prefixes to the prefixes above, or merge and
-   delete them.
 
 ## Authoritative references
 

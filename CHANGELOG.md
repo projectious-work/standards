@@ -48,6 +48,11 @@ existing files or settings; see *Migration*.
   verification commands, library lists, and language rules.
   Library lists cover validation, HTTP, CLI, database, logging, and tests
   where the language has an established choice.
+- `migrations.md` (prefix `MIG`): the one-time migrations and the legacy
+  states they leave, moved out of the Git, layout, and roadmap standards
+  (`GIT-072`, `SPL-043` to `SPL-045`, `RMP-043` to `RMP-045` become
+  `MIG-001` to `MIG-007`; former IDs stay resolvable). The skills
+  `s-git-branching`, `s-spec-driven-development`, and `s-roadmap` list it.
 - `iso-27001-control-mapping.md`: informative mapping of rules to ISO/IEC
   27001:2022 Annex A controls, with conformity evidence; no certification
   claim.
@@ -180,7 +185,7 @@ existing files or settings; see *Migration*.
 2. On one `chore/` branch: commit `mkdir -p docs && git mv spec docs/specs`
    alone, then commit `git mv dev-notes docs/dev-notes` with updated `devNote`
    paths, documentation links, and agent-instruction paths, and squash-merge
-   per `SPL-045`. Frozen hash manifests and tags stay valid.
+   per `MIG-002` and `MIG-007`. Frozen hash manifests and tags stay valid.
 3. Move existing ADRs to `docs/adrs/NNNN-<slug>.md`; move architecture
    documentation into an `architecture` specification at its next change.
 4. Before the next specification version freezes, draft and freeze a

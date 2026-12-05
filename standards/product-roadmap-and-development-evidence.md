@@ -184,18 +184,8 @@ unknown `dependencies`, and references to absent development notes.
 **RMP-042** Generated roadmap pages MUST be reproducible locally and checked
 for drift.
 
-**RMP-043** Schema status enums, evidence conditions, validators, and
-renderers MUST support `done` and `released` together. During migration,
-validators MAY read the former status `shipped` as `released`; afterwards
-they reject it.
-
-**RMP-044** Adoption MUST NOT bulk-promote existing items: reconcile each
-status against implementation and release evidence.
-
-**RMP-045** A repository with development notes in a root `dev-notes/`
-directory moves them with `mkdir -p docs && git mv dev-notes docs/dev-notes`
-in one `chore/` pull request and updates every `devNote` path in the same
-change.
+Migration from earlier roadmap and development-note layouts follows
+`MIG-005` to `MIG-007`.
 
 ## Appendix: `roadmap.yaml` example (informative)
 

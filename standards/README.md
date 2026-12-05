@@ -92,6 +92,7 @@ rule exactly.
 | `iso-27001-control-mapping.md` | `ISO` |
 | `language-guides.md` | `LNG` |
 | `languages/<language>.md` | `LNG-<LANG>` (see `language-guides.md`) |
+| `migrations.md` | `MIG` |
 | `open-source-documentation-strategy.md` | `DOC` |
 | `operations-and-deployment.md` | `OPS` |
 | `product-roadmap-and-development-evidence.md` | `RMP` |

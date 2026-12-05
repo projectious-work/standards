@@ -184,14 +184,14 @@ decisions = ["ADR-0007"]
    [Git standard](git-branching-and-releases.md#approval-and-merge-authority):
    its merge always needs a person's approval (`GIT-058`).
 4. **SPL-038** **Change.** A frozen version is never edited or deleted, and
-   moved only by the [migration below](#migration-from-spec-to-docsspecs).
+   moved only by the migration of `MIG-002`.
    Every change, including a typo, creates `v<N+1>` as a full copy with its
    `CHANGES.md`, through its own `spec/` branch and the same review and
    freeze. All versions stay in the tree.
 5. **SPL-039** **Implement.** Implementation pull requests (`feat/`, `fix/`,
    `chore/`) carry one `Spec: <slug>@v<N>` line per specification, naming a
    frozen version. They never change files under `docs/specs/`, except the
-   one-time migration of `SPL-045`.
+   one-time migration of `MIG-002`.
 
 ### Work in flight when a new version freezes
 
@@ -217,7 +217,7 @@ runs locally before every merge, and without `--base` on `main` after tagging.
 It fails on:
 
 - a `spec/` directory with specifications at the repository root (migrate it,
-  see below);
+  `MIG-002`);
 - directory, slug, or version-number violations, entries other than version
   directories in a slug directory, missing required files, or an invalid
   `SPEC.toml`, including `kind` and `basis` violations;
@@ -233,29 +233,7 @@ It fails on:
 - with `--base <ref>`: any change to a frozen version, or any deletion of a
   version directory, compared with `<ref>`.
 
-**SPL-043** The tag comparison compares the content of the version directory,
-wherever the tag stored it (`spec/<slug>/v<N>/` for tags made before the
-migration). With `--base`, moving a version directory from `spec/` to
-`docs/specs/` with identical content is neither a change nor a deletion.
-
-**SPL-044** A version frozen before its repository adopted this revision of
-the standard stays valid without `kind`, `basis`, and the security and data
-section; it reads as a `feature` with an empty `basis`. Every new version,
-including the next version of such a slug, meets all rules above.
-
-## Migration from `spec/` to `docs/specs/`
-
-**SPL-045** A repository with specifications under `spec/` moves them once:
-
-1. On a `chore/` branch, run `mkdir -p docs && git mv spec docs/specs` and
-   change nothing else in that commit; update paths in documentation and agent instructions in a
-   second commit on the same branch.
-2. Squash-merge with the title `chore: move specifications to docs/specs`.
-3. Keep every tag: `spec/<slug>/v<N>` tags, branch names, and `<slug>@v<N>`
-   references are unchanged.
-
-`FREEZE.sha256` manifests stay valid, since they list paths relative to the
-version directory (`SPL-032`).
+Legacy layouts and the move from `spec/` follow `MIG-002` to `MIG-004`.
 
 ## Agent briefing
 

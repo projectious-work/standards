@@ -57,4 +57,19 @@ Full standard: `standards/specification-layout-and-lifecycle.md`. Sections:
 - Lifecycle
 - Reading rule for agents
 - Validation
-- Migration from `spec/` to `docs/specs/`
+
+## Migrations standard
+
+One-time migrations to the current standards. Version lines become `main`
+plus `lts/*` (`MIG-001`); `spec/` moves to `docs/specs/` in a commit with
+nothing else (`MIG-002`); `dev-notes/` moves to `docs/dev-notes/`
+(`MIG-007`). Legacy frozen specifications stay valid as `feature`
+(`MIG-004`). Never bulk-promote roadmap items on adoption (`MIG-006`).
+
+Full standard: `standards/migrations.md`. Sections:
+
+- Purpose and scope
+- Branch model: from version lines
+- Specifications: from `spec/` to `docs/specs/`
+- Roadmap and development notes
+- Former rule IDs

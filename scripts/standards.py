@@ -76,7 +76,7 @@ SKILLS = [
      "changes), writing a squash-merge title or commit, cutting a release/* "
      "branch or release candidate, tagging, maintaining lts/* lines, "
      "cherry-picking fixes, or viewing history with git-graph.",
-     ["git-branching-and-releases.md"]),
+     ["git-branching-and-releases.md", "migrations.md"]),
     ("s-release-engineering",
      "Company verification and release-engineering standards, including "
      "human-controlled host phases. Use when attaching verification evidence "
@@ -98,7 +98,7 @@ SKILLS = [
      "and data section, freezing and tagging, Spec: references, and "
      "migrating from spec/.",
      ["spec-driven-development-cycle.md",
-      "specification-layout-and-lifecycle.md"]),
+      "specification-layout-and-lifecycle.md", "migrations.md"]),
     ("s-architecture",
      "Company software architecture, code design, and refactoring standards. "
      "Use when designing module boundaries, ports and adapters, use cases, "
@@ -186,7 +186,7 @@ SKILLS = [
      "creating or changing roadmap.yaml, changing an item's status, linking "
      "tickets in the configured ticket system, writing development notes in "
      "docs/dev-notes/, or preparing a release.",
-     ["product-roadmap-and-development-evidence.md"]),
+     ["product-roadmap-and-development-evidence.md", "migrations.md"]),
 ]
 
 # Further files a skill lists as read-on-demand paths: skill -> bundle globs.
