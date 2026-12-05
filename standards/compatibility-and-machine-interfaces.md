@@ -40,7 +40,7 @@ order has no domain meaning.
 contaminate a machine-output stream. Schemas validate all maintained examples,
 including format constraints, and negative fixtures prove rejection.
 
-## CLI profile
+## CLI contracts
 
 **CMP-007** CLI applications additionally define:
 

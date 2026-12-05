@@ -7,7 +7,7 @@ projectious.work software: the security model, safe handling of input,
 files, and processes, web and identity controls, security review of a
 change, and the response to security defects. Projects add stronger controls
 according to their trust boundary, data sensitivity, deployment model, and
-release profile.
+release risk.
 
 Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/6554641a11fdf99fdbdf09cc0602268e3db88966); see
 [README](README.md#conventions).

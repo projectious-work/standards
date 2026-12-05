@@ -93,7 +93,7 @@ Full standard: `standards/compatibility-and-machine-interfaces.md`. Sections:
 - Purpose and scope
 - Versioning
 - Machine-readable results
-- CLI profile
+- CLI contracts
 - Change classification
 - Contract verification
 - Retired rules

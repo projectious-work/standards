@@ -84,8 +84,8 @@ risk, and MUST NOT imply that known secrets are safe to print.
 
 ## Failure and correlation
 
-**LOG-012** Logs and evidence distinguish refusal, dependency failure, timeout,
-cancellation, partial success, and complete success. Child-process or remote
+**LOG-012** Logs and evidence distinguish the outcomes of `CMP-005` and name
+the failed dependency where one caused the failure. Child-process or remote
 events retain source attribution. Concurrent events carry correlation data and
 must not be reordered into a false lifecycle narrative.
 
@@ -96,7 +96,7 @@ separate as `HCP-014` defines.
 
 **LOG-014** A gate or milestone pass records enough structured evidence to reproduce or
 independently assess the claim. Where applicable this includes the exact
-subject or candidate, validator and version, invocation or evaluation profile,
+subject or candidate, validator and version, invocation or evaluation settings,
 actor, occurrence time, outcome, warnings or exceptions, and a stable evidence
 locator or digest. A bare success sentence, HTTP status, or release URL is
 useful context but is not sufficient proof when stronger machine-verifiable

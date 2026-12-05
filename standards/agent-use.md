@@ -141,8 +141,7 @@ and `s-resume` skills carry these rules.
   7. known risks and unverified claims.
 - **AUS-024** Work in progress is committed on the work branch together with
   the handover (`chore: pause <topic>`); it is never discarded or left only in
-  a stash. Pushing follows the repository's approval rules; an agent pushes
-  only when the owner asked for it.
+  a stash. Pushing follows `GIT-073`.
 
 ### Resume
 

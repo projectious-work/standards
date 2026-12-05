@@ -85,7 +85,8 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
 **SPL-020** Every version directory is self-sufficient: reading it together
 with the exact versions named in its `basis` gives everything needed to
 implement and test it. It never depends on an earlier version of its own slug
-or on any other document.
+or on any other document; documents it cites, such as decision records
+(`SPL-027`) or a glossary, give context only.
 
 ```text
 docs/specs/<slug>/v<N>/
@@ -140,15 +141,9 @@ decisions = ["ADR-0007"]
   and never reused across versions; a removed requirement keeps its ID
   retired.
 - **SPL-029** **Security and data section:** `requirements.md` of every
-  version contains a section headed exactly `## Security and data`. It holds
-  what the
-  [secrets, data, and cryptography standard](secrets-data-and-cryptography.md)
-  requires of a specification: the
-  [secrets and sensitive data](secrets-data-and-cryptography.md#secrets-and-sensitive-data)
-  the version handles and its
-  [data classification, retention, and deletion](secrets-data-and-cryptography.md#data-classification-retention-and-deletion).
-  The section is never empty; a version that handles no secrets or data
-  says so and why.
+  version contains a section headed exactly `## Security and data`, with the
+  content `SDC-015` requires. The section is never empty; a version that
+  handles no secrets or data says so and why.
 - **SPL-030** **Interface catalog:** everything the specification makes
   observable, such as operations, artifacts, options and defaults, result
   fields, error codes, supported targets, and the observable check for each

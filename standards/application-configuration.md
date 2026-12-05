@@ -77,7 +77,7 @@ effective configuration. It reports, in deterministic key order:
 - rejected settings with reasons.
 
 **CFG-015** Sensitive paths, credentials, tokens, personal data, and secret-shaped values
-undergo the normal redaction policy. Diagnostic output MUST be available in a stable
+are redacted as `LOG-010` requires. Diagnostic output MUST be available in a stable
 machine-readable form for applications that expose machine interfaces.
 
 ## Testing

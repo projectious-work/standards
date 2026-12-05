@@ -36,9 +36,10 @@ one reviewable place. A skill states only the skill fields (`ABL-030` to
 - **ABL-006** **Tools:** the smallest tool set the job needs, each with its
   contract.
 - **ABL-007** **Authority:** what the agent may do without approval.
-  Everything else needs approval, given by a person through the mechanism the
-  [agent-native standard](agent-native-product-interfaces.md) defines, never
-  by the agent itself.
+  Everything else needs approval, given by a person through a channel of
+  `GIT-061` (in products, the mechanism the
+  [agent-native standard](agent-native-product-interfaces.md) defines), never
+  by the agent itself (`GIT-062`).
 - **ABL-008** **Examples:** for style-sensitive results, two or three real
   examples of the expected output.
 - **ABL-009** **Model and runtime:** the model class and the reason for it,
@@ -63,10 +64,13 @@ one reviewable place. A skill states only the skill fields (`ABL-030` to
   runtime); the entry does not copy the definition.
 - **ABL-014** A repository keeps its inventory in one committed file, and its
   `AGENTS.md` names that file.
-- **ABL-015** A repository MUST declare its models and AI services in the
-  `[agents]` table of its `standards.toml`
-  ([repository settings](application-profiles.md#repository-settings)):
-  `agents.models` maps a role to a model identifier, and `agents.ai_services`
+- **ABL-015** A repository that uses AI agents MUST declare its models and
+  AI services in the `[agents]` table of its `standards.toml`
+  ([repository settings](application-profiles.md#repository-settings)).
+  `agents.models` maps a role name to a model identifier: `default` for the
+  primary agent and every role without its own entry, `review` for
+  independent review gates (`BUD-008`), and further role names as the
+  repository needs them. `agents.ai_services`
   lists every external AI service that receives repository content,
   including the one behind the agent harness. A model or service not
   declared there is not used. Where `[agents]` is absent, the agent reports
@@ -140,9 +144,10 @@ The codebase is also the main input of the agents that change it
 
 ## Repository agent instructions
 
-`AGENTS.md` is the canonical, provider-neutral entry point, and harness files
-such as `CLAUDE.md` are thin pointers to it (`DOC-079`).
-
+- **ABL-043** `AGENTS.md` is the canonical, provider-neutral entry point for
+  agents. It links the same build, test, documentation, branching, and
+  release contracts that people use. Harness files such as `CLAUDE.md` are
+  thin pointers to it.
 - **ABL-028** `AGENTS.md` has two parts: the managed company block, generated
   from the installed standards and never edited by hand, and the repository's
   own rules outside that block. Repository rules add to or narrow the company

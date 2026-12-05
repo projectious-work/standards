@@ -58,7 +58,7 @@ language = "en"
 mode = "owner"
 
 [agents]
-models = { primary = "<model-id>" }
+models = { default = "<model-id>", review = "<model-id>" }
 ```
 
 ### Exceptions

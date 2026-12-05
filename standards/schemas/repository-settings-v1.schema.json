@@ -248,7 +248,7 @@
           "additionalProperties": {
             "type": "string"
           },
-          "description": "Role name to model identifier, for example default or review."
+          "description": "Role name to model identifier: default (the primary agent and every role without its own entry), review (independent review gates), or a role the repository defines (agent-building.md, ABL-015)."
         },
         "ai_services": {
           "type": "array",
@@ -266,7 +266,7 @@
           "description": "Review-gate rounds; may lower the limit of agent-execution-budget.md BUD-008 to 1."
         }
       },
-      "description": "AI models and services the repository uses (agent-building.md, ABL-015)."
+      "description": "AI models and services; required when the repository uses AI agents (agent-building.md, ABL-015)."
     }
   },
   "$defs": {

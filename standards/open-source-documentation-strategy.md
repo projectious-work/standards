@@ -140,7 +140,7 @@ with these primary destinations:
 |---|---|
 | **Getting Started** | Installation and the shortest path to first success |
 | **Documentation** | Documentation landing page and full navigation |
-| **Roadmap** | Current direction and status-qualified future work |
+| **Roadmap** | Current direction and status-qualified future work; only where `DOC-025` requires a roadmap |
 | **Releases** | Current release, upgrade information, and release history |
 | **Search** | Keyboard-accessible full-site search |
 | **Light/dark switcher** | Explicit theme selection respecting system preference initially |
@@ -498,9 +498,7 @@ or removed with redirects; they are not left discoverable as silent traps.
 
 ## AI-agent and machine-consumption guidance
 
-**DOC-079** `AGENTS.md` remains the canonical provider-neutral agent entry point and links
-the same build, test, documentation, branching, and release contracts used by
-humans. Provider-specific files are thin pointers.
+Agent instructions in `AGENTS.md` follow `ABL-043`.
 
 **DOC-080** Machine-readable schemas, CLI help, generated reference, `llms.txt`, or MCP
 documentation resources MAY improve discovery, but they do not replace the
@@ -531,6 +529,10 @@ item is checked after publication:
 - [GitHub: About releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases)
 - [GitHub: Publishing Pages from a branch](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 - [GitHub: Community profiles](https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/about-community-profiles-for-public-repositories)
+
+## Retired rules
+
+- DOC-079: retired in v3.0.0; see `ABL-043`
 
 ## Agent briefing
 

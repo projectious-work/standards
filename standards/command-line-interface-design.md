@@ -7,7 +7,7 @@ commands, arguments, and options are named and shaped. It offers three styles
 as options and a baseline every style follows. Streams, machine output, exit
 codes, and configuration precedence are defined in the
 [output](application-output-logging-and-evidence.md#streams-and-formats),
-[compatibility](compatibility-and-machine-interfaces.md#cli-profile), and
+[compatibility](compatibility-and-machine-interfaces.md#cli-contracts), and
 [configuration](application-configuration.md#precedence) standards.
 
 Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/6554641a11fdf99fdbdf09cc0602268e3db88966); see

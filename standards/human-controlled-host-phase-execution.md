@@ -1,7 +1,5 @@
 # Human-controlled host-phase execution standard
 
-Version: 1.5
-
 ## Purpose and applicability
 
 This standard governs release or verification work that requires authority or
@@ -66,8 +64,8 @@ verifier do not share storage, the project MUST define a portable export/import
 step and revalidate the imported bundle.
 
 **HCP-011** Target artifacts MUST be prepared before handover. A host MUST NOT compile
-source opportunistically unless the project's explicitly reviewed profile
-identifies host compilation as the property under test.
+source opportunistically unless the project explicitly reviewed host
+compilation as the property under test.
 
 ## Lifecycle and storage classes
 
@@ -121,11 +119,11 @@ A missing prerequisite is reported as `SEC-028` requires.
 ## Capability adapters
 
 **HCP-019** Projects MUST select host implementations by required capabilities rather than
-product names. A reviewed adapter defines probes and invocation profiles for
+product names. A reviewed adapter defines probes and invocation forms for
 the capabilities it claims, such as container build, Compose, local-image
 inspection, manifest inspection, push, signing, or native execution.
 
-**HCP-020** Docker-compatible implementations and Podman MAY satisfy the same profile when
+**HCP-020** Docker-compatible implementations and Podman MAY satisfy the same capability when
 they pass its probes. Product detection alone is insufficient. Trusted helper
 or plugin executables MAY be staged into isolated configuration only when their
 identity and source are validated and evidenced.

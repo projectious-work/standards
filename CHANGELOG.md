@@ -104,6 +104,13 @@ existing files or settings; see *Migration*.
   concept first (`SPL-006`), `Spec:` lines (`SPL-039`), phase merge
   (`SDD-039`), roadmap status after merge (`RMP-029`); the Git standard points
   to them.
+- Contradictions resolved: force-pushes to `release/*` are prohibited
+  (`GIT-068`); agents push their own work branches, never `main`, `lts/*`,
+  `release/*`, or tags without approval (`GIT-073`, new); `agents.models`
+  role names are `default`, `review`, or repository-defined, and `[agents]`
+  is required only where the repository uses AI agents (`ABL-015`); the
+  `AGENTS.md` entry-point rule moves to `ABL-043` (was `DOC-079`); outcome
+  words follow `CMP-005`; "profile" now means only an application profile.
 - `VER-002` alone states the no-CI rule, now including "no
   `.github/workflows/`"; repository-host settings are not CI.
 - Architecture documentation is the content of a frozen `architecture`
@@ -134,8 +141,8 @@ existing files or settings; see *Migration*.
 ### Migration
 
 1. Install v3.0.0 (the scripts need Python 3.11 or newer), then create
-   `standards.toml` in the repository root, including `[agents]`
-   (`ABL-015`).
+   `standards.toml` in the repository root, including `[agents]` when the
+   repository uses AI agents (`ABL-015`).
 2. On one `chore/` branch: commit `mkdir -p docs && git mv spec docs/specs`
    alone, then commit `git mv dev-notes docs/dev-notes` with updated `devNote`
    paths, documentation links, and agent-instruction paths, and squash-merge

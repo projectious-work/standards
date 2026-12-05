@@ -156,7 +156,7 @@ more; **ISMS** means the control is outside these standards.
 | 8.1 | User end point devices | — | ISMS |
 | 8.2 | Privileged access rights | `OPS-006`, `SEC-028`, `SDC-004`, `GIT-065` | mapped |
 | 8.3 | Information access restriction | `SEC-016`, `SEC-018`, `ANI-031`, `AIA-023` | mapped |
-| 8.4 | Access to source code | `GIT-067`, `GIT-068`, `GIT-070` | partial |
+| 8.4 | Access to source code | `GIT-067`, `GIT-068`, `GIT-070`, `GIT-073` | partial |
 | 8.5 | Secure authentication | `SEC-015`, `SDC-004`, `ANI-036` | partial |
 | 8.6 | Capacity management | `OPS-008`, `OPS-016` | mapped |
 | 8.7 | Protection against malware | `SSC-013`, `OPS-007` | partial |

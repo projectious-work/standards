@@ -348,6 +348,12 @@ platform result such as GitHub's `REVIEW_REQUIRED` means the repository settings
 recorded review; the agent reports the policy mismatch instead of bypassing
 it.
 
+### Pushing
+
+**GIT-073** Agents push their own work branches. They never push to `main`,
+`lts/*`, `release/*`, or a tag without approval under the repository's
+approval mode (`GIT-050`).
+
 ## Protection and audit requirements
 
 - **GIT-067** Repositories SHOULD protect `main` and `lts/*` branches with
@@ -355,9 +361,9 @@ it.
   enforcement. Technical branch protection is optional for owner-operated
   repositories.
 - **GIT-068** Whether enforced by the platform or by the documented agent
-  workflow, prohibit force-pushes to `main` and `lts/*` and their deletion
-  except at end of support or through an explicitly approved recovery
-  procedure.
+  workflow, prohibit force-pushes to `main`, `lts/*`, and `release/*`, and
+  the deletion of `main` and `lts/*` except at end of support or through an
+  explicitly approved recovery procedure.
 - **GIT-069** Squash merge is the only merge method into `main` and `lts/*`.
   The single exception is the
   [migration from version lines](#migration-from-version-lines).

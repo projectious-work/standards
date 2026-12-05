@@ -41,6 +41,7 @@ Full standard: `standards/open-source-documentation-strategy.md`. Sections:
 - AI-agent and machine-consumption guidance
 - Minimum release documentation gate
 - Authoritative references
+- Retired rules
 
 ## AI-agent accessibility and generative discovery
 

@@ -77,8 +77,8 @@ Supported dependency versions are tested in the release test matrix
 - **SSC-018** Vulnerability evidence MUST preserve the complete raw scanner
   output and a normalized disposition.
 - **SSC-019** Fix-available findings at the blocking severity MUST fail the
-  gate. The blocking severity is `high` unless the repository's release
-  configuration sets a stricter one. No-fix findings at that severity become explicit
+  gate. The blocking severity is `high` unless the repository's documented
+  verification checks (`VER-001`) set a stricter one. No-fix findings at that severity become explicit
   publication-required warnings rather than being silently ignored or making
   release permanently impossible.
 - **SSC-020** Scanner failure and reviewed exceptions MUST be reported as

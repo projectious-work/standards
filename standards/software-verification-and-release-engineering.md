@@ -8,7 +8,7 @@ projectious.work software. The
 defines branches, merges, and tags; this document defines what must be
 proven about the exact commit and artifacts at each gate.
 
-**VER-001** Repositories document an applicable verification profile. A
+**VER-001** Repositories document the verification checks that apply to them. A
 skipped non-applicable check is explicit; an unexpected skip in a required
 gate is a failure.
 
@@ -48,7 +48,7 @@ evidence prevents advancement.
 
 **VER-007** Producer, verifier or approver, and publisher responsibilities remain
 distinguishable in policy and evidence even when one person or automation
-performs more than one role. Higher-risk profiles SHOULD require stronger
+performs more than one role. Higher-risk releases SHOULD require stronger
 separation, independent verification, or distinct credentials according to a
 documented threat model.
 
@@ -211,7 +211,7 @@ Test doubles and fixtures remain legitimate inside test code.
 **VER-038** Releases originate from clean worktrees. The annotated release
 tag is created on the squash commit, and its tree MUST equal the approved
 candidate tree. Repositories publish the artifacts appropriate to their
-profile plus:
+application profile plus:
 
 - source/tag reference;
 - human-curated release notes; and
@@ -259,6 +259,6 @@ implementation language is not required.
 > Review the proof, not the diff: every change carries its evidence (commands
 > and results, screenshots or recordings for UI); for UI, drive the running
 > app. All gates run locally (no CI). Property-based tests for large input
-> spaces; feature flags tested in both states. Select checks by profile and
-> change risk, verify exact candidate artifacts, and independently verify
+> spaces; feature flags tested in both states. Select checks by application profile
+> and change risk, verify exact candidate artifacts, and independently verify
 > what was published.

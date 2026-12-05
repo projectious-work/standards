@@ -5,7 +5,7 @@
 This standard defines how projectious.work implements a feature, fix, or
 roadmap phase against frozen specification versions. It applies when a
 repository has normative specifications. "Phase" below means the roadmap item
-being implemented, whether a feature or a phase of several features.
+being implemented, whether of `kind` `feature` or `phase` (`RMP-012`).
 
 Where specifications live, what a version contains, and how versions are
 frozen and changed is defined in the
@@ -260,8 +260,8 @@ integration owner then runs the integration loop:
 3. Repeat until every acceptance test passes without skips. A test changes
    only through the test-defect route and is never weakened to make it pass.
 
-**SDD-038** A track that disputes a classification gets at most 2 review
-rounds; then the integration owner decides against the contract and records
+**SDD-038** A track that disputes a classification gets at most the review
+rounds of `BUD-008`; then the integration owner decides against the contract and records
 the decision.
 
 **SDD-039** The acceptance tests and the implementation merge into `main` together, as one
