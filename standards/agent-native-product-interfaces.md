@@ -69,7 +69,7 @@ NOT require an AI client to recover or inspect its canonical state.
   validation, authorization, effects, evidence, cancellation, and recovery.
 - **ANI-014** Domain and application packages MUST NOT depend on MCP SDK
   types, transport sessions, tool annotations, model vendors, or client-
-  specific conversation state.
+  specific conversation state (`ARC-008`).
 - **ANI-015** Native underlying tools and formats MUST remain documented
   diagnosis or recovery paths when the product delegates authority to them.
 - **ANI-016** Documentation MUST describe the product as MCP-first or

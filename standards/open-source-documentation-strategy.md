@@ -132,9 +132,8 @@ version content without labels.
 
 ## Documentation information architecture
 
-**DOC-036** The content model follows the *Diátaxis Framework* (tutorials,
-how-to guides, reference, explanation). The precise sidebar reflects the
-product, but the content covers these questions:
+**DOC-036** The content model follows the *Diátaxis Framework*. The precise
+sidebar reflects the product, but the content covers these questions:
 
 1. **Overview:** what the product is, its value, intended users, maturity, and
    explicit non-goals.
@@ -157,13 +156,12 @@ product, but the content covers these questions:
 10. **Security:** trust model, supported versions, reporting, and links to the
     canonical policy.
 
-**DOC-037** The four *Diátaxis Framework* modes SHOULD remain visibly distinct (*MECE
-Principle*) whatever the generator; "Getting started" is the tutorial and
+**DOC-037** The four *Diátaxis Framework* modes SHOULD remain visibly
+distinct (*MECE Principle*) whatever the generator; "Getting started" is the tutorial and
 "Concepts" the explanation.
 
-**DOC-038** Every page, section, and release note follows the inverted
-pyramid: the most important information first (what the reader gets or must
-do), then supporting detail, then background.
+**DOC-038** Every page, section, and release note follows the *Inverted
+Pyramid Style*: what the reader gets or must do comes first.
 
 **DOC-082** User documentation pages follow *Every Page is Page One*: each
 page has one purpose, states its context at the top, and links to its

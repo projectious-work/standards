@@ -251,12 +251,21 @@ existing files or settings; see *Migration*.
   links the catalog; the *GitHub Flow* deviations name the missing CI
   (`VER-002`); `ABL-020` states its three *Progressive Disclosure* levels as
   a deviation from the canonical two.
+- Rules that restated a Semantic Anchor now name it and keep only the
+  company deviations: `ARC-010`, `ARC-017`, `ARC-048`, `VER-010`,
+  `ABL-021`, `ABL-037` (*FMEA*), `ABL-039` (*Nelson Rules*), `AUS-013`
+  (*P.A.R.A. Method*), `AUS-016`, `DOC-036`, `DOC-038` (*Inverted Pyramid
+  Style*), `RDO-015`, `GIT-017`, `GIT-022`, `REF-001`, `REF-004`,
+  `REF-007`, `REF-011`, `UID-007` (*Modular Scale*), `LOG-002`, `CLI-003`,
+  and the EARS step of the spec-driven cycle.
 
 ### Removed
 
 - `security-and-software-supply-chain.md`, split into the three security
   files above; no rule was dropped. **Breaking**
 - The rule that vision and architecture are documentation, not contracts.
+- `ARC-018` (Rule of Three), now part of *DRY (Don't Repeat Yourself)* in
+  `ARC-017`.
 
 ### Migration
 

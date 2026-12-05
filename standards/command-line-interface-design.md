@@ -31,9 +31,8 @@ subcommands; a CLI that uses either records it as that style.
 
 ## Baseline for every style
 
-**CLI-003** Every style follows the *Unix Philosophy*: each command does one job, results
-go to stdout and compose through pipes, and success is quiet unless output is
-requested.
+**CLI-003** Every style follows the *Unix Philosophy*, including quiet
+success unless output is requested.
 
 1. **CLI-004** `-h` and `--help` show help and ignore other arguments; help opens with
    examples. A command that requires arguments and gets none shows short help

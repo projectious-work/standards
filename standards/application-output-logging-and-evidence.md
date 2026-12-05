@@ -20,11 +20,11 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
 **LOG-001** These channels MAY share an internal event model but MUST have distinct
 contracts and retention.
 
-**LOG-002** Operational logs follow *Twelve-Factor App* factor XI: an application writes
-log events as an unbuffered stream (stdout for services, workers, and remote
-MCP servers; stderr for CLIs and stdio MCP servers, whose stdout carries only
-the protocol), and the environment collects, routes, and retains them. Logs may be
-rotated, sampled, or lost, so nothing may depend on them as proof. Whatever must
+**LOG-002** Operational logs follow *Twelve-Factor App* factor XI. The
+event stream goes to stdout for services, workers, and remote MCP servers,
+and to stderr for CLIs and stdio MCP servers, whose stdout carries only the
+protocol. Logs may be rotated, sampled, or lost, so nothing may depend on
+them as proof. Whatever must
 survive that, to support recovery or audit or to answer "what exactly
 happened", is evidence: the application writes it deliberately to its own store
 with its own retention. A log line becomes evidence only when a product

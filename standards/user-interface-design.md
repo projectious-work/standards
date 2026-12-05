@@ -121,10 +121,9 @@ To create or update the design file:
 
 ## Typography
 
-- **UID-007** Typography follows *The Elements of Typographic Style (Bringhurst)*: body text
-  measure of 45 to 75 characters, a consistent type scale, steady vertical
-  rhythm, and correct typographic characters (quotes, dashes, ellipses) in
-  prose.
+- **UID-007** Typography follows *The Elements of Typographic Style
+  (Bringhurst)* for measure, vertical rhythm, and typographic characters in
+  prose; font sizes come from a *Modular Scale*.
 - **UID-022** Numbers that are compared or that change in place (table
   columns, counters, timers) use tabular figures; numeric table columns are
   right-aligned.

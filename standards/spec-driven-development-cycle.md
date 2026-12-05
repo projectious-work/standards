@@ -84,8 +84,7 @@ also defines how it looks and feels, not only what exists:
   (different place, navigation, or attention guidance), with a mockup, what it
   makes easy, what it costs, when it wins, and a reasoned recommendation;
   extending an existing feature needs one alternative with a mockup;
-- the chosen alternative phrased as testable *EARS* requirements ("When
-  <trigger>, the product shall <response>").
+- the chosen alternative phrased as testable *EARS* requirements.
 
 **SDD-014** The owner approves the chosen alternative with the baseline; from then on it is
 as normative as the functional requirements.

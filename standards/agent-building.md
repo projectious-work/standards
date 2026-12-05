@@ -110,8 +110,8 @@ states and justifies a deviation:
   read on demand. The company standards' briefing, skill, and standard levels
   are the model. Unlike the canonical limit of two levels, three levels are
   allowed, because each level loads on its own trigger.
-- **ABL-021** Each instruction covers one decision, and instructions do not
-  overlap or leave a known decision uncovered (*MECE Principle*). Shared rules
+- **ABL-021** Each instruction covers one decision; together, instructions
+  follow the *MECE Principle*. Shared rules
   are referenced, not copied (*DRY (Don't Repeat Yourself)*); generated copies
   are allowed.
 - **ABL-022** Instructions follow the
@@ -187,11 +187,10 @@ The codebase is also the main input of the agents that change it
 ## Design and evaluation
 
 - **ABL-037** A new agent, or an agent whose job changes, is designed with
-  *DMADV*: define the job; measure the requirement as success metrics and
-  targets; analyze candidate designs; design, including a failure-mode
-  review; and verify on cases not used during design before release. Company
-  deviation: where a current agent or manual process exists, its measured
-  result is the baseline the targets are compared with. Underperformance of
+  *DMADV*; the design phase includes an *FMEA*, and verification uses cases
+  not used during design. Company deviation: where a current agent or
+  manual process exists, its measured result is the baseline the targets are
+  compared with. Underperformance of
   an unchanged job is handled under the evaluation rules below.
 - **ABL-038** Model and technique choices are compared with the current
   *SOTA (State-of-the-Art)* when the agent is designed and when it is
@@ -199,9 +198,9 @@ The codebase is also the main input of the agents that change it
   An *ADR according to Nygard* is written when the model or technique choice
   changes.
 - **ABL-039** Evaluation scores are tracked across runs on a *Control Chart
-  (Shewhart)*. Change instructions or models for a special-cause signal or a
-  planned improvement, never in reaction to a single run inside the control
-  limits.
+  (Shewhart)*. Change instructions or models for a special-cause signal by
+  the *Nelson Rules* or a planned improvement, never in reaction to a single
+  run inside the control limits.
 - **ABL-040** Every change to an agent definition reruns its evaluation and
   is reviewed like code.
 - **ABL-041** Every agent that runs in production or at least monthly has a

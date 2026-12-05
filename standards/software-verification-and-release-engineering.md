@@ -63,10 +63,9 @@ decides.
 End-to-end tests do not replace focused negative, boundary, and failure-path
 tests.
 
-**VER-010** Unit and component tests follow *TDD, Chicago School*: tests assert state and
-observable results, collaborators inside the core are real, and test doubles
-(named per *Test Double (Meszaros)*) replace only ports to external systems,
-time, and randomness. Tests do not assert internal call sequences.
+**VER-010** Unit and component tests follow *TDD, Chicago School*. Test
+doubles (named per *Test Double (Meszaros)*) replace only ports to external
+systems, time, and randomness.
 
 **VER-011** Default local tests MUST be deterministic, offline,
 credential-free, parallel-safe, and isolated from real user state (developer

@@ -41,9 +41,7 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
 
 ## Inside the core: Clean Architecture
 
-**ARC-010** *Clean Architecture* governs the inside of the core: business
-rules live in entities and use cases; frameworks, databases, transport, and
-serialization are details behind interfaces.
+**ARC-010** *Clean Architecture* governs the inside of the core.
 
 ## Modules
 
@@ -62,12 +60,8 @@ serialization are details behind interfaces.
   communicate only through explicit module APIs and never reach into another
   module's internal types, tables, or files.
 - **ARC-016** Module and package dependencies are acyclic.
-- **ARC-017** Every piece of knowledge has one authoritative representation
-  (*DRY (Don't Repeat Yourself)*). Code that only looks alike is not
-  duplication.
-- **ARC-018** Code that only looks alike is abstracted at its third
-  occurrence, not before (Rule of Three). Duplicated knowledge (one fact) is
-  unified at once (`ARC-017`).
+- **ARC-017** Code follows *DRY (Don't Repeat Yourself)*, including its
+  Rule of Three.
 
 ## Code conventions
 
@@ -188,8 +182,8 @@ test style follows the
   every product, component views where a container's structure is not
   obvious.
 - **ARC-048** Architecture decisions are recorded as *ADR according to
-  Nygard* (context, decision, consequences) at `docs/adrs/NNNN-<slug>.md`,
-  where `NNNN` is a four-digit sequence number that is never reused.
+  Nygard* at `docs/adrs/NNNN-<slug>.md`, where `NNNN` is a four-digit
+  sequence number that is never reused.
   Superseded decisions are marked with the superseding ADR, never deleted.
 - **ARC-049** A decision about technology or technique compares the options
   with the current *SOTA (State-of-the-Art)* and dates that comparison.
@@ -200,6 +194,8 @@ test style follows the
 
 - ARC-001: retired in v3.0.0; see `ARC-007`, `ARC-008`
 - ARC-050: retired in v3.0.0; see `REF-005`
+- ARC-018: retired in v3.0.0; the Rule of Three is part of *DRY (Don't
+  Repeat Yourself)*; see `ARC-017`
 
 ## Agent briefing
 

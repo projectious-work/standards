@@ -85,10 +85,8 @@ Changelog* format. Commit history is not a substitute.
 
 **RDO-014** Documentation is reviewed with the same seriousness as code.
 
-**RDO-015** Text meets *Plain Language (ISO 24495)*: readers find,
-understand, and use what they need. English prose follows *Plain English
-according to Strunk & White*: short sentences, active voice, concrete words,
-no filler. German text follows *Gutes Deutsch nach Wolf Schneider*.
+**RDO-015** Text meets *Plain Language (ISO 24495)*. English prose follows
+*Plain English according to Strunk & White*. German text follows *Gutes Deutsch nach Wolf Schneider*.
 Procedures, CLI and error messages, and agent instructions follow the writing
 rules of *Simplified Technical English (ASD-STE100)*; its controlled
 dictionary is not required.

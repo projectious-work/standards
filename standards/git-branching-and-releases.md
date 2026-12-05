@@ -85,10 +85,9 @@ release/v1.4.1                 → cut from lts/v1
 ### Commit messages
 
 **GIT-017** Commit messages and squash-merge titles follow *Conventional
-Commits*: a type, an optional scope, and an imperative subject; `!` or a
-`BREAKING CHANGE:` footer marks a breaking change. Types map to *Keep a
-Changelog* sections and to the *Semantic Versioning (SemVer)* bump. Required
-attribution trailers follow the repository's policy.
+Commits*. Types map to *Keep a Changelog* sections and to the *Semantic
+Versioning (SemVer)* bump. Required attribution trailers follow the
+repository's policy.
 
 **GIT-018** Layout follows the *50/72 Rule*, with one deviation: a
 squash-merge title MAY exceed 50 characters for type, scope, and
@@ -119,12 +118,12 @@ squash title.
 
 ## Normal flow
 
-**GIT-022** Every change follows these steps:
+**GIT-022** Every change runs the *GitHub Flow* cycle with these company
+steps:
 
 1. Fetch, then create the branch from the current tip of its target (`main`,
    or the `lts/*` line).
-2. Keep it focused and short-lived; rebase on or merge the target when it
-   drifts.
+2. Rebase on or merge the target when the branch drifts.
 3. Run the repository's documented verification on the branch head and put
    the result in the pull request.
 4. Obtain approval as the repository's approval mode requires (see

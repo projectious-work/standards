@@ -79,10 +79,10 @@ Open work follows *GTD — Getting Things Done*:
 
 ## Knowledge
 
-**AUS-013** Knowledge follows *Building a Second Brain (BASB)*: capture,
-organize, distill, express. Its organization maps to the repository:
+**AUS-013** Knowledge follows *Building a Second Brain (BASB)*. Its
+*P.A.R.A. Method* maps to the repository:
 
-| BASB | Location |
+| P.A.R.A. | Location |
 |---|---|
 | Projects | roadmap items and their specifications |
 | Areas | standards, portfolio, and product documentation |
@@ -96,9 +96,9 @@ organize, distill, express. Its organization maps to the repository:
 
 ## Improvement
 
-- **AUS-016** Agent workflows improve in *PDCA* cycles: plan a change with
-  its expected effect, try it on bounded work, check the effect against the
-  baseline, and adopt it into standards or repository guidance, or drop it.
+- **AUS-016** Agent workflows improve in *PDCA* cycles. Do runs on bounded
+  work, Check compares the effect with the baseline, and Act adopts the
+  change into standards or repository guidance or drops it.
 - **AUS-017** The retrospective of the
   [spec-driven cycle](spec-driven-development-cycle.md#11-retrospect-and-improve)
   is the default Check and Act step for development work.
