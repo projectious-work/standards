@@ -169,6 +169,31 @@ existing files or settings; see *Migration*.
   (`ABL-042` reserves the `s-` prefix); `sync` and `install` remove the old
   `standard-*` skills and links. New skills `s-operations` and
   `s-language-guides`; skill descriptions updated. **Breaking**
+- Skills: each description has at most about 35 words, precise triggers, and
+  a "Not for ... (s-x)" clause. New `s-repository-settings` (application
+  profiles, from `s-application-engineering`) and `s-host-gated-release`
+  (host phases and their conformance cases, from `s-release-engineering`).
+  `s-security` lists the ISO mapping to read on demand instead of inlining
+  its briefing. Skills no longer list boilerplate sections such as
+  *Purpose and scope* or *Retired rules*.
+- The bundle lint also checks the always-on size: a skill description has at
+  most 40 words and a "Not for" clause, a briefing at most 80 words (140 for
+  the communication briefing), and the always-on briefings plus all skill
+  descriptions at most 900 words.
+- Deterministic checks in `standards.py`, each citing its rule ID.
+  `check` and `sync --check` fail on `.github/workflows/` (`VER-002`,
+  `DOC-070`), on a `roadmap.yaml` that breaks the new
+  `schemas/roadmap-v1.schema.json` or its references (duplicate IDs, unknown
+  dependencies, absent development notes, unresolved or unfrozen specs;
+  `RMP-041`), and on a harness pointer file that does not link `AGENTS.md`
+  (`ABL-029`). They warn on a missing `[agents]` table (`ABL-015`) and on a
+  TODO or FIXME without a ticket (`ARC-034`). `check-specs` fails on ADR file
+  names or reused numbers (`ARC-048`), unresolved `decisions` in `SPEC.toml`
+  (`SPL-027`), development-note names and undated or out-of-order entries
+  (`RMP-037`, `RMP-038`), and `.agents/handover.md` on or at `main`
+  (`AUS-021`). The bundle lint warns on retired IDs in the ISO mapping
+  (`ISO-002`); `sync --check` warns on near-duplicate rules. **Breaking**
+  for repositories with such files.
 
 - AI-agent accessibility: the read-only MCP resource server becomes SHOULD
   (MAY until the shared server exists); the Markdown product guide and

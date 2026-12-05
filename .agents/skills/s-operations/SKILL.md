@@ -1,6 +1,6 @@
 ---
 name: s-operations
-description: Company operations and deployment standard. Use when deploying or changing a service, worker, remote MCP server, or any deployed instance: health endpoints, container hardening, resource limits, network exposure, production hygiene, runbooks, test instances, or database migrations.
+description: Deployed instances. Use when deploying or changing a service, worker, or remote MCP server: health endpoints, container hardening, resource limits, network exposure, runbooks, database migrations. Not for MCP tool design (s-agent-interfaces) or releases (s-release-engineering).
 ---
 
 # s-operations
@@ -20,7 +20,6 @@ hold synthetic data. Migrations are versioned, forward-only, expand/contract.
 
 Full standard: `standards/operations-and-deployment.md`. Sections:
 
-- Purpose and scope
 - Health and lifecycle
 - Containers
 - Network and exposure
@@ -28,4 +27,3 @@ Full standard: `standards/operations-and-deployment.md`. Sections:
 - Runbook
 - Test instances
 - Database migrations
-- Retired rules

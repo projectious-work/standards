@@ -1,6 +1,6 @@
 ---
 name: s-architecture
-description: Company software architecture, code design, and refactoring standards. Use when designing module boundaries, ports and adapters, use cases, writing the architecture specification (arc42, C4) or an ADR, writing comments and doc comments, adding feature flags or debug code, handling errors, splitting large files, extracting libraries, or doing any refactoring larger than a rename.
+description: Architecture, code design, and refactoring. Use for module boundaries, ports and adapters, arc42 and C4 specs, ADRs, comments, feature flags, error handling, splitting files, refactoring beyond a rename. Not for language tooling (s-language-guides).
 ---
 
 # s-architecture
@@ -20,7 +20,6 @@ say why; public elements documented; registered flags; ADRs in `docs/adrs/`.
 
 Full standard: `standards/software-architecture-and-code-design.md`. Sections:
 
-- Purpose and scope
 - Principles
 - Boundaries: Hexagonal Architecture
 - Inside the core: Clean Architecture
@@ -31,7 +30,6 @@ Full standard: `standards/software-architecture-and-code-design.md`. Sections:
 - Feature flags and debug code
 - Testing consequences
 - Architecture documentation
-- Retired rules
 
 ## Refactoring standard
 
@@ -44,7 +42,6 @@ commits.
 
 Full standard: `standards/refactoring.md`. Sections:
 
-- Purpose and scope
 - Principles
 - Procedure
 - Commits and review

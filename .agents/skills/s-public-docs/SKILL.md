@@ -1,6 +1,6 @@
 ---
 name: s-public-docs
-description: Company open-source documentation and AI-agent accessibility standards. Use when writing or restructuring a README, documentation site, docs/ layout (managed docs/specs, docs/adrs, docs/dev-notes), community files, changelog, release notes, writing-language settings, gh-pages deployment, llms.txt or other generative-discovery files, or a read-only MCP resource server.
+description: Documentation and generative discovery. Use for a README, docs site, docs/ layout, community files, changelog, release notes, writing language, gh-pages, llms.txt, read-only MCP resource servers. Not for UI design (s-ui-design) or development notes (s-roadmap).
 ---
 
 # s-public-docs
@@ -20,14 +20,12 @@ user-visible change adds a *Keep a Changelog* entry under `Unreleased`.
 
 Full standard: `standards/repository-documentation.md`. Sections:
 
-- Purpose and scope
 - Source of truth
 - Repository documentation layout
 - Writing language
 - Documentation and implementation
 - Changelog
 - Writing quality
-- Former rule IDs
 
 ## Open-source documentation strategy
 
@@ -40,7 +38,6 @@ documentation gate.
 
 Full standard: `standards/open-source-documentation-strategy.md`. Sections:
 
-- Purpose and scope
 - Principles
 - Required public surfaces
 - GitHub repository presentation
@@ -57,8 +54,6 @@ Full standard: `standards/open-source-documentation-strategy.md`. Sections:
 - Quality, accessibility, and maintenance
 - AI-agent and machine-consumption guidance
 - Minimum release documentation gate
-- Authoritative references
-- Retired rules
 
 ## AI-agent accessibility and generative discovery
 
@@ -71,11 +66,8 @@ and verified with the release.
 
 Full standard: `standards/ai-agent-accessibility-and-generative-discovery.md`. Sections:
 
-- Purpose and scope
 - Principles
 - Required access paths
 - Optional MCP product tools
 - Release and verification requirements
-- Relationship to other standards
 - References
-- Retired rules

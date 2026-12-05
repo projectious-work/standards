@@ -1,6 +1,6 @@
 ---
 name: s-security
-description: Company application security, secrets, data, cryptography, and software-supply-chain standard. Use when handling untrusted input, paths, subprocesses, web sessions, or authorization, handling secrets or classified data, choosing cryptography, adding or updating dependencies or licences, signing releases, reviewing a change for security, or responding to a vulnerability.
+description: Application security, secrets, data, cryptography, supply chain. Use for untrusted input, paths, subprocesses, sessions, authorization, secrets, classified data, dependencies, licences, signing, security reviews, vulnerabilities, ISO 27001 mapping. Not for MCP tool authorization (s-agent-interfaces).
 ---
 
 # s-security
@@ -20,13 +20,11 @@ report every finding with rule ID, file:line, severity, and disposition.
 
 Full standard: `standards/application-security.md`. Sections:
 
-- Purpose and scope
 - Security model
 - Input, filesystem, and process safety
 - Web and identity
 - Security review of a change
 - Security regressions and response
-- Retired rules
 
 ## Secrets, data, and cryptography standard
 
@@ -39,11 +37,9 @@ confidential data encrypted at rest, keys in a secret store, OS randomness.
 
 Full standard: `standards/secrets-data-and-cryptography.md`. Sections:
 
-- Purpose and scope
 - Secrets and sensitive data
 - Data classification, retention, and deletion
 - Cryptography
-- Retired rules
 
 ## Software supply chain standard
 
@@ -56,27 +52,13 @@ verify the published artifact. Fix vulnerabilities within the deadlines.
 
 Full standard: `standards/software-supply-chain.md`. Sections:
 
-- Purpose and scope
 - Dependency policy
 - Licences
 - Release supply chain
 - Vulnerability handling and fix deadlines
-- Retired rules
 
-## ISO/IEC 27001:2022 control mapping
+## Read on demand
 
-Informative map from rule IDs to ISO/IEC 27001:2022 Annex A controls; never
-claim certification or conformity. People, physical, and most organizational
-controls belong to the organization's ISMS. Conformity checks leave evidence
-where listed: SAST, SBOM, licence scan, vulnerability deadlines, secret scan,
-runbooks, approvals. Update the mapping in the same change as a mapped rule;
-every cited ID resolves.
+Read only the file the task needs:
 
-Full standard: `standards/iso-27001-control-mapping.md`. Sections:
-
-- Purpose and scope
-- Mapping rules
-- Conformity checks
-- Document control
-- Annex A mapping
-- Retired rules
+- ISO/IEC 27001:2022 control mapping: `standards/iso-27001-control-mapping.md`
