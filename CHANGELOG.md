@@ -116,6 +116,10 @@ existing files or settings; see *Migration*.
   person's approval and expiry; `accepted` findings and quarantined tests are
   time-boxed exceptions); the verification, cycle, security, and data
   standards cite it.
+- Always-on briefings are shorter: the communication briefing drops from
+  131 to about 110 words with the same meaning; `COM-024` and `COM-025` own
+  sub-agent briefs and reports (was also `BUD-018`); `BUD-007` merges into
+  `BUD-017`; `COM-016` repeated `COM-001` and is retired.
 - `VER-002` alone states the no-CI rule, now including "no
   `.github/workflows/`"; repository-host settings are not CI.
 - Architecture documentation is the content of a frozen `architecture`

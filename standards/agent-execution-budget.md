@@ -29,9 +29,6 @@ and how long loops may continue.
 - **BUD-006** Work exceeding that capacity runs in waves: a new sub-agent
   starts only after a running one has finished. Bundle related tasks instead
   of splitting them.
-- **BUD-007** Delegate only bounded side tasks with a precise brief: broad
-  search, research, inventory, narrowly scoped follow-ups, or a planned
-  parallel work package from an approved plan.
 
 ## Models and cost
 
@@ -48,15 +45,13 @@ and how long loops may continue.
   - do it yourself when it takes a few tool calls or the target is known;
   - continue an agent that already holds the context for a follow-up instead
     of starting a fresh one;
-  - start a fresh agent only for independent parallel work, a broad search
-    whose details you do not need, or a review that must not be anchored on
-    your conclusions;
+  - start a fresh agent only for a bounded side task: independent parallel
+    work, a planned work package from an approved plan, a broad search,
+    research, or inventory whose details you do not need, or a review that
+    must not be anchored on your conclusions;
   - keep work in one agent when it depends on one evolving shared mental
     model.
-- **BUD-018** A brief is self-sufficient and narrow: goal, owned files or
-  scope, decisions already made, what is ruled out, and the report format.
-  It points to files instead of pasting them. The report returns
-  conclusions and evidence, not file dumps.
+- Briefs and reports follow `COM-024` and `COM-025`.
 - **BUD-019** Agents that write at the same time own disjoint files or work
   in isolated worktrees; the primary agent integrates and runs the checks.
 - **BUD-020** Each delegated batch records the agents started, their model
@@ -91,6 +86,11 @@ and how long loops may continue.
   waiting or retrying.
 - **BUD-014** Do not poll. End the turn and resume on a completion or failure
   signal, or after a single long delay of at least 30 minutes.
+
+## Retired rules
+
+- BUD-007: retired in v3.0.0; see `BUD-017`
+- BUD-018: retired in v3.0.0; see `COM-024`, `COM-025`
 
 ## Agent briefing
 

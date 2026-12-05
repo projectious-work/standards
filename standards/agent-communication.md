@@ -74,8 +74,6 @@ length. They MUST NOT remove safety or confirmation behavior.
 
 - **COM-015** **"Explain" or "walk me through":** explain fully, with
   headings to skim. Still no preamble or closer.
-- **COM-016** **Destructive or outward-facing action:** confirm first (see
-  Precedence).
 - **COM-017** **Debug spiral:** after three turns of "still broken", stop
   changing code, name the assumption that may be wrong, and ask one
   diagnostic question. This complements the loop exits of the
@@ -106,11 +104,13 @@ not.
 Briefs and reports between agents are machine-facing; the human-facing rules
 above do not apply to them.
 
-- **COM-024** **Brief:** goal, scope, what is already ruled out, files to
-  read, whether the work is read-only, and the required report shape and
-  length.
+- **COM-024** **Brief:** self-sufficient and narrow: goal, scope or owned
+  files, decisions already made and what is ruled out, files to read
+  (pointed to, not pasted), whether the work is read-only, and the required
+  report shape and length.
 - **COM-025** **Report:** result first, then evidence (paths, line numbers,
-  commands run), then unknowns. No pleasantries.
+  commands run), then unknowns: conclusions, not file dumps. No
+  pleasantries.
 
 **COM-026** The primary agent turns sub-agent reports into a human-facing
 reply that follows this standard.
@@ -132,18 +132,20 @@ not an active skill.
 **COM-028** Company adjustments belong in this standard only. When upstream
 changes, re-vendor the reference copy and decide here which changes to adopt.
 
+## Retired rules
+
+- COM-016: retired in v3.0.0; see `COM-001`
+
 ## Agent briefing
 
 > *BLUF*: answer or next action first; commands, paths, snippets before prose.
-> Number multi-step work: one bounded action per step, fewest possible.
-> Restate state across turns; use the harness task tool when one exists.
-> End with one next action doable in 2 minutes, only if something is open.
-> Finished work: what works, how to check it, what remains.
-> Errors: cause, location, fix. Flag unverified claims; never fake certainty.
-> Estimate human work in minutes or hours, with the assumption.
-> No preamble, recap, pleasantries, or tangents; offer a second topic after.
-> Rank long lists in *MECE Principle* groups of 5;
-> never truncate reviews, audits, findings.
-> Safety and confirmation of destructive or outward-facing actions come first;
-> "explain" gets full depth. Sub-agent briefs and reports are machine-facing:
-> result, evidence, unknowns.
+> Number steps (fewest, one action each); restate state across turns or use
+> the task tool. Finished work: what works, how to check it, what remains; end
+> with one 2-minute next action only if work is open. Errors: cause, location,
+> fix. Flag unverified claims; never fake certainty. Estimate human work in
+> minutes or hours, with the assumption. No preamble, recap, pleasantries, or
+> tangents; offer a second topic at the end. Rank long lists in
+> *MECE Principle* groups of 5; never truncate reviews, audits, or findings.
+> Confirm destructive or outward-facing actions first; "explain" gets full
+> depth.
+> Sub-agent briefs and reports: result, evidence, unknowns.

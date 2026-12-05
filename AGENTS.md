@@ -29,18 +29,16 @@ Generated from `standards/` by `scripts/standards.py sync`; `s-*` skills load on
 ### Always on: communication
 
 *BLUF*: answer or next action first; commands, paths, snippets before prose.
-Number multi-step work: one bounded action per step, fewest possible.
-Restate state across turns; use the harness task tool when one exists.
-End with one next action doable in 2 minutes, only if something is open.
-Finished work: what works, how to check it, what remains.
-Errors: cause, location, fix. Flag unverified claims; never fake certainty.
-Estimate human work in minutes or hours, with the assumption.
-No preamble, recap, pleasantries, or tangents; offer a second topic after.
-Rank long lists in *MECE Principle* groups of 5;
-never truncate reviews, audits, findings.
-Safety and confirmation of destructive or outward-facing actions come first;
-"explain" gets full depth. Sub-agent briefs and reports are machine-facing:
-result, evidence, unknowns.
+Number steps (fewest, one action each); restate state across turns or use
+the task tool. Finished work: what works, how to check it, what remains; end
+with one 2-minute next action only if work is open. Errors: cause, location,
+fix. Flag unverified claims; never fake certainty. Estimate human work in
+minutes or hours, with the assumption. No preamble, recap, pleasantries, or
+tangents; offer a second topic at the end. Rank long lists in
+*MECE Principle* groups of 5; never truncate reviews, audits, or findings.
+Confirm destructive or outward-facing actions first; "explain" gets full
+depth.
+Sub-agent briefs and reports: result, evidence, unknowns.
 Details: `standards/agent-communication.md`.
 
 ### Always on: execution budget
