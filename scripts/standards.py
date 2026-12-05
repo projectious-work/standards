@@ -67,129 +67,121 @@ ALWAYS_ON = [
 
 # One skill per group: (skill name, description, standard files).
 # Add a file to a list, or a new tuple, to extend the generated skills.
+# A description is always on: at most DESCRIPTION_WORDS words, triggers
+# that no other skill shares, and a "Not for ... (s-x)" clause (ABL-030).
 SKILLS = [
     ("s-git-branching",
-     "Company Git branching and release standard (GitHub Flow with "
-     "Conventional Commits). Use when creating or naming feat/fix/chore/spec "
-     "branches, running the feature, fix, or hotfix workflow, choosing a "
-     "merge target, deciding who approves a merge (approval modes, risky "
-     "changes), writing a squash-merge title or commit, cutting a release/* "
-     "branch or release candidate, tagging, maintaining lts/* lines, "
-     "cherry-picking fixes, or viewing history with git-graph.",
+     "Git workflow. Use for branch names, Conventional Commits, squash-merge "
+     "titles, merge approval (approval.mode, risky changes), release/* "
+     "branches, tags, lts/* lines, cherry-picks, git-graph. Not for release "
+     "evidence (s-release-engineering) or changelogs (s-public-docs).",
      ["git-branching-and-releases.md"]),
     ("s-release-engineering",
-     "Company verification and release-engineering standards, including "
-     "human-controlled host phases. Use when attaching verification evidence "
-     "to a change (review the proof, not the diff), choosing test layers, "
-     "property-based tests, or formal methods, defining local verification "
-     "gates, preparing or publishing a release or release candidate, "
-     "building artifacts and provenance, or running release work that needs "
-     "the host.",
-     ["software-verification-and-release-engineering.md",
-      "human-controlled-host-phase-execution.md",
+     "Verification and release evidence. Use for proof on a pull request, "
+     "test layers, property-based tests, formal methods, local gates, release "
+     "candidates, artifacts, provenance, post-publication checks. Not for "
+     "branches or tags (s-git-branching) or host phases "
+     "(s-host-gated-release).",
+     ["software-verification-and-release-engineering.md"]),
+    ("s-host-gated-release",
+     "Human-controlled host phases. Use when release work needs the native "
+     "host, a container engine, signing, or publication authority: "
+     "producer/verifier handover, operator steps, conformance cases. Not for "
+     "other release evidence (s-release-engineering) or deployment "
+     "(s-operations).",
+     ["human-controlled-host-phase-execution.md",
       "host-gated-release-conformance.md"]),
     ("s-spec-driven-development",
-     "Company spec-driven development cycle. Use when implementing a roadmap "
-     "phase or material change against specifications: concept, "
-     "architecture, and feature kinds and their basis, baselining, "
-     "requirement inventories, planning and reviewing work packages, "
-     "freezing, acceptance tests, verification, phase evidence; also "
-     "specification layout (docs/specs/<slug>/vN/), SPEC.toml, the security "
-     "and data section, freezing and tagging, Spec: references, and "
-     "migrating from spec/.",
+     "Spec-driven cycle and specification layout. Use for concept, "
+     "architecture, and feature specs, basis, requirements, work packages, "
+     "freezing, tags, docs/specs/<slug>/vN/, SPEC.toml, Spec: references, "
+     "phase evidence. Not for ADRs (s-architecture) or roadmap status "
+     "(s-roadmap).",
      ["spec-driven-development-cycle.md",
       "specification-layout-and-lifecycle.md"]),
     ("s-architecture",
-     "Company software architecture, code design, and refactoring standards. "
-     "Use when designing module boundaries, ports and adapters, use cases, "
-     "writing the architecture specification (arc42, C4) or an ADR, writing "
-     "comments and doc comments, adding feature flags or debug code, "
-     "handling errors, splitting large files, extracting libraries, or doing "
-     "any refactoring larger than a rename.",
+     "Architecture, code design, and refactoring. Use for module boundaries, "
+     "ports and adapters, arc42 and C4 specs, ADRs, comments, feature flags, "
+     "error handling, splitting files, refactoring beyond a rename. Not for "
+     "language tooling (s-language-guides).",
      ["software-architecture-and-code-design.md", "refactoring.md"]),
     ("s-language-guides",
-     "Company language-guide standard (toolchains, style sources, doc "
-     "comments, library lists, and language rules for Python, "
-     "TypeScript/JavaScript, Go, Rust, Zig, C, Shell, SQL, Dockerfile, "
-     "Terraform, Ansible). Use when writing, linting, formatting, testing, "
-     "or configuring tools for code in a language the repository declares "
-     "in standards.toml repository.languages, or when adding a dependency "
-     "to such code.",
+     "Language rules for Python, TypeScript, Go, Rust, Zig, C, Shell, SQL, "
+     "Dockerfile, Terraform, Ansible. Use for toolchains, style, linting, "
+     "formatting, tests, doc comments, and libraries. Not for module design "
+     "(s-architecture) or dependency security (s-security).",
      ["language-guides.md"]),
+    ("s-repository-settings",
+     "Repository settings and application profiles. Use when writing "
+     "standards.toml (profiles, overlays, languages, exceptions, approval, "
+     "tickets) or deciding which standards apply to a repository. Not for "
+     "[agents] (s-agent-building) or application configuration "
+     "(s-application-engineering).",
+     ["application-profiles.md"]),
     ("s-application-engineering",
-     "Company application engineering standards: repository settings "
-     "(standards.toml: profiles, overlays, languages, exceptions), "
-     "application profiles, Twelve-Factor alignment, CLI command grammar (Unix, kubectl, or "
-     "OpenStackClient style), layered configuration, output/logging/evidence "
-     "channels, and compatibility of machine interfaces. Use when building or "
-     "changing a CLI, service, worker, or MCP server's commands, options, "
-     "configuration, output, logs, JSON results, schemas, or public contracts, "
-     "or when deciding which standards apply to a repository.",
-     ["application-profiles.md", "command-line-interface-design.md",
-      "application-configuration.md",
+     "Application behavior contracts. Use for CLI command grammar and "
+     "options, layered configuration, output, logs, JSON results, evidence "
+     "channels, and compatibility of machine interfaces. Not for MCP tool "
+     "design (s-agent-interfaces), deployment (s-operations), or "
+     "standards.toml (s-repository-settings).",
+     ["command-line-interface-design.md", "application-configuration.md",
       "application-output-logging-and-evidence.md",
       "compatibility-and-machine-interfaces.md"]),
     ("s-agent-interfaces",
-     "Company standard for agent-native product interfaces. Use when a "
-     "product exposes MCP tools or other agent-facing operations that "
-     "validate, mutate, deploy, or administer state: MCP/CLI parity, "
-     "application core, tool schemas, authorization and approval, durable "
-     "operations, prompt/tool injection, and transport security.",
+     "Agent-facing product operations. Use when MCP tools validate, mutate, "
+     "deploy, or administer product state: MCP/CLI parity, "
+     "tool schemas, authorization, approval, durable operations, injection, "
+     "transport. Not for read-only MCP docs (s-public-docs) or agent "
+     "definitions (s-agent-building).",
      ["agent-native-product-interfaces.md"]),
     ("s-agent-building",
-     "Company standard for building AI agents. Use when defining or changing "
-     "an agent, sub-agent, skill, agent inventory entry, standards.toml "
-     "[agents], or repository agent instructions (AGENTS.md company block, "
-     "harness pointer files): job, persona (Big Five levels), instructions, "
-     "tools, model and runtime, owner and version, evaluation, and turning "
-     "repeated corrections into deterministic checks.",
+     "Building agents. Use when defining an agent, sub-agent, skill, "
+     "inventory entry, standards.toml [agents], AGENTS.md, or harness pointer "
+     "files: persona, instructions, tools, model, evaluation. Not for "
+     "delegating or running agent work (s-agent-use).",
      ["agent-building.md"]),
     ("s-agent-use",
-     "Company standard for working with AI agents. Use when deciding what to "
-     "delegate, planning verification-heavy agent work, capturing open work, "
-     "keeping agent memory or knowledge notes, improving an agent workflow "
-     "(repeated corrections become checks), or introducing agent work in a "
-     "team or for a client.",
+     "Working with agents. Use when deciding what to delegate, planning "
+     "verification-heavy work, capturing open work, keeping agent "
+     "memory, improving a workflow, or introducing agents to a team. Not "
+     "for agent definitions (s-agent-building) or pausing "
+     "(s-pause).",
      ["agent-use.md"]),
     ("s-ui-design",
-     "Company user-interface design standard. Use when designing or "
-     "reviewing a GUI, TUI, human-readable CLI output, documentation site, or "
-     "website: design principles, components, typography, and accessibility.",
+     "User-interface design. Use when designing or reviewing a GUI, TUI, "
+     "human-readable CLI output, documentation site, or website: principles, "
+     "components, typography, accessibility. Not for CLI command grammar "
+     "(s-application-engineering) or documentation content (s-public-docs).",
      ["user-interface-design.md"]),
     ("s-security",
-     "Company application security, secrets, data, cryptography, and "
-     "software-supply-chain standard. Use when handling untrusted input, "
-     "paths, subprocesses, web sessions, or authorization, handling secrets "
-     "or classified data, choosing cryptography, adding or updating "
-     "dependencies or licences, signing releases, reviewing a change for "
-     "security, or responding to a vulnerability.",
+     "Application security, secrets, data, cryptography, supply chain. Use "
+     "for untrusted input, paths, subprocesses, sessions, authorization, "
+     "secrets, classified data, dependencies, licences, signing, security "
+     "reviews, vulnerabilities, ISO 27001 mapping. Not for MCP tool "
+     "authorization (s-agent-interfaces).",
      ["application-security.md", "secrets-data-and-cryptography.md",
-      "software-supply-chain.md", "iso-27001-control-mapping.md"]),
+      "software-supply-chain.md"]),
     ("s-operations",
-     "Company operations and deployment standard. Use when deploying or "
-     "changing a service, worker, remote MCP server, or any deployed "
-     "instance: health endpoints, container hardening, resource limits, "
-     "network exposure, production hygiene, runbooks, test instances, or "
-     "database migrations.",
+     "Deployed instances. Use when deploying or changing a service, worker, "
+     "or remote MCP server: health endpoints, container hardening, resource "
+     "limits, network exposure, runbooks, database migrations. Not for MCP tool design (s-agent-interfaces) or releases "
+     "(s-release-engineering).",
      ["operations-and-deployment.md"]),
     ("s-public-docs",
-     "Company open-source documentation and AI-agent accessibility "
-     "standards. Use when writing or restructuring a README, documentation "
-     "site, docs/ layout (managed docs/specs, docs/adrs, docs/dev-notes), "
-     "community files, changelog, release notes, writing-language settings, "
-     "gh-pages deployment, llms.txt or other generative-discovery files, or "
-     "a read-only MCP resource server.",
+     "Documentation and generative discovery. Use for a README, docs site, "
+     "docs/ layout, community files, changelog, release notes, writing "
+     "language, gh-pages, llms.txt, read-only MCP resource servers. Not for "
+     "UI design (s-ui-design) or development notes (s-roadmap).",
      ["open-source-documentation-strategy.md",
       "ai-agent-accessibility-and-generative-discovery.md"]),
     ("s-roadmap",
-     "Company product roadmap and development-evidence standard. Use when "
-     "creating or changing roadmap.yaml, changing an item's status, linking "
-     "tickets in the configured ticket system, writing development notes in "
-     "docs/dev-notes/, or preparing a release.",
+     "Roadmap and development evidence. Use when creating or changing "
+     "roadmap.yaml, setting an item done or released, linking tickets, or "
+     "writing development notes in docs/dev-notes/. Not for release tags "
+     "(s-git-branching) or release evidence (s-release-engineering).",
      ["product-roadmap-and-development-evidence.md"]),
 ]
 
-# Further files a skill lists as read-on-demand paths: skill -> bundle globs.
 # Skill name prefix (ABL-042) and prefixes of skills generated by older versions.
 SKILL_PREFIX = "s-"
 LEGACY_SKILL_PREFIXES = ("standard-",)
@@ -198,22 +190,39 @@ LEGACY_SKILL_PREFIXES = ("standard-",)
 # contains the section's introduction and the subsection's rules verbatim.
 PROCEDURES = [
     ("s-pause",
-     "Company procedure to pause work so another session, person, or agent "
-     "can resume it. Use when stopping mid-task, ending a session with work "
-     "open, or handing work over; writes and commits .agents/handover.md. "
-     "Not for finished work (merge it instead).",
+     "Pause work so another session, person, or agent can resume it. Use "
+     "when stopping mid-task or handing work over; writes and commits "
+     ".agents/handover.md. Not for finished work (merge it) or resuming "
+     "(s-resume).",
      "agent-use.md", "Session pause and resume", "Pause"),
     ("s-resume",
-     "Company procedure to resume paused or interrupted work. Use at the "
-     "start of a session that continues earlier work: reads and verifies "
-     ".agents/handover.md against the repository, reports the state, then "
-     "continues. Not for starting new work.",
+     "Resume paused or interrupted work. Use at the start of a session that "
+     "continues earlier work: reads and verifies .agents/handover.md, reports "
+     "the state, then continues. Not for new work or pausing (s-pause).",
      "agent-use.md", "Session pause and resume", "Resume"),
 ]
 
+# Files a skill lists as read-on-demand paths (title and path, not inlined):
+# skill -> bundle globs. Use it for reference material that most tasks of the
+# skill do not need.
 ON_DEMAND = {
     "s-language-guides": ["languages/*.md"],
+    "s-security": ["iso-27001-control-mapping.md"],
 }
+
+# Section names that every standard has or that carry no task-specific
+# content; skills do not list them as sections to read.
+BOILERPLATE_SECTIONS = {
+    "Agent briefing", "Purpose and scope", "Purpose and applicability",
+    "Purpose", "Retired rules", "Former rule IDs", "Authoritative references",
+    "Relationship to other standards",
+}
+
+# Always-on size caps (words), checked by the bundle lint (ABL-030).
+DESCRIPTION_WORDS = 40      # one skill description
+BRIEFING_WORDS = 80         # one agent briefing
+LONG_BRIEFING_WORDS = 140   # a briefing in LONG_BRIEFING
+ALWAYS_ON_WORDS = 900       # ALWAYS_ON briefings plus all skill descriptions
 
 
 GENERATED = "<!-- generated by standards.py from projectious-work/standards; do not edit -->"
@@ -282,8 +291,9 @@ def briefing(bundle, name):
 
 
 def sections(text):
-    return [h for h in re.findall(r"^## (.+)$", text, re.M)
-            if h != "Agent briefing"]
+    """'## ' headings worth listing in a skill: boilerplate sections left out."""
+    return [h for h in re.findall(r"^## (.+)$", strip_fences(text), re.M)
+            if h.strip() not in BOILERPLATE_SECTIONS]
 
 
 def skill_text(bundle, prefix, skill, desc, files):
@@ -673,12 +683,58 @@ def lint_links(bundle, problems):
                                     "heading's GitHub anchor")
 
 
+def words(text):
+    return len(text.split())
+
+
+def lint_skills(bundle, problems):
+    """Always-on size: skill descriptions, briefing words, and the total of
+    the always-on briefings and all descriptions (ABL-030)."""
+    descs = [(s, d) for s, d, _ in SKILLS] + [(p[0], p[1]) for p in PROCEDURES]
+    for skill, desc in descs:
+        if words(desc) > DESCRIPTION_WORDS:
+            problems.append(f"standards.py: skill {skill} description has "
+                            f"{words(desc)} words; fix: shorten it to at most "
+                            f"{DESCRIPTION_WORDS} (ABL-030)")
+        if "Not for" not in desc:
+            problems.append(f"standards.py: skill {skill} description has no "
+                            "'Not for ...' clause; fix: name when not to use "
+                            "it and the skill to use instead (ABL-030)")
+    present = {s for s, _, files in SKILLS
+               if all((bundle / f).is_file() for f in files)}
+    for skill, globs in ON_DEMAND.items():
+        for g in globs if skill in present else ():
+            if not any(bundle.glob(g)):
+                problems.append(f"standards.py: ON_DEMAND {skill} lists {g}, "
+                                "which matches no file; fix: correct the path")
+    always = 0
+    for path in standard_files(bundle):
+        name = rel(bundle, path)
+        body = briefing_section(strip_fences(read(path)))
+        if name == "README.md" or body is None:
+            continue  # a missing briefing is reported by lint_briefings
+        n = words(body.replace(">", " "))
+        cap = LONG_BRIEFING_WORDS if name in LONG_BRIEFING else BRIEFING_WORDS
+        if n > cap:
+            problems.append(f"{name}: agent briefing has {n} words; fix: "
+                            f"shorten it to at most {cap}")
+        if name in {f for _, f in ALWAYS_ON}:
+            always += n
+    total = always + sum(words(d) for _, d in descs)
+    if total > ALWAYS_ON_WORDS:
+        problems.append(f"always-on context has {total} words (always-on "
+                        "briefings and skill descriptions); fix: shorten "
+                        f"them to at most {ALWAYS_ON_WORDS} in total")
+    return total
+
+
 def lint_bundle(bundle, warnings=None):
     """Return (problems, defined rule IDs, retired rule IDs); append
     non-failing findings to `warnings` when it is a list."""
     problems = []
     defined, retired = lint_rule_ids(bundle, problems, warnings)
     lint_briefings(bundle, problems)
+    lint_skills(bundle, problems)
     lint_links(bundle, problems)
     return problems, defined, retired
 

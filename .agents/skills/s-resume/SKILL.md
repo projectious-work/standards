@@ -1,6 +1,6 @@
 ---
 name: s-resume
-description: Company procedure to resume paused or interrupted work. Use at the start of a session that continues earlier work: reads and verifies .agents/handover.md against the repository, reports the state, then continues. Not for starting new work.
+description: Resume paused or interrupted work. Use at the start of a session that continues earlier work: reads and verifies .agents/handover.md, reports the state, then continues. Not for new work or pausing (s-pause).
 ---
 
 # s-resume

@@ -1,6 +1,6 @@
 ---
 name: s-agent-building
-description: Company standard for building AI agents. Use when defining or changing an agent, sub-agent, skill, agent inventory entry, standards.toml [agents], or repository agent instructions (AGENTS.md company block, harness pointer files): job, persona (Big Five levels), instructions, tools, model and runtime, owner and version, evaluation, and turning repeated corrections into deterministic checks.
+description: Building agents. Use when defining an agent, sub-agent, skill, inventory entry, standards.toml [agents], AGENTS.md, or harness pointer files: persona, instructions, tools, model, evaluation. Not for delegating or running agent work (s-agent-use).
 ---
 
 # s-agent-building
@@ -20,7 +20,6 @@ rules. No praise, threats, or urgency. *DMADV*, *SOTA*, *Control Chart*.
 
 Full standard: `standards/agent-building.md`. Sections:
 
-- Purpose and scope
 - Agent definition
 - Agent inventory
 - Persona

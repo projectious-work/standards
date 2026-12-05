@@ -107,6 +107,17 @@ existing files or settings; see *Migration*.
   (`ABL-042` reserves the `s-` prefix); `sync` and `install` remove the old
   `standard-*` skills and links. New skills `s-operations` and
   `s-language-guides`; skill descriptions updated. **Breaking**
+- Skills: each description has at most about 35 words, precise triggers, and
+  a "Not for ... (s-x)" clause. New `s-repository-settings` (application
+  profiles, from `s-application-engineering`) and `s-host-gated-release`
+  (host phases and their conformance cases, from `s-release-engineering`).
+  `s-security` lists the ISO mapping to read on demand instead of inlining
+  its briefing. Skills no longer list boilerplate sections such as
+  *Purpose and scope* or *Retired rules*.
+- The bundle lint also checks the always-on size: a skill description has at
+  most 40 words and a "Not for" clause, a briefing at most 80 words (140 for
+  the communication briefing), and the always-on briefings plus all skill
+  descriptions at most 900 words.
 
 - AI-agent accessibility: the read-only MCP resource server becomes SHOULD
   (MAY until the shared server exists); the Markdown product guide and

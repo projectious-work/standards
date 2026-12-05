@@ -1,6 +1,6 @@
 ---
 name: s-release-engineering
-description: Company verification and release-engineering standards, including human-controlled host phases. Use when attaching verification evidence to a change (review the proof, not the diff), choosing test layers, property-based tests, or formal methods, defining local verification gates, preparing or publishing a release or release candidate, building artifacts and provenance, or running release work that needs the host.
+description: Verification and release evidence. Use for proof on a pull request, test layers, property-based tests, formal methods, local gates, release candidates, artifacts, provenance, post-publication checks. Not for branches or tags (s-git-branching) or host phases (s-host-gated-release).
 ---
 
 # s-release-engineering
@@ -29,40 +29,3 @@ Full standard: `standards/software-verification-and-release-engineering.md`. Sec
 - Regression, isolation, and reliability
 - Release artifacts and provenance
 - Release record
-- Retired rules
-
-## Human-controlled host-phase execution standard
-
-Prepare immutable candidates in the restricted environment, cross the host
-boundary through a portable versioned handover, validate without credentials,
-and publish only from finalized evidence under the *Principle of Least
-Privilege*.
-
-Full standard: `standards/human-controlled-host-phase-execution.md`. Sections:
-
-- Purpose and applicability
-- Normative security boundary
-- Producer/verifier protocol
-- Lifecycle and storage classes
-- Bootstrap and executable resolution
-- Capability adapters
-- Validation and publication
-- Operator contract
-- Coverage, vulnerabilities, and caches
-- Conformance
-- Retired rules
-
-## Host-gated release conformance
-
-Implementations of host-phase execution pass every applicable mandatory case
-group (handover and lifecycle, bootstrap, adapters, coverage, vulnerabilities
-and caches, publication and cleanup, operator presentation, dry-run). Record
-candidate identity, platform, adapter, outcome, evidence paths, and a reason
-for every skip. Negative cases pass only when the gate refuses safely with
-the expected failure evidence.
-
-Full standard: `standards/host-gated-release-conformance.md`. Sections:
-
-- Purpose
-- Mandatory case groups
-- Reference profiles

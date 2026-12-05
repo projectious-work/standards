@@ -182,6 +182,73 @@ class LintTest(TempDir):
                          "migration-from-spec-to-docsspecs")
 
 
+class SkillLintTest(TempDir):
+    def patch(self, name, value):
+        old = getattr(standards, name)
+        setattr(standards, name, value)
+        self.addCleanup(setattr, standards, name, old)
+
+    def lint(self, text="# A\n\n- **AAA-001** One.\n" + BRIEFING):
+        put(self.tmp / "README.md", README)
+        put(self.tmp / "a.md", text)
+        put(self.tmp / "b.md", "# B\n\n- **BBB-001** Rule.\n" + BRIEFING)
+        problems = []
+        total = standards.lint_skills(self.tmp, problems)
+        return problems, total
+
+    def test_shipped_descriptions_pass(self):
+        for skill, desc in ([(s, d) for s, d, _ in standards.SKILLS]
+                            + [(p[0], p[1]) for p in standards.PROCEDURES]):
+            self.assertLessEqual(len(desc.split()), standards.DESCRIPTION_WORDS, skill)
+            self.assertIn("Not for", desc, skill)
+        problems = []
+        standards.lint_skills(REPO / "standards", problems)
+        self.assertEqual(problems, [])
+
+    def test_long_description_and_missing_not_for(self):
+        self.patch("SKILLS", [("s-x", "word " * 41, ["a.md"])])
+        self.patch("PROCEDURES", [("s-y", "Use it. Not for z (s-z).", "a.md", "S", "T")])
+        problems, total = self.lint()
+        self.assertTrue(any("skill s-x description has 41 words" in p
+                            for p in problems), problems)
+        self.assertTrue(any("skill s-x description has no 'Not for" in p
+                            for p in problems), problems)
+        self.assertFalse(any("s-y" in p for p in problems), problems)
+
+    def test_briefing_words_and_always_on_total(self):
+        self.patch("SKILLS", [("s-x", "Use it. Not for z (s-z).", ["a.md"])])
+        self.patch("PROCEDURES", [])
+        self.patch("ALWAYS_ON", [("a", "a.md")])
+        self.patch("ALWAYS_ON_WORDS", 50)
+        long = "\n## Agent briefing\n\n> " + "word " * 81 + "\n"
+        problems, total = self.lint("# A\n\n- **AAA-001** One.\n" + long)
+        self.assertTrue(any("a.md: agent briefing has 81 words" in p
+                            for p in problems), problems)
+        self.assertEqual(total, 81 + 6)
+        self.assertTrue(any("always-on context has 87 words" in p
+                            for p in problems), problems)
+
+    def test_on_demand_must_match(self):
+        self.patch("SKILLS", [("s-x", "Use it. Not for z (s-z).", ["a.md"])])
+        self.patch("PROCEDURES", [])
+        self.patch("ON_DEMAND", {"s-x": ["missing/*.md"]})
+        problems, _ = self.lint()
+        self.assertTrue(any("ON_DEMAND s-x lists missing/*.md" in p
+                            for p in problems), problems)
+
+    def test_on_demand_file_is_listed_not_inlined(self):
+        put(self.tmp / "a.md", "# A\n\n## Purpose and scope\n\n## Rules\n\n"
+            "- **AAA-001** One.\n\n## Retired rules\n" + BRIEFING)
+        put(self.tmp / "map.md", "# The map\n\nBODY-TEXT\n" + BRIEFING)
+        self.patch("ON_DEMAND", {"s-x": ["map.md"]})
+        text = standards.skill_text(self.tmp, "p/", "s-x", "d", ["a.md"])
+        self.assertIn("- The map: `p/map.md`", text)
+        self.assertNotIn("BODY-TEXT", text)
+        self.assertIn("- Rules\n", text)
+        for boiler in ("Purpose and scope", "Retired rules", "Agent briefing"):
+            self.assertNotIn(f"- {boiler}", text)
+
+
 # ---------- repository settings ----------
 
 VALID_SETTINGS = """schema = 1

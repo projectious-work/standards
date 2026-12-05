@@ -1,6 +1,6 @@
 ---
 name: s-agent-interfaces
-description: Company standard for agent-native product interfaces. Use when a product exposes MCP tools or other agent-facing operations that validate, mutate, deploy, or administer state: MCP/CLI parity, application core, tool schemas, authorization and approval, durable operations, prompt/tool injection, and transport security.
+description: Agent-facing product operations. Use when MCP tools validate, mutate, deploy, or administer product state: MCP/CLI parity, tool schemas, authorization, approval, durable operations, injection, transport. Not for read-only MCP docs (s-public-docs) or agent definitions (s-agent-building).
 ---
 
 # s-agent-interfaces
@@ -20,7 +20,6 @@ or secrets in output. Mutations idempotent or durable; partial failure reported.
 
 Full standard: `standards/agent-native-product-interfaces.md`. Sections:
 
-- Purpose and scope
 - Product posture
 - Interface architecture
 - Capability design
@@ -30,5 +29,3 @@ Full standard: `standards/agent-native-product-interfaces.md`. Sections:
 - Security threats
 - Transport and deployment
 - Verification and release
-- Relationship to other standards
-- Former rule IDs

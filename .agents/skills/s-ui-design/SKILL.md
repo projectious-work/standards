@@ -1,6 +1,6 @@
 ---
 name: s-ui-design
-description: Company user-interface design standard. Use when designing or reviewing a GUI, TUI, human-readable CLI output, documentation site, or website: design principles, components, typography, and accessibility.
+description: User-interface design. Use when designing or reviewing a GUI, TUI, human-readable CLI output, documentation site, or website: principles, components, typography, accessibility. Not for CLI command grammar (s-application-engineering) or documentation content (s-public-docs).
 ---
 
 # s-ui-design
@@ -20,7 +20,6 @@ motion; terminals: 80 columns, never color alone, `NO_COLOR`.
 
 Full standard: `standards/user-interface-design.md`. Sections:
 
-- Purpose and scope
 - Principles
 - Interaction and components
 - Typography

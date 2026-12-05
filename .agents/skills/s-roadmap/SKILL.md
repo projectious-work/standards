@@ -1,6 +1,6 @@
 ---
 name: s-roadmap
-description: Company product roadmap and development-evidence standard. Use when creating or changing roadmap.yaml, changing an item's status, linking tickets in the configured ticket system, writing development notes in docs/dev-notes/, or preparing a release.
+description: Roadmap and development evidence. Use when creating or changing roadmap.yaml, setting an item done or released, linking tickets, or writing development notes in docs/dev-notes/. Not for release tags (s-git-branching) or release evidence (s-release-engineering).
 ---
 
 # s-roadmap
@@ -20,7 +20,6 @@ awaiting release. Tasks go to the ticket system (`tickets.system`). Dev notes:
 
 Full standard: `standards/product-roadmap-and-development-evidence.md`. Sections:
 
-- Purpose and scope
 - Principles
 - Required model
 - Status semantics

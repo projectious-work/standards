@@ -1,6 +1,6 @@
 ---
 name: s-pause
-description: Company procedure to pause work so another session, person, or agent can resume it. Use when stopping mid-task, ending a session with work open, or handing work over; writes and commits .agents/handover.md. Not for finished work (merge it instead).
+description: Pause work so another session, person, or agent can resume it. Use when stopping mid-task or handing work over; writes and commits .agents/handover.md. Not for finished work (merge it) or resuming (s-resume).
 ---
 
 # s-pause
