@@ -72,7 +72,7 @@ serialization are details behind interfaces.
 ## Code conventions
 
 - **ARC-019** The repository's formatter and linter configuration is
-  authoritative. Code that does not pass them is not finished. A repository
+  authoritative (`LNG-008`). Code that does not pass them is not finished. A repository
   without a linter configuration enforces the language's standard formatter
   and static checks (for example `gofmt` and `go vet`) in its verification
   scripts; adopting a linter commits its configuration and names the tool in
@@ -84,8 +84,8 @@ serialization are details behind interfaces.
 - **ARC-021** Language idioms and tools follow the
   [language guide](language-guides.md) of each language the repository
   declares, for example *Effective Go* for Go, *Effective Python* for Python,
-  and the Rust API Guidelines for Rust. The repository's configuration wins
-  over the idiom source where they differ.
+  and the Rust API Guidelines for Rust; configuration wins over the idiom
+  source (`LNG-008`).
 - **ARC-022** *SOLID Principles* apply at type and module level; code aims at
   the *CUPID Properties*.
 - **ARC-023** Functions keep a *Single Level of Abstraction Principle*: a use
@@ -94,8 +94,7 @@ serialization are details behind interfaces.
 - **ARC-024** The function-length limit is set in the linter configuration,
   not in prose. It is generous enough for a reasonably large function that
   reads as one step (the language guide gives the starting value); a function
-  above it is split or carries a reviewed, inline lint suppression with its
-  reason.
+  above it is split or carries a reviewed lint suppression (`LNG-012`).
 - **ARC-025** Name a recurring structure by its *GoF Design Patterns* name (an
   adapter is an Adapter). Introduce a pattern only when it removes a present
   problem.
@@ -194,13 +193,13 @@ test style follows the
   Superseded decisions are marked with the superseding ADR, never deleted.
 - **ARC-049** A decision about technology or technique compares the options
   with the current *SOTA (State-of-the-Art)* and dates that comparison.
-- **ARC-050** Before removing a boundary, check, or rule whose purpose is
-  unclear, find the reason it exists (*Chesterton's Fence*), usually in an
-  ADR.
+- Before removing a boundary, check, or rule whose purpose is unclear, find
+  the reason it exists, usually in an ADR (`REF-005`).
 
 ## Retired rules
 
 - ARC-001: retired in v3.0.0; see `ARC-007`, `ARC-008`
+- ARC-050: retired in v3.0.0; see `REF-005`
 
 ## Agent briefing
 

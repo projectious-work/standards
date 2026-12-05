@@ -61,6 +61,10 @@ requested.
    last.
 10. **CLI-013** Verbs, option names, and formats mean the same thing in every command.
     Near-synonyms (`update` and `upgrade`) are not both used.
+11. **CLI-031** `--dry-run` runs every check the real command runs and
+    reports what would change, without changing state. A preview that
+    executes nothing uses a distinct name, such as `--plan`. Every other
+    standard that uses `--dry-run` uses this meaning.
 
 ## A. Unix utility style
 

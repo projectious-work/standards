@@ -330,10 +330,9 @@ closure is not completion.
 
 ## 10. Complete phase evidence
 
-**SDD-048** A phase is complete only when these items hold (its *Definition of Done*):
+**SDD-048** A phase is complete only when its roadmap item meets the
+*Definition of Done* of `RMP-025` and also:
 
-- implementation is integrated;
-- required verification passes without unexplained skips;
 - the conformance matrix is accepted;
 - implemented behavior conforms to the frozen specification versions and
   executable contracts;

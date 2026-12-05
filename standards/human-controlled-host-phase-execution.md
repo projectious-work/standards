@@ -143,9 +143,9 @@ manifest and authorization boundary. Retries follow `VER-025` against the
 finalized manifest; a failed upload MUST NOT force candidate validation to
 rerun.
 
-**HCP-025** `--dry-run` means full validation and release-ready evidence without commit,
-tag, push, signing, or publication. A no-execution preview uses a distinct name
-such as `--plan`.
+**HCP-025** For a host gate, `--dry-run` (`CLI-031`) produces full validation
+and release-ready evidence without commit, tag, push, signing, or
+publication.
 
 ## Operator contract
 

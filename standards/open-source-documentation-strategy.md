@@ -29,10 +29,8 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
 
 ## Principles
 
-1. **DOC-001** **Documentation follows implementation.** Every user-visible
-   change updates its documentation in the same change, and documentation
-   describes shipped behavior. Development notes explain how the system grew;
-   stable pages distill the implemented result.
+1. **Documentation follows implementation:** documentation changes with the
+   code and describes shipped behavior (`DOC-059`, `DOC-068`, `RMP-006`).
 2. **DOC-002** **The repository is the source of truth (*Docs-as-Code*).** Documentation,
    examples, media, build configuration, and changelog entries (the source of
    release notes) live with the code;
@@ -45,10 +43,9 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
    to a first success; it does not duplicate the complete manual. Detail
    unfolds from README to Getting Started to guides to reference
    (*Progressive Disclosure*).
-5. **DOC-005** **Examples are executable promises.** Commands, configuration, output, and
-   API examples are versioned and tested where practical.
-6. **DOC-006** **Local-first delivery.** Documentation builds, checks, and deploys through
-   documented local commands (`VER-002`).
+5. **Examples are executable promises** (`DOC-057`).
+6. **Local-first delivery:** documentation builds, checks, and deploys
+   through documented local commands (`DOC-066`, `VER-002`).
 7. **DOC-007** **Honest status beats marketing.** Maturity, supported versions, platform
    limits, security boundaries, breaking changes, and known defects are
    visible before adoption.
@@ -158,8 +155,7 @@ policy.
 **DOC-034** The shell MUST provide:
 
 - responsive layouts usable on phones and desktop screens;
-- keyboard navigation, visible focus, meaningful landmarks, sufficient
-  contrast, alt text, and reduced-motion behavior;
+- accessibility as `UID-008` requires;
 - stable, human-readable URLs and useful page titles/descriptions;
 - a favicon, project logo, and link-preview metadata;
 - a not-found page with search and navigation back to useful content;
@@ -255,9 +251,9 @@ where needed:
 clones and non-default branches. Public documentation links use canonical
 HTTPS URLs. Commands are tested against the maintained release.
 
-**DOC-044** The README does not claim
-planned behavior as released behavior and does not exceed what a new reader can
-scan comfortably.
+**DOC-044** The README does not claim planned behavior as released behavior
+(`RMP-006`). Detail beyond the first success links to the documentation
+instead of repeating it (`DOC-004`).
 
 ## Community and policy files
 
@@ -314,26 +310,17 @@ link the correct location.
 
 ## Roadmap communication
 
-**DOC-052** The canonical machine-readable roadmap and its evidence rules
-follow the
-[product roadmap and development evidence standard](product-roadmap-and-development-evidence.md).
-Public roadmap pages SHOULD be generated from, or mechanically checked against,
-that source rather than maintained independently.
+**DOC-052** Public roadmap pages SHOULD be generated from, or mechanically
+checked against, the canonical roadmap (`RMP-001`); their content, statuses,
+and labels follow the
+[roadmap standard](product-roadmap-and-development-evidence.md) (`RMP-032`).
 
-**DOC-053** Statuses, their evidence, and dependency rules follow that standard; public
-pages label unreleased completed work **Done — awaiting release**, and
-completion does not authorize a released support claim.
-
-**DOC-054** Items state the user outcome rather than only an internal component name.
-Dates appear only when the project is prepared to maintain them. Removed or
-reshaped ideas do not require a deprecation process; released contracts do.
+**DOC-054** Removed or reshaped roadmap ideas do not require a deprecation
+process; released contracts do.
 
 ## Development notes and implementation consistency
 
-**DOC-055** When development notes are needed, where they live, and what they
-record follow the
-[roadmap standard](product-roadmap-and-development-evidence.md#development-notes);
-so do the `done` and `released` gates.
+Development notes follow `RMP-036` to `RMP-040`.
 
 **DOC-056** A disagreement between code and documentation is corrected or
 explicitly tracked; documentation MUST NOT silently redefine a contract to
@@ -469,8 +456,7 @@ dictionary is not required.
 
 **DOC-075** Documentation, CLI
 messages, release notes, and commit messages use the product's Ubiquitous
-Language (*Domain-Driven Design according to Evans*): the same terms as the
-specification and the code. Visual design of documentation sites follows the
+Language of `ARC-011`. Visual design of documentation sites follows the
 [user-interface design standard](user-interface-design.md).
 
 **DOC-076** Required quality checks cover:
@@ -479,8 +465,7 @@ specification and the code. Visual design of documentation sites follows the
 - tested commands, examples, schemas, and sample output;
 - internal and external links;
 - spelling, terminology, headings, and readable line lengths;
-- keyboard use, semantic headings/landmarks, alt text, captions, contrast, and
-  reduced motion;
+- accessibility as `UID-008` requires, including captions;
 - responsive layout and representative current browsers;
 - search indexing and useful zero-result behavior;
 - page metadata, canonical URLs, sitemap/robots behavior, and social previews;
@@ -533,6 +518,11 @@ item is checked after publication:
 ## Retired rules
 
 - DOC-079: retired in v3.0.0; see `ABL-043`
+- DOC-001: retired in v3.0.0; see `DOC-059`, `DOC-068`
+- DOC-005: retired in v3.0.0; see `DOC-057`
+- DOC-006: retired in v3.0.0; see `DOC-066`, `VER-002`
+- DOC-053: retired in v3.0.0; see `RMP-032`
+- DOC-055: retired in v3.0.0; see `RMP-036`
 
 ## Agent briefing
 

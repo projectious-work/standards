@@ -62,6 +62,7 @@ Full standard: `standards/application-configuration.md`. Sections:
 - File and value behavior
 - Effective configuration and provenance
 - Testing
+- Retired rules
 
 ## Application output, logging, and evidence standard
 

@@ -23,6 +23,7 @@ Full standard: `standards/language-guides.md`. Sections:
 - Contents of a guide
 - Applying a guide
 - Adding a guide
+- Retired rules
 
 ## Read on demand
 

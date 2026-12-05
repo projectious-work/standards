@@ -63,10 +63,8 @@ Extensions MUST not redefine the standard fields or statuses.
   verification passes without unexplained skips; specification, conformance
   matrix (where one exists, it MUST be accepted), and version-appropriate
   documentation agree; development evidence is complete. Items built through
-  the
-  [spec-driven cycle](spec-driven-development-cycle.md#10-complete-phase-evidence)
-  also meet its §10 list. Publication and release-wide gates may still be
-  pending.
+  the spec-driven cycle also meet `SDD-048`. Publication and release-wide
+  gates may still be pending.
 - **RMP-026** `released`: available in the named published release and
   supported by conformance evidence, documentation, and a development note
   when required.

@@ -28,8 +28,6 @@ fits, a standard is cited by section link.
 - **ISO-002** A change that adds a rule a control depends on, or retires a
   mapped rule or changes its intent, MUST update this mapping in the same
   change.
-- **ISO-003** Every rule ID cited in this mapping MUST resolve to a defined
-  or retired rule ID.
 - **ISO-004** A repository that uses this mapping as audit input MUST keep
   the evidence of each [conformity check](#conformity-checks) at the
   location the table names. A missing record counts as a failed check.
@@ -187,6 +185,10 @@ more; **ISMS** means the control is outside these standards.
 | 8.32 | Change management | `GIT-050`, `GIT-058`, `VER-014`, `VER-015`, `OPS-020`; [change classification](compatibility-and-machine-interfaces.md#change-classification) | mapped |
 | 8.33 | Test information | `SDC-007`, `OPS-017`, `VER-026` | mapped |
 | 8.34 | Protection of information systems during audit testing | — | ISMS |
+
+## Retired rules
+
+- ISO-003: retired in v3.0.0; the README rule-ID conventions require every reference to resolve
 
 ## Agent briefing
 

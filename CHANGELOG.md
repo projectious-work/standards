@@ -128,6 +128,16 @@ existing files or settings; see *Migration*.
   those rules (`BUD-001`, `BUD-004`, `SDD-006` to `SDD-009`, `ARC-001`
   retired); the uncheckable `AUS-012`, `AUS-019`, `AUS-020` become
   informative.
+- Smaller duplicates have one owner: test isolation (`VER-011`), release
+  record (`VER-038` to `VER-040`), accessibility (`UID-008`), "planned is
+  not released" (`RMP-006`), MCP tool contracts (`ANI-020`), roadmap and
+  development-note rules (`RMP`), Ubiquitous Language (`ARC-011`), tool
+  configuration and suppressions (`LNG-008`, `LNG-012`), secrets in
+  configuration (`SDC-001`), *Definition of Done* (`RMP-025`, extended by
+  `SDD-048`), machine-output streams (`LOG-008`), and `--dry-run` (`CLI-031`,
+  new). Retired: `GIT-024`, `GIT-040`, `VER-033`, `AIA-026`, `AIA-028`,
+  `AIA-036`, `DOC-001`, `DOC-005`, `DOC-006`, `DOC-053`, `DOC-055`,
+  `ARC-050`, `CFG-013`, `ISO-003`, `LNG-006`.
 - `VER-002` alone states the no-CI rule, now including "no
   `.github/workflows/`"; repository-host settings are not CI.
 - Architecture documentation is the content of a frozen `architecture`

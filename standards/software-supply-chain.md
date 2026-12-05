@@ -59,7 +59,7 @@ Supported dependency versions are tested in the release test matrix
   - vulnerability analysis of reachable code and dependency manifests;
   - static security analysis appropriate to the language;
   - licence and provenance review;
-  - SBOM generation;
+  - SBOM generation (`SSC-014`);
   - scanning of built artifacts, not only source;
   - checksums and signatures or attestations;
   - build metadata identifying the source commit and toolchain; and

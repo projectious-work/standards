@@ -79,3 +79,4 @@ Full standard: `standards/iso-27001-control-mapping.md`. Sections:
 - Conformity checks
 - Document control
 - Annex A mapping
+- Retired rules

@@ -36,8 +36,7 @@ and structured payload. It distinguishes success, refusal, cancellation,
 timeout, partial failure, and complete failure. Ordering is deterministic where
 order has no domain meaning.
 
-**CMP-006** Human prose, ANSI formatting, progress output, and diagnostics do not
-contaminate a machine-output stream. Schemas validate all maintained examples,
+**CMP-006** A machine-output stream carries only the envelope (`LOG-008`). Schemas validate all maintained examples,
 including format constraints, and negative fixtures prove rejection.
 
 ## CLI contracts

@@ -42,7 +42,7 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
 | **GIT-005** | `chore/<name>` | Everything else: refactoring, docs, tests, build, toolchain, dependencies. | short | `main` or its `lts/*` line |
 | **GIT-006** | `spec/<name>-v<N>` | Drafting version N of a specification (`SPL-013`). | short | `main` |
 | **GIT-007** | `<prefix>/<name>-tests`, `-impl` | Tracks of a spec-driven phase. | short | their phase branch `<prefix>/<name>` |
-| **GIT-008** | `release/vX.Y.Z` | Preparing one release; no development. | short | `main` or its `lts/*` line |
+| **GIT-008** | `release/vX.Y.Z` | Preparing one release (`GIT-035`). | short | `main` or its `lts/*` line |
 | **GIT-009** | `lts/vN` | A supported older major (or `lts/vN.M` for a minor line). | until end of support | never merged |
 
 **GIT-010** `gh-pages` and other generated publishing branches are outside
@@ -111,7 +111,7 @@ type matches the branch prefix:
 | `fix/` | `fix`; `perf` when it corrects a regression; `revert` when it undoes a regression |
 | `chore/` | `docs`, `refactor`, `test`, `build`, `style`, `perf`, `chore`, `revert` |
 | `spec/` | `docs(spec)` |
-| `release/` | `chore(release): vX.Y.Z`, the only commit |
+| `release/` | `chore(release): vX.Y.Z` (`GIT-035`) |
 
 **GIT-021** A breaking change keeps its branch prefix and carries `!` in the
 squash title.
@@ -133,9 +133,6 @@ squash title.
 
 **GIT-023** Documentation, tests, schemas, migrations, and release metadata
 follow the same path as code.
-
-**GIT-024** AI agents MUST determine the target branch before creating a
-branch or pull request; an unclear target is a stop condition.
 
 ### Keeping `main` green
 
@@ -202,8 +199,7 @@ afterwards (`RMP-029`).
 5. Delete the release branch.
 
 **GIT-037** If the release finds a defect, close the release pull request,
-fix the defect through `fix/*`, and cut a new release branch. Never fix on a
-release branch.
+fix the defect through `fix/*`, and cut a new release branch.
 
 **GIT-038** A version number is reused only if nothing was tagged or
 published with it.
@@ -211,10 +207,6 @@ published with it.
 **GIT-039** Release tags MUST be annotated and SHOULD be cryptographically
 signed. A published tag MUST never be moved or reused; a mistake is repaired
 by a new version.
-
-**GIT-040** Release artifacts MUST identify the version and the approved
-source tree; the release record binds the tag and its squash commit to that
-tree.
 
 **GIT-041** Prereleases use the same flow with a prerelease version, for
 example `release/v1.0.0-rc.1`. Version ordering follows Semantic Versioning
@@ -415,6 +407,8 @@ repository migrates once:
 ## Retired rules
 
 - GIT-033: retired in v3.0.0; see `SPL-039`
+- GIT-024: retired in v3.0.0; see `GIT-066`
+- GIT-040: retired in v3.0.0; see `VER-038`, `VER-039`, `VER-040`
 
 ## Agent briefing
 

@@ -10,10 +10,9 @@ host application's configuration contract instead.
 Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/6554641a11fdf99fdbdf09cc0602268e3db88966); see
 [README](README.md#conventions).
 
-Services and workers follow *Twelve-Factor App* factor III: configuration comes
-from the environment, and no per-environment configuration files are
-committed. Layered configuration files are the company exception for CLI
-applications.
+Services and workers take configuration from the environment; CLIs use
+layered files. Both positions are owned by `PRF-021` (*Twelve-Factor App*
+factor III).
 
 ## Precedence
 
@@ -61,8 +60,7 @@ without explicit authorization:
 - **CFG-011** Configuration schemas are versioned when the file is a public contract.
 - **CFG-012** Deprecated keys identify their replacement and removal horizon.
 
-**CFG-013** Secrets are injected, referenced, or obtained from an approved secret store.
-No configuration file at any layer contains a secret value.
+No configuration layer contains a secret value (`SDC-001`).
 
 ## Effective configuration and provenance
 
@@ -84,8 +82,12 @@ machine-readable form for applications that expose machine interfaces.
 
 **CFG-016** Tests cover precedence permutations, authority restrictions, missing and
 malformed files, unknown keys, deprecated values, path anchoring, environment
-isolation, redaction, and deterministic provenance output. Tests MUST NOT read
-the developer's real home configuration or ambient credentials.
+isolation, redaction, and deterministic provenance output, isolated as
+`VER-011` requires.
+
+## Retired rules
+
+- CFG-013: retired in v3.0.0; see `SDC-001`
 
 ## Agent briefing
 

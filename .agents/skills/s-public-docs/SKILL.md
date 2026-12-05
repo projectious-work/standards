@@ -62,3 +62,4 @@ Full standard: `standards/ai-agent-accessibility-and-generative-discovery.md`. S
 - Release and verification requirements
 - Relationship to other standards
 - References
+- Retired rules

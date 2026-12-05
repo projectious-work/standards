@@ -74,7 +74,8 @@ observable results, collaborators inside the core are real, and test doubles
 time, and randomness. Tests do not assert internal call sequences.
 
 **VER-011** Default local tests MUST be deterministic, offline,
-credential-free, parallel-safe, and isolated from real user state. External
+credential-free, parallel-safe, and isolated from real user state (developer
+home, locale, and mutable global state). External
 integration and live tests are opt-in and declare prerequisites.
 
 **VER-012** Logic with a large input or state space (parsers, encoders,
@@ -197,8 +198,6 @@ Test doubles and fixtures remain legitimate inside test code.
   feasible.
 - Security defects add the permanent negative test that `SEC-025` requires.
 - **VER-032** Tests use temporary roots and controlled environments.
-- **VER-033** Tests do not depend on a developer home, locale, credentials, network, or
-  mutable global state unless explicitly classified as integration tests.
 - **VER-034** Flaky tests are defects. Quarantine is a time-boxed exception
   (`PRF-036`) and requires an owner, issue, scope, and expiry; silent retry-until-green is prohibited.
 - **VER-035** Coverage is a risk signal, not a universal percentage target.
@@ -253,6 +252,7 @@ implementation language is not required.
 - VER-031: retired in v3.0.0; see `SEC-025`
 - VER-036: retired in v3.0.0; see `SSC-021`
 - VER-037: retired in v3.0.0; see `HCP-027`
+- VER-033: retired in v3.0.0; see `VER-011`
 
 ## Agent briefing
 

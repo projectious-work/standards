@@ -32,7 +32,8 @@ harness integration are outside this standard.
    tools follow [Optional MCP product tools](#optional-mcp-product-tools).
 4. **AIA-004** **Released facts only.** Maturity, versions, compatibility,
    limitations, security boundaries, and examples match the released
-   implementation.
+   implementation; no AI-facing material describes unreleased features as
+   available (`RMP-006`).
 5. **AIA-005** **Open formats and stable identifiers.** Prefer Markdown,
    semantic HTML, JSON Schema, and stable canonical URLs over JavaScript-only
    presentation or proprietary agent formats.
@@ -104,7 +105,8 @@ internal process records.
 - a sitemap containing canonical public pages;
 - an explicit `robots.txt` crawl policy;
 - canonical link metadata and stable, descriptive URLs;
-- accurate titles, descriptions, headings, landmarks, and link text;
+- accurate titles, descriptions, headings, and link text, with accessibility
+  as `UID-008` requires;
 - structured data only when it matches visible content; and
 - visible version, recency, ownership, and provenance signals.
 
@@ -158,27 +160,13 @@ file, querying supported capabilities, or performing a bounded product
 operation. Merely wrapping document retrieval in a tool is insufficient;
 documents belong in MCP resources.
 
-**AIA-026** Tool inputs and outputs MUST have explicit schemas and
-deterministic error behavior.
-
 **AIA-027** A tool that creates content SHOULD return the proposed content to
 the client rather than writing to the user's filesystem unless direct
 mutation is the product's explicit purpose.
 
-**AIA-028** Any tool with side effects MUST additionally define:
-
-- the affected system, data, and reversibility;
-- least-privilege authentication and authorization;
-- product-verified approval and human-control expectations (client
-  confirmation is not approval; see
-  [agent-native product interfaces](agent-native-product-interfaces.md#identity-and-authorization));
-- secret, personal-data, logging, and retention behavior;
-- timeouts, retries, idempotency, and partial-failure behavior; and
-- security tests appropriate to its capability.
-
-**AIA-029** Side-effect-free tools (validation, returning generated content)
-need only the schema and deterministic-error rules above. Consequential MCP
-tools MUST also conform to
+**AIA-029** Every tool follows the schema and outcome rule `ANI-020`.
+Side-effect-free tools (validation, returning generated content) need
+nothing more. Tools with side effects MUST also conform to
 [Agent-native product interfaces](agent-native-product-interfaces.md), which
 defines the shared application-core, CLI-parity, capability, authorization,
 durable-operation, prompt/tool-safety, and recovery contract. The mandatory
@@ -231,9 +219,6 @@ this standard.
 - tool schemas, errors, timeouts, and side-effect boundaries are tested; and
 - generated projections are clean or reproducibly regenerated.
 
-**AIA-036** A release MUST NOT publish AI-facing material that describes
-unreleased features as available.
-
 **AIA-037** The GitHub release notes and documentation changelog SHOULD state
 material changes to public schemas, MCP resources, tools, or discovery paths.
 
@@ -263,6 +248,12 @@ without an MCP server states that visibly in its README and documentation.
 
 - [The `llms.txt` proposal](https://llmstxt.org/)
 - [Robots Exclusion Protocol, RFC 9309](https://www.rfc-editor.org/rfc/rfc9309.html)
+
+## Retired rules
+
+- AIA-026: retired in v3.0.0; see `ANI-020`
+- AIA-028: retired in v3.0.0; see `AIA-029`
+- AIA-036: retired in v3.0.0; see `AIA-004`
 
 ## Agent briefing
 

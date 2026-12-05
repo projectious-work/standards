@@ -47,10 +47,10 @@ prose.
 
 ## Accessibility
 
-**UID-008** Every graphical and web interface provides keyboard operation, visible focus,
-sufficient contrast, text alternatives, and reduced-motion behavior, as the
-[documentation-site shell](open-source-documentation-strategy.md#documentation-site-shell)
-requires for documentation sites. Terminal output provides keyboard
+**UID-008** Every graphical and web interface, including documentation sites,
+provides keyboard operation, visible focus, semantic landmarks, sufficient
+contrast, text alternatives, and reduced-motion behavior. This standard owns
+accessibility; other standards point here. Terminal output provides keyboard
 operation, meaning independent of color, and `NO_COLOR` support.
 
 ## Agent briefing
