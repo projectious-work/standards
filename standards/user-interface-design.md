@@ -110,9 +110,10 @@ To create or update the design file:
 
 ## Appearances and layout
 
-- **UID-019** Interfaces support every appearance the brand defines, at least
-  light and dark. They follow the system preference by default and remember
-  a choice the user makes.
+- **UID-019** Graphical and web interfaces support every appearance the brand
+  defines, at least light and dark. They follow the system preference by
+  default and remember a choice the user makes. Terminal output follows
+  `UID-036`.
 - **UID-020** Layouts are designed *Mobile First* and change only at the brand
   breakpoints.
 - **UID-021** Spacing from the brand scale groups related elements and
@@ -135,7 +136,8 @@ To create or update the design file:
 - **UID-024** Icons come from the brand icon set. Decorative icons are hidden
   from assistive technology.
 - **UID-025** Screenshots, recordings, demos, and design files show only
-  synthetic data (`SDC-007`).
+  synthetic data: reserved domains, synthetic identities, and placeholders,
+  never copies of real data.
 
 ## Data visualization
 
@@ -167,16 +169,20 @@ accessibility; other standards point here.
   autofill.
 - **UID-034** A modal dialog MUST NOT be used for information that does not
   block the task.
-- **UID-035** A progress indicator MUST NOT spin without end: each wait has a
-  timeout that leads to an error state with a next step.
+- **UID-035** An indeterminate wait MUST NOT continue without status or a way
+  out: it shows what is happening and offers cancel or recovery, or it ends
+  in an error state with a next step.
 
 ## User-interface evidence
 
 **UID-029** The evidence of a user-interface change (`VER-014`, `VER-016`)
-contains screenshots of each changed view in every appearance at the
-narrowest and widest brand breakpoint, the results of automated accessibility
-checks, and, for changed primary journeys, a keyboard-only and a screen-reader
-pass. The verification standard owns the evidence format.
+contains, for graphical and web interfaces, screenshots of each changed view
+in every appearance at the narrowest and widest brand breakpoint, the results
+of automated accessibility checks, and, for changed primary journeys, a
+keyboard-only and a screen-reader pass. For terminal interfaces and CLI
+output, it contains captures at 80 columns and at a wide terminal width, and
+a keyboard-only pass of changed TUI journeys. The verification standard owns
+the evidence format.
 
 ## Agent briefing
 

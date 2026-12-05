@@ -60,9 +60,9 @@ Full standard: `standards/software-supply-chain.md`. Sections:
 ## Security testing standard
 
 Test only this repository, local instances, and runbook-listed test
-instances; never production, third parties, or public listeners. Stop when
-out of scope. Keep a test plan per class; fuzz untrusted parsers; test the
-authorization matrix with two tenants. Mark findings reproduced, static, or
+instances; production only passively; no third parties or public listeners.
+Stop when out of scope. Keep a test plan per class; fuzz untrusted parsers;
+test the authorization matrix across tenants or principals. Mark findings reproduced, static, or
 unconfirmed; never drop one. Evidence is differential and reproducible,
 with canaries, not real secrets.
 

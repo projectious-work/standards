@@ -88,6 +88,10 @@ Related topics have their own owners:
   `Content-Security-Policy` for HTML, `X-Content-Type-Options: nosniff`,
   framing control (`frame-ancestors` or `X-Frame-Options`), and a
   `Referrer-Policy`.
+- **SEC-036** Where the hosting platform cannot set response headers, such as
+  a static site on GitHub Pages (`DOC-070`), `SEC-012` applies to the headers
+  the platform allows. The site sets a restrictive `Content-Security-Policy`
+  in a `meta` element where possible.
 - **SEC-013** CORS MUST NOT combine a wildcard or reflected origin with
   credentials. Allowed origins are an explicit list.
 - **SEC-014** Authorization MUST NOT rely on the client IP address or on
