@@ -155,10 +155,11 @@ SKILLS = [
      "(s-pause).",
      ["agent-use.md"]),
     ("s-ui-design",
-     "User-interface design. Use when designing or reviewing a GUI, TUI, "
-     "human-readable CLI output, documentation site, or website: principles, "
-     "components, typography, accessibility. Not for CLI command grammar "
-     "(s-application-engineering) or documentation content (s-public-docs).",
+     "User-interface design. Use when designing or reviewing a GUI, TUI, CLI "
+     "output, docs site, or website: tokens, states, appearances, layout, "
+     "motion, icons, charts, WCAG 2.2 AA, prohibited patterns, UI evidence. "
+     "Not for writing DESIGN.md (s-design-system) or CLI grammar "
+     "(s-application-engineering).",
      ["user-interface-design.md"]),
     ("s-security",
      "Application security, secrets, data, cryptography, supply chain. Use "
@@ -207,6 +208,12 @@ PROCEDURES = [
      "continues earlier work: reads and verifies .agents/handover.md, reports "
      "the state, then continues. Not for new work or pausing (s-pause).",
      "agent-use.md", "Session pause and resume", "Resume"),
+    ("s-design-system",
+     "Product design file. Use when creating or updating DESIGN.md, or when a "
+     "brand release or a visual-language change needs it updated. Not for "
+     "designing or reviewing an interface (s-ui-design).",
+     "user-interface-design.md", "Product design file",
+     "Authoring and maintenance"),
 ]
 
 # Files a skill lists as read-on-demand paths (title and path, not inlined):

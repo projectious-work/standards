@@ -100,6 +100,19 @@ existing files or settings; see *Migration*.
   identifiers always English), managed `docs/specs/`, `docs/adrs/`,
   `docs/dev-notes/` kept out of user navigation, inverted pyramid, changelog
   entry for every user-visible change.
+- User-interface design: a product design file `DESIGN.md` for the `ui`
+  profile and for documentation sites that depart from the company theme
+  (`UID-010` to `UID-014`: fixed sections, product decisions only, brand
+  version recorded, brand wins), design tokens by role instead of literals
+  (`UID-015`, `UID-016`), component states and empty, loading, error, and
+  no-permission views (`UID-017`, `UID-018`), light and dark appearances
+  (`UID-019`), layout and touch targets (`UID-020`, `UID-021`), tabular
+  figures (`UID-022`), motion, icons, and synthetic screenshots (`UID-023` to
+  `UID-025`), charts (`UID-026`, `UID-027`), usability reviews with
+  *Nielsen's 10 Usability Heuristics* (`UID-028`), UI evidence per
+  appearance (`UID-029`), prohibited patterns (`UID-030` to `UID-035`), and
+  ANSI terminal colors (`UID-036`). New procedure skill `s-design-system`.
+  **Breaking** for repositories with the `ui` profile.
 
 ### Changed
 
@@ -202,6 +215,13 @@ existing files or settings; see *Migration*.
   the company default; skills need evaluation cases only when they run on
   their own; a model or technique comparison becomes an ADR only when the
   choice changes.
+- Accessibility: *WCAG 2.2 AA* is the binding level, plus reduced motion
+  (`UID-008`); the documentation and AI-agent accessibility standards cite
+  `UID-008` instead of restating it. `UID-006` no longer repeats the
+  color rule of `UID-008`. **Breaking**
+- Follow-ups in the brand repository, not part of this release: a chart
+  palette for `UID-027`, and tokens in the *Design Tokens (W3C DTCG)*
+  format.
 
 ### Removed
 
@@ -227,7 +247,10 @@ existing files or settings; see *Migration*.
    `## Security and data` section in `requirements.md`; frozen legacy
    versions stay valid as `feature`.
 6. Update links to `security-and-software-supply-chain.md`.
-7. Run `python3 .standards/standards.py check` and
+7. Repositories with the `ui` profile: create `DESIGN.md` with the
+   sections of `UID-012` and record the brand version (`UID-011`); use the
+   `s-design-system` skill.
+8. Run `python3 .standards/standards.py check` and
    `python3 .standards/standards.py check-specs --base main`.
 
 ## [2.3.0] - 2026-11-08

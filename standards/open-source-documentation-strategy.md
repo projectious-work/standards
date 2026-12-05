@@ -102,7 +102,7 @@ with these primary destinations:
 | **Documentation** | Documentation landing page and full navigation |
 | **Roadmap** | Current direction and status-qualified future work; only where `DOC-025` requires a roadmap |
 | **Releases** | Current release, upgrade information, and release history |
-| **Search** | Keyboard-accessible full-site search |
+| **Search** | Full-site search |
 | **Light/dark switcher** | Explicit theme selection respecting system preference initially |
 | **GitHub** | The canonical source repository |
 

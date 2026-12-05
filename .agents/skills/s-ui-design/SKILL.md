@@ -1,6 +1,6 @@
 ---
 name: s-ui-design
-description: User-interface design. Use when designing or reviewing a GUI, TUI, human-readable CLI output, documentation site, or website: principles, components, typography, accessibility. Not for CLI command grammar (s-application-engineering) or documentation content (s-public-docs).
+description: User-interface design. Use when designing or reviewing a GUI, TUI, CLI output, docs site, or website: tokens, states, appearances, layout, motion, icons, charts, WCAG 2.2 AA, prohibited patterns, UI evidence. Not for writing DESIGN.md (s-design-system) or CLI grammar (s-application-engineering).
 ---
 
 # s-ui-design
@@ -11,16 +11,23 @@ Binding company standard. The rules below are the summary; the linked file is au
 
 ## User-interface design standard
 
-The brand repository's released contract wins; never restate it. Review with
-*Dieter Rams' 10 Principles of Good Design*; primary task first (*Progressive
-Disclosure*), never hide risk or errors. Apple: *Apple Human Interface
-Guidelines*; other GUIs: *Adobe Spectrum* behavior. Long-form text per
-*Bringhurst*. GUIs: keyboard, focus, contrast, text alternatives, reduced
-motion; terminals: 80 columns, never color alone, `NO_COLOR`.
+Brand release wins; never restate its values. Read `DESIGN.md` first; keep
+it current, sections in order, brand version recorded. Role tokens, never
+literals. Design every state and empty/loading/error view; support every
+appearance. *WCAG 2.2 AA* plus reduced motion; terminals: 80 columns,
+`NO_COLOR`. Review with *Nielsen's 10 Usability Heuristics*; no deceptive
+patterns; evidence per appearance.
 
 Full standard: `standards/user-interface-design.md`. Sections:
 
 - Principles
+- Product design file
+- Tokens
 - Interaction and components
+- Appearances and layout
 - Typography
+- Motion, icons, and imagery
+- Data visualization
 - Accessibility
+- Prohibited patterns
+- User-interface evidence
