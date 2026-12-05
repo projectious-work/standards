@@ -6,6 +6,8 @@ All notable changes to the standards are listed here. The format follows
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-06
+
 Major release: standards gain rule IDs, repository settings, and new
 standards for security, operations, language guides, and governance.
 All new rules apply from adoption. Items marked **Breaking** need changes to
