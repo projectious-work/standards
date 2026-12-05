@@ -129,18 +129,17 @@ SKILLS = [
     ("s-application-engineering",
      "Application behavior contracts. Use for CLI command grammar and "
      "options, layered configuration, output, logs, JSON results, evidence "
-     "channels, and compatibility of machine interfaces. Not for MCP tool "
-     "design (s-agent-interfaces), deployment (s-operations), or "
+     "channels, and compatibility of machine interfaces. Not for MCP tools "
+     "(s-mcp-server), deployment (s-operations), or "
      "standards.toml (s-repository-settings).",
      ["command-line-interface-design.md", "application-configuration.md",
       "application-output-logging-and-evidence.md",
       "compatibility-and-machine-interfaces.md"]),
     ("s-agent-interfaces",
-     "Agent-facing product operations. Use when MCP tools validate, mutate, "
-     "deploy, or administer product state: MCP/CLI parity, "
-     "tool schemas, authorization, approval, durable operations, injection, "
-     "transport. Not for read-only MCP docs (s-public-docs) or agent "
-     "definitions (s-agent-building).",
+     "Agent-facing product operations. Use when MCP tools mutate, deploy, or "
+     "administer product state: MCP/CLI parity, authorization, approval, "
+     "durable operations, injection, transport. Not for MCP server basics "
+     "(s-mcp-server) or agent definitions (s-agent-building).",
      ["agent-native-product-interfaces.md"]),
     ("s-agent-building",
      "Building agents. Use when defining an agent, sub-agent, skill, "
@@ -171,13 +170,13 @@ SKILLS = [
     ("s-operations",
      "Deployed instances. Use when deploying or changing a service, worker, "
      "or remote MCP server: health endpoints, container hardening, resource "
-     "limits, network exposure, runbooks, database migrations. Not for MCP tool design (s-agent-interfaces) or releases "
+     "limits, network exposure, runbooks, database migrations. Not for releases "
      "(s-release-engineering).",
      ["operations-and-deployment.md"]),
     ("s-public-docs",
-     "Documentation and generative discovery. Use for a README, docs site, "
+     "Documentation and generative discovery. Use for README, docs site, "
      "docs/ layout, community files, changelog, release notes, writing "
-     "language, gh-pages, llms.txt, read-only MCP resource servers. Not for "
+     "language, gh-pages, llms.txt, MCP resource content. Not for "
      "UI design (s-ui-design) or development notes (s-roadmap).",
      ["repository-documentation.md", "open-source-documentation-strategy.md",
       "ai-agent-accessibility-and-generative-discovery.md"]),
@@ -222,9 +221,14 @@ PROCEDURES = [
     ("s-security-test",
      "Security test runs on our own code and test instances. Use for scope "
      "checks, fuzzing, authorization matrices, DAST, finding verification, "
-     "evidence. Not for change reviews (s-security-review) or MCP tool "
-     "design (s-agent-interfaces).",
+     "evidence. Not for change reviews (s-security-review).",
      "security-testing.md", "Security test run", "Procedure"),
+    ("s-mcp-server",
+     "Building any MCP server: tool names, descriptions, parameters, result "
+     "size, errors, progress, stdio, SDK, tests, evaluations, packaging. Not for authorization or "
+     "durable operations (s-agent-interfaces) or deployment (s-operations).",
+     "agent-native-product-interfaces.md", "Building an MCP server",
+     "Procedure"),
 ]
 
 # Files a skill lists as read-on-demand paths (title and path, not inlined):

@@ -36,7 +36,7 @@ uv run pytest
 
 | ID | Class | Libraries |
 |---|---|---|
-| **LNG-PY-010** | Use | Pydantic (validation at trust boundaries), HTTPX (HTTP clients), pytest, the standard `logging` module (logging) |
+| **LNG-PY-010** | Use | Pydantic (validation at trust boundaries), HTTPX (HTTP clients), pytest, the standard `logging` module (logging), the official MCP SDK `mcp` (MCP servers) |
 | **LNG-PY-011** | Allowed | Typer or Click (CLIs), Hypothesis (property tests), SQLAlchemy (database access), psycopg (PostgreSQL driver), structlog (structured logging) |
 | **LNG-PY-012** | Avoid | `pickle` or `shelve` for data from outside the process; `requests` in new async-capable code (HTTPX covers both) |
 

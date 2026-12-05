@@ -127,8 +127,10 @@ and exit-code rules do not apply unless the project also ships a CLI.
 ### MCP server (`mcp-server`)
 
 **PRF-012** Applies
+[Building an MCP server](agent-native-product-interfaces.md#building-an-mcp-server)
+to every MCP server,
 [AI-agent accessibility](ai-agent-accessibility-and-generative-discovery.md)
-for read-only resource servers, and
+for read-only resource servers, and the rest of
 [agent-native product interfaces](agent-native-product-interfaces.md) for
 consequential tools. A local stdio server follows the CLI stream rules; a
 remote server also follows the Service or worker profile, including

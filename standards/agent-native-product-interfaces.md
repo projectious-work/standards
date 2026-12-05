@@ -11,8 +11,10 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
 
 It applies when a product provides MCP tools or another agent-facing protocol
 for mutation, deployment, reconciliation, administration, or any operation that
-consumes credentials or authority or has external effects. The read-only public documentation baseline remains
-governed by
+consumes credentials or authority or has external effects.
+[Building an MCP server](#building-an-mcp-server) applies to every MCP server
+the company builds, read-only ones included. The read-only public
+documentation baseline remains governed by
 [AI-agent accessibility and generative discovery](ai-agent-accessibility-and-generative-discovery.md).
 
 ## Product posture
@@ -239,12 +241,111 @@ documentation, and acceptance in the phase that introduces consequential MCP
 tools. A read-only documentation server does not satisfy operational
 agent-interface acceptance.
 
+## Building an MCP server
+
+These rules apply to every MCP server the company builds, read-only ones
+included, and add only what the cited owners leave open; every tool already
+has the schemas and outcome codes of `ANI-020`.
+
+- **ANI-053** Each tool MUST serve one task a user would ask for, not mirror
+  an API endpoint or CLI command; steps an agent always chains are one tool.
+- **ANI-054** Tool names MUST match `^[a-z][a-z0-9_]{0,63}$`, start with the
+  service prefix, and read as verb and noun (`billing_list_invoices`).
+- **ANI-055** A tool description MUST tell the model what the tool does, when
+  to use it, when not to (naming the alternative), each parameter's meaning,
+  unit, and format, the result size cap, and one example call.
+- **ANI-056** Parameters MUST use enums for closed sets, units in the name
+  (`timeout_seconds`), RFC 3339 timestamps, IDs instead of display names, and
+  `additionalProperties: false`. State across calls uses opaque handles the
+  server mints and binds to the caller, never connection state.
+- **ANI-057** Every result MUST have a documented size cap; a cut result says
+  what was left out and how to get it. Lists page with an opaque cursor and a
+  bounded default size. Large results SHOULD offer a `concise` or `detailed`
+  `response_format`.
+- **ANI-058** The output schema of `ANI-020` MUST be the `outputSchema`; the
+  result carries `structuredContent` and the same data as text.
+- **ANI-059** Failures the model can correct (invalid input, unknown ID,
+  business rule, upstream failure) MUST be results with `isError: true` that
+  name the cause, the offending input, and the next step; protocol errors are
+  only for unknown tools, malformed requests, and server faults.
+- **ANI-060** A tool that can run longer than 10 seconds MUST send progress
+  notifications when the request carries a progress token. On cancellation
+  it stops, sends nothing more, and reports effects under `ANI-042` and
+  `ANI-044`.
+- **ANI-061** Tool annotations MUST match the side-effect class of `ANI-020`;
+  they are hints, never authority (`ANI-005`).
+- **ANI-062** Addressable read-only content is a resource (`AIA-025`), a
+  model-chosen action or query is a tool, and a user-invoked workflow is a
+  prompt. Elicitation MAY ask for missing non-secret input and is never
+  approval (`ANI-037`). Features the current specification deprecates
+  (Sampling, Roots, Logging) MUST NOT be added.
+- **ANI-063** A stdio server MUST keep stdout for protocol messages
+  (`LOG-002`), never prompt or read a terminal, answer its first request
+  within 2 seconds (slow setup waits for first use), and exit within 5 seconds
+  after stdin closes or `SIGTERM`.
+- **ANI-064** A server MUST use the official MCP SDK of its language (`LNG-PY-010`,
+  `LNG-TS-010`) at the current stable major, pinned and updated under `SSC-003` and `SSC-004`; it
+  documents and tests the protocol revisions it supports and reports its
+  version in its server identity.
+- **ANI-065** The local gate MUST run a conformance test with the MCP
+  Inspector CLI or an SDK test client: list every tool, resource, and prompt,
+  call each tool with valid and invalid input, and for stdio parse every
+  stdout line as a protocol message.
+- **ANI-066** Use cases MUST be unit tested without MCP (`ANI-010`).
+- **ANI-067** The `tools/list` result MUST be a committed golden fixture;
+  changes are reviewed and classified under `CMP-009` and `CMP-011`.
+- **ANI-068** A server with tools MUST have an agent evaluation of fixed,
+  realistic tasks with code-checked outcomes and a pinned model, measuring
+  tool choice, success, calls, and tokens; it reruns when a name,
+  description, or schema changes (`ABL-010`, `ABL-039`, `ABL-040`). Tools
+  that return untrusted content run the `ANI-052` corpus.
+- **ANI-069** A release MUST run on demand from a pinned version
+  (`uvx <pkg>@<version>`, `npx -y <pkg>@<version>`, or an image digest,
+  `OPS-007`). The README gives the client registration snippet with the
+  names of required environment variables; credentials come from the
+  environment or the OS keychain, never a client config file (`SDC-001`).
+- **ANI-070** The tool reference MUST be generated from the tool definitions
+  and drift-checked (`DOC-080`).
+
+### Procedure
+
+- **ANI-071** The builder MUST follow these steps in order:
+  1. Assign each user task to a resource, tool, or prompt (`ANI-053`,
+     `ANI-062`); pin the SDK and protocol revision (`ANI-064`).
+  2. Write the use cases and their unit tests without MCP (`ANI-066`).
+  3. Define the tools (`ANI-054` to `ANI-061`) and commit the fixture
+     (`ANI-067`); for stdio apply `ANI-063`.
+  4. Run the conformance test and the agent evaluation (`ANI-065`,
+     `ANI-068`).
+  5. Package the release and generate the docs (`ANI-069`, `ANI-070`).
+  6. Apply the rest of this standard to consequential tools, and `ANI-048`
+     and the operations standard to a remote server.
+
 ## Relationship to other standards
 
 Owners elsewhere: the read-only documentation and discovery baseline
 (`AIA`), machine contracts (`CMP`), results, redaction, and evidence (`LOG`),
 security (`SEC`), secrets (`SDC`), supply chain (`SSC`), and test depth and
 release evidence (`VER`).
+
+## References
+
+Checked on 2026-12-06. The rules target MCP specification revision
+`2026-07-28`, the current one on that date.
+
+- [MCP specification 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28)
+  and its [changelog](https://modelcontextprotocol.io/specification/2026-07-28/changelog):
+  stateless requests, `server/discover`, Sampling, Roots, and Logging
+  deprecated.
+- [MCP security best practices](https://modelcontextprotocol.io/specification/2026-07-28/basic/security_best_practices).
+- Official SDKs: [Python](https://github.com/modelcontextprotocol/python-sdk)
+  (`mcp` 2.3.0, 2026-10-02) and
+  [TypeScript](https://github.com/modelcontextprotocol/typescript-sdk)
+  (`@modelcontextprotocol/server` 2.4.0, 2026-10-23).
+- [MCP Inspector](https://github.com/modelcontextprotocol/inspector), with a
+  CLI mode for scripted tests.
+- Anthropic, [Writing effective tools for agents](https://www.anthropic.com/engineering/writing-tools-for-agents),
+  2025-09-11.
 
 ## Former rule IDs
 
@@ -280,9 +381,9 @@ retired; the intent of each rule is unchanged.
 
 ## Agent briefing
 
-> Keep probabilistic reasoning apart from deterministic validation, authority,
-> mutation, recovery, and evidence. MCP and CLI are peer adapters over one
-> *Hexagonal Architecture* core; the CLI is a full recovery path. Tools: strict
-> versioned schemas, no shell, typed results, safe next actions. Language, model
-> confidence, client confirmation: never identity or approval; no self-approval
-> or secrets in output. Mutations idempotent or durable; partial failure reported.
+> Keep reasoning apart from validation, authority, mutation, and evidence. MCP
+> and CLI are peer adapters over one *Hexagonal Architecture* core; no shell
+> tools. Language, confirmation, annotations: never approval; no secrets out.
+> Mutations idempotent or durable. Every MCP server: task-shaped prefixed tools,
+> model-ready descriptions, capped results, `isError` results, clean stdout,
+> pinned official SDK, schema fixture, conformance test, agent evaluation.

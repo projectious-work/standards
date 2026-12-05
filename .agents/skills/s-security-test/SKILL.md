@@ -1,6 +1,6 @@
 ---
 name: s-security-test
-description: Security test runs on our own code and test instances. Use for scope checks, fuzzing, authorization matrices, DAST, finding verification, evidence. Not for change reviews (s-security-review) or MCP tool design (s-agent-interfaces).
+description: Security test runs on our own code and test instances. Use for scope checks, fuzzing, authorization matrices, DAST, finding verification, evidence. Not for change reviews (s-security-review).
 ---
 
 # s-security-test

@@ -147,8 +147,10 @@ offered.
 credentials, unpublished plans, repository-operations records,
 maintainer-only operations, or arbitrary repository file access.
 
-**AIA-039** The resource server SHOULD report its own product and protocol
-versions and SHOULD start without scanning the whole repository.
+The server is built under
+[Building an MCP server](agent-native-product-interfaces.md#building-an-mcp-server)
+(`ANI-053` to `ANI-071`), which also owns its version reporting and startup
+time.
 
 ## Optional MCP product tools
 
@@ -210,8 +212,8 @@ without an MCP server states that visibly in its README and documentation.
 ## Relationship to other standards
 
 Owners elsewhere: human documentation (`DOC`), machine contracts (`CMP`),
-supply chain (`SSC`), secrets (`SDC`), security (`SEC`), operational MCP
-tools (`ANI`), and release evidence (`VER`). Repository operability for AI
+supply chain (`SSC`), secrets (`SDC`), security (`SEC`), building any MCP server
+and operational MCP tools (`ANI`), and release evidence (`VER`). Repository operability for AI
 agents is outside this standard.
 
 ## References
@@ -226,8 +228,9 @@ agents is outside this standard.
 - AIA-036: retired in v3.0.0; see `AIA-004`
 - AIA-019: retired in v3.0.0; see `AIA-018`
 - AIA-032: retired in v3.0.0; shared-server design, not a repository rule; see `AIA-018`
-- AIA-033: retired in v3.0.0; see `AIA-023`, `AIA-035`, `AIA-039`
+- AIA-033: retired in v3.0.0; see `AIA-023`, `AIA-035`, `ANI-063`, `ANI-064`
 - AIA-034: retired in v3.0.0; see `AIA-018`
+- AIA-039: retired in v3.0.0; see `ANI-063`, `ANI-064`
 
 ## Agent briefing
 

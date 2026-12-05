@@ -1,6 +1,6 @@
 ---
 name: s-operations
-description: Deployed instances. Use when deploying or changing a service, worker, or remote MCP server: health endpoints, container hardening, resource limits, network exposure, runbooks, database migrations. Not for MCP tool design (s-agent-interfaces) or releases (s-release-engineering).
+description: Deployed instances. Use when deploying or changing a service, worker, or remote MCP server: health endpoints, container hardening, resource limits, network exposure, runbooks, database migrations. Not for releases (s-release-engineering).
 ---
 
 # s-operations

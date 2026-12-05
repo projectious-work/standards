@@ -141,6 +141,22 @@ existing files or settings; see *Migration*.
   settings files stay valid. `standards.py check` checks the design file
   (exists, sections in order, brand version) for the `ui` profile or a
   `[design]` table, and warns on hex and `rgb()` color literals in it.
+- Agent-native product interfaces: new section *Building an MCP server*
+  (`ANI-053` to `ANI-071`) for every MCP server the company builds,
+  read-only resource servers included: task-shaped, prefixed tools;
+  descriptions written for the model; error-preventing parameter types;
+  result size caps, cursors, `outputSchema` with a text copy, `isError`
+  results; progress and cancellation; annotations as hints only; resources,
+  tools, and prompts; stdio hygiene and startup and exit times; the official
+  SDK pinned; conformance tests with the MCP Inspector or an SDK client,
+  core unit tests, a `tools/list` golden fixture, agent evaluations; pinned
+  on-demand releases, registration snippet, credentials outside client
+  configuration, generated tool reference. Targets MCP specification
+  `2026-07-28` (checked 2026-12-06; sources in the standard's
+  *References*). New procedure skill `s-mcp-server`; `PRF-012` and `AIA`
+  point to it, and the official MCP SDKs join `LNG-PY-010` and
+  `LNG-TS-010`. **Breaking** for repositories with the `mcp-server`
+  profile.
 
 ### Changed
 
@@ -205,9 +221,8 @@ existing files or settings; see *Migration*.
   accessibility and agent-native standards are condensed; section
   references (§) become rule IDs. The shared MCP server rules that no
   repository could meet (`AIA-019`, `AIA-032` to `AIA-034`) are retired;
-  `AIA-018` keeps the SHOULD and MAY, and `AIA-039` (new) keeps the SHOULDs
-  to report product and protocol versions and to start without a full
-  repository scan.
+  `AIA-018` keeps the SHOULD and MAY; version reporting and startup time
+  move to `ANI-063` and `ANI-064`.
 - `VER-002` alone states the no-CI rule, now including "no
   `.github/workflows/`"; repository-host settings are not CI.
 - Architecture documentation is the content of a frozen `architecture`
@@ -328,7 +343,11 @@ existing files or settings; see *Migration*.
    class that does not apply.
 9. Review the code against the new MUST rules `SEC-029` to `SEC-034` and
    `VER-044`, and fix gaps or record exceptions (`PRF-036`).
-10. Run `python3 .standards/standards.py check` and
+10. Repositories with the `mcp-server` profile: check each server against
+   `ANI-053` to `ANI-070`; add the `tools/list` fixture, the conformance
+   test, and the agent evaluation, and fix gaps or record exceptions
+   (`PRF-036`). Use the `s-mcp-server` skill.
+11. Run `python3 .standards/standards.py check` and
    `python3 .standards/standards.py check-specs --base main`.
 
 ## [2.3.0] - 2026-11-08

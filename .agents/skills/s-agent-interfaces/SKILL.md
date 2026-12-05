@@ -1,6 +1,6 @@
 ---
 name: s-agent-interfaces
-description: Agent-facing product operations. Use when MCP tools validate, mutate, deploy, or administer product state: MCP/CLI parity, tool schemas, authorization, approval, durable operations, injection, transport. Not for read-only MCP docs (s-public-docs) or agent definitions (s-agent-building).
+description: Agent-facing product operations. Use when MCP tools mutate, deploy, or administer product state: MCP/CLI parity, authorization, approval, durable operations, injection, transport. Not for MCP server basics (s-mcp-server) or agent definitions (s-agent-building).
 ---
 
 # s-agent-interfaces
@@ -11,12 +11,12 @@ Binding company standard. The rules below are the summary; the linked file is au
 
 ## Agent-native product interfaces
 
-Keep probabilistic reasoning apart from deterministic validation, authority,
-mutation, recovery, and evidence. MCP and CLI are peer adapters over one
-*Hexagonal Architecture* core; the CLI is a full recovery path. Tools: strict
-versioned schemas, no shell, typed results, safe next actions. Language, model
-confidence, client confirmation: never identity or approval; no self-approval
-or secrets in output. Mutations idempotent or durable; partial failure reported.
+Keep reasoning apart from validation, authority, mutation, and evidence. MCP
+and CLI are peer adapters over one *Hexagonal Architecture* core; no shell
+tools. Language, confirmation, annotations: never approval; no secrets out.
+Mutations idempotent or durable. Every MCP server: task-shaped prefixed tools,
+model-ready descriptions, capped results, `isError` results, clean stdout,
+pinned official SDK, schema fixture, conformance test, agent evaluation.
 
 Full standard: `standards/agent-native-product-interfaces.md`. Sections:
 
@@ -29,3 +29,5 @@ Full standard: `standards/agent-native-product-interfaces.md`. Sections:
 - Security threats
 - Transport and deployment
 - Verification and release
+- Building an MCP server
+- References
