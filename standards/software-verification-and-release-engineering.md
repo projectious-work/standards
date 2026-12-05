@@ -13,7 +13,10 @@ skipped non-applicable check is explicit; an unexpected skip in a required
 gate is a failure.
 
 **VER-002** The company has no CI: every gate in this standard runs locally
-or in the development container, and its evidence comes from that run.
+or in the development container, and its evidence comes from that run. A
+repository contains no `.github/workflows/` directory and no other
+project-authored CI pipeline. Repository-host settings, such as dependency
+alerts or the Pages source, are not CI.
 
 **VER-003** Repositories requiring native-host, container-engine, signing, or publication
 authority also apply the

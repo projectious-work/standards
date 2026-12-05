@@ -100,9 +100,8 @@ Supported dependency versions are tested in the release test matrix
 ## Vulnerability handling and fix deadlines
 
 - **SSC-025** Dependency alerts and automated security updates MUST be
-  switched on in the repository host settings. These are host settings, not
-  CI workflows; no workflow file is added, and the host runs these updates
-  itself.
+  switched on in the repository host settings; the host runs these updates
+  itself, and no workflow file is added (`VER-002`).
 - **SSC-026** Static security analysis appropriate to the language MUST run
   on every pull request that changes code or dependencies, as part of the
   mandatory core of the local change-risk verification gate (`VER-019`),

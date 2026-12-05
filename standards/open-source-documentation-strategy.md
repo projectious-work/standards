@@ -37,7 +37,7 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
    examples, media, build configuration, and changelog entries (the source of
    release notes) live with the code;
    no wiki-only source. Unlike common Docs-as-Code setups, there is no CI
-   pipeline (see principle 6).
+   pipeline (`VER-002`).
 3. **DOC-003** **Write for distinct audiences.** A new user, experienced operator,
    integrator, contributor, security reporter, and maintainer need different
    paths through the same product truth.
@@ -48,8 +48,7 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
 5. **DOC-005** **Examples are executable promises.** Commands, configuration, output, and
    API examples are versioned and tested where practical.
 6. **DOC-006** **Local-first delivery.** Documentation builds, checks, and deploys through
-   documented local commands. Project repositories contain no GitHub Actions
-   workflows.
+   documented local commands (`VER-002`).
 7. **DOC-007** **Honest status beats marketing.** Maturity, supported versions, platform
    limits, security boundaries, breaking changes, and known defects are
    visible before adoption.
@@ -306,8 +305,8 @@ must identify who can act on reports without exposing reporters.
 
 **DOC-050** Public projects SHOULD provide issue forms or templates for bugs, feature
 requests, and documentation problems plus a pull-request template with testing
-and documentation-impact prompts. These may live under `.github/`; the ban is
-on `.github/workflows/`, not community templates.
+and documentation-impact prompts. These may live under `.github/`; `VER-002`
+bans only `.github/workflows/`.
 
 **DOC-051** Questions, bugs, security reports, and conduct reports have
 distinct channels. If the ticket system is not a support forum, say so and
@@ -432,8 +431,8 @@ syntax.
 ## GitHub Pages deployment
 
 **DOC-070** Published documentation uses the repository's `gh-pages` branch
-as the Pages source, served from its root. Project-authored GitHub Actions
-and files under `.github/workflows/` are prohibited.
+as the Pages source, served from its root. No workflow builds or publishes
+it (`VER-002`).
 
 **DOC-071** The local deployment command:
 

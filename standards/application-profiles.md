@@ -166,7 +166,7 @@ deviation as an exception to the factor's rule ID.
 | **PRF-020** | II Dependencies | Followed: declared, with applications pinned by lockfile and libraries declaring ranges ([software supply chain](software-supply-chain.md#dependency-policy), `SSC-003`). |
 | **PRF-021** | III Config | **Deviation for CLIs:** layered files (system, user, project) plus environment and flags under the [configuration standard](application-configuration.md). Services and workers are environment-first. |
 | **PRF-022** | IV Backing services | Followed by services, workers, and MCP servers that use them. |
-| **PRF-023** | V Build, release, run | **Deviation:** no CI; the release is local and human-controlled. Stages stay separate: an immutable validated candidate, then bounded publication ([host-phase execution](human-controlled-host-phase-execution.md)). |
+| **PRF-023** | V Build, release, run | **Deviation:** no CI (`VER-002`); the release is local and human-controlled. Stages stay separate: an immutable validated candidate, then bounded publication ([host-phase execution](human-controlled-host-phase-execution.md)). |
 | **PRF-024** | VI Processes | Followed by services, workers, and MCP servers. CLIs keep state only in documented state locations. |
 | **PRF-025** | VII Port binding | Followed by services and remote MCP servers. |
 | **PRF-026** | VIII Concurrency | Followed by services and workers. |

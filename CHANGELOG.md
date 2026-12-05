@@ -104,6 +104,8 @@ existing files or settings; see *Migration*.
   concept first (`SPL-006`), `Spec:` lines (`SPL-039`), phase merge
   (`SDD-039`), roadmap status after merge (`RMP-029`); the Git standard points
   to them.
+- `VER-002` alone states the no-CI rule, now including "no
+  `.github/workflows/`"; repository-host settings are not CI.
 - Architecture documentation is the content of a frozen `architecture`
   specification instead of free documentation. **Breaking**
 - Language idioms move from the architecture standard to the language guides.
