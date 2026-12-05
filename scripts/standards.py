@@ -847,7 +847,7 @@ def load_toml(text):
         fail(f"reading TOML needs Python 3.11 or later (tomllib), but this is "
              f"Python {sys.version.split()[0]}; fix: run the command with "
              "python3.11 or newer")
-    return tomllib.loads(text)
+    return tomllib.loads(text.removeprefix("\ufeff"))
 
 
 def json_eq(a, b):
@@ -947,12 +947,18 @@ def validate(value, schema, root, path, errors):
         if not ref.startswith("#/$defs/"):
             fail(f"schema: unsupported $ref {ref}; fix: use #/$defs/<name>")
         validate(value, root["$defs"][ref[len("#/$defs/"):]], root, path, errors)
-    if "type" in schema and not type_ok(value, schema["type"]):
-        fix = (f"quote it: \"{value}\"" if isinstance(value, datetime.date)
-               else None)
-        article = "an" if schema["type"][0] in "aeiou" else "a"
-        fix = fix or f"use {article} {schema['type']}"
-        errors.append((at, f"{value!r} is not {article} {schema['type']}", fix))
+    kinds = schema.get("type", [])
+    kinds = kinds if isinstance(kinds, list) else [kinds]
+    if kinds and not any(type_ok(value, k) for k in kinds):
+        kind = " or ".join(kinds)
+        article = "an" if kind[0] in "aeiou" else "a"
+        fix = f"use {article} {kind}"
+        if "string" in kinds and isinstance(value, datetime.date):
+            fix = f"quote it: \"{value}\""
+        elif "string" in kinds and type_ok(value, "number"):
+            fix = (f"quote it as written, for example \"{value}\"; YAML "
+                   f"reads an unquoted {value} as a number")
+        errors.append((at, f"{value!r} is not {article} {kind}", fix))
         return
     if "const" in schema and not json_eq(value, schema["const"]):
         errors.append((at, f"{value!r} is not {schema['const']!r}",
@@ -1082,11 +1088,33 @@ def check_settings(repo, bundle, defined, retired, today=None):
 # ---------- YAML subset (roadmap.yaml) ----------
 
 class YamlSubsetError(ValueError):
-    pass
+    """Valid YAML, maybe, but outside the subset load_yaml_subset reads."""
 
 
-YAML_UNSUPPORTED = re.compile(r"^(?:[&*!|>{%@`]|\?\s)")
-YAML_KEY = re.compile(r"""^("[^"]*"|'[^']*'|[^\s"'#\[\]{},&*!|>%@`-][^:#]*?|-[^\s:#][^:#]*?)\s*:(?:\s+(.*)|)$""")
+class YamlDuplicateKeyError(ValueError):
+    """A mapping repeats a key; YAML forbids it, PyYAML keeps the last."""
+
+
+YAML_UNSUPPORTED = re.compile(r"^(?:[&*!|>{%@`]|\?\s|-(\s|$)|<<$|=$)")
+YAML_KEY = re.compile(r"""^("[^"]*"|'[^']*'|[^\s"'#\[\]{},&*!|>%@`-][^:#]*?|-[^\s:#][^:#]*?) *:(?: +(.*)|)$""")
+# Implicit YAML 1.1 types as PyYAML's resolver matches them. The subset
+# resolves the plain forms below and rejects the rest, so it never returns
+# a value that differs from yaml.safe_load.
+YAML_BOOL = {"yes": True, "Yes": True, "YES": True, "no": False, "No": False,
+             "NO": False, "true": True, "True": True, "TRUE": True,
+             "false": False, "False": False, "FALSE": False, "on": True,
+             "On": True, "ON": True, "off": False, "Off": False, "OFF": False}
+YAML11_INT = re.compile(r"[-+]?0b[0-1_]+|[-+]?0[0-7_]+|[-+]?(?:0|[1-9][0-9_]*)"
+                        r"|[-+]?0x[0-9a-fA-F_]+|[-+]?[1-9][0-9_]*(?::[0-5]?[0-9])+")
+YAML11_FLOAT = re.compile(
+    r"[-+]?(?:[0-9][0-9_]*)\.[0-9_]*(?:[eE][-+][0-9]+)?"
+    r"|\.[0-9][0-9_]*(?:[eE][-+][0-9]+)?"
+    r"|[-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+\.[0-9_]*"
+    r"|[-+]?\.(?:inf|Inf|INF)|\.(?:nan|NaN|NAN)")
+YAML11_TIMESTAMP = re.compile(
+    r"[0-9]{4}-[0-9]{2}-[0-9]{2}"
+    r"|[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}(?:[Tt]|[ \t]+)[0-9]{1,2}:[0-9]{2}:[0-9]{2}"
+    r"(?:\.[0-9]*)?(?:[ \t]*(?:Z|[-+][0-9]{1,2}(?::[0-9]{2})?))?")
 
 
 def yaml_strip_comment(text):
@@ -1097,7 +1125,7 @@ def yaml_strip_comment(text):
                 quote = None
         elif ch in "\"'" and (i == 0 or text[i - 1] in " [,:"):
             quote = ch
-        elif ch == "#" and (i == 0 or text[i - 1] in " \t"):
+        elif ch == "#" and (i == 0 or text[i - 1] == " "):
             break
         out.append(ch)
     return "".join(out).rstrip()
@@ -1125,7 +1153,9 @@ def yaml_scalar(text, n):
             cur += ch
         if cur.strip() or items:
             items.append(cur)
-        return [yaml_scalar(x, n) for x in items if x.strip() or len(items) > 1]
+        if any(not x.strip() for x in items):
+            raise YamlSubsetError(f"line {n}: empty entry in flow sequence")
+        return [yaml_scalar(x, n) for x in items]
     if s.startswith('"'):
         if len(s) < 2 or not s.endswith('"'):
             raise YamlSubsetError(f"line {n}: unterminated double-quoted string")
@@ -1141,39 +1171,51 @@ def yaml_scalar(text, n):
         raise YamlSubsetError(f"line {n}: unsupported YAML syntax {s[:20]!r}")
     if s in ("", "~", "null", "Null", "NULL"):
         return None
-    if s in ("true", "True", "TRUE"):
-        return True
-    if s in ("false", "False", "FALSE"):
-        return False
-    if re.fullmatch(r"[-+]?(0|[1-9][0-9]*)", s):
-        return int(s)
-    if re.fullmatch(r"[-+]?([0-9]+\.[0-9]*|\.[0-9]+)([eE][-+]?[0-9]+)?", s):
-        return float(s)
-    if re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", s):
-        try:
-            return datetime.date.fromisoformat(s)
-        except ValueError:
-            pass
-    return s
+    if s in YAML_BOOL:
+        return YAML_BOOL[s]
+    if YAML11_INT.fullmatch(s):
+        if re.fullmatch(r"[-+]?(0|[1-9][0-9]*)", s):
+            return int(s)
+    elif YAML11_FLOAT.fullmatch(s):
+        if re.fullmatch(r"[-+]?([0-9]+\.[0-9]*|\.[0-9]+)([eE][-+][0-9]+)?", s):
+            return float(s)
+    elif YAML11_TIMESTAMP.fullmatch(s):
+        if re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", s):
+            try:
+                return datetime.date.fromisoformat(s)
+            except ValueError:
+                pass
+    else:
+        return s
+    raise YamlSubsetError(f"line {n}: {s!r} is a YAML 1.1 number, date, or "
+                          "time form the subset does not resolve; quote it "
+                          "if it is a string")
 
 
 def load_yaml_subset(text):
     """Parse block mappings and sequences, flow sequences of scalars, and
     scalars; enough for roadmap.yaml without PyYAML. Raise YamlSubsetError
-    for anything else."""
-    lines = []
-    for n, raw in enumerate(text.splitlines(), 1):
+    for anything else, and YamlDuplicateKeyError for a repeated key."""
+    lines, comments = [], set()
+    for n, raw in enumerate(text.removeprefix("\ufeff").splitlines(), 1):
         body = yaml_strip_comment(raw)
+        if body != raw.rstrip():
+            comments.add(n)
         if not body.strip() or (not lines and body.strip() == "---"):
             continue
         indent = len(body) - len(body.lstrip(" "))
         if body[indent:indent + 1] == "\t":
             raise YamlSubsetError(f"line {n}: tab in indentation")
+        if "\t" in body:
+            raise YamlSubsetError(f"line {n}: tab outside indentation")
         lines.append([indent, body.strip(), n])
 
     def continuation(i, indent, value):
         """Fold deeper-indented plain lines into a multi-line scalar."""
         while i < len(lines) and lines[i][0] > indent:
+            if any(lines[i - 1][2] <= c < lines[i][2] for c in comments):
+                raise YamlSubsetError(f"line {lines[i][2]}: comment inside a "
+                                      "multi-line scalar")
             value += " " + lines[i][1]
             i += 1
         return value, i
@@ -1189,6 +1231,8 @@ def load_yaml_subset(text):
                 (lines[i][1] == "-" or lines[i][1].startswith("- ")):
             _, text, n = lines[i]
             rest = text[1:].lstrip(" ")
+            if rest == "-" or rest.startswith("- "):
+                raise YamlSubsetError(f"line {n}: nested block sequence")
             if not rest:
                 i += 1
                 if i < len(lines) and lines[i][0] > indent:
@@ -1215,7 +1259,7 @@ def load_yaml_subset(text):
                 raise YamlSubsetError(f"line {n}: expected 'key: value'")
             key = yaml_scalar(m.group(1), n)
             if key in out:
-                raise YamlSubsetError(f"line {n}: duplicate key {key!r}")
+                raise YamlDuplicateKeyError(f"line {n}: duplicate key {key!r}")
             i += 1
             if m.group(2) is not None and m.group(2).strip():
                 value, i = continuation(i, indent, m.group(2))
@@ -1239,14 +1283,42 @@ def load_yaml_subset(text):
     return value
 
 
-def load_yaml(text):
-    """PyYAML's safe_load when installed, else the stdlib subset parser."""
+def yaml_loader(yaml):
+    """A SafeLoader that rejects duplicate mapping keys."""
+    class Loader(yaml.SafeLoader):
+        pass
+
+    def mapping(loader, node):
+        seen = set()
+        for key_node, _ in node.value:
+            if key_node.tag == "tag:yaml.org,2002:merge":
+                continue
+            key = loader.construct_object(key_node, deep=True)
+            try:
+                if key in seen:
+                    raise YamlDuplicateKeyError(
+                        f"line {key_node.start_mark.line + 1}: duplicate key "
+                        f"{key!r}")
+                seen.add(key)
+            except TypeError:
+                pass  # unhashable key: construct_mapping reports it
+        return (yield from yaml.SafeLoader.construct_yaml_map(loader, node))
+
+    Loader.add_constructor("tag:yaml.org,2002:map", mapping)
+    return Loader
+
+
+def load_yaml(text, subset=False):
+    """PyYAML's safe_load, rejecting duplicate keys, when installed (and
+    subset is false), else the stdlib subset parser."""
     try:
+        if subset:
+            raise ImportError
         import yaml
     except ImportError:
         return load_yaml_subset(text)
     try:
-        return yaml.safe_load(text)
+        return yaml.load(text.removeprefix("\ufeff"), Loader=yaml_loader(yaml))
     except yaml.YAMLError as e:
         raise ValueError(str(e).replace("\n", " "))
 
@@ -1264,10 +1336,30 @@ HARNESS_POINTERS = ("CLAUDE.md", "GEMINI.md", ".github/copilot-instructions.md",
 ISO_MAPPING = "iso-27001-control-mapping.md"
 # A marker is a TODO or FIXME followed by ":" or "("; prose mentions do not count.
 MARKER = re.compile(r"\b(TO" r"DO|FIX" r"ME)\b(?=\s*[:(])(\s*\(([^)\n]*)\))?")
-TICKET = re.compile(r"#[0-9]+|\b[A-Z][A-Z0-9]+-[0-9]+\b|://")
+# A ticket is #123, a key such as PROJ-123 (two or more letters first, not a
+# standard or encoding name such as UTF-8 or ISO-27001), or a URL.
+TICKET = re.compile(r"#[0-9]+|\b([A-Z]{2,}[A-Z0-9]*)-[0-9]+\b|[a-z]+://\S")
+NOT_TICKET = {"ASCII", "ECMA", "IEC", "IEEE", "ISO", "MD", "RFC",
+              "SHA", "TLS", "UCS", "UTF", "WCAG"}
 TODO_LIMIT = 20
 TODO_MAX_BYTES = 1_000_000
 INDEX_FILES = {"README.md", "index.md"}
+
+
+def has_ticket(text):
+    """True when the marker text names a ticket (ARC-034); see TICKET."""
+    return any(not (m.group(1) and m.group(1) in NOT_TICKET)
+               for m in TICKET.finditer(text))
+
+
+def inside(repo, path):
+    """True when path, after resolving symlinks, lies within repo."""
+    return path.resolve().is_relative_to(repo.resolve())
+
+
+NOT_UTF8 = "not UTF-8 text; fix: save it as UTF-8"
+OUTSIDE = ("resolves outside the repository; fix: replace the symlink with a "
+           "file inside the repository (SEC-007)")
 
 
 def check_workflows(repo, problems):
@@ -1288,9 +1380,12 @@ def roadmap_items(data):
 
 
 def spec_status(repo, ref):
-    """Status of docs/specs/<slug>/v<N>/SPEC.toml, or None if absent."""
+    """Status of docs/specs/<slug>/v<N>/SPEC.toml, None if absent, or
+    "outside" if the path resolves outside the repository (not read)."""
     m = SPEC_REF.fullmatch(ref)
     path = repo / SPEC_ROOT / m.group(1) / f"v{m.group(2)}" / "SPEC.toml"
+    if not inside(repo, path):
+        return "outside"
     if not path.is_file():
         return None
     try:
@@ -1349,12 +1444,16 @@ def check_roadmap(repo, bundle, problems, warnings):
                                 "not an item ID; fix: correct the reference "
                                 "(RMP-014, RMP-041)")
         note = item.get("devNote")
-        if note and not (repo / note).is_file():
+        if note and not inside(repo, repo / note):
+            problems.append(f"{ROADMAP}: {at}.devNote: {note} {OUTSIDE}")
+        elif note and not (repo / note).is_file():
             problems.append(f"{ROADMAP}: {at}.devNote: {note} does not exist; "
                             "fix: add the note or correct the path (RMP-041)")
         for ref in item.get("specs", []):
             status = spec_status(repo, ref)
-            if status is None:
+            if status == "outside":
+                problems.append(f"{ROADMAP}: {at}.specs: {ref} {OUTSIDE}")
+            elif status is None:
                 problems.append(f"{ROADMAP}: {at}.specs: {ref} does not "
                                 f"resolve to {SPEC_ROOT}/<slug>/v<N>; fix: "
                                 "correct the reference (RMP-017)")
@@ -1369,7 +1468,19 @@ def check_roadmap(repo, bundle, problems, warnings):
 def check_harness_pointers(repo, problems):
     for name in HARNESS_POINTERS:
         path = repo / name
-        if path.is_file() and "AGENTS.md" not in read(path):
+        if not path.is_file():
+            continue
+        if not inside(repo, path):
+            problems.append(f"{name}: {OUTSIDE}")
+            continue
+        if path.resolve() == (repo / "AGENTS.md").resolve():
+            continue  # a symlink to AGENTS.md is a valid pointer
+        try:
+            text = read(path)
+        except UnicodeDecodeError:
+            problems.append(f"{name}: {NOT_UTF8}")
+            continue
+        if "AGENTS.md" not in text:
             problems.append(f"{name}: harness pointer file does not link "
                             "AGENTS.md; fix: make it a thin pointer to "
                             "AGENTS.md with no rules of its own (ABL-029, "
@@ -1429,14 +1540,19 @@ def check_design(repo, problems, warnings):
     name = design.get("file", DESIGN_FILE)
     if not isinstance(name, str):
         return  # reported by check_settings
-    file = (repo / name).resolve()
-    if not file.is_relative_to(repo.resolve()):
-        return  # reported by check_settings (schema pattern)
+    file = repo / name
+    if not inside(repo, file):
+        problems.append(f"{name}: {OUTSIDE}")
+        return
     if not file.is_file():
         problems.append(f"{name}: product design file missing; fix: create it "
                         "with the sections of UID-012 (UID-010)")
         return
-    text = read(file)
+    try:
+        text = read(file)
+    except UnicodeDecodeError:
+        problems.append(f"{name}: {NOT_UTF8}")
+        return
     headings = [l[3:].strip() for l in strip_fences(text).splitlines()
                 if l.startswith("## ")]
     found = [h for h in headings if h in DESIGN_SECTIONS]
@@ -1474,7 +1590,9 @@ def tracked_text_files(repo, exclude):
 
 
 def check_todos(repo, exclude, warnings):
-    found = []
+    """Markers without a ticket (ARC-034): the first TODO_LIMIT in detail,
+    then a count. Files over TODO_MAX_BYTES or not UTF-8 are skipped."""
+    found = 0
     for name in tracked_text_files(repo, exclude):
         path = repo / name
         try:
@@ -1483,14 +1601,19 @@ def check_todos(repo, exclude, warnings):
             text = path.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError):
             continue
+        line, pos = 1, 0
         for m in MARKER.finditer(text):
-            if not (m.group(3) and TICKET.search(m.group(3))):
-                found.append(f"{name}:{line_of(text, m.start())}: "
-                             f"{m.group(1)} without a ticket; fix: write "
-                             f"{m.group(1)}(#123): ... (ARC-034)")
-    warnings += found[:TODO_LIMIT]
-    if len(found) > TODO_LIMIT:
-        warnings.append(f"... and {len(found) - TODO_LIMIT} more "
+            if m.group(3) and has_ticket(m.group(3)):
+                continue
+            found += 1
+            if found > TODO_LIMIT:
+                continue
+            line += text.count("\n", pos, m.start())
+            pos = m.start()
+            warnings.append(f"{name}:{line}: {m.group(1)} without a ticket; "
+                            f"fix: write {m.group(1)}(#123): ... (ARC-034)")
+    if found > TODO_LIMIT:
+        warnings.append(f"... and {found - TODO_LIMIT} more "
                         f"{'TO' 'DO'}/{'FIX' 'ME'} markers without a ticket")
 
 
@@ -1609,7 +1732,14 @@ def check_dev_notes(root, roadmap_ids, errors):
             errors.append(f"{where}: not named <roadmap-id>-<slug>.md or "
                           "<YYYY-MM-DD>-<slug>.md; fix: rename it (RMP-037)")
         prev = None
-        text = strip_fences(read(p))
+        if not inside(root, p):
+            errors.append(f"{where}: {OUTSIDE}")
+            continue
+        try:
+            text = strip_fences(read(p))
+        except UnicodeDecodeError:
+            errors.append(f"{where}: {NOT_UTF8}")
+            continue
         for n, line in enumerate(text.splitlines(), 1):
             if not line.startswith("## "):
                 continue
@@ -1633,13 +1763,14 @@ def check_handover(root, base, errors, warnings):
                       "chore/ change, it never reaches main (AUS-021)")
     if not (root / HANDOVER).exists():
         return
-    if branch in ("main", base):
+    if branch is not None and branch in ("main", base):
         errors.append(f"{HANDOVER}: present on {branch}; fix: remove it, it "
                       "never reaches main (AUS-021)")
-    elif base:
-        warnings.append(f"{HANDOVER}: present on {branch or 'HEAD'}; fix: "
-                        "remove it in the change that completes the work, "
-                        f"before merging into {base} (AUS-021)")
+    elif base or branch is None:
+        # An unknown branch (detached HEAD, no Git) counts as a work branch.
+        warnings.append(f"{HANDOVER}: present on {branch or 'an unknown branch'}"
+                        "; fix: remove it in the change that completes the "
+                        f"work, before merging into {base or 'main'} (AUS-021)")
 
 
 # ---------- bundle and lock ----------

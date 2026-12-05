@@ -99,7 +99,7 @@
           ]
         },
         "target": {
-          "description": "Release, milestone, or date as a string (RMP-013).",
+          "description": "Release, milestone, or date as a string (RMP-013); quote versions such as \"2.6\" and dates, which YAML otherwise reads as a number or date.",
           "type": "string",
           "minLength": 1
         },
@@ -108,8 +108,17 @@
           "$ref": "#/$defs/strings"
         },
         "issues": {
-          "description": "Ticket references (RMP-015).",
-          "$ref": "#/$defs/strings"
+          "description": "Ticket references (RMP-015): keys such as PROJ-101, or GitHub issue numbers.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "minLength": 1,
+            "minimum": 1
+          }
         },
         "decisions": {
           "description": "Governing decision references (RMP-016).",
@@ -137,7 +146,8 @@
         "rationale": {
           "description": "Why the item was cancelled (RMP-020).",
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "\\S"
         }
       },
       "allOf": [
@@ -182,7 +192,7 @@
           }
         },
         {
-          "$comment": "RMP-020: cancelled needs rationale unless decisions gives the reason.",
+          "$comment": "RMP-020: cancelled needs rationale unless a non-empty decisions gives the reason.",
           "if": {
             "required": [
               "status"
@@ -195,7 +205,12 @@
             "not": {
               "required": [
                 "decisions"
-              ]
+              ],
+              "properties": {
+                "decisions": {
+                  "minItems": 1
+                }
+              }
             }
           },
           "then": {

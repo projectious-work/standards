@@ -247,7 +247,7 @@
         "file": {
           "description": "Path of the product design file, relative to the repository root.",
           "type": "string",
-          "pattern": "^(?!/)(?!(.*/)?\\.\\.(/|$))[^\\\\]+\\.md$",
+          "pattern": "^(?!/)(?![A-Za-z]:)(?!(.*/)?\\.\\.(/|$))[^\\\\]+\\.md$",
           "default": "DESIGN.md"
         },
         "brand": {

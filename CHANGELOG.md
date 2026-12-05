@@ -227,6 +227,15 @@ existing files or settings; see *Migration*.
   (`AUS-021`). The bundle lint warns on retired IDs in the ISO mapping
   (`ISO-002`); `sync --check` warns on near-duplicate rules. **Breaking**
   for repositories with such files.
+- The checks also report files that are not UTF-8 or that resolve outside
+  the repository, duplicate keys in `roadmap.yaml`, and a cancelled item with
+  an empty `decisions` and no `rationale` (`RMP-020`). The roadmap schema
+  accepts GitHub issue numbers in `issues` (`RMP-015`); an unquoted version
+  or date in `target` gets a "quote it" fix (`RMP-013`). Without PyYAML, the
+  YAML subset reader rejects input it would read differently from PyYAML. A
+  ticket for `ARC-034` is `#123`, a key such as `PROJ-123`, or a URL;
+  `UTF-8` and similar names do not count. A handover file on an unknown
+  branch (detached HEAD) warns instead of failing.
 
 - AI-agent accessibility: the read-only MCP resource server becomes SHOULD
   (MAY until the shared server exists); the Markdown product guide and
