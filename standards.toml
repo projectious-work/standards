@@ -1,0 +1,16 @@
+# Repository settings for the company standards themselves.
+# Schema: standards/schemas/repository-settings-v1.schema.json
+schema = 1
+
+[repository]
+profiles = ["documentation", "schema-package", "cli"]
+languages = ["python"]
+
+[writing]
+language = "en"
+
+[approval]
+mode = "owner"
+
+[tickets]
+system = "github-issues"

@@ -6,6 +6,143 @@ All notable changes to the standards are listed here. The format follows
 
 ## [Unreleased]
 
+Major release: standards gain rule IDs, repository settings, and new
+standards for security, operations, language guides, and governance.
+All new rules apply from adoption. Items marked **Breaking** need changes to
+existing files or settings; see *Migration*.
+
+### Added
+
+- Rule IDs for every normative rule (`<PREFIX>-<NNN>`, `LNG-<LANG>-<NNN>`),
+  with a prefix table, reference and retirement rules in `standards/README.md`;
+  `standards.py` checks format, uniqueness, prefixes, and references.
+  **Breaking**
+- Repository settings file `standards.toml` (profiles, languages, reviewed
+  rule exceptions with expiry, writing language, merge approval mode, ticket
+  system, agent models and services, repository classification), schema
+  `schemas/repository-settings-v1.schema.json`, validated by
+  `standards.py check`. **Breaking**
+- `working-agreement.md`: always-on working agreement with the
+  non-negotiables, written into every `AGENTS.md`.
+- `application-security.md`, `secrets-data-and-cryptography.md`,
+  `software-supply-chain.md` (split from the former security standard, see
+  *Removed*), adding: threat model per external surface, security headers,
+  CORS, cookies, no authorization by client IP or forwarded headers,
+  identity-and-tenant allowlists, neutral host names, gates that never install
+  system packages or elevate; a step-by-step security review with severities
+  and dispositions; secrets distinct per environment and instance,
+  least-privilege expiring tokens, redaction in every profile; a class for
+  every repository (`repository.classification`) and data store, retention and
+  deletion per store; cryptography allow and forbidden tables, verified TLS
+  1.2 or newer; a licence table, licence scan, SBOM for every published
+  package, image, binary, and archive, dependency alerts, static security
+  analysis on every pull request that changes code or dependencies, and
+  vulnerability fix deadlines.
+- `operations-and-deployment.md`: health endpoints, hardened containers,
+  resource limits, default-deny ingress, HTTPS only, no debug endpoints or
+  seeding in production, runbooks with required sections, synthetic-only test
+  instances, and database migrations.
+- `language-guides.md` and `languages/` guides for Python,
+  TypeScript/JavaScript, Go, Rust, Zig, C, Shell, SQL, Dockerfile,
+  Terraform/HCL, and Ansible: style sources, doc comments, toolchain,
+  verification commands, library lists, and language rules.
+  Library lists cover validation, HTTP, CLI, database, logging, and tests
+  where the language has an established choice.
+- `iso-27001-control-mapping.md`: informative mapping of rules to ISO/IEC
+  27001:2022 Annex A controls, with conformity evidence; no certification
+  claim.
+- Architecture: lint-enforced code quality and function length, Rule of
+  Three, never swallow errors, never cross bounded contexts, code as agent
+  input (no workarounds; nuance-heavy constructs lint-banned outside their
+  layer), comments and doc comments, feature-flag registry and guarded debug
+  code (release flags required in deployed services and user interfaces),
+  ADRs at `docs/adrs/NNNN-<slug>.md`. **Breaking** for the ADR location.
+- Session pause and resume (`AUS-021` to `AUS-027`) with the procedure
+  skills `s-pause` and `s-resume`: a verified handover in
+  `.agents/handover.md` on the work branch.
+- The standards are self-sufficient: rules, skills, and scripts depend on no
+  external process tool or agent framework.
+- Execution budget: models and cost (`BUD-015` to `BUD-020`): cheapest
+  model that does the task reliably, default reasoning effort, do small work
+  yourself or continue the agent holding the context before starting a fresh
+  one, narrow self-sufficient briefs, disjoint file ownership for parallel
+  writers, and recorded usage per delegated batch. Replaces `SDD-025`.
+- Agents: fix the code, not the prompt (repeated corrections become
+  deterministic checks), `AGENTS.md` as canonical instructions, agent
+  inventory entries.
+- Specifications: kinds `concept`, `architecture`, and `feature` linked by a
+  required `basis` in `SPEC.toml`; changes start at the highest affected
+  kind; a required `## Security and data` section. **Breaking**
+- Git: merge approval modes `owner` (default), `second-person`, and
+  `pre-approved` for bounded change classes; risky changes and failing checks
+  always need a person; feature, fix, and hotfix workflows; Boy Scout
+  cleanups in their own commit; release candidates deploy only to integration
+  or staging.
+- History view `scripts/git-graph.py` (installed as `.standards/git-graph.py`):
+  one self-contained HTML page with history graph, releases, and
+  specifications.
+- Verification: review the proof, not the diff; agents drive the running
+  application for UI work; property-based tests (SHOULD) and formal methods
+  (MAY); all gates are local.
+- Documentation: configurable writing language (default English, code
+  identifiers always English), managed `docs/specs/`, `docs/adrs/`,
+  `docs/dev-notes/` kept out of user navigation, inverted pyramid, changelog
+  entry for every user-visible change.
+
+### Changed
+
+- Specifications move from `spec/<slug>/vN/` to `docs/specs/<slug>/vN/`;
+  branch names, tags, and `<slug>@vN` references are unchanged. **Breaking**
+- Development notes move to `docs/dev-notes/` with dated entries; the roadmap
+  standard alone owns them. **Breaking**
+- Rules stated in two standards now have one owner; the other side points to
+  it and its ID is listed under `## Retired rules`.
+- Architecture documentation is the content of a frozen `architecture`
+  specification instead of free documentation. **Breaking**
+- Language idioms move from the architecture standard to the language guides.
+- The application profiles' applicability record becomes `standards.toml`.
+- Agent-native interface rules `PW-AGENT-*` are renumbered `ANI-*`; the old
+  IDs stay resolvable through a former-ID table.
+- Generated skills are renamed from `standard-<group>` to `s-<group>`
+  (`ABL-042` reserves the `s-` prefix); `sync` and `install` remove the old
+  `standard-*` skills and links. New skills `s-operations` and
+  `s-language-guides`; skill descriptions updated. **Breaking**
+
+- AI-agent accessibility: the read-only MCP resource server becomes SHOULD
+  (MAY until the shared server exists); the Markdown product guide and
+  generative-discovery files stay required.
+- Agent building: skills state only the skill fields; a missing persona means
+  the company default; skills need evaluation cases only when they run on
+  their own; a model or technique comparison becomes an ADR only when the
+  choice changes.
+
+### Removed
+
+- `security-and-software-supply-chain.md`, split into the three security
+  files above; no rule was dropped. **Breaking**
+- The rule that vision and architecture are documentation, not contracts.
+
+### Migration
+
+1. Install v3.0.0 (the scripts need Python 3.11 or newer), then create
+   `standards.toml` in the repository root, including `[agents]`
+   (`ABL-015`).
+2. On one `chore/` branch: commit `mkdir -p docs && git mv spec docs/specs`
+   alone, then commit `git mv dev-notes docs/dev-notes` with updated `devNote`
+   paths, documentation links, and agent-instruction paths, and squash-merge
+   per `SPL-045`. Frozen hash manifests and tags stay valid.
+3. Move existing ADRs to `docs/adrs/NNNN-<slug>.md`; move architecture
+   documentation into an `architecture` specification at its next change.
+4. Before the next specification version freezes, draft and freeze a
+   `concept` or `architecture` specification (`SPL-005`; a small product MAY
+   use one `architecture` specification with a `## Concept` section).
+5. New specification versions carry `kind` and `basis` and a
+   `## Security and data` section in `requirements.md`; frozen legacy
+   versions stay valid as `feature`.
+6. Update links to `security-and-software-supply-chain.md`.
+7. Run `python3 .standards/standards.py check` and
+   `python3 .standards/standards.py check-specs --base main`.
+
 ## [2.3.0] - 2026-11-08
 
 ### Added
