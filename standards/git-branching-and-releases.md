@@ -8,7 +8,7 @@ software.
 
 The model is *GitHub Flow* with *Conventional Commits*: every change is made
 on a short-lived branch from `main` and squash-merged back into `main`. The
-company deviates from canonical *GitHub Flow* in four places only:
+company deviates from canonical *GitHub Flow* in five places only:
 
 1. releases are cut on short-lived `release/*` branches (see
    [Releases and tags](#releases-and-tags));
@@ -18,7 +18,8 @@ company deviates from canonical *GitHub Flow* in four places only:
    [Long-term support](#long-term-support));
 4. a spec-driven phase with separate acceptance-test and implementation tracks
    integrates them on a phase branch before it reaches `main` (see
-   [Specifications](#specifications)).
+   [Specifications](#specifications));
+5. there is no CI: checks run locally before the merge (`VER-002`).
 
 **GIT-001** This is the single company flow; repositories do not select
 another branching strategy. Besides `main`, only `lts/*` lines are

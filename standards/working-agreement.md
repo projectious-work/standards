@@ -11,6 +11,9 @@ The agreement owns only how a session starts and what agents do not do
 without being asked. Every other item below is owned by another standard and
 cited by its rule ID.
 
+Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/b297e1b84b6d8f72db99700f8cde033fdb387d03); see
+[README](README.md#conventions).
+
 ## Session start
 
 - **WRK-001** At the start of a session, an agent reads the repository's

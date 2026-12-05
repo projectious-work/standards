@@ -247,6 +247,10 @@ existing files or settings; see *Migration*.
   capability classes (`ANI-019`) use *One-Way Door / Two-Way Door Decisions*
   and *Blast Radius*; user documentation pages follow *Every Page is Page
   One* (`DOC-082`, new).
+- Semantic Anchors conventions: every standard that uses italic anchors
+  links the catalog; the *GitHub Flow* deviations name the missing CI
+  (`VER-002`); `ABL-020` states its three *Progressive Disclosure* levels as
+  a deviation from the canonical two.
 
 ### Removed
 

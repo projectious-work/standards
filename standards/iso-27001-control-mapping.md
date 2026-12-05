@@ -20,6 +20,9 @@ standards; they belong to the organization's ISMS.
 Rule IDs follow [Rule IDs](README.md#rule-ids). Where no single rule ID
 fits, a standard is cited by section link.
 
+Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/b297e1b84b6d8f72db99700f8cde033fdb387d03); see
+[README](README.md#conventions).
+
 ## Mapping rules
 
 - **ISO-001** This mapping, and any statement derived from it, MUST NOT

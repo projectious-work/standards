@@ -108,7 +108,8 @@ states and justifies a deviation:
 - **ABL-020** Instructions load by *Progressive Disclosure*: a short
   always-on core, skills that load when the task matches, and full references
   read on demand. The company standards' briefing, skill, and standard levels
-  are the model.
+  are the model. Unlike the canonical limit of two levels, three levels are
+  allowed, because each level loads on its own trigger.
 - **ABL-021** Each instruction covers one decision, and instructions do not
   overlap or leave a known decision uncovered (*MECE Principle*). Shared rules
   are referenced, not copied (*DRY (Don't Repeat Yourself)*); generated copies

@@ -5,6 +5,9 @@
 Go rules for repositories that declare `go` in `standards.toml`. The general
 rules are in the [language guides standard](../language-guides.md).
 
+Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/b297e1b84b6d8f72db99700f8cde033fdb387d03); see
+[README](../README.md#conventions).
+
 ## Style sources and toolchain
 
 | ID | Job | Choice |

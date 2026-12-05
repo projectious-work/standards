@@ -29,7 +29,7 @@ reports local edits and drift. The exact version is recorded in `lock.json`.
 - Each standard ends with an `## Agent briefing`, the binding summary loaded
   into agent context: at most six lines, except the always-on communication
   briefing. Briefing, skill, and full standard form three levels of
-  *Progressive Disclosure*.
+  *Progressive Disclosure* (`ABL-020`).
 - Each topic has one owning standard (*MECE Principle*); other standards
   refer to it instead of restating it (*DRY (Don't Repeat Yourself)*).
 - The standards are self-sufficient: the rules, the generated `s-*` skills,

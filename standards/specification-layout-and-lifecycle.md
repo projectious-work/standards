@@ -92,7 +92,7 @@ or on any other document; documents it cites, such as decision records
 docs/specs/<slug>/v<N>/
   SPEC.toml         required  slug, kind, version, status, supersedes, basis,
                               roadmap, issues, decisions
-  requirements.md   required  normative *EARS* requirements with stable IDs,
+  requirements.md   required  normative EARS requirements with stable IDs,
                               including the security and data section
   interfaces.*      required  machine-readable interface catalog (TOML, YAML,
                               or JSON), validated with the specification
