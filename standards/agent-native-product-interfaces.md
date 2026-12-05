@@ -232,19 +232,10 @@ agent-interface acceptance.
 
 ## Relationship to other standards
 
-- [AI-agent accessibility and generative discovery](ai-agent-accessibility-and-generative-discovery.md)
-  defines the public read-only documentation and discovery baseline.
-- [Compatibility and machine interfaces](compatibility-and-machine-interfaces.md)
-  governs versioned schemas and machine contracts.
-- [Application output, logging, and evidence](application-output-logging-and-evidence.md)
-  governs structured results, redaction, and retained evidence.
-- [Application security](application-security.md) governs general security.
-- [Secrets, data, and cryptography](secrets-data-and-cryptography.md#secrets-and-sensitive-data)
-  governs secrets and sensitive data.
-- [Software supply chain](software-supply-chain.md) governs dependencies,
-  licences, and release provenance.
-- [Software verification and release engineering](software-verification-and-release-engineering.md)
-  governs test depth and release evidence.
+Owners elsewhere: the read-only documentation and discovery baseline
+(`AIA`), machine contracts (`CMP`), results, redaction, and evidence (`LOG`),
+security (`SEC`), secrets (`SDC`), supply chain (`SSC`), and test depth and
+release evidence (`VER`).
 
 ## Former rule IDs
 

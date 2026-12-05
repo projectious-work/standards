@@ -58,7 +58,6 @@ Full standard: `standards/ai-agent-accessibility-and-generative-discovery.md`. S
 - Principles
 - Required access paths
 - Optional MCP product tools
-- Project manifest and shared implementation
 - Release and verification requirements
 - Relationship to other standards
 - References

@@ -138,6 +138,13 @@ existing files or settings; see *Migration*.
   new). Retired: `GIT-024`, `GIT-040`, `VER-033`, `AIA-026`, `AIA-028`,
   `AIA-036`, `DOC-001`, `DOC-005`, `DOC-006`, `DOC-053`, `DOC-055`,
   `ARC-050`, `CFG-013`, `ISO-003`, `LNG-006`.
+- Shorter text: the ISO mapping lists ISMS-only controls in one paragraph;
+  approval channels (`GIT-061` to `GIT-066`), the verification standard's
+  release-identity prose, and the relationship sections of the AI-agent
+  accessibility and agent-native standards are condensed; section
+  references (§) become rule IDs. The shared MCP server rules that no
+  repository could meet (`AIA-019`, `AIA-032` to `AIA-034`) are retired;
+  `AIA-018` keeps the SHOULD and MAY.
 - `VER-002` alone states the no-CI rule, now including "no
   `.github/workflows/`"; repository-host settings are not CI.
 - Architecture documentation is the content of a frozen `architecture`

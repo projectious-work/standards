@@ -36,7 +36,7 @@ cycle. The agent:
 3. decides open details with sensible defaults and lists them afterwards.
 
 No new alternatives, review round, or phase is required. During an active
-phase, the integration owner hands the new version to both tracks (§6).
+phase, the integration owner hands the new version to both tracks (`SDD-034`).
 
 **SDD-003** A change that alters scope, public interfaces, security,
 compatibility, or persistence, or that needs a new `concept` or
@@ -208,7 +208,7 @@ tests, and unjustified exclusions amend the plan before implementation.
 evidence, accepted exclusions, risks, and integration order. The owner approves
 the reviewed specification versions, which are then frozen as the
 [layout standard](specification-layout-and-lifecycle.md#lifecycle) defines. The
-cycle record holds their `<slug>@v<N>` references; both tracks in §6 start
+cycle record holds their `<slug>@v<N>` references; both tracks (`SDD-034`) start
 from the commit that carries all their tags. Baselining makes changes
 visible; it does not prohibit learning.
 
@@ -232,7 +232,7 @@ is a separate session or sub-agent.
 - **SDD-035** **Acceptance-test track.** A fresh agent session, with no conversation
   history, works in its own worktree created from the frozen specification
   versions and commits to a tests-only branch. Its input is the contract, the
-  applicable acceptance journeys, and the test harness at the freeze commit (§5).
+  applicable acceptance journeys, and the test harness at the freeze commit (`SDD-032`).
   It does not read implementation branches and receives no implementation
   reasoning. Its tests exercise only public interfaces and name the requirement
   or acceptance ID each test verifies.
@@ -256,7 +256,7 @@ integration owner then runs the integration loop:
      acceptance-test track with the test ID, the specification reference, and
      the rationale, never with implementation details;
    - **contract defect:** the contract is ambiguous or wrong; affected work
-     stops and §7 applies;
+     stops and `SDD-041` applies;
    - **infrastructure failure:** handled under the
      [agent execution budget](agent-execution-budget.md) rerun rule.
 3. Repeat until every acceptance test passes without skips. A test changes
@@ -292,7 +292,7 @@ silently redefines the contract.
 ## 8. Verify implementation independently
 
 **SDD-043** After integration, an independent reviewer, under the same reviewer rules as
-§4, checks the implementation and evidence against the same complete baseline
+`SDD-026` to `SDD-028`, checks the implementation and evidence against the same complete baseline
 used for plan review. Summaries are
 inputs, not proof. Inspect source, tests, schemas, examples, generated output,
 documentation, roadmap, development notes, and applicable standards. The
@@ -344,7 +344,7 @@ closure is not completion.
 
 ## 11. Retrospect and improve
 
-This step closes the cycle's *PDCA* loop (plan §0–5, do §6–7, check §8–10).
+This step closes the cycle's *PDCA* loop (plan: steps 0 to 5, do: 6 and 7, check: 8 to 10).
 
 **SDD-049** For significant phases, compare planned and actual
 decomposition, agent/model cost and effectiveness, integration friction, specification gaps, late defect

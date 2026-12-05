@@ -73,6 +73,10 @@ Coverage values: **mapped** means company rules address the control's
 engineering part; **partial** means they contribute but the ISMS must add
 more; **ISMS** means the control is outside these standards.
 
+These controls are ISMS and are omitted from the tables below: 5.4, 5.5, 5.6,
+5.10, 5.11, 5.13, 5.20, 5.35; 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7; 7.1 to 7.14;
+8.1, 8.17, 8.23, 8.34.
+
 ### 5 Organizational controls
 
 | Control | Title | Company rules | Coverage |
@@ -80,23 +84,16 @@ more; **ISMS** means the control is outside these standards.
 | 5.1 | Policies for information security | The standards as topic-specific engineering policies; [document control](#document-control) | partial |
 | 5.2 | Information security roles and responsibilities | `ABL-007`, `ABL-012`, `GIT-050`, `VER-007` | partial |
 | 5.3 | Segregation of duties | `GIT-052`, `ANI-038`, `VER-007`, `PRF-006` | partial |
-| 5.4 | Management responsibilities | — | ISMS |
-| 5.5 | Contact with authorities | — | ISMS |
-| 5.6 | Contact with special interest groups | — | ISMS |
 | 5.7 | Threat intelligence | `SSC-027`, `SEC-002` | partial |
 | 5.8 | Information security in project management | `SPL-029`, `SDC-015`, `SEC-019` | mapped |
 | 5.9 | Inventory of information and other associated assets | `SEC-001`, `SDC-012`, `SSC-001`, `SSC-014`, `SSC-023`, `ABL-013` | partial |
-| 5.10 | Acceptable use of information and other associated assets | — | ISMS |
-| 5.11 | Return of assets | — | ISMS |
 | 5.12 | Classification of information | `SDC-010`, `SDC-011` | mapped |
-| 5.13 | Labelling of information | — | ISMS |
 | 5.14 | Information transfer | `SDC-017`, `OPS-012`, `ABL-015` | partial |
 | 5.15 | Access control | `SEC-014`, `SEC-016`, `SEC-018`, `ANI-036`, `ANI-037` | mapped |
 | 5.16 | Identity management | `ANI-032`, `ANI-033` | partial |
 | 5.17 | Authentication information | `SDC-001`, `SDC-002`, `SDC-003`, `SDC-004`, `SDC-005` | mapped |
 | 5.18 | Access rights | `SDC-004`, `OPS-009`, `GIT-070` | partial |
 | 5.19 | Information security in supplier relationships | `SSC-001`, `SSC-002`, `ABL-015` | partial |
-| 5.20 | Addressing information security within supplier agreements | — | ISMS |
 | 5.21 | Managing information security in the ICT supply chain | `SSC-003`, `SSC-013`, `SSC-014`, `SSC-015`, `SSC-025` | mapped |
 | 5.22 | Monitoring, review and change management of supplier services | `SSC-004`, `SSC-027` | partial |
 | 5.23 | Information security for use of cloud services | `OPS-010`, `OPS-011`; [operations and deployment](operations-and-deployment.md) | partial |
@@ -111,7 +108,6 @@ more; **ISMS** means the control is outside these standards.
 | 5.32 | Intellectual property rights | `SSC-006`, `SSC-007`, `SSC-012`, `DOC-048` | mapped |
 | 5.33 | Protection of records | `VER-040`, `VER-041`, `GIT-039`, `SPL-038` | partial |
 | 5.34 | Privacy and protection of PII | `SDC-007`, `SDC-010`, `SDC-013`, `SDC-014`, `SEC-005` | partial |
-| 5.35 | Independent review of information security | — | ISMS |
 | 5.36 | Compliance with policies, rules and standards for information security | `PRF-005`, `SEC-021`; [conformity checks](#conformity-checks) | mapped |
 | 5.37 | Documented operating procedures | `OPS-015`, `OPS-016`, `DOC-066` | mapped |
 
@@ -119,39 +115,16 @@ more; **ISMS** means the control is outside these standards.
 
 | Control | Title | Company rules | Coverage |
 |---|---|---|---|
-| 6.1 | Screening | — | ISMS |
-| 6.2 | Terms and conditions of employment | — | ISMS |
-| 6.3 | Information security awareness, education and training | — | ISMS |
-| 6.4 | Disciplinary process | — | ISMS |
-| 6.5 | Responsibilities after termination or change of employment | — | ISMS |
-| 6.6 | Confidentiality or non-disclosure agreements | — | ISMS |
-| 6.7 | Remote working | — | ISMS |
 | 6.8 | Information security event reporting | `SEC-001`, `DOC-047` | partial |
 
 ### 7 Physical controls
 
-| Control | Title | Company rules | Coverage |
-|---|---|---|---|
-| 7.1 | Physical security perimeters | — | ISMS |
-| 7.2 | Physical entry | — | ISMS |
-| 7.3 | Securing offices, rooms and facilities | — | ISMS |
-| 7.4 | Physical security monitoring | — | ISMS |
-| 7.5 | Protecting against physical and environmental threats | — | ISMS |
-| 7.6 | Working in secure areas | — | ISMS |
-| 7.7 | Clear desk and clear screen | — | ISMS |
-| 7.8 | Equipment siting and protection | — | ISMS |
-| 7.9 | Security of assets off-premises | — | ISMS |
-| 7.10 | Storage media | — | ISMS |
-| 7.11 | Supporting utilities | — | ISMS |
-| 7.12 | Cabling security | — | ISMS |
-| 7.13 | Equipment maintenance | — | ISMS |
-| 7.14 | Secure disposal or re-use of equipment | — | ISMS |
+All 14 physical controls are ISMS.
 
 ### 8 Technological controls
 
 | Control | Title | Company rules | Coverage |
 |---|---|---|---|
-| 8.1 | User end point devices | — | ISMS |
 | 8.2 | Privileged access rights | `OPS-006`, `SEC-028`, `SDC-004`, `GIT-065` | mapped |
 | 8.3 | Information access restriction | `SEC-016`, `SEC-018`, `ANI-031`, `AIA-023` | mapped |
 | 8.4 | Access to source code | `GIT-067`, `GIT-068`, `GIT-070`, `GIT-073` | partial |
@@ -167,13 +140,11 @@ more; **ISMS** means the control is outside these standards.
 | 8.14 | Redundancy of information processing facilities | `OPS-016` | partial |
 | 8.15 | Logging | [output, logging, and evidence](application-output-logging-and-evidence.md) | mapped |
 | 8.16 | Monitoring activities | `OPS-001`, `OPS-016` | partial |
-| 8.17 | Clock synchronization | — | ISMS |
 | 8.18 | Use of privileged utility programs | `SEC-028`, `OPS-013` | partial |
 | 8.19 | Installation of software on operational systems | `OPS-007`, `VER-021`, `VER-028`; [host-phase execution](human-controlled-host-phase-execution.md) | mapped |
 | 8.20 | Networks security | `OPS-010`, `OPS-011` | mapped |
 | 8.21 | Security of network services | `OPS-012`, `SDC-017`, `SEC-012`, `SEC-013` | mapped |
 | 8.22 | Segregation of networks | `OPS-010`, `OPS-011` | partial |
-| 8.23 | Web filtering | — | ISMS |
 | 8.24 | Use of cryptography | `SDC-016`, `SDC-017`, `SDC-018`, `SDC-019`, `SDC-020`, `SDC-021`, `SDC-022` | mapped |
 | 8.25 | Secure development life cycle | `SEC-019`; [spec-driven cycle](spec-driven-development-cycle.md), [Git](git-branching-and-releases.md), [verification](software-verification-and-release-engineering.md) | mapped |
 | 8.26 | Application security requirements | `SEC-001`, `SEC-002`, `SPL-029` | mapped |
@@ -184,7 +155,6 @@ more; **ISMS** means the control is outside these standards.
 | 8.31 | Separation of development, test and production environments | `OPS-017`, `OPS-018`, `SSC-016`, `GIT-043` | mapped |
 | 8.32 | Change management | `GIT-050`, `GIT-058`, `VER-014`, `VER-015`, `OPS-020`; [change classification](compatibility-and-machine-interfaces.md#change-classification) | mapped |
 | 8.33 | Test information | `SDC-007`, `OPS-017`, `VER-026` | mapped |
-| 8.34 | Protection of information systems during audit testing | — | ISMS |
 
 ## Retired rules
 

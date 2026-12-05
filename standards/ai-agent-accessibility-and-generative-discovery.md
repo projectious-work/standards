@@ -118,12 +118,10 @@ or repository authority.
 ### MCP access
 
 **AIA-018** Every in-scope project SHOULD provide a documented, readily
-usable, read-only MCP resource server once the shared server implementation
-(`AIA-019`) exists; until then it MAY provide one.
-
-**AIA-019** A shared projectious.work server implementation configured by a
-small per-project manifest SHOULD be used for the baseline instead of
-creating a bespoke protocol implementation in every repository.
+usable, read-only MCP resource server once a shared company implementation
+exists; until then it MAY provide a project-local one that meets this
+standard. A planned shared server would be configured by a small per-project
+manifest of references, not copied prose (informative).
 
 **AIA-020** The baseline server MUST expose resources for the applicable
 product material:
@@ -182,27 +180,6 @@ of Agent-native product interfaces.
 this standard; a mutating tool requires an explicit product need,
 authorization design, and human control.
 
-## Project manifest and shared implementation
-
-**AIA-032** The company SHOULD maintain a versioned manifest schema and
-reusable read-only resource-server implementation. The manifest SHOULD contain
-references rather than copied prose and SHOULD declare:
-
-- product identifier, title, description, version, and canonical site;
-- canonical Markdown documents and public schemas;
-- resource names, media types, audiences, and version applicability;
-- server package/version and the local startup command; and
-- optional tools and their capability class.
-
-**AIA-033** The shared server SHOULD reject paths outside the declared public
-resource set, resolve links predictably, report its own product and protocol
-versions, and start without scanning the entire repository.
-
-**AIA-034** Until the shared implementation and manifest schema exist, a
-project MAY ship an equivalent project-local read-only server. This temporary
-implementation MUST still meet the verification and boundary requirements in
-this standard.
-
 ## Release and verification requirements
 
 **AIA-035** The local verification suite MUST check, as applicable:
@@ -229,20 +206,10 @@ without an MCP server states that visibly in its README and documentation.
 
 ## Relationship to other standards
 
-- The [open-source documentation strategy](open-source-documentation-strategy.md)
-  governs the complete human-facing documentation and community contract.
-- [Compatibility and machine interfaces](compatibility-and-machine-interfaces.md)
-  governs schemas, versioning, and machine-consumed contract changes.
-- [Software supply chain](software-supply-chain.md) governs dependencies,
-  provenance, and release integrity;
-  [secrets, data, and cryptography](secrets-data-and-cryptography.md#secrets-and-sensitive-data)
-  governs secrets; [application security](application-security.md) governs
-  general security.
-- [Agent-native product interfaces](agent-native-product-interfaces.md)
-  governs operational MCP tools and equivalent CLI workflows.
-- [Software verification and release engineering](software-verification-and-release-engineering.md)
-  governs release evidence and validation depth.
-- Repository operability for AI agents is deliberately outside this standard.
+Owners elsewhere: human documentation (`DOC`), machine contracts (`CMP`),
+supply chain (`SSC`), secrets (`SDC`), security (`SEC`), operational MCP
+tools (`ANI`), and release evidence (`VER`). Repository operability for AI
+agents is outside this standard.
 
 ## References
 
@@ -254,6 +221,10 @@ without an MCP server states that visibly in its README and documentation.
 - AIA-026: retired in v3.0.0; see `ANI-020`
 - AIA-028: retired in v3.0.0; see `AIA-029`
 - AIA-036: retired in v3.0.0; see `AIA-004`
+- AIA-019: retired in v3.0.0; see `AIA-018`
+- AIA-032: retired in v3.0.0; shared-server design, not a repository rule; see `AIA-018`
+- AIA-033: retired in v3.0.0; see `AIA-023`, `AIA-035`
+- AIA-034: retired in v3.0.0; see `AIA-018`
 
 ## Agent briefing
 

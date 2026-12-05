@@ -298,47 +298,34 @@ for those classes only.
 
 ### Approval channels
 
-**GIT-061** A required approval MAY be given either:
+**GIT-061** A required approval is either a recorded pull-request review or
+an explicit instruction from the approving person to the acting agent in the
+current, auditable conversation.
 
-- as a recorded pull-request review; or
-- as an explicit instruction from the approving person to the acting AI agent
-  in the current, auditable working conversation.
+**GIT-062** An agent that has verified source and target, reported the checks
+and risks, and received approval MAY merge on the approver's behalf. It
+records the approver and the channel in the merge or release evidence.
 
-**GIT-062** Approval is a human decision, not a particular review object. An
-AI agent that has verified the proposed source and target, reported the
-relevant checks and risks, and received explicit approval MAY perform the
-merge on the approver's behalf. The agent records the approver and the
-approval channel in the merge or release evidence.
+**GIT-063** Standing permission other than `GIT-060`, silence, an ambiguous
+"looks good", or approval of a different revision does not authorize a merge.
 
-**GIT-063** General standing permission (other than `GIT-060`), silence, an
-ambiguous "looks good", or approval for a different revision does not
-authorize a merge.
+**GIT-064** A repository that uses conversational approval MUST NOT configure
+a required review count that blocks the approved agent merge, unless the
+owner deliberately adds a recorded review as a gate.
 
-**GIT-064** Repositories MAY configure branch protection or rulesets to
-require a recorded approving review. This is an optional, project-level
-enforcement choice, appropriate when multiple maintainers, external
-contributors, regulatory controls, or project risk justify it. It is not the
-company default. A repository using conversational approval MUST NOT
-configure a required review count that prevents the approved AI-agent merge,
-unless the owner intentionally chooses to complete a recorded review as an
-additional gate.
-
-**GIT-065** An agent MUST NOT bypass a configured protection rule merely
-because approval exists elsewhere. If repository settings are stricter than
-the documented project policy, stop and reconcile the setting or obtain the
-required recorded approval; do not use an administrator bypass as the
-routine path.
+**GIT-065** An agent never bypasses a configured protection rule because
+approval exists elsewhere. If the settings are stricter than the documented
+policy, or the platform reports a missing review (such as GitHub's
+`REVIEW_REQUIRED`), it stops and reports the mismatch; an administrator
+bypass is never the routine path.
 
 **GIT-066** Before acting, an agent reports the branch type, source, target,
-and, for a release, the version. An unclear target is a stop condition, not
-permission to infer one. Before merging, it asks for explicit approval unless
-a valid approval for the exact revision is already recorded or the change is
-pre-approved under `GIT-053`. After approval, it may merge, tag, and continue
-the authorized release sequence; publication that needs the host follows the
-[host-phase standard](human-controlled-host-phase-execution.md). A
-platform result such as GitHub's `REVIEW_REQUIRED` means the repository settings still demand a
-recorded review; the agent reports the policy mismatch instead of bypassing
-it.
+and, for a release, the version; an unclear target is a stop condition.
+Before merging, it asks for approval unless a valid approval of the exact
+revision is recorded or the change is pre-approved (`GIT-053`). After
+approval it may merge, tag, and continue the authorized release sequence;
+host publication follows the
+[host-phase standard](human-controlled-host-phase-execution.md).
 
 ### Pushing
 
@@ -348,10 +335,10 @@ approval mode (`GIT-050`).
 
 ## Protection and audit requirements
 
-- **GIT-067** Repositories SHOULD protect `main` and `lts/*` branches with
-  rulesets when the collaboration or risk profile warrants platform
-  enforcement. Technical branch protection is optional for owner-operated
-  repositories.
+- **GIT-067** Repositories SHOULD protect `main` and `lts/*` with rulesets,
+  which MAY require a recorded approving review, when several maintainers,
+  external contributors, regulatory controls, or project risk warrant
+  platform enforcement. Owner-operated repositories MAY omit them.
 - **GIT-068** Whether enforced by the platform or by the documented agent
   workflow, prohibit force-pushes to `main`, `lts/*`, and `release/*`, and
   the deletion of `main` and `lts/*` except at end of support or through an
