@@ -25,7 +25,7 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
   unfold on demand (*Progressive Disclosure*). Destructive consequences,
   security state, and errors are never hidden behind disclosure.
 - **UID-003** Interface text follows the
-  [documentation quality rules](open-source-documentation-strategy.md#quality-accessibility-and-maintenance).
+  [writing quality rules](repository-documentation.md#writing-quality).
 
 ## Interaction and components
 

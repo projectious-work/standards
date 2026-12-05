@@ -15,7 +15,7 @@ cited by its rule ID.
 
 - **WRK-001** At the start of a session, an agent reads the repository's
   `standards.toml` before it changes anything: the writing language
-  (`DOC-013`), the approval mode (`GIT-050`), the profiles (`PRF-002`), and
+  (`RDO-006`), the approval mode (`GIT-050`), the profiles (`PRF-002`), and
   the languages (`LNG-007`).
 - **WRK-002** Where `standards.toml` is missing, the defaults apply (writing
   language `en`, approval mode `owner`), and the agent reports the missing

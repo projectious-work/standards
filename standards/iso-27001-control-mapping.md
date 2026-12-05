@@ -60,7 +60,7 @@ The company standards are controlled documents:
 - **Approved:** every change merges only with the approval its repository
   declares (`GIT-050`); standards changes are approved by the owner.
 - **Changelogged:** every user-visible change is recorded in `CHANGELOG.md` under
-  *Keep a Changelog* (`DOC-058`, `DOC-059`).
+  *Keep a Changelog* (`RDO-012`, `RDO-013`).
 - **Distributed and pinned:** a consuming repository records the installed
   version and checks it for local edits and drift
   ([README](README.md)).

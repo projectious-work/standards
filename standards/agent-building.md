@@ -114,7 +114,7 @@ states and justifies a deviation:
   are referenced, not copied (*DRY (Don't Repeat Yourself)*); generated copies
   are allowed.
 - **ABL-022** Instructions follow the
-  [documentation writing rules](open-source-documentation-strategy.md#quality-accessibility-and-maintenance)
+  [documentation writing rules](repository-documentation.md#writing-quality) (`RDO-015`)
   for agent instructions (*Simplified Technical English (ASD-STE100)*).
 - **ABL-023** Instructions state the stakes of the job in one sentence of
   context. They contain no praise, threats, rewards, penalties, or urgency

@@ -56,7 +56,7 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
   [Specification kinds](#specification-kinds)). A glossary, user guides, and
   architecture decision records are documentation, not contracts; they live
   under `docs/` as the
-  [documentation standard](open-source-documentation-strategy.md#repository-documentation-layout)
+  [repository documentation standard](repository-documentation.md#repository-documentation-layout)
   defines, and specifications may cite them.
 
 ## Names

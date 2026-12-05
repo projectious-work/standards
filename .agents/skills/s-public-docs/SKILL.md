@@ -9,21 +9,39 @@ description: Company open-source documentation and AI-agent accessibility standa
 
 Binding company standard. The rules below are the summary; the linked file is authoritative. Read only the section the task needs.
 
+## Repository documentation standard
+
+Docs, examples, and changelog live in the repository and change with the
+code; every change assesses its documentation impact. Managed docs:
+`docs/specs/`, `docs/adrs/`, `docs/dev-notes/`, outside user navigation.
+Language per `writing.language`; identifiers English. Text meets
+*Plain Language (ISO 24495)* and the product's Ubiquitous Language. Every
+user-visible change adds a *Keep a Changelog* entry under `Unreleased`.
+
+Full standard: `standards/repository-documentation.md`. Sections:
+
+- Purpose and scope
+- Source of truth
+- Repository documentation layout
+- Writing language
+- Documentation and implementation
+- Changelog
+- Writing quality
+- Former rule IDs
+
 ## Open-source documentation strategy
 
-Docs and changelog change with the code and describe shipped behavior; user
-docs follow *Diátaxis Framework*, most important first. Managed docs:
-`docs/specs/`, `docs/adrs/`, `docs/dev-notes/`, outside user navigation. Language per
-`writing.language`; identifiers English. Text meets *Plain Language (ISO
-24495)*. README is a landing page; examples are executable promises; deploy
-locally to `gh-pages`; a release needs the minimum release documentation gate.
+Public presentation on top of the repository documentation standard. User
+docs follow *Diátaxis Framework*, most important first. README is a landing
+page to a first success; required public surfaces and community files;
+curated release notes; no planned behavior shown as released. Build and
+deploy locally to `gh-pages`; a release needs the minimum release
+documentation gate.
 
 Full standard: `standards/open-source-documentation-strategy.md`. Sections:
 
 - Purpose and scope
 - Principles
-- Repository documentation layout
-- Writing language
 - Required public surfaces
 - GitHub repository presentation
 - Documentation-site shell
@@ -32,8 +50,7 @@ Full standard: `standards/open-source-documentation-strategy.md`. Sections:
 - README standard
 - Community and policy files
 - Roadmap communication
-- Development notes and implementation consistency
-- Changelog and release notes
+- Release notes
 - Versioned documentation
 - Local build and verification
 - GitHub Pages deployment

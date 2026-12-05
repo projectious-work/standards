@@ -128,7 +128,7 @@ they see. Rules for agent instructions are in the
 - **ARC-030** Comments are written in the repository's comment language:
   `writing.surfaces.comments` in `standards.toml`, defaulting to
   `writing.language`, which defaults to English. Code identifiers follow
-  `DOC-015`.
+  `RDO-008`.
 - **ARC-031** A comment explains why, not what; it is short. Code that needs a
   comment to say what it does is renamed or restructured first.
 - **ARC-032** A comment is updated in the same change as the code it

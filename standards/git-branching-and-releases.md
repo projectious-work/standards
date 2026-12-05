@@ -96,11 +96,11 @@ pull-request number, but never 72.
 **GIT-019** Subject and body are written in the language of
 `writing.surfaces.commits` in `standards.toml` (default: `writing.language`,
 see the
-[documentation standard](open-source-documentation-strategy.md#writing-language));
+[repository documentation standard](repository-documentation.md#writing-language));
 pull-request titles and descriptions use `writing.surfaces.pull_requests`.
 Conventional Commit types, scopes, and footer tokens such as
 `BREAKING CHANGE:` and `Spec:` stay English; code identifiers follow
-`DOC-015`.
+`RDO-008`.
 
 **GIT-020** The squash-merge title MUST be a valid Conventional Commit whose
 type matches the branch prefix:

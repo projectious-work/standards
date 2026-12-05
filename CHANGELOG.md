@@ -48,6 +48,13 @@ existing files or settings; see *Migration*.
   verification commands, library lists, and language rules.
   Library lists cover validation, HTTP, CLI, database, logging, and tests
   where the language has an established choice.
+- `repository-documentation.md` (prefix `RDO`): documentation rules for
+  every repository (documentation as code, `docs/` layout, writing language,
+  documentation impact, changelog, writing quality), split from the
+  open-source documentation strategy, which keeps public presentation
+  (`DOC-002`, `DOC-009` to `DOC-015`, `DOC-056` to `DOC-059`, `DOC-068`,
+  `DOC-073` to `DOC-075` become `RDO-001` to `RDO-016`; former IDs stay
+  resolvable). The `s-public-docs` skill lists it.
 - `migrations.md` (prefix `MIG`): the one-time migrations and the legacy
   states they leave, moved out of the Git, layout, and roadmap standards
   (`GIT-072`, `SPL-043` to `SPL-045`, `RMP-043` to `RMP-045` become

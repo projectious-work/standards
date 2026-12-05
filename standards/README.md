@@ -97,6 +97,7 @@ rule exactly.
 | `operations-and-deployment.md` | `OPS` |
 | `product-roadmap-and-development-evidence.md` | `RMP` |
 | `refactoring.md` | `REF` |
+| `repository-documentation.md` | `RDO` |
 | `secrets-data-and-cryptography.md` | `SDC` |
 | `software-architecture-and-code-design.md` | `ARC` |
 | `software-supply-chain.md` | `SSC` |

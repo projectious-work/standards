@@ -2,11 +2,13 @@
 
 ## Purpose and scope
 
-This is the default documentation standard for public projectious.work
-software repositories. It defines the information architecture, repository
-landing experience, community files, release communication, local build and
+This standard defines how public projectious.work software repositories
+present themselves: information architecture, repository landing
+experience, community files, release communication, local build and
 deployment workflow, and quality gates expected of a credible open-source
-project.
+project. Documentation rules for every repository, public or not (layout,
+writing language, documentation as code, changelog, writing quality), are
+owned by the [repository documentation standard](repository-documentation.md).
 
 The standard does not prescribe Hugo, Docusaurus, a theme, or another page
 generator. Projects choose technology according to their needs. The rendered
@@ -29,64 +31,25 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
 
 ## Principles
 
-1. **Documentation follows implementation:** documentation changes with the
-   code and describes shipped behavior (`DOC-059`, `DOC-068`, `RMP-006`).
-2. **DOC-002** **The repository is the source of truth (*Docs-as-Code*).** Documentation,
-   examples, media, build configuration, and changelog entries (the source of
-   release notes) live with the code;
-   no wiki-only source. Unlike common Docs-as-Code setups, there is no CI
-   pipeline (`VER-002`).
-3. **DOC-003** **Write for distinct audiences.** A new user, experienced operator,
+The principles of `RDO-001` apply: documentation as code, changed with the
+code, describing shipped behavior.
+
+1. **DOC-003** **Write for distinct audiences.** A new user, experienced operator,
    integrator, contributor, security reporter, and maintainer need different
    paths through the same product truth.
-4. **DOC-004** **The README is a landing page and map.** It proves value and gets a reader
+2. **DOC-004** **The README is a landing page and map.** It proves value and gets a reader
    to a first success; it does not duplicate the complete manual. Detail
    unfolds from README to Getting Started to guides to reference
    (*Progressive Disclosure*).
-5. **Examples are executable promises** (`DOC-057`).
-6. **Local-first delivery:** documentation builds, checks, and deploys
+3. **Examples are executable promises** (`RDO-010`).
+4. **Local-first delivery:** documentation builds, checks, and deploys
    through documented local commands (`DOC-066`, `VER-002`).
-7. **DOC-007** **Honest status beats marketing.** Maturity, supported versions, platform
+5. **DOC-007** **Honest status beats marketing.** Maturity, supported versions, platform
    limits, security boundaries, breaking changes, and known defects are
    visible before adoption.
-8. **DOC-008** **Public by default, private where safety requires it.** Product decisions,
+6. **DOC-008** **Public by default, private where safety requires it.** Product decisions,
    roadmaps, and contribution processes are public. Vulnerability reports and
    code-of-conduct incidents use private channels.
-
-## Repository documentation layout
-
-- **DOC-009** Project documentation lives under `docs/`. Managed project
-  documentation has fixed directories with one owning standard each:
-
-  | Directory | Contents | Owning standard |
-  |---|---|---|
-  | `docs/specs/` | Specifications, `docs/specs/<slug>/v<N>/` | [Specification layout](specification-layout-and-lifecycle.md) |
-  | `docs/adrs/` | Architecture decision records, `docs/adrs/NNNN-<slug>.md` | [Architecture](software-architecture-and-code-design.md#architecture-documentation) |
-  | `docs/dev-notes/` | Development notes | [Roadmap and development evidence](product-roadmap-and-development-evidence.md#development-notes) |
-
-- **DOC-010** Managed directories are excluded from the public user
-  documentation navigation and search by default. A project that publishes
-  them labels them as project records, not user documentation.
-- **DOC-011** Everything else under `docs/` is user and contributor
-  documentation as this standard defines it.
-- **DOC-012** Code comments and doc comments follow the
-  [architecture standard](software-architecture-and-code-design.md); this
-  standard does not restate them.
-
-## Writing language
-
-- **DOC-013** Each repository declares the natural language of its
-  human-facing text in `writing.language` of `standards.toml` (a BCP 47
-  language tag such as `en`, `de-CH`, `zh-Hant`, or `es-419`; default `en`;
-  see the
-  [schema](schemas/repository-settings-v1.schema.json)). `writing.surfaces`
-  MAY override it per surface: `docs`, `ui`, `comments`, `commits`,
-  `pull_requests`.
-- **DOC-014** Every text on a surface uses the language that applies to it.
-  Commit messages and pull requests follow the
-  [Git standard](git-branching-and-releases.md#commit-messages).
-- **DOC-015** Code identifiers, configuration keys, and machine-interface
-  names are always English, whatever the writing language.
 
 ## Required public surfaces
 
@@ -318,26 +281,10 @@ and labels follow the
 **DOC-054** Removed or reshaped roadmap ideas do not require a deprecation
 process; released contracts do.
 
-## Development notes and implementation consistency
+## Release notes
 
-Development notes follow `RMP-036` to `RMP-040`.
-
-**DOC-056** A disagreement between code and documentation is corrected or
-explicitly tracked; documentation MUST NOT silently redefine a contract to
-match accidental behavior.
-
-**DOC-057** Generated CLI, API, schema, configuration, and machine-interface reference
-material has a local drift check. Maintained examples are executable promises
-and validate against the current implementation or published schema where
-practical.
-
-## Changelog and release notes
-
-**DOC-058** `CHANGELOG.md` is the curated cumulative history in *Keep a
-Changelog* format. Commit history is not a substitute.
-
-**DOC-059** Every user-visible change adds its changelog entry under
-`Unreleased` in the same change.
+The changelog follows `RDO-012` and `RDO-013`; development notes follow
+`RMP-036` to `RMP-040`.
 
 **DOC-060** Every published GitHub release has a human-curated description. Generated
 notes MAY supply pull-request links and contributor credits, but they are input
@@ -408,9 +355,6 @@ README list the exact commands and prerequisites. The implementation:
 - writes generated output only to ignored build directories;
 - reports the source commit and generator/tool versions.
 
-**DOC-068** Every implementation change includes a documentation-impact
-assessment. A change with no documentation update states why.
-
 **DOC-069** Release checks build the site
 from a clean checkout and inspect the rendered result, not only Markdown
 syntax.
@@ -444,19 +388,8 @@ arguments, logs, generated files, or Git history.
 
 ## Quality, accessibility, and maintenance
 
-**DOC-073** Documentation is reviewed with the same seriousness as code.
-
-**DOC-074** Text meets *Plain Language (ISO 24495)*: readers find,
-understand, and use what they need. English prose follows *Plain English
-according to Strunk & White*: short sentences, active voice, concrete words,
-no filler. German text follows *Gutes Deutsch nach Wolf Schneider*.
-Procedures, CLI and error messages, and agent instructions follow the writing
-rules of *Simplified Technical English (ASD-STE100)*; its controlled
-dictionary is not required.
-
-**DOC-075** Documentation, CLI
-messages, release notes, and commit messages use the product's Ubiquitous
-Language of `ARC-011`. Visual design of documentation sites follows the
+Review and writing quality follow `RDO-014` to `RDO-016`. Visual design of
+documentation sites follows the
 [user-interface design standard](user-interface-design.md).
 
 **DOC-076** Required quality checks cover:
@@ -477,7 +410,8 @@ Language of `ARC-011`. Visual design of documentation sites follows the
 project has a justified question to answer. Do not add tracking merely because
 a theme supports it.
 
-**DOC-078** Each major documentation area has an owner. Repeated support questions become
+**DOC-078** The repository owner owns the documentation unless
+`CONTRIBUTING.md` names an owner per area of `DOC-036`. Repeated support questions become
 documentation improvements. Stale pages are corrected, explicitly archived,
 or removed with redirects; they are not left discoverable as silent traps.
 
@@ -518,17 +452,17 @@ item is checked after publication:
 ## Retired rules
 
 - DOC-079: retired in v3.0.0; see `ABL-043`
-- DOC-001: retired in v3.0.0; see `DOC-059`, `DOC-068`
-- DOC-005: retired in v3.0.0; see `DOC-057`
+- DOC-001: retired in v3.0.0; see `RDO-011`, `RDO-013`
+- DOC-005: retired in v3.0.0; see `RDO-010`
 - DOC-006: retired in v3.0.0; see `DOC-066`, `VER-002`
 - DOC-053: retired in v3.0.0; see `RMP-032`
 - DOC-055: retired in v3.0.0; see `RMP-036`
 
 ## Agent briefing
 
-> Docs and changelog change with the code and describe shipped behavior; user
-> docs follow *Diátaxis Framework*, most important first. Managed docs:
-> `docs/specs/`, `docs/adrs/`, `docs/dev-notes/`, outside user navigation. Language per
-> `writing.language`; identifiers English. Text meets *Plain Language (ISO
-> 24495)*. README is a landing page; examples are executable promises; deploy
-> locally to `gh-pages`; a release needs the minimum release documentation gate.
+> Public presentation on top of the repository documentation standard. User
+> docs follow *Diátaxis Framework*, most important first. README is a landing
+> page to a first success; required public surfaces and community files;
+> curated release notes; no planned behavior shown as released. Build and
+> deploy locally to `gh-pages`; a release needs the minimum release
+> documentation gate.

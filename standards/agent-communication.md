@@ -96,7 +96,9 @@ not.
   [git standard](git-branching-and-releases.md#commit-messages); the body
   explains why.
 - **COM-023** **Documentation and standards:** follow the
-  [open-source documentation strategy](open-source-documentation-strategy.md)
+  [repository documentation standard](repository-documentation.md), for
+  public repositories also the
+  [open-source documentation strategy](open-source-documentation-strategy.md),
   and the structure of the document type.
 
 ## Sub-agent communication

@@ -179,7 +179,7 @@ SKILLS = [
      "community files, changelog, release notes, writing-language settings, "
      "gh-pages deployment, llms.txt or other generative-discovery files, or "
      "a read-only MCP resource server.",
-     ["open-source-documentation-strategy.md",
+     ["repository-documentation.md", "open-source-documentation-strategy.md",
       "ai-agent-accessibility-and-generative-discovery.md"]),
     ("s-roadmap",
      "Company product roadmap and development-evidence standard. Use when "
