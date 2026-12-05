@@ -163,11 +163,11 @@ SKILLS = [
     ("s-security",
      "Application security, secrets, data, cryptography, supply chain. Use "
      "for untrusted input, paths, subprocesses, sessions, authorization, "
-     "secrets, classified data, dependencies, licences, signing, security "
-     "reviews, vulnerabilities, ISO 27001 mapping. Not for MCP tool "
-     "authorization (s-agent-interfaces).",
+     "classified data, dependencies, licences, signing, vulnerabilities, ISO "
+     "27001 mapping. Not for change reviews (s-security-review), test runs "
+     "(s-security-test), or MCP authorization (s-agent-interfaces).",
      ["application-security.md", "secrets-data-and-cryptography.md",
-      "software-supply-chain.md"]),
+      "software-supply-chain.md", "security-testing.md"]),
     ("s-operations",
      "Deployed instances. Use when deploying or changing a service, worker, "
      "or remote MCP server: health endpoints, container hardening, resource "
@@ -207,6 +207,18 @@ PROCEDURES = [
      "continues earlier work: reads and verifies .agents/handover.md, reports "
      "the state, then continues. Not for new work or pausing (s-pause).",
      "agent-use.md", "Session pause and resume", "Resume"),
+    ("s-security-review",
+     "Security review of a change. Use before merging a change to an "
+     "external surface, authentication, secrets, data, cryptography, "
+     "dependencies, or deployment: steps, findings, severity, disposition. "
+     "Not for security tests (s-security-test).",
+     "application-security.md", "Security review of a change", "Procedure"),
+    ("s-security-test",
+     "Security test runs on our own code and test instances. Use for scope "
+     "checks, fuzzing, authorization matrices, DAST, finding verification, "
+     "evidence. Not for change reviews (s-security-review) or MCP tool "
+     "design (s-agent-interfaces).",
+     "security-testing.md", "Security test run", "Procedure"),
 ]
 
 # Files a skill lists as read-on-demand paths (title and path, not inlined):

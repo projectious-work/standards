@@ -1,6 +1,6 @@
 ---
 name: s-security
-description: Application security, secrets, data, cryptography, supply chain. Use for untrusted input, paths, subprocesses, sessions, authorization, secrets, classified data, dependencies, licences, signing, security reviews, vulnerabilities, ISO 27001 mapping. Not for MCP tool authorization (s-agent-interfaces).
+description: Application security, secrets, data, cryptography, supply chain. Use for untrusted input, paths, subprocesses, sessions, authorization, classified data, dependencies, licences, signing, vulnerabilities, ISO 27001 mapping. Not for change reviews (s-security-review), test runs (s-security-test), or MCP authorization (s-agent-interfaces).
 ---
 
 # s-security
@@ -11,12 +11,12 @@ Binding company standard. The rules below are the summary; the linked file is au
 
 ## Application security standard
 
-Threat-model every external surface with *STRIDE*; review web interfaces
-against the *OWASP Top 10*. Validate untrusted input where it enters and
-before use; call tools with argument arrays, shell strings only if reviewed.
-Errors and logs expose nothing private. Lock down headers, CORS, and cookies;
-authorize identity and tenant, never by IP. Review changes step by step;
-report every finding with rule ID, file:line, severity, and disposition.
+Threat-model every external surface with *STRIDE*; check web interfaces
+against the *OWASP Top 10*. Validate input where it enters; encode output for
+its context; argument arrays, not shell strings. Errors and logs expose
+nothing private. Lock down headers, CORS, cookies, CSRF, redirects, outbound
+URLs, tokens, and limits; authorize identity and tenant, never by IP. Report
+every review finding with rule ID, location, severity, status, disposition.
 
 Full standard: `standards/application-security.md`. Sections:
 
@@ -56,6 +56,25 @@ Full standard: `standards/software-supply-chain.md`. Sections:
 - Licences
 - Release supply chain
 - Vulnerability handling and fix deadlines
+
+## Security testing standard
+
+Test only this repository, local instances, and runbook-listed test
+instances; never production, third parties, or public listeners. Stop when
+out of scope. Keep a test plan per class; fuzz untrusted parsers; test the
+authorization matrix with two tenants. Mark findings reproduced, static, or
+unconfirmed; never drop one. Evidence is differential and reproducible,
+with canaries, not real secrets.
+
+Full standard: `standards/security-testing.md`. Sections:
+
+- Scope and authorization
+- Test plan
+- Finding verification
+- False positives and suppressions
+- Evidence
+- Vulnerability classes per profile
+- Security test run
 
 ## Read on demand
 

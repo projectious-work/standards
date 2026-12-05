@@ -49,6 +49,7 @@ sample it without asking the team.
 | Vulnerability handling and fix deadlines | `SSC-018`, `SSC-028` | Raw scanner output, normalized disposition, fix or `accepted` disposition with dates | Release record; findings with their `SEC-023` disposition |
 | Runbook | `OPS-015`, `OPS-016` | Runbook with a dated restore test and recovery targets | Operations documentation of the instance |
 | Access and approval records | `GIT-060`, `GIT-062`, `VER-040` | Approver, approval channel, approved revision; pre-approved class and check results | Pull request and release record |
+| Security test run | `SCT-007`, `SCT-008`, `SCT-018`, `SCT-021` | Test plan, run record (`LOG-014`), findings with status, severity, and disposition | Release preparation evidence |
 | Rule exceptions | `PRF-005`, `PRF-036` | Rule ID, reason, approving person, expiry | `standards.toml` |
 
 ## Document control
@@ -75,7 +76,7 @@ more; **ISMS** means the control is outside these standards.
 
 These controls are ISMS and are omitted from the tables below: 5.4, 5.5, 5.6,
 5.10, 5.11, 5.13, 5.20, 5.35; 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7; 7.1 to 7.14;
-8.1, 8.17, 8.23, 8.34.
+8.1, 8.17, 8.23.
 
 ### 5 Organizational controls
 
@@ -98,7 +99,7 @@ These controls are ISMS and are omitted from the tables below: 5.4, 5.5, 5.6,
 | 5.22 | Monitoring, review and change management of supplier services | `SSC-004`, `SSC-027` | partial |
 | 5.23 | Information security for use of cloud services | `OPS-010`, `OPS-011`; [operations and deployment](operations-and-deployment.md) | partial |
 | 5.24 | Information security incident management planning and preparation | `OPS-016`, `SEC-001`, `DOC-047` | partial |
-| 5.25 | Assessment and decision on information security events | `SEC-022`, `SEC-023` | partial |
+| 5.25 | Assessment and decision on information security events | `SEC-022`, `SEC-023`, `SCT-012`, `SCT-015` | partial |
 | 5.26 | Response to information security incidents | `SSC-028`, `GIT-039`, `OPS-016` | partial |
 | 5.27 | Learning from information security incidents | `SEC-025`, `VER-029` | mapped |
 | 5.28 | Collection of evidence | `VER-040`, `SSC-018`; [evidence integrity](application-output-logging-and-evidence.md#evidence-integrity) | partial |
@@ -128,7 +129,7 @@ All 14 physical controls are ISMS.
 | 8.2 | Privileged access rights | `OPS-006`, `SEC-028`, `SDC-004`, `GIT-065` | mapped |
 | 8.3 | Information access restriction | `SEC-016`, `SEC-018`, `ANI-031`, `AIA-023` | mapped |
 | 8.4 | Access to source code | `GIT-067`, `GIT-068`, `GIT-070`, `GIT-073` | partial |
-| 8.5 | Secure authentication | `SEC-015`, `SDC-004`, `ANI-036` | partial |
+| 8.5 | Secure authentication | `SEC-015`, `SEC-034`, `SDC-004`, `ANI-036` | partial |
 | 8.6 | Capacity management | `OPS-008`, `OPS-016` | mapped |
 | 8.7 | Protection against malware | `SSC-013`, `OPS-007` | partial |
 | 8.8 | Management of technical vulnerabilities | `SSC-025`, `SSC-026`, `SSC-027`, `SSC-028`, `SSC-029`, `SEC-025` | mapped |
@@ -149,12 +150,13 @@ All 14 physical controls are ISMS.
 | 8.25 | Secure development life cycle | `SEC-019`; [spec-driven cycle](spec-driven-development-cycle.md), [Git](git-branching-and-releases.md), [verification](software-verification-and-release-engineering.md) | mapped |
 | 8.26 | Application security requirements | `SEC-001`, `SEC-002`, `SPL-029` | mapped |
 | 8.27 | Secure system architecture and engineering principles | `ARC-008`, `SEC-004`, `ANI-006`, `ANI-013` | mapped |
-| 8.28 | Secure coding | `SEC-006`, `SEC-007`, `SEC-008`, `SEC-009`, `ARC-027`, `ARC-028`; [language guides](language-guides.md) | mapped |
-| 8.29 | Security testing in development and acceptance | `SEC-003`, `SEC-025`, `SSC-026`, `ANI-050` | mapped |
+| 8.28 | Secure coding | `SEC-006`, `SEC-007`, `SEC-008`, `SEC-009`, `SEC-029`, `SEC-030`, `SEC-031`, `SEC-032`, `SEC-033`, `ARC-027`, `ARC-028`; [language guides](language-guides.md) | mapped |
+| 8.29 | Security testing in development and acceptance | `SEC-003`, `SEC-025`, `SSC-026`, `ANI-050`, `ANI-052`, `SCT-007` to `SCT-014` | mapped |
 | 8.30 | Outsourced development | `GIT-050`, `VER-015` | partial |
 | 8.31 | Separation of development, test and production environments | `OPS-017`, `OPS-018`, `SSC-016`, `GIT-043` | mapped |
 | 8.32 | Change management | `GIT-050`, `GIT-058`, `VER-014`, `VER-015`, `OPS-020`; [change classification](compatibility-and-machine-interfaces.md#change-classification) | mapped |
-| 8.33 | Test information | `SDC-007`, `OPS-017`, `VER-026` | mapped |
+| 8.33 | Test information | `SDC-007`, `OPS-017`, `VER-026`, `SCT-019` | mapped |
+| 8.34 | Protection of information systems during audit testing | `SCT-001`, `SCT-002`, `SCT-003`, `SCT-004` | partial |
 
 ## Retired rules
 
@@ -166,5 +168,5 @@ All 14 physical controls are ISMS.
 > claim certification or conformity. People, physical, and most organizational
 > controls belong to the organization's ISMS. Conformity checks leave evidence
 > where listed: SAST, SBOM, licence scan, vulnerability deadlines, secret scan,
-> runbooks, approvals. Update the mapping in the same change as a mapped rule;
+> security test runs, runbooks, approvals. Update the mapping in the same change as a mapped rule;
 > every cited ID resolves.

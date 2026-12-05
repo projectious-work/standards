@@ -63,6 +63,22 @@ existing files or settings; see *Migration*.
 - `iso-27001-control-mapping.md`: informative mapping of rules to ISO/IEC
   27001:2022 Annex A controls, with conformity evidence; no certification
   claim.
+- `security-testing.md` (prefix `SCT`): defensive security testing of our own
+  systems only: default-deny target scope, no active tests on production
+  without an exception, a security test plan per vulnerability class and
+  profile, fuzz tests for untrusted parsers, an authorization matrix with two
+  tenants, verification status `reproduced`, `static`, or `unconfirmed`,
+  differential evidence, suppressions with approver and release review. The
+  `s-security` skill lists it; the procedure skill `s-security-test` carries
+  the test run. The ISO mapping covers 8.34 and a security-test-run check.
+- Application security: SSRF allowlist after DNS and on redirects, output
+  encoding per context, CSRF token or origin check, open-redirect allowlist,
+  request size, rate, and concurrency limits, and token verification
+  (`SEC-029` to `SEC-034`); review findings state their verification status
+  (`SEC-035`). The review steps form the procedure skill `s-security-review`.
+- Agent-native product interfaces: adversarial tests run from a versioned
+  corpus with deterministic oracles (`ANI-052`).
+- Procedure skills rewrite relative Markdown links to bundle paths.
 - Architecture: lint-enforced code quality and function length, Rule of
   Three, never swallow errors, never cross bounded contexts, code as agent
   input (no workarounds; nuance-heavy constructs lint-banned outside their

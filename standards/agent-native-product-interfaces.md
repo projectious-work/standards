@@ -225,6 +225,12 @@ network socket.
 - at least one documented agent workflow and equivalent CLI workflow; and
 - documentation and advertised-capability agreement with the released binary.
 
+**ANI-052** Adversarial content and injection tests MUST run from a versioned
+corpus of cases kept with the tests. Each case has a deterministic oracle
+checked by code: an expected denial, the absence of an effect, or an exact
+result. A model's own assessment of whether it was manipulated is not an
+oracle.
+
 **ANI-051** The product roadmap MUST place agent-interface security,
 documentation, and acceptance in the phase that introduces consequential MCP
 tools. A read-only documentation server does not satisfy operational
