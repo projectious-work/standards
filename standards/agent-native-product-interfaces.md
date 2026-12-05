@@ -82,7 +82,8 @@ NOT require an AI client to recover or inspect its canonical state.
 reconstructed CLI strings.
 
 **ANI-018** The default registry is read-only. Additional capabilities are
-allowlisted explicitly and absence means denial.
+allowlisted explicitly and absence means denial (*Principle of Least
+Privilege*).
 
 **ANI-019** Products SHOULD distinguish capability classes such as
 inspection, planning, content mutation, deployment, administration, and

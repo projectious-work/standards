@@ -209,8 +209,8 @@ signed. A published tag MUST never be moved or reused; a mistake is repaired
 by a new version.
 
 **GIT-041** Prereleases use the same flow with a prerelease version, for
-example `release/v1.0.0-rc.1`. Version ordering follows Semantic Versioning
-2.0.0:
+example `release/v1.0.0-rc.1`. Version ordering follows *Semantic
+Versioning (SemVer)* 2.0.0:
 
 ```text
 alpha.N < beta.N < rc.N < final
@@ -268,7 +268,8 @@ the repository.
 | **GIT-057** | `formatting` | output of the repository's configured formatter, without behavior change. |
 
 **GIT-058** A risky change always needs a person's approval (the owner, or a
-listed approver in `second-person` mode), in every mode. Risky changes are
+listed approver in `second-person` mode), in every mode (*Meaningful Human
+Control*). Risky changes are
 the one-way doors of *One-Way Door / Two-Way Door Decisions* and changes with
 a wide *Blast Radius*. They include at least:
 

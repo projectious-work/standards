@@ -34,12 +34,12 @@ one reviewable place. A skill states only the skill fields (`ABL-030` to
   audience of its results.
 - **ABL-005** **Instructions:** as defined under [Instructions](#instructions).
 - **ABL-006** **Tools:** the smallest tool set the job needs, each with its
-  contract.
+  contract (*Principle of Least Privilege*).
 - **ABL-007** **Authority:** what the agent may do without approval.
   Everything else needs approval, given by a person through a channel of
   `GIT-061` (in products, the mechanism the
   [agent-native standard](agent-native-product-interfaces.md) defines), never
-  by the agent itself (`GIT-062`).
+  by the agent itself (`GIT-062`; *Meaningful Human Control*).
 - **ABL-008** **Examples:** for style-sensitive results, two or three real
   examples of the expected output.
 - **ABL-009** **Model and runtime:** the model class and the reason for it,
@@ -134,8 +134,8 @@ The codebase is also the main input of the agents that change it
 ([code as agent input](software-architecture-and-code-design.md#code-as-agent-input)).
 
 - **ABL-025** A correction that an agent needs more than once becomes a
-  deterministic check: a lint rule, a type, a test, or an API or architecture
-  constraint. It does not become another line in agent instructions.
+  deterministic check (*Poka-Yoke*): a lint rule, a type, a test, or an API
+  or architecture constraint. It does not become another line in agent instructions.
 - **ABL-026** Enforcement effort follows a pyramid: most effort goes into
   code and static checks, then into verification, and only a thin layer of
   prose rules and skills covers what needs judgment.

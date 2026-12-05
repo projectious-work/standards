@@ -256,8 +256,16 @@ existing files or settings; see *Migration*.
   `ABL-021`, `ABL-037` (*FMEA*), `ABL-039` (*Nelson Rules*), `AUS-013`
   (*P.A.R.A. Method*), `AUS-016`, `DOC-036`, `DOC-038` (*Inverted Pyramid
   Style*), `RDO-015`, `GIT-017`, `GIT-022`, `REF-001`, `REF-004`,
-  `REF-007`, `REF-011`, `UID-007` (*Modular Scale*), `LOG-002`, `CLI-003`,
-  and the EARS step of the spec-driven cycle.
+  `REF-007`, `REF-011`, `LOG-002`, `CLI-003`, and the EARS step of the
+  spec-driven cycle.
+- Rules that use a catalog concept now name its Semantic Anchor: *Semantic
+  Versioning (SemVer)* (`GIT-041`, `CMP-001`), *Property-Based Testing*
+  (`VER-012`), *TDD, Chicago School* (`SDD-036`), *Testing Pyramid*
+  (`SDD-020`), *Principle of Least Privilege* (`ABL-006`, `SSC-015`,
+  `ANI-018`, `OPS-003` to `OPS-009`), *Poka-Yoke* (`ABL-025`), *Hemingway
+  Bridge* (`AUS-023`), *50/72 Rule* (`COM-022`), *SSOT* (`DOC-080`),
+  *Meaningful Human Control* (`GIT-058`, `ABL-007`), *Defense in Depth*
+  (`SEC-022`, `SEC-031`), and *Blast Radius* (`SCT-004`).
 
 ### Removed
 

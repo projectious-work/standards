@@ -92,7 +92,8 @@ not.
 
 - **COM-021** **Pull request description:** *BLUF* first line (what changed
   and why); then verification; then follow-ups.
-- **COM-022** **Commit message:** *Conventional Commits* per the
+- **COM-022** **Commit message:** *Conventional Commits* and the *50/72
+  Rule* per the
   [git standard](git-branching-and-releases.md#commit-messages); the body
   explains why.
 - **COM-023** **Documentation and standards:** follow the

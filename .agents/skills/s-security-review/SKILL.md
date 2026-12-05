@@ -54,7 +54,7 @@ where they apply.
   | critical | Exploitable remotely without authentication, or exposes secrets or restricted data; fix before merge. |
   | high | Exploitable with low effort or limited access, or breaks a trust boundary; fix before merge. |
   | medium | Exploitable only under specific conditions, or weakens a control; fix before release. |
-  | low | Defence-in-depth gap with no known exploit path. |
+  | low | *Defense in Depth* gap with no known exploit path. |
   | info | Observation or hardening suggestion; no rule is violated. |
 
   Where a CVSS score exists, the qualitative CVSS rating maps to the same

@@ -74,7 +74,7 @@ integration and live tests are opt-in and declare prerequisites.
 
 **VER-012** Logic with a large input or state space (parsers, encoders,
 state machines, numeric or date logic, merge and diff algorithms) SHOULD
-have property-based tests in addition to example-based tests; failing cases
+have tests by *Property-Based Testing* in addition to example-based tests; failing cases
 found that way become permanent regression examples.
 
 **VER-013** Distributed or concurrent protocols (replication, locking,

@@ -68,7 +68,8 @@ Supported dependency versions are tested in the release test matrix
   an SBOM; documentation-only releases are exempt.
 - **SSC-015** Signing identities, publishing credentials, trust roots, and
   trusted caches MUST be scoped to the minimum release stage, subject,
-  destination, and lifetime that require them.
+  destination, and lifetime that require them (*Principle of Least
+  Privilege*).
 - **SSC-016** Production credentials MUST NOT be exposed to candidate
   preparation or credential-free validation.
 - **SSC-017** Authorization evidence MUST identify the exact immutable

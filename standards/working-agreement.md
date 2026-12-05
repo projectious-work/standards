@@ -59,8 +59,8 @@ standard it links to.
 
 ## Architecture and delivery
 
-- Architecture: ports and adapters with dependencies inward, deep modules,
-  root causes fixed; see the
+- Architecture: *Hexagonal Architecture* with dependencies inward, *Deep
+  Modules*, root causes fixed; see the
   [architecture standard](software-architecture-and-code-design.md).
 - Delivery flow: specification first, then a short branch, local
   verification with evidence, approval, squash merge, and release; see the

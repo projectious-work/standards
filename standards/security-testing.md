@@ -36,7 +36,7 @@ and exceptions in
   out-of-band service. Out-of-band interaction is observed on a listener the
   team runs.
 - **SCT-004** Destructive, load, and denial-of-service tests MUST run only
-  on a disposable instance.
+  on a disposable instance, which bounds their *Blast Radius*.
 - **SCT-005** Authorization tests MUST use at least two synthetic tenants
   and one principal per role in each, with synthetic data (`SDC-007`,
   `OPS-017`).

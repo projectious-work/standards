@@ -423,7 +423,7 @@ Agent instructions in `AGENTS.md` follow `ABL-043`.
 
 **DOC-080** Machine-readable schemas, CLI help, generated reference, `llms.txt`, or MCP
 documentation resources MAY improve discovery, but they do not replace the
-human documentation or create a second source of truth. Generated references
+human documentation or create a second source of truth (*SSOT*). Generated references
 must have drift checks against implementation.
 
 ## Minimum release documentation gate

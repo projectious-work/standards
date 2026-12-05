@@ -9,7 +9,7 @@ persisted.
 
 ## Versioning
 
-**CMP-001** Product releases use Semantic Versioning 2.0.0 (`vX.Y.Z` tags; the bump follows
+**CMP-001** Product releases use *Semantic Versioning (SemVer)* 2.0.0 (`vX.Y.Z` tags; the bump follows
 the [Git standard](git-branching-and-releases.md#commit-messages)). Contract versions evolve independently when their
 compatibility lifecycle differs from the product release.
 

@@ -123,7 +123,8 @@ Quality requirements name their *ISO/IEC 25010* characteristic.
 **SDD-020** Produce a traceability matrix that maps every normative requirement to planned
 work, expected evidence, and verification method (end-to-end journey, unit or
 component test, or visual check). End-to-end journeys cover main paths and
-security-critical cases; everything else uses lower test layers.
+security-critical cases; everything else uses lower test layers (*Testing
+Pyramid*).
 
 **SDD-021** Identify cross-cutting invariants before tasks are distributed.
 
@@ -236,7 +237,8 @@ is a separate session or sub-agent.
   reasoning. Its tests exercise only public interfaces and name the requirement
   or acceptance ID each test verifies.
 - **SDD-036** **Implementation track.** Works from the frozen specification versions and the
-  codebase on its own branch, writes its unit and component tests test-first,
+  codebase on its own branch, writes its unit and component tests test-first
+  (*TDD, Chicago School*, `VER-010`),
   and does not see the acceptance tests, test plan, or test identifiers while
   the barrier lasts.
 

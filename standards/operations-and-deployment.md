@@ -31,6 +31,9 @@ and threat modelling in [application security](application-security.md).
 
 ## Containers
 
+`OPS-003` to `OPS-009` apply the *Principle of Least Privilege* to
+containers.
+
 - **OPS-003** Containers MUST run as a non-root user.
 - **OPS-004** Containers MUST use a read-only root filesystem; writable
   paths are explicit, minimal volumes.
