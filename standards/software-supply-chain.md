@@ -7,7 +7,7 @@ updates, and licenses its dependencies, how releases prove what they contain,
 and how known vulnerabilities are handled and by when. It applies to every
 repository that has dependencies, vendored content, or published outputs.
 
-Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/6554641a11fdf99fdbdf09cc0602268e3db88966); see
+Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/b297e1b84b6d8f72db99700f8cde033fdb387d03); see
 [README](README.md#conventions).
 
 The checks here run as local verification gates of the

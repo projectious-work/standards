@@ -7,7 +7,7 @@ without changing behavior: breaking up large files, extracting libraries
 from monoliths, and paying down technical debt. It applies to every
 refactoring larger than a local rename.
 
-Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/6554641a11fdf99fdbdf09cc0602268e3db88966); see
+Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/b297e1b84b6d8f72db99700f8cde033fdb387d03); see
 [README](README.md#conventions).
 
 ## Principles

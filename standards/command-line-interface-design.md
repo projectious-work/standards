@@ -10,7 +10,7 @@ codes, and configuration precedence are defined in the
 [compatibility](compatibility-and-machine-interfaces.md#cli-contracts), and
 [configuration](application-configuration.md#precedence) standards.
 
-Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/6554641a11fdf99fdbdf09cc0602268e3db88966); see
+Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/b297e1b84b6d8f72db99700f8cde033fdb387d03); see
 [README](README.md#conventions).
 
 ## Choosing a style
@@ -55,7 +55,8 @@ requested.
    [secrets standard](secrets-data-and-cryptography.md#secrets-and-sensitive-data).
 8. **CLI-011** The CLI prompts only when stdin is a terminal. `--no-input` disables every
    prompt. Destructive commands offer `--dry-run`, confirm in proportion to
-   the damage (typing the resource name for irreversible actions), and accept
+   the *Blast Radius* (typing the resource name for a one-way door in the
+   sense of *One-Way Door / Two-Way Door Decisions*), and accept
    `--force` or an explicit confirmation option for scripts.
 9. **CLI-012** Errors state what happened and how to fix it; the most important line is
    last.

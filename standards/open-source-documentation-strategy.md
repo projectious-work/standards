@@ -26,7 +26,7 @@ The [aibox repository](https://github.com/projectious-work/aibox) and
 reference example. They demonstrate the intended repository-to-site flow, not
 an immutable template or a claim that every current detail already conforms.
 
-Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/6554641a11fdf99fdbdf09cc0602268e3db88966); see
+Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/b297e1b84b6d8f72db99700f8cde033fdb387d03); see
 [README](README.md#conventions).
 
 ## Principles
@@ -164,6 +164,10 @@ Principle*) whatever the generator; "Getting started" is the tutorial and
 **DOC-038** Every page, section, and release note follows the inverted
 pyramid: the most important information first (what the reader gets or must
 do), then supporting detail, then background.
+
+**DOC-082** User documentation pages follow *Every Page is Page One*: each
+page has one purpose, states its context at the top, and links to its
+prerequisites and related pages. Page types follow `DOC-036`.
 
 **DOC-039** Public API symbols and schemas are documented close to source and
 linked from the reference section.
@@ -461,8 +465,8 @@ item is checked after publication:
 ## Agent briefing
 
 > Public presentation on top of the repository documentation standard. User
-> docs follow *Diátaxis Framework*, most important first. README is a landing
-> page to a first success; required public surfaces and community files;
-> curated release notes; no planned behavior shown as released. Build and
-> deploy locally to `gh-pages`; a release needs the minimum release
-> documentation gate.
+> docs follow *Diátaxis Framework* and *Every Page is Page One*, most
+> important first. README is a landing page to a first success; required
+> public surfaces and community files; curated release notes; no planned
+> behavior shown as released. Build and deploy locally to `gh-pages`; a
+> release needs the minimum release documentation gate.

@@ -7,7 +7,7 @@ direction, track work in tickets, and connect completed and released outcomes
 to implementation evidence. It applies once a project discusses future work
 beyond the current release.
 
-Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/6554641a11fdf99fdbdf09cc0602268e3db88966); see
+Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/b297e1b84b6d8f72db99700f8cde033fdb387d03); see
 [README](README.md#conventions).
 
 **RMP-001** The canonical roadmap MUST be machine-readable YAML in

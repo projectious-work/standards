@@ -11,7 +11,7 @@ It does not cover how agents are built ([agent building](agent-building.md)),
 how they talk ([agent communication](agent-communication.md)), or how much
 work they spend ([agent execution budget](agent-execution-budget.md)).
 
-Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/6554641a11fdf99fdbdf09cc0602268e3db88966); see
+Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/b297e1b84b6d8f72db99700f8cde033fdb387d03); see
 [README](README.md#conventions).
 
 ## What to delegate

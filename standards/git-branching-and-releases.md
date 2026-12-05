@@ -29,7 +29,7 @@ The linked
 governs the evidence, tests, artifacts, and post-publication checks required
 before a merge or a tag.
 
-Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/6554641a11fdf99fdbdf09cc0602268e3db88966); see
+Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/b297e1b84b6d8f72db99700f8cde033fdb387d03); see
 [README](README.md#conventions).
 
 ## Branches
@@ -268,8 +268,9 @@ the repository.
 | **GIT-057** | `formatting` | output of the repository's configured formatter, without behavior change. |
 
 **GIT-058** A risky change always needs a person's approval (the owner, or a
-listed approver in `second-person` mode), in every mode. Risky changes are at
-least:
+listed approver in `second-person` mode), in every mode. Risky changes are
+the one-way doors of *One-Way Door / Two-Way Door Decisions* and changes with
+a wide *Blast Radius*. They include at least:
 
 - security-relevant code or configuration: authentication, authorization,
   secrets, cryptography, trust-boundary validation, sandbox and permission

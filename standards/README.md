@@ -18,8 +18,8 @@ reports local edits and drift. The exact version is recorded in `lock.json`.
 
 ## Conventions
 
-- Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/6554641a11fdf99fdbdf09cc0602268e3db88966),
-  pinned to catalog commit `6554641a` (2026-11-06): the canonical meaning
+- Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/b297e1b84b6d8f72db99700f8cde033fdb387d03),
+  pinned to catalog commit `b297e1b` (2026-11-29): the canonical meaning
   applies, and a standard states only where the company deviates. Adopting a
   later catalog revision is a standards change. A standard MAY use the short form of
   a catalog title (for example *Hexagonal Architecture* for "Hexagonal

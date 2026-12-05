@@ -6,7 +6,7 @@ This standard defines how projectious.work products expose consequential
 capabilities to AI agents without making probabilistic model behavior the
 execution, authorization, or evidence boundary.
 
-Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/6554641a11fdf99fdbdf09cc0602268e3db88966); see
+Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/b297e1b84b6d8f72db99700f8cde033fdb387d03); see
 [README](README.md#conventions).
 
 It applies when a product provides MCP tools or another agent-facing protocol
@@ -86,7 +86,9 @@ allowlisted explicitly and absence means denial.
 
 **ANI-019** Products SHOULD distinguish capability classes such as
 inspection, planning, content mutation, deployment, administration, and
-destruction when those classes have different authority or risk.
+destruction when those classes have different authority or risk. Risk
+covers the *Blast Radius* and reversibility (*One-Way Door / Two-Way Door
+Decisions*).
 
 - **ANI-020** Every tool MUST have a strict versioned input and output
   schema, stable outcome codes, side-effect classification, affected-resource

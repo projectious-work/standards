@@ -242,6 +242,11 @@ existing files or settings; see *Migration*.
 - Follow-ups in the brand repository, not part of this release: a chart
   palette for `UID-027`, and tokens in the *Design Tokens (W3C DTCG)*
   format.
+- Semantic Anchors catalog pin moved to `b297e1b` (2026-11-29). Risky
+  changes (`GIT-058`), destructive CLI confirmation (`CLI-011`), and agent
+  capability classes (`ANI-019`) use *One-Way Door / Two-Way Door Decisions*
+  and *Blast Radius*; user documentation pages follow *Every Page is Page
+  One* (`DOC-082`, new).
 
 ### Removed
 
