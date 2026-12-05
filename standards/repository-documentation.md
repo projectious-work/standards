@@ -21,8 +21,11 @@ Documentation, examples, media, build configuration, and changelog entries
 source. Unlike common Docs-as-Code setups, there is no CI pipeline
 (`VER-002`).
 
-Documentation follows implementation: it changes with the code (`RDO-011`,
-`RDO-013`) and describes shipped behavior (`RMP-006`).
+**RDO-017** Documentation follows implementation. Every user-visible change
+updates its documentation in the same change, and documentation describes
+shipped behavior. Development notes explain how the system grew; stable pages
+distill the implemented result. `RDO-011` and `RDO-013` define the per-change
+checks; `RMP-006` covers planned behavior.
 
 ## Repository documentation layout
 

@@ -147,6 +147,9 @@ offered.
 credentials, unpublished plans, repository-operations records,
 maintainer-only operations, or arbitrary repository file access.
 
+**AIA-039** The resource server SHOULD report its own product and protocol
+versions and SHOULD start without scanning the whole repository.
+
 ## Optional MCP product tools
 
 **AIA-024** Tools follow the *Principle of Least Privilege*: product access
@@ -223,7 +226,7 @@ agents is outside this standard.
 - AIA-036: retired in v3.0.0; see `AIA-004`
 - AIA-019: retired in v3.0.0; see `AIA-018`
 - AIA-032: retired in v3.0.0; shared-server design, not a repository rule; see `AIA-018`
-- AIA-033: retired in v3.0.0; see `AIA-023`, `AIA-035`
+- AIA-033: retired in v3.0.0; see `AIA-023`, `AIA-035`, `AIA-039`
 - AIA-034: retired in v3.0.0; see `AIA-018`
 
 ## Agent briefing

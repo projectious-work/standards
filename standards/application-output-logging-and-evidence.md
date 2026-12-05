@@ -89,8 +89,10 @@ the failed dependency where one caused the failure. Child-process or remote
 events retain source attribution. Concurrent events carry correlation data and
 must not be reordered into a false lifecycle narrative.
 
-Immutable validation evidence and mutable publication journals stay
-separate as `HCP-014` defines.
+**LOG-013** Immutable validation evidence and mutable publication journals have separate
+contracts. Manifest-covered files stop changing before their digests are
+finalized; later publication commands and results cannot mutate that manifest.
+`HCP-014` applies it to host-gated releases.
 
 ## Evidence integrity
 
@@ -112,10 +114,6 @@ the sole locator for an audit record, release artifact, or gate result.
 redaction, exit or outcome status, rotation, concurrency, and sink failure.
 Golden output is reviewed as a product contract; volatile values are
 normalized deliberately rather than ignored broadly.
-
-## Retired rules
-
-- LOG-013: retired in v3.0.0; see `HCP-014`
 
 ## Agent briefing
 

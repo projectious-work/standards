@@ -47,13 +47,10 @@ compatibility, or persistence, or that needs a new `concept` or
 - **SDD-004** Establish the contract before distributing implementation work.
 - **SDD-005** Trace normative requirements, not every explanatory sentence as
   if it were an independent requirement.
-- Parallel agents only where work and ownership are separable (`SDD-024`).
-- Plan and implementation are reviewed independently against the complete
-  applicable specification (`SDD-026`, `SDD-043`).
-- The specification never changes silently to legitimize implementation
-  drift (`SDD-041`, `SDD-042`).
-- A phase is complete only when product truth and evidence agree
-  (`SDD-048`).
+
+Further principles are owned by later rules: parallel work (`SDD-024`),
+independent review (`SDD-026`, `SDD-043`), specification drift (`SDD-041`,
+`SDD-042`), and phase completion (`SDD-048`).
 
 ## 0. Establish the baseline
 
@@ -101,8 +98,7 @@ journeys, schemas, fixtures, and examples, read together with its `basis`
 versions. A roadmap phase is covered by the specification versions of its
 features.
 
-A change that affects the product concept or architecture first produces
-new `concept` or `architecture` versions (`SPL-006`); feature versions follow.
+For changes to the product concept or architecture, see `SPL-006`.
 
 **SDD-017** Owner decisions a specification depends on are made here, not
 during implementation. While drafting, the agent asks why each requested attribute
@@ -263,8 +259,8 @@ integration owner then runs the integration loop:
 3. Repeat until every acceptance test passes without skips. A test changes
    only through the test-defect route and is never weakened to make it pass.
 
-**SDD-038** A track that disputes a classification gets at most the review
-rounds of `BUD-008`; then the integration owner decides against the contract and records
+**SDD-038** A track that disputes a classification gets at most 2 review
+rounds; then the integration owner decides against the contract and records
 the decision.
 
 **SDD-039** The acceptance tests and the implementation merge into `main` together, as one

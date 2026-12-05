@@ -19,8 +19,8 @@ and review by the [application security standard](application-security.md).
 
 ## Secrets and sensitive data
 
-- **SDC-001** Secrets MUST NOT be committed or placed in ordinary
-  configuration. They are injected, referenced, or obtained from an approved
+- **SDC-001** Secrets MUST NOT be committed or placed in any configuration
+  file or layer. They are injected, referenced, or obtained from an approved
   secret store.
 - **SDC-002** Every secret MUST be distinct per environment and per deployed
   instance (a tenant or installation; replicas of one deployment share it).

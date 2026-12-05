@@ -57,7 +57,8 @@ checks.
 - the applicable validation-manifest schema version; and
 - the supported target/platform claims.
 
-**HCP-010** Host instructions MUST use a version-bound or relative bundle locator. A
+**HCP-010** Host instructions MUST use a version-bound or relative bundle locator
+(`CMP-012`). A
 producer-local absolute path or opaque run identifier MAY appear as evidence
 metadata but MUST NOT be the operator-facing locator. When producer and
 verifier do not share storage, the project MUST define a portable export/import
@@ -84,7 +85,7 @@ compilation as the property under test.
 runtime/bootstrap state, immutable validation evidence, mutable publication
 journals, and optional persistent trusted caches.
 
-**HCP-014** The manifest MUST be finalized only after all manifest-covered evidence has
+**HCP-014** Under `LOG-013`, the manifest MUST be finalized only after all manifest-covered evidence has
 stopped changing. Publication commands and results belong to the publication
 journal and MUST NOT mutate the finalized validation manifest.
 
@@ -160,9 +161,9 @@ output, pass, warning, skip, failure, and cleanup. Presentation consumes events
 only after underlying evidence is flushed. A TUI failure MUST NOT rerun
 candidate work and a deterministic plain renderer MUST remain available.
 Progress uses a stable denominator and explicit pending, running, passed,
-warning, skipped, and failed states. Security-relevant layouts are tested for
-one visible frame per panel, absent empty containers, correct heading
-association, and equivalent narrow and wide semantic structure. Presentation
+warning, skipped, and failed states. The structural rendering tests of
+`VER-037` check one visible frame per panel, absent empty containers, correct
+heading association, and equivalent narrow and wide semantic structure. Presentation
 and clipboard state are not evidence.
 
 ## Coverage, vulnerabilities, and caches

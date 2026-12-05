@@ -40,7 +40,8 @@ unchanged subject it assessed.
 **VER-006** A release moves forward only: preparation, freeze, production,
 verification, authorization, distribution. Projects MAY rename or combine
 inseparable steps but MUST keep this order and the invalidation of `VER-005`.
-Missing, stale, contradictory, or mismatched evidence stops the release.
+Missing, stale, contradictory, ambiguous, or mismatched evidence stops the
+release.
 
 **VER-007** Evidence names the producer, verifier or approver, and publisher,
 even when one person or tool holds several roles. Higher-risk releases SHOULD
@@ -76,6 +77,10 @@ integration and live tests are opt-in and declare prerequisites.
 state machines, numeric or date logic, merge and diff algorithms) SHOULD
 have tests by *Property-Based Testing* in addition to example-based tests; failing cases
 found that way become permanent regression examples.
+
+**VER-044** Parsers, decoders, and archive readers of untrusted input MUST
+have fuzz tests or tests by *Property-Based Testing*. Crashing inputs become
+permanent regression examples.
 
 **VER-013** Distributed or concurrent protocols (replication, locking,
 cross-device notification, retry and ordering guarantees) MAY be specified
@@ -193,8 +198,9 @@ Test doubles and fixtures remain legitimate inside test code.
   (`PRF-036`) and requires an owner, issue, scope, and expiry; silent retry-until-green is prohibited.
 - **VER-035** Coverage is a risk signal, not a universal percentage target.
 - Cache reuse never waives validation; it follows `SSC-021` and `SSC-022`.
-- Structural rendering tests for security-relevant operator interfaces
-  follow `HCP-027`.
+- **VER-037** Security-relevant operator interfaces receive structural rendering tests in
+  addition to semantic event tests. Layout remains unambiguous at narrow and
+  wide sizes. `HCP-027` lists the checks for host-gated operator gates.
 
 ## Release artifacts and provenance
 
@@ -222,8 +228,9 @@ approvals, checks, tool versions, artifacts, hashes, warnings, and
 post-publication verification. Warnings requiring judgment are acknowledged
 explicitly; release gates fail closed on errors.
 
-**VER-041** The record lets a reader reconstruct what consumers received, from
-which inputs, and under whose authorization. Failed, skipped, waived, or
+**VER-041** The record preserves distribution destinations and receipts, and
+lets a reader reconstruct what consumers received, from which inputs, and
+under whose authorization. Failed, skipped, waived, or
 incomplete gates keep their real outcome and rationale.
 
 **VER-042** Emergency paths are explicit, attributed, scoped, time-bounded,
@@ -239,7 +246,6 @@ product, or implementation language is required.
 
 - VER-031: retired in v3.0.0; see `SEC-025`
 - VER-036: retired in v3.0.0; see `SSC-021`
-- VER-037: retired in v3.0.0; see `HCP-027`
 - VER-033: retired in v3.0.0; see `VER-011`
 
 ## Agent briefing

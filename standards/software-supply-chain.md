@@ -88,8 +88,10 @@ Supported dependency versions are tested in the release test matrix
   identity binds the candidate or source and the relevant toolchain inputs,
   and no validation command or runtime probe is skipped. A repository that
   reuses caches MUST evidence the selected cache policy and cache identity,
-  and a force-fresh mode MUST be available and used for changes to
-  the toolchain, lockfiles, or cache configuration.
+  and a force-fresh mode MUST be available and used for cache-sensitive
+  changes: any change that can alter what a cache key fails to capture, for
+  example changes to the toolchain, lockfiles, build or cache configuration,
+  generated inputs, or environment-dependent build steps.
 - **SSC-022** Downloaded package and build caches MUST remain outside
   repository scanner roots or use an explicit reviewed exclusion.
 - **SSC-023** External runtime prerequisites MUST be inventoried separately

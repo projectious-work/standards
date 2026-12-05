@@ -23,7 +23,7 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
 1. **REF-004** **Name the target.** State the *Code Smells* to remove and
    the catalog refactorings to apply.
 2. **REF-005** **Know why the code is as it is** before removing a check, boundary, or
-   oddity (*Chesterton's Fence*).
+   oddity (*Chesterton's Fence*, `ARC-050`).
 3. **REF-006** **Secure behavior first.** If existing tests do not cover the code at its
    public boundary, add characterization tests before changing structure.
 4. **REF-007** **Move in small steps.** Each step is one catalog

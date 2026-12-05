@@ -31,8 +31,9 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
 
 ## Principles
 
-The principles of `RDO-001` apply: documentation as code, changed with the
-code, describing shipped behavior.
+The repository documentation principles apply: `RDO-001` (documentation as
+code), `RDO-017` (documentation follows implementation), `RDO-010`
+(executable examples), and `DOC-066` with `VER-002` (local-first delivery).
 
 1. **DOC-003** **Write for distinct audiences.** A new user, experienced operator,
    integrator, contributor, security reporter, and maintainer need different
@@ -41,13 +42,10 @@ code, describing shipped behavior.
    to a first success; it does not duplicate the complete manual. Detail
    unfolds from README to Getting Started to guides to reference
    (*Progressive Disclosure*).
-3. **Examples are executable promises** (`RDO-010`).
-4. **Local-first delivery:** documentation builds, checks, and deploys
-   through documented local commands (`DOC-066`, `VER-002`).
-5. **DOC-007** **Honest status beats marketing.** Maturity, supported versions, platform
+3. **DOC-007** **Honest status beats marketing.** Maturity, supported versions, platform
    limits, security boundaries, breaking changes, and known defects are
    visible before adoption.
-6. **DOC-008** **Public by default, private where safety requires it.** Product decisions,
+4. **DOC-008** **Public by default, private where safety requires it.** Product decisions,
    roadmaps, and contribution processes are public. Vulnerability reports and
    code-of-conduct incidents use private channels.
 
@@ -454,7 +452,7 @@ item is checked after publication:
 ## Retired rules
 
 - DOC-079: retired in v3.0.0; see `ABL-043`
-- DOC-001: retired in v3.0.0; see `RDO-011`, `RDO-013`
+- DOC-001: retired in v3.0.0; see `RDO-017`
 - DOC-005: retired in v3.0.0; see `RDO-010`
 - DOC-006: retired in v3.0.0; see `DOC-066`, `VER-002`
 - DOC-053: retired in v3.0.0; see `RMP-032`

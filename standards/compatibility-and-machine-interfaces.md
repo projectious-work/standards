@@ -28,6 +28,8 @@ semantics.
 
 **CMP-004** Release handovers and validation manifests are versioned contracts under
 `CMP-002`; their content and binding follow `HCP-009` to `HCP-014`.
+Historical compatibility exceptions are narrow and named; malformed evidence
+is never accepted through a general fallback.
 
 ## Machine-readable results
 
@@ -71,9 +73,10 @@ updated fixtures, and an explicit rollback or non-rollback statement.
 public contracts. Changes to them receive a readable product review. Bulk
 regeneration without semantic inspection is prohibited.
 
-## Retired rules
-
-- CMP-012: retired in v3.0.0; see `HCP-010`, `HGC-002`
+**CMP-012** Portable handover interfaces use relative or version-bound discovery. A
+producer-local absolute path or opaque run ID may be metadata but is not an
+operator-facing verifier locator. `HCP-010` and `HGC-002` apply it to
+host-gated releases.
 
 ## Agent briefing
 

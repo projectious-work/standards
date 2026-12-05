@@ -60,7 +60,7 @@ without explicit authorization:
 - **CFG-011** Configuration schemas are versioned when the file is a public contract.
 - **CFG-012** Deprecated keys identify their replacement and removal horizon.
 
-No configuration layer contains a secret value (`SDC-001`).
+Secrets in configuration: see `SDC-001`.
 
 ## Effective configuration and provenance
 

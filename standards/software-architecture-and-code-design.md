@@ -187,13 +187,13 @@ test style follows the
   Superseded decisions are marked with the superseding ADR, never deleted.
 - **ARC-049** A decision about technology or technique compares the options
   with the current *SOTA (State-of-the-Art)* and dates that comparison.
-- Before removing a boundary, check, or rule whose purpose is unclear, find
-  the reason it exists, usually in an ADR (`REF-005`).
+- **ARC-050** Before removing a boundary, check, or rule whose purpose is
+  unclear, find the reason it exists (*Chesterton's Fence*), usually in an
+  ADR. `REF-005` applies it to refactoring.
 
 ## Retired rules
 
 - ARC-001: retired in v3.0.0; see `ARC-007`, `ARC-008`
-- ARC-050: retired in v3.0.0; see `REF-005`
 - ARC-018: retired in v3.0.0; the Rule of Three is part of *DRY (Don't
   Repeat Yourself)*; see `ARC-017`
 
