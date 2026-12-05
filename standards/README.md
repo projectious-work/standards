@@ -99,6 +99,7 @@ rule exactly.
 | `refactoring.md` | `REF` |
 | `repository-documentation.md` | `RDO` |
 | `secrets-data-and-cryptography.md` | `SDC` |
+| `security-testing.md` | `SCT` |
 | `software-architecture-and-code-design.md` | `ARC` |
 | `software-supply-chain.md` | `SSC` |
 | `software-verification-and-release-engineering.md` | `VER` |

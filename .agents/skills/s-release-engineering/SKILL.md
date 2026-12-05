@@ -1,6 +1,6 @@
 ---
 name: s-release-engineering
-description: Verification and release evidence. Use for proof on a pull request, test layers, property-based tests, formal methods, local gates, release candidates, artifacts, provenance, post-publication checks. Not for branches or tags (s-git-branching) or host phases (s-host-gated-release).
+description: Verification and release evidence: pull-request proof, test layers, property tests, formal methods, local gates, release candidates, artifacts, provenance. Not for branches or tags (s-git-branching) or host phases (s-host-gated-release).
 ---
 
 # s-release-engineering

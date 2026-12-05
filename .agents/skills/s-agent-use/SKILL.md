@@ -1,6 +1,6 @@
 ---
 name: s-agent-use
-description: Working with agents. Use when deciding what to delegate, planning verification-heavy work, capturing open work, keeping agent memory, improving a workflow, or introducing agents to a team. Not for agent definitions (s-agent-building) or pausing (s-pause).
+description: Working with agents: what to delegate, verification-heavy work, open work, agent memory, improving a workflow, introducing agents to a team. Not for agent definitions (s-agent-building) or pausing (s-pause).
 ---
 
 # s-agent-use

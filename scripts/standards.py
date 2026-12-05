@@ -86,11 +86,10 @@ SKILLS = [
      "evidence (s-release-engineering) or changelogs (s-public-docs).",
      ["git-branching-and-releases.md", "migrations.md"]),
     ("s-release-engineering",
-     "Verification and release evidence. Use for proof on a pull request, "
-     "test layers, property-based tests, formal methods, local gates, release "
-     "candidates, artifacts, provenance, post-publication checks. Not for "
-     "branches or tags (s-git-branching) or host phases "
-     "(s-host-gated-release).",
+     "Verification and release evidence: pull-request proof, test layers, "
+     "property tests, formal methods, local gates, release candidates, "
+     "artifacts, provenance. Not for branches or tags (s-git-branching) or "
+     "host phases (s-host-gated-release).",
      ["software-verification-and-release-engineering.md"]),
     ("s-host-gated-release",
      "Human-controlled host phases. Use when release work needs the native "
@@ -115,10 +114,10 @@ SKILLS = [
      "language tooling (s-language-guides).",
      ["software-architecture-and-code-design.md", "refactoring.md"]),
     ("s-language-guides",
-     "Language rules for Python, TypeScript, Go, Rust, Zig, C, Shell, SQL, "
-     "Dockerfile, Terraform, Ansible. Use for toolchains, style, linting, "
-     "formatting, tests, doc comments, and libraries. Not for module design "
-     "(s-architecture) or dependency security (s-security).",
+     "Language rules (Python, TypeScript, Go, Rust, Zig, C, Shell, SQL, "
+     "Dockerfile, Terraform, Ansible): toolchains, style, linting, tests, doc "
+     "comments, libraries. Not for module design (s-architecture) or "
+     "dependency security (s-security).",
      ["language-guides.md"]),
     ("s-repository-settings",
      "Repository settings and application profiles. Use when writing "
@@ -150,27 +149,25 @@ SKILLS = [
      "delegating or running agent work (s-agent-use).",
      ["agent-building.md"]),
     ("s-agent-use",
-     "Working with agents. Use when deciding what to delegate, planning "
-     "verification-heavy work, capturing open work, keeping agent "
-     "memory, improving a workflow, or introducing agents to a team. Not "
-     "for agent definitions (s-agent-building) or pausing "
+     "Working with agents: what to delegate, verification-heavy work, open "
+     "work, agent memory, improving a workflow, introducing agents to a "
+     "team. Not for agent definitions (s-agent-building) or pausing "
      "(s-pause).",
      ["agent-use.md"]),
     ("s-ui-design",
-     "User-interface design. Use when designing or reviewing a GUI, TUI, CLI "
-     "output, docs site, or website: tokens, states, appearances, layout, "
-     "motion, icons, charts, WCAG 2.2 AA, prohibited patterns, UI evidence. "
-     "Not for writing DESIGN.md (s-design-system) or CLI grammar "
-     "(s-application-engineering).",
+     "User-interface design for GUIs, TUIs, CLI output, and sites: tokens, "
+     "states, appearances, layout, motion, icons, charts, WCAG 2.2 AA, "
+     "prohibited patterns, evidence. Not for writing DESIGN.md "
+     "(s-design-system).",
      ["user-interface-design.md"]),
     ("s-security",
-     "Application security, secrets, data, cryptography, supply chain. Use "
-     "for untrusted input, paths, subprocesses, sessions, authorization, "
-     "secrets, classified data, dependencies, licences, signing, security "
-     "reviews, vulnerabilities, ISO 27001 mapping. Not for MCP tool "
-     "authorization (s-agent-interfaces).",
+     "Security rules: untrusted input, paths, subprocesses, sessions, "
+     "authorization, secrets, classified data, cryptography, dependencies, "
+     "licences, signing, vulnerabilities, ISO 27001. Not for reviews "
+     "(s-security-review), tests (s-security-test), or MCP tools "
+     "(s-agent-interfaces).",
      ["application-security.md", "secrets-data-and-cryptography.md",
-      "software-supply-chain.md"]),
+      "software-supply-chain.md", "security-testing.md"]),
     ("s-operations",
      "Deployed instances. Use when deploying or changing a service, worker, "
      "or remote MCP server: health endpoints, container hardening, resource "
@@ -216,6 +213,18 @@ PROCEDURES = [
      "designing or reviewing an interface (s-ui-design).",
      "user-interface-design.md", "Product design file",
      "Authoring and maintenance"),
+    ("s-security-review",
+     "Security review of a change. Use before merging a change to an "
+     "external surface, authentication, secrets, data, cryptography, "
+     "dependencies, or deployment: steps, findings, severity, disposition. "
+     "Not for security tests (s-security-test).",
+     "application-security.md", "Security review of a change", "Procedure"),
+    ("s-security-test",
+     "Security test runs on our own code and test instances. Use for scope "
+     "checks, fuzzing, authorization matrices, DAST, finding verification, "
+     "evidence. Not for change reviews (s-security-review) or MCP tool "
+     "design (s-agent-interfaces).",
+     "security-testing.md", "Security test run", "Procedure"),
 ]
 
 # Files a skill lists as read-on-demand paths (title and path, not inlined):
@@ -374,6 +383,23 @@ def agents_text(agents_path, block):
     return pre + block.rstrip("\n") + post
 
 
+MD_LINK = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
+
+
+def unlink(text, prefix):
+    """Rewrite relative Markdown links for a skill file, which lives outside
+    the bundle: a link to a file becomes its text and the bundle path, a link
+    to an anchor becomes its text. Absolute URLs stay links."""
+    def repl(m):
+        label, target = m.groups()
+        if re.match(r"[a-z][a-z0-9+.-]*:", target, re.I):
+            return m.group(0)
+        if target.startswith("#"):
+            return label
+        return f"{label} (`{prefix}{target}`)"
+    return MD_LINK.sub(repl, text)
+
+
 def procedure_text(bundle, prefix, skill, desc, f, section, sub):
     text = read(bundle / f)
     m = re.search(rf"^## {re.escape(section)}\n(.*?)(?=^## |\Z)", text, re.M | re.S)
@@ -389,9 +415,9 @@ def procedure_text(bundle, prefix, skill, desc, f, section, sub):
         f"# {skill}\n", GENERATED + "\n",
         f"Binding company procedure from `{prefix}{f}` ({section}). Follow "
         "the rules in order.\n",
-        intro + "\n",
+        unlink(intro, prefix) + "\n",
         f"## {sub}\n",
-        s.group(1).strip() + "\n"])
+        unlink(s.group(1).strip(), prefix) + "\n"])
 
 
 def skill_names():

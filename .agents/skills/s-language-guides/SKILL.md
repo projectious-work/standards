@@ -1,6 +1,6 @@
 ---
 name: s-language-guides
-description: Language rules for Python, TypeScript, Go, Rust, Zig, C, Shell, SQL, Dockerfile, Terraform, Ansible. Use for toolchains, style, linting, formatting, tests, doc comments, and libraries. Not for module design (s-architecture) or dependency security (s-security).
+description: Language rules (Python, TypeScript, Go, Rust, Zig, C, Shell, SQL, Dockerfile, Terraform, Ansible): toolchains, style, linting, tests, doc comments, libraries. Not for module design (s-architecture) or dependency security (s-security).
 ---
 
 # s-language-guides

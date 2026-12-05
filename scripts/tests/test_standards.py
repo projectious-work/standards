@@ -1112,6 +1112,19 @@ class InstallTest(TempDir):
         self.assertIn("**AUS-025**", resume)
         self.assertNotIn("**AUS-023**", resume)
 
+    def test_procedure_rewrites_relative_links(self):
+        bundle = self.tmp / "b"
+        put(bundle / "x.md", "# X\n\n## S\n\nSee [other](other.md#part), "
+            "[below](#t), and [site](https://example.org/a).\n\n### T\n\n"
+            "- **X-001** Read [y](y.md).\n")
+        text = standards.procedure_text(bundle, ".standards/", "s-x", "d",
+                                        "x.md", "S", "T")
+        self.assertIn("other (`.standards/other.md#part`)", text)
+        self.assertIn("See other", text)
+        self.assertIn(", below, and", text)
+        self.assertIn("[site](https://example.org/a)", text)
+        self.assertIn("Read y (`.standards/y.md`)", text)
+
     def test_procedure_without_section_fails(self):
         bundle = self.tmp / "b"
         put(bundle / "agent-use.md", "# Agent use\n\n## Other\n\ntext\n")
