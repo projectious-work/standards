@@ -97,6 +97,9 @@ existing files or settings; see *Migration*.
   standard alone owns them. **Breaking**
 - Rules stated in two standards now have one owner; the other side points to
   it and its ID is listed under `## Retired rules`.
+- Host-gated release rules have one owner each: handover evidence
+  (`HCP-014`), retries (`VER-025`), missing prerequisites (`SEC-028`),
+  operator-interface rendering tests (`HCP-027`).
 - Architecture documentation is the content of a frozen `architecture`
   specification instead of free documentation. **Breaking**
 - Language idioms move from the architecture standard to the language guides.

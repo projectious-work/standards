@@ -154,7 +154,7 @@ more; **ISMS** means the control is outside these standards.
 | Control | Title | Company rules | Coverage |
 |---|---|---|---|
 | 8.1 | User end point devices | — | ISMS |
-| 8.2 | Privileged access rights | `OPS-006`, `SEC-028`, `HCP-018`, `SDC-004`, `GIT-065` | mapped |
+| 8.2 | Privileged access rights | `OPS-006`, `SEC-028`, `SDC-004`, `GIT-065` | mapped |
 | 8.3 | Information access restriction | `SEC-016`, `SEC-018`, `ANI-031`, `AIA-023` | mapped |
 | 8.4 | Access to source code | `GIT-067`, `GIT-068`, `GIT-070` | partial |
 | 8.5 | Secure authentication | `SEC-015`, `SDC-004`, `ANI-036` | partial |
@@ -170,7 +170,7 @@ more; **ISMS** means the control is outside these standards.
 | 8.15 | Logging | [output, logging, and evidence](application-output-logging-and-evidence.md) | mapped |
 | 8.16 | Monitoring activities | `OPS-001`, `OPS-016` | partial |
 | 8.17 | Clock synchronization | — | ISMS |
-| 8.18 | Use of privileged utility programs | `SEC-028`, `HCP-018`, `OPS-013` | partial |
+| 8.18 | Use of privileged utility programs | `SEC-028`, `OPS-013` | partial |
 | 8.19 | Installation of software on operational systems | `OPS-007`, `VER-021`, `VER-028`; [host-phase execution](human-controlled-host-phase-execution.md) | mapped |
 | 8.20 | Networks security | `OPS-010`, `OPS-011` | mapped |
 | 8.21 | Security of network services | `OPS-012`, `SDC-017`, `SEC-012`, `SEC-013` | mapped |

@@ -80,6 +80,7 @@ Full standard: `standards/application-output-logging-and-evidence.md`. Sections:
 - Failure and correlation
 - Evidence integrity
 - Testing
+- Retired rules
 
 ## Compatibility and machine-interface standard
 
@@ -95,3 +96,4 @@ Full standard: `standards/compatibility-and-machine-interfaces.md`. Sections:
 - CLI profile
 - Change classification
 - Contract verification
+- Retired rules

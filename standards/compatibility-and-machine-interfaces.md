@@ -26,13 +26,8 @@ compatibility lifecycle differs from the product release.
 **CMP-003** Persisted or exchanged data MUST NOT be silently reinterpreted under new
 semantics.
 
-**CMP-004** Release handovers and validation manifests are exchanged machine contracts.
-They define schema version, supported-version window, finalization ordering,
-unknown-field behavior, immutable and mutable regions, retry/idempotency
-semantics, and positive and negative fixtures. A verifier binds them to the
-requested release version, tag, source commit, provenance, and artifact
-digests. Historical compatibility exceptions are narrow and named; malformed
-evidence is never accepted through a general fallback.
+**CMP-004** Release handovers and validation manifests are versioned contracts under
+`CMP-002`; their content and binding follow `HCP-009` to `HCP-014`.
 
 ## Machine-readable results
 
@@ -77,9 +72,9 @@ updated fixtures, and an explicit rollback or non-rollback statement.
 public contracts. Changes to them receive a readable product review. Bulk
 regeneration without semantic inspection is prohibited.
 
-**CMP-012** Portable handover interfaces use relative or version-bound discovery. A
-producer-local absolute path or opaque run ID may be metadata but is not an
-operator-facing verifier locator.
+## Retired rules
+
+- CMP-012: retired in v3.0.0; see `HCP-010`, `HGC-002`
 
 ## Agent briefing
 

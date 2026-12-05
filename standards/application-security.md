@@ -72,7 +72,7 @@ Related topics have their own owners:
   packages, invoke elevation, or change system configuration. Host gates
   also follow the
   [human-controlled host-phase execution standard](human-controlled-host-phase-execution.md)
-  (`HCP-017` to `HCP-019`).
+  (`HCP-016`, `HCP-017`, `HCP-019`).
 
 ## Web and identity
 
@@ -124,7 +124,7 @@ where they apply.
   2. Identify the external surfaces and trust boundaries the change touches,
      and compare them with the documented security model and threat model.
   3. Check every changed surface against `SEC-006` to `SEC-018`, `SEC-028`,
-     and the host-gate rules `HCP-017` to `HCP-019`, and web or HTTP
+     and the host-gate rules `HCP-016`, `HCP-017`, and `HCP-019`, and web or HTTP
      changes against the *OWASP Top 10*.
   4. Check secrets, data handling, classification, retention, and
      cryptography against the secrets, data, and cryptography standard.
@@ -173,7 +173,7 @@ normally (`GIT-039`).
 ## Retired rules
 
 - SEC-010: retired in v3.0.0; see `HCP-017`, `HCP-019`
-- SEC-011: retired in v3.0.0; see `SEC-028`, `HCP-018`
+- SEC-011: retired in v3.0.0; see `SEC-028`
 - SEC-027: retired in v3.0.0; see `GIT-039`
 
 ## Agent briefing

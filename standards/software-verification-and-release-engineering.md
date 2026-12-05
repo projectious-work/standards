@@ -200,9 +200,8 @@ Test doubles and fixtures remain legitimate inside test code.
   expiry; silent retry-until-green is prohibited.
 - **VER-035** Coverage is a risk signal, not a universal percentage target.
 - Cache reuse never waives validation; it follows `SSC-021` and `SSC-022`.
-- **VER-037** Security-relevant operator interfaces receive structural rendering tests in
-  addition to semantic event tests. Layout remains unambiguous at narrow and
-  wide sizes.
+- Structural rendering tests for security-relevant operator interfaces
+  follow `HCP-027`.
 
 ## Release artifacts and provenance
 
@@ -250,6 +249,7 @@ implementation language is not required.
 
 - VER-031: retired in v3.0.0; see `SEC-025`
 - VER-036: retired in v3.0.0; see `SSC-021`
+- VER-037: retired in v3.0.0; see `HCP-027`
 
 ## Agent briefing
 

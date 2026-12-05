@@ -90,11 +90,9 @@ journals, and optional persistent trusted caches.
 stopped changing. Publication commands and results belong to the publication
 journal and MUST NOT mutate the finalized validation manifest.
 
-**HCP-015** Human authorization and signing occur only after the final mutable candidate
-step. If a covered input or artifact changes afterward, the handover identity,
-affected validation, authorization, and signatures are invalid and a new
-candidate is required. After the squash merge, the publisher verifies that the
-tagged commit's tree equals the handover tree.
+**HCP-015** Human authorization and signing follow the candidate freeze of `VER-005`.
+After the squash merge, the publisher verifies that the tagged commit's tree
+equals the handover tree.
 
 ## Bootstrap and executable resolution
 
@@ -118,9 +116,7 @@ invocation path and target identity, and preserves the invocation basename for
 wrappers or multicall tools. Ambient `PATH` lookup, caller overrides, and
 unchecked helper discovery remain prohibited.
 
-**HCP-018** A gate MUST report a missing prerequisite and MAY give OS-specific,
-non-executing installation guidance. The gate MUST NOT install system packages,
-invoke elevation, or change system configuration.
+A missing prerequisite is reported as `SEC-028` requires.
 
 ## Capability adapters
 
@@ -145,14 +141,9 @@ authorized operation constrained to fixed repository coordinates and the
 artifacts or images listed by the finalized manifest.
 
 **HCP-023** Before every publication attempt, the publisher MUST revalidate the complete
-manifest and authorization boundary. Publication MUST be retryable and
-idempotent where the remote surface permits it; a failed upload MUST NOT force
-expensive candidate validation to rerun.
-
-**HCP-024** On retry, the publisher reconciles existing remote tags, records, assets, and
-verification state against the finalized manifest. It reuses only matching
-immutable results, resumes missing operations, and fails closed on conflicts;
-it never treats mere existence as proof of identity.
+manifest and authorization boundary. Retries follow `VER-025` against the
+finalized manifest; a failed upload MUST NOT force candidate validation to
+rerun.
 
 **HCP-025** `--dry-run` means full validation and release-ready evidence without commit,
 tag, push, signing, or publication. A no-execution preview uses a distinct name
@@ -200,6 +191,8 @@ examples, not mandatory templates.
 
 - HCP-029: retired in v3.0.0; see `SSC-018`, `SSC-019`, `SSC-020`
 - HCP-030: retired in v3.0.0; see `SSC-021`, `SSC-022`
+- HCP-018: retired in v3.0.0; see `SEC-028`
+- HCP-024: retired in v3.0.0; see `VER-025`, `HCP-023`
 
 ## Agent briefing
 
