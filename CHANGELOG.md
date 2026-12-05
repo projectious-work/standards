@@ -54,7 +54,9 @@ existing files or settings; see *Migration*.
   open-source documentation strategy, which keeps public presentation
   (`DOC-002`, `DOC-009` to `DOC-015`, `DOC-056` to `DOC-059`, `DOC-068`,
   `DOC-073` to `DOC-075` become `RDO-001` to `RDO-016`; former IDs stay
-  resolvable). The `s-public-docs` skill lists it.
+  resolvable). `RDO-017` (new) carries "documentation follows
+  implementation" from the retired `DOC-001`. The `s-public-docs` skill
+  lists it.
 - `migrations.md` (prefix `MIG`): the one-time migrations and the legacy
   states they leave, moved out of the Git, layout, and roadmap standards
   (`GIT-072`, `SPL-043` to `SPL-045`, `RMP-043` to `RMP-045` become
@@ -66,16 +68,21 @@ existing files or settings; see *Migration*.
 - `security-testing.md` (prefix `SCT`): defensive security testing of our own
   systems only: default-deny target scope, no active tests on production
   without an exception, a security test plan per vulnerability class and
-  profile, fuzz tests for untrusted parsers, an authorization matrix with two
-  tenants, verification status `reproduced`, `static`, or `unconfirmed`,
+  profile (`SCT-007`, `SCT-008`; every repository), fuzz tests for untrusted
+  parsers, an authorization matrix across tenants or principals, advisory
+  lookups that send only package coordinates, verification status `reproduced`, `static`, or `unconfirmed`,
   differential evidence, suppressions with approver and release review. The
   `s-security` skill lists it; the procedure skill `s-security-test` carries
   the test run. The ISO mapping covers 8.34 and a security-test-run check.
+  **Breaking**: every repository needs a security test plan.
 - Application security: SSRF allowlist after DNS and on redirects, output
   encoding per context, CSRF token or origin check, open-redirect allowlist,
   request size, rate, and concurrency limits, and token verification
   (`SEC-029` to `SEC-034`); review findings state their verification status
-  (`SEC-035`). The review steps form the procedure skill `s-security-review`.
+  (`SEC-035`); static sites whose host cannot set headers use the headers
+  the platform allows and a `meta` Content-Security-Policy (`SEC-036`). The
+  review steps form the procedure skill `s-security-review`. **Breaking**:
+  `SEC-029` to `SEC-034` are new MUST rules.
 - Agent-native product interfaces: adversarial tests run from a versioned
   corpus with deterministic oracles (`ANI-052`).
 - Procedure skills rewrite relative Markdown links to bundle paths.
@@ -111,7 +118,8 @@ existing files or settings; see *Migration*.
   specifications.
 - Verification: review the proof, not the diff; agents drive the running
   application for UI work; property-based tests (SHOULD) and formal methods
-  (MAY); all gates are local.
+  (MAY); all gates are local. Parsers, decoders, and archive readers of
+  untrusted input MUST have fuzz or property tests (`VER-044`). **Breaking**
 - Documentation: configurable writing language (default English, code
   identifiers always English), managed `docs/specs/`, `docs/adrs/`,
   `docs/dev-notes/` kept out of user navigation, inverted pyramid, changelog
@@ -142,16 +150,23 @@ existing files or settings; see *Migration*.
   standard alone owns them. **Breaking**
 - Rules stated in two standards now have one owner; the other side points to
   it and its ID is listed under `## Retired rules`.
-- Host-gated release rules have one owner each: handover evidence
-  (`HCP-014`), retries (`VER-025`), missing prerequisites (`SEC-028`),
-  operator-interface rendering tests (`HCP-027`).
+- Host-gated release rules have one owner each: retries (`VER-025`) and
+  missing prerequisites (`SEC-028`). The general rules on separate evidence
+  and journals (`LOG-013`), portable locators (`CMP-012`), and
+  operator-interface rendering tests (`VER-037`) stay in their standards;
+  `HCP-014`, `HCP-010`, and `HCP-027` apply them to host-gated releases.
 - Specification lifecycle rules live in the layout standard and the cycle:
   concept first (`SPL-006`), `Spec:` lines (`SPL-039`), phase merge
   (`SDD-039`), roadmap status after merge (`RMP-029`); the Git standard points
   to them.
-- Contradictions resolved: force-pushes to `release/*` are prohibited
-  (`GIT-068`); agents push their own work branches, never `main`, `lts/*`,
-  `release/*`, or tags without approval (`GIT-073`, new); `agents.models`
+- Force-pushes to `release/*` are prohibited (`GIT-068`). **Breaking**
+- Pushing is deliberately relaxed (`GIT-073`, new): agents push their own
+  `feat/`, `fix/`, `chore/`, and `spec/` branches and push a `release/*`
+  branch to open its pull request without asking. The old rule "an agent
+  pushes only when the owner asked" (`AUS-024`) no longer applies. Merging,
+  and pushing to `main`, `lts/*`, or a tag, still need approval under
+  `approval.mode`.
+- Contradictions resolved: `agents.models`
   role names are `default`, `review`, or repository-defined, and `[agents]`
   is required only where the repository uses AI agents (`ABL-015`); the
   `AGENTS.md` entry-point rule moves to `ABL-043` (was `DOC-079`); outcome
@@ -182,14 +197,17 @@ existing files or settings; see *Migration*.
   `SDD-048`), machine-output streams (`LOG-008`), and `--dry-run` (`CLI-031`,
   new). Retired: `GIT-024`, `GIT-040`, `VER-033`, `AIA-026`, `AIA-028`,
   `AIA-036`, `DOC-001`, `DOC-005`, `DOC-006`, `DOC-053`, `DOC-055`,
-  `ARC-050`, `CFG-013`, `ISO-003`, `LNG-006`.
+  `CFG-013`, `ISO-003`, `LNG-006`. `SDC-001` now covers every configuration
+  file and layer.
 - Shorter text: the ISO mapping lists ISMS-only controls in one paragraph;
   approval channels (`GIT-061` to `GIT-066`), the verification standard's
   release-identity prose, and the relationship sections of the AI-agent
   accessibility and agent-native standards are condensed; section
   references (§) become rule IDs. The shared MCP server rules that no
   repository could meet (`AIA-019`, `AIA-032` to `AIA-034`) are retired;
-  `AIA-018` keeps the SHOULD and MAY.
+  `AIA-018` keeps the SHOULD and MAY, and `AIA-039` (new) keeps the SHOULDs
+  to report product and protocol versions and to start without a full
+  repository scan.
 - `VER-002` alone states the no-CI rule, now including "no
   `.github/workflows/`"; repository-host settings are not CI.
 - Architecture documentation is the content of a frozen `architecture`
@@ -305,7 +323,12 @@ existing files or settings; see *Migration*.
 7. Repositories with the `ui` profile: create `DESIGN.md` with the
    sections of `UID-012` and record the brand version (`UID-011`); use the
    `s-design-system` skill.
-8. Run `python3 .standards/standards.py check` and
+8. Create the security test plan of `SCT-007` with the verification checks,
+   one row per applicable class of the `SCT` checklist and a reason for each
+   class that does not apply.
+9. Review the code against the new MUST rules `SEC-029` to `SEC-034` and
+   `VER-044`, and fix gaps or record exceptions (`PRF-036`).
+10. Run `python3 .standards/standards.py check` and
    `python3 .standards/standards.py check-specs --base main`.
 
 ## [2.3.0] - 2026-11-08

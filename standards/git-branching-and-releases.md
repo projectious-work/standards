@@ -193,7 +193,8 @@ afterwards (`RMP-029`).
 1. Create `release/vX.Y.Z` from the tip of `main`, or of the `lts/*` line for
    an LTS release.
 2. Make the release commit and run the release gates of the
-   [verification and release-engineering standard](software-verification-and-release-engineering.md).
+   [verification and release-engineering standard](software-verification-and-release-engineering.md);
+   push the branch and open its pull request (`GIT-073`).
 3. After approval by a person, squash-merge the release branch.
 4. Tag the squash commit on `main` (or `lts/*`) with `vX.Y.Z`, then publish.
 5. Delete the release branch.
@@ -331,9 +332,10 @@ host publication follows the
 
 ### Pushing
 
-**GIT-073** Agents push their own work branches. They never push to `main`,
-`lts/*`, `release/*`, or a tag without approval under the repository's
-approval mode (`GIT-050`).
+**GIT-073** Agents push their own work branches (`feat/`, `fix/`, `chore/`,
+`spec/`) without asking, and push a `release/*` branch to open its pull
+request (`GIT-036`). Merging, and pushing to `main`, `lts/*`, or a tag,
+require approval under the repository's approval mode (`GIT-050`).
 
 ## Protection and audit requirements
 
