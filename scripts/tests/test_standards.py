@@ -5,8 +5,9 @@
 Run: python3 -m unittest discover -s scripts/tests -p 'test_standards.py' -v
 """
 import contextlib, datetime, importlib.util, io, json, os, shutil, subprocess
-import sys, tempfile, unittest
+import sys, tempfile, time, unittest
 from pathlib import Path
+from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parent.parent
 REPO = SCRIPTS.parent
@@ -180,6 +181,73 @@ class LintTest(TempDir):
                          "b-verbresource-style-kubectl")
         self.assertEqual(standards.github_slug("Migration from `spec/` to `docs/specs/`"),
                          "migration-from-spec-to-docsspecs")
+
+
+class SkillLintTest(TempDir):
+    def patch(self, name, value):
+        old = getattr(standards, name)
+        setattr(standards, name, value)
+        self.addCleanup(setattr, standards, name, old)
+
+    def lint(self, text="# A\n\n- **AAA-001** One.\n" + BRIEFING):
+        put(self.tmp / "README.md", README)
+        put(self.tmp / "a.md", text)
+        put(self.tmp / "b.md", "# B\n\n- **BBB-001** Rule.\n" + BRIEFING)
+        problems = []
+        total = standards.lint_skills(self.tmp, problems)
+        return problems, total
+
+    def test_shipped_descriptions_pass(self):
+        for skill, desc in ([(s, d) for s, d, _ in standards.SKILLS]
+                            + [(p[0], p[1]) for p in standards.PROCEDURES]):
+            self.assertLessEqual(len(desc.split()), standards.DESCRIPTION_WORDS, skill)
+            self.assertIn("Not for", desc, skill)
+        problems = []
+        standards.lint_skills(REPO / "standards", problems)
+        self.assertEqual(problems, [])
+
+    def test_long_description_and_missing_not_for(self):
+        self.patch("SKILLS", [("s-x", "word " * 41, ["a.md"])])
+        self.patch("PROCEDURES", [("s-y", "Use it. Not for z (s-z).", "a.md", "S", "T")])
+        problems, total = self.lint()
+        self.assertTrue(any("skill s-x description has 41 words" in p
+                            for p in problems), problems)
+        self.assertTrue(any("skill s-x description has no 'Not for" in p
+                            for p in problems), problems)
+        self.assertFalse(any("s-y" in p for p in problems), problems)
+
+    def test_briefing_words_and_always_on_total(self):
+        self.patch("SKILLS", [("s-x", "Use it. Not for z (s-z).", ["a.md"])])
+        self.patch("PROCEDURES", [])
+        self.patch("ALWAYS_ON", [("a", "a.md")])
+        self.patch("ALWAYS_ON_WORDS", 50)
+        long = "\n## Agent briefing\n\n> " + "word " * 81 + "\n"
+        problems, total = self.lint("# A\n\n- **AAA-001** One.\n" + long)
+        self.assertTrue(any("a.md: agent briefing has 81 words" in p
+                            for p in problems), problems)
+        self.assertEqual(total, 81 + 6)
+        self.assertTrue(any("always-on context has 87 words" in p
+                            for p in problems), problems)
+
+    def test_on_demand_must_match(self):
+        self.patch("SKILLS", [("s-x", "Use it. Not for z (s-z).", ["a.md"])])
+        self.patch("PROCEDURES", [])
+        self.patch("ON_DEMAND", {"s-x": ["missing/*.md"]})
+        problems, _ = self.lint()
+        self.assertTrue(any("ON_DEMAND s-x lists missing/*.md" in p
+                            for p in problems), problems)
+
+    def test_on_demand_file_is_listed_not_inlined(self):
+        put(self.tmp / "a.md", "# A\n\n## Purpose and scope\n\n## Rules\n\n"
+            "- **AAA-001** One.\n\n## Retired rules\n" + BRIEFING)
+        put(self.tmp / "map.md", "# The map\n\nBODY-TEXT\n" + BRIEFING)
+        self.patch("ON_DEMAND", {"s-x": ["map.md"]})
+        text = standards.skill_text(self.tmp, "p/", "s-x", "d", ["a.md"])
+        self.assertIn("- The map: `p/map.md`", text)
+        self.assertNotIn("BODY-TEXT", text)
+        self.assertIn("- Rules\n", text)
+        for boiler in ("Purpose and scope", "Retired rules", "Agent briefing"):
+            self.assertNotIn(f"- {boiler}", text)
 
 
 # ---------- repository settings ----------
@@ -615,6 +683,539 @@ class SpecsTest(TempDir):
         self.assertIn("docs/specs/shop-concept/v3: missing CHANGES.md", out)
 
 
+# ---------- YAML subset ----------
+
+ROADMAP = """schemaVersion: 1   # comment
+groups:
+  - id: onboarding
+    title: "First-run: experience"
+    items:
+      - id: RM-12
+        title: Guided first upload
+        summary: New users upload and classify
+          their first document.
+        status: released
+        release: v2.4.0
+        issues: [PROJ-101, 'PROJ-102']
+        specs:
+        - guided-first-upload@v1
+        devNote: docs/dev-notes/RM-12-guided-first-upload.md
+      - id: RM-13
+        title: Bulk import
+        summary: Users import a folder.
+        status: idea
+        dependencies: [RM-12]
+        target: 2.6.0
+"""
+
+
+class YamlSubsetTest(unittest.TestCase):
+    def test_roadmap_shape(self):
+        data = standards.load_yaml_subset(ROADMAP)
+        self.assertEqual(data["schemaVersion"], 1)
+        group = data["groups"][0]
+        self.assertEqual(group["title"], "First-run: experience")
+        first, second = group["items"]
+        self.assertEqual(first["summary"],
+                         "New users upload and classify their first document.")
+        self.assertEqual(first["issues"], ["PROJ-101", "PROJ-102"])
+        self.assertEqual(first["specs"], ["guided-first-upload@v1"])
+        self.assertEqual(second["target"], "2.6.0")
+        self.assertEqual(second["dependencies"], ["RM-12"])
+
+    def test_scalars(self):
+        data = standards.load_yaml_subset(
+            "a: 1\nb: 1.5\nc: true\nd: ~\ne: 2026-01-02\nf: 'it''s'\n"
+            "g: \"x\\ty\"\nh: []\ni: a # comment\nj: a#b\nk:\n")
+        self.assertEqual(data, {"a": 1, "b": 1.5, "c": True, "d": None,
+                                "e": datetime.date(2026, 1, 2), "f": "it's",
+                                "g": "x\ty", "h": [], "i": "a", "j": "a#b",
+                                "k": None})
+
+    def test_unsupported_and_invalid(self):
+        for text in ("a: &x 1\n", "a: |\n  text\n", "a: {b: 1}\n",
+                     "a: 1\n   b: 2\n", "a:\n\t- 1\n",
+                     # PyYAML reads these differently or rejects them
+                     "a:\n  - - x\n    - y\n", "a: [x, ]\n", "a: [x,,y]\n",
+                     "a:\tb\n", "a: b\t# c\n", "a: b\tc\n", "a: -\n",
+                     "a: <<\n", "x: 0x1F\n", "x: 010\n", "x: 00\n",
+                     "x: 0b101\n", "x: 1_000\n", "x: .inf\n", "x: .nan\n",
+                     "x: 1:30\n", "x: 2026-03-01T10:00:00Z\n",
+                     "x: 2026-02-30\n", "a: x # c\n  y\n",
+                     "a:\n  - x\n    # c\n    y\n"):
+            with self.assertRaises(standards.YamlSubsetError, msg=text):
+                standards.load_yaml_subset(text)
+
+    def test_yaml11_scalars_match_pyyaml(self):
+        data = standards.load_yaml_subset(
+            "a: yes\nb: On\nc: no\nd: OFF\ne: -.5\nf: .5\ng: 1.5e3\n"
+            "h: 1.5e+3\ni: 2026-3-1\nj: +1\nk: 01.5\nl: 2.6.0\nm: y\n")
+        self.assertEqual(data, {"a": True, "b": True, "c": False, "d": False,
+                                "e": "-.5", "f": 0.5, "g": "1.5e3",
+                                "h": 1500.0, "i": "2026-3-1", "j": 1,
+                                "k": 1.5, "l": "2.6.0", "m": "y"})
+
+    def test_duplicate_key_is_an_error(self):
+        for text in ("a: 1\na: 2\n", "a:\n  - b: 1\n    b: 2\n"):
+            with self.assertRaises(standards.YamlDuplicateKeyError, msg=text):
+                standards.load_yaml(text, subset=True)
+
+    def test_byte_order_mark(self):
+        self.assertEqual(standards.load_yaml_subset("\ufeffa: b\n"), {"a": "b"})
+        self.assertEqual(standards.load_toml('\ufeffa = "b"\n'), {"a": "b"})
+
+    @unittest.skipUnless(importlib.util.find_spec("yaml"), "needs PyYAML")
+    def test_pyyaml_rejects_duplicate_keys(self):
+        with self.assertRaises(standards.YamlDuplicateKeyError):
+            standards.load_yaml("a:\n  b: 1\n  b: 2\n")
+        self.assertEqual(standards.load_yaml(
+            "x: &a {b: 1}\ny:\n  <<: *a\n  c: 2\n")["y"], {"b": 1, "c": 2})
+        self.assertEqual(standards.load_yaml("\ufeffa: [1, 2]\n"), {"a": [1, 2]})
+
+
+# ---------- repository checks ----------
+
+class RepositoryChecksTest(TempDir):
+    BUNDLE = REPO / "standards"
+
+    def setUp(self):
+        super().setUp()
+        self.repo = self.tmp / "repo"
+        init_repo(self.repo)
+
+    def spec(self, ref, status):
+        slug, n = ref.split("@v")
+        put(self.repo / f"docs/specs/{slug}/v{n}/SPEC.toml",
+            f'slug = "{slug}"\nversion = {n}\nstatus = "{status}"\n')
+
+    def roadmap(self, text):
+        put(self.repo / "roadmap.yaml", text)
+        problems, warnings = [], []
+        ids = standards.check_roadmap(self.repo, self.BUNDLE, problems, warnings)
+        return problems, warnings, ids
+
+    def assertHas(self, items, text):
+        self.assertTrue(any(text in x for x in items), f"{text!r} not in {items}")
+
+    def test_valid_roadmap(self):
+        self.spec("guided-first-upload@v1", "frozen")
+        put(self.repo / "docs/dev-notes/RM-12-guided-first-upload.md", "# N\n")
+        problems, warnings, ids = self.roadmap(ROADMAP)
+        self.assertEqual((problems, warnings), ([], []))
+        self.assertEqual(ids, {"RM-12", "RM-13"})
+
+    def test_no_roadmap_is_not_checked(self):
+        self.assertIsNone(standards.check_roadmap(self.repo, self.BUNDLE, [], []))
+
+    def test_roadmap_reference_rules(self):
+        self.spec("guided-first-upload@v1", "draft")
+        text = (ROADMAP.replace("dependencies: [RM-12]", "dependencies: [RM-99]")
+                + "      - id: RM-12\n        title: T\n        summary: S\n"
+                  "        status: idea\n")
+        problems, _, _ = self.roadmap(text)
+        self.assertHas(problems, "items[2].id: 'RM-12' is also")
+        self.assertHas(problems, "'RM-99' is not an item ID")
+        self.assertHas(problems, "RM-12-guided-first-upload.md does not exist")
+        self.assertHas(problems, "guided-first-upload@v1 is not frozen")
+        self.spec("guided-first-upload@v1", "frozen")
+        problems, _, _ = self.roadmap(ROADMAP.replace("@v1", "@v2"))
+        self.assertHas(problems, "guided-first-upload@v2 does not resolve")
+
+    def test_roadmap_schema_rules(self):
+        text = ("schemaVersion: 1\ngroups:\n  - id: g\n    title: G\n    items:\n"
+                "      - id: A\n        title: T\n        summary: S\n"
+                "        status: released\n        specs: [x@v1]\n"
+                "      - id: B\n        title: T\n        summary: S\n"
+                "        status: cancelled\n"
+                "      - id: C\n        title: T\n        summary: S\n"
+                "        status: cancelled\n        decisions: [ADR-0001]\n"
+                "      - id: D\n        title: T\n        summary: S\n"
+                "        status: shipped\n"
+                "      - id: E\n        title: T\n        summary: S\n"
+                "        status: in_progress\n")
+        problems, _, ids = self.roadmap(text)
+        self.assertIsNone(ids)
+        self.assertHas(problems, "items[0]: missing required key 'release' "
+                                 "(because status is 'released')")
+        self.assertHas(problems, "items[1]: missing required key 'rationale'")
+        self.assertFalse(any("items[2]" in p for p in problems), problems)
+        self.assertHas(problems, "items[3].status: 'shipped' is not allowed")
+        self.assertHas(problems, "items[4]: missing required key 'specs'")
+        self.assertTrue(all(p.endswith("(RMP-041)") for p in problems), problems)
+
+    def test_roadmap_outside_subset_warns(self):
+        with mock.patch.dict(sys.modules, {"yaml": None}):  # no PyYAML
+            problems, warnings, _ = self.roadmap("schemaVersion: &v 1\n")
+        self.assertEqual(problems, [])
+        self.assertHas(warnings, "roadmap.yaml: not validated")
+
+    @unittest.skipUnless(importlib.util.find_spec("yaml"), "needs PyYAML")
+    def test_roadmap_with_pyyaml(self):
+        problems, warnings, _ = self.roadmap("schemaVersion: &v 1\n")
+        self.assertEqual(warnings, [])
+        self.assertHas(problems, "missing required key 'groups'")
+        problems, _, _ = self.roadmap("schemaVersion: 1\nschemaVersion: 1\n")
+        self.assertHas(problems, "duplicate key 'schemaVersion'")
+
+    def test_roadmap_duplicate_key_and_bom(self):
+        with mock.patch.dict(sys.modules, {"yaml": None}):
+            problems, warnings, _ = self.roadmap(
+                "schemaVersion: 1\ngroups: []\ngroups: []\n")
+            self.assertEqual(warnings, [])
+            self.assertHas(problems, "not valid YAML (line 3: duplicate key "
+                                     "'groups')")
+            self.assertEqual(self.roadmap("\ufeffschemaVersion: 1\ngroups: []\n"),
+                             ([], [], set()))
+
+    ITEM = ("schemaVersion: 1\ngroups:\n  - id: g\n    title: G\n    items:\n"
+            "      - id: A\n        title: T\n        summary: S\n")
+
+    def test_roadmap_cancelled_needs_a_reason(self):
+        for extra, ok in (("decisions: []\n", False),
+                          ("decisions: [ADR-0001]\n", True),
+                          ("rationale: '  '\n", False),
+                          ("rationale: Superseded by B.\n", True)):
+            problems, _, _ = self.roadmap(self.ITEM + "        status: cancelled\n"
+                                          "        " + extra)
+            self.assertEqual(not problems, ok, (extra, problems))
+
+    def test_roadmap_target_and_issues(self):
+        idea = self.ITEM + "        status: idea\n        "
+        problems, _, _ = self.roadmap(idea + "target: 2.6\n")
+        self.assertHas(problems, 'target: 2.6 is not a string; fix: quote it '
+                                 'as written, for example "2.6"')
+        problems, _, _ = self.roadmap(idea + "target: 2026-03-01\n")
+        self.assertHas(problems, 'fix: quote it: "2026-03-01"')
+        self.assertEqual(self.roadmap(idea + "target: '2.6'\n")[0], [])
+        self.assertEqual(self.roadmap(idea + "issues: [123, PROJ-1]\n")[0], [])
+        problems, _, _ = self.roadmap(idea + "issues: [0, true, '']\n")
+        self.assertEqual(len(problems), 3, problems)
+
+    def test_roadmap_paths_outside_repository(self):
+        outside = self.tmp / "outside"
+        put(outside / "note.md", "# N\n")
+        put(outside / "v1/SPEC.toml", 'status = "frozen"\n')
+        (self.repo / "docs/dev-notes").mkdir(parents=True)
+        (self.repo / "docs/specs").mkdir(parents=True)
+        os.symlink(outside / "note.md", self.repo / "docs/dev-notes/A-x.md")
+        os.symlink(outside, self.repo / "docs/specs/s")
+        problems, _, _ = self.roadmap(
+            self.ITEM + "        status: done\n        specs: [s@v1]\n"
+            "        devNote: docs/dev-notes/A-x.md\n")
+        self.assertHas(problems, "devNote: docs/dev-notes/A-x.md resolves "
+                                 "outside the repository")
+        self.assertHas(problems, "specs: s@v1 resolves outside the repository")
+
+    def test_harness_pointer_symlink_and_encoding(self):
+        put(self.repo / "AGENTS.md", "# Project\n")
+        os.symlink("AGENTS.md", self.repo / "CLAUDE.md")
+        (self.repo / "GEMINI.md").write_bytes(b"see AGENTS.md \xff\n")
+        put(self.tmp / "elsewhere.md", "AGENTS.md\n")
+        os.symlink(self.tmp / "elsewhere.md", self.repo / ".cursorrules")
+        problems = []
+        standards.check_harness_pointers(self.repo, problems)
+        self.assertEqual(sorted(problems), [
+            ".cursorrules: " + standards.OUTSIDE,
+            "GEMINI.md: " + standards.NOT_UTF8])
+
+    def test_ticket_references(self):
+        for text, ok in (("#12", True), ("PROJ-7", True), ("AB1-2", True),
+                         ("https://x.example/1", True), ("UTF-8", False),
+                         ("ISO-27001", False), ("A-1", False), ("later", False),
+                         ("UTF-8, PROJ-7", True)):
+            self.assertEqual(standards.has_ticket(text), ok, text)
+
+    def test_todo_limit_and_speed(self):
+        marker = "TO" + "DO"
+        put(self.repo / "a.py", f"x\n# {marker}(UTF-8): y\n" * 25)
+        warnings = []
+        standards.check_todos(self.repo, [], warnings)
+        self.assertEqual(len(warnings), standards.TODO_LIMIT + 1)
+        self.assertEqual(warnings[0].split(": ")[0], "a.py:2")
+        self.assertEqual(warnings[19].split(": ")[0], "a.py:40")
+        self.assertEqual(warnings[-1], f"... and 5 more {marker}/FIX{'ME'} "
+                                       "markers without a ticket")
+        put(self.repo / "a.py", f"{marker}: x\n" * 120_000)
+        start = time.monotonic()
+        standards.check_todos(self.repo, [], [])
+        self.assertLess(time.monotonic() - start, 2.0)
+
+    def test_workflows_pointers_agents_and_markers(self):
+        put(self.repo / ".github/workflows/ci.yml", "on: push\n")
+        put(self.repo / "CLAUDE.md", "# Claude\n\nRead the instructions.\n")
+        put(self.repo / "GEMINI.md", "See [AGENTS.md](AGENTS.md).\n")
+        put(self.repo / "standards.toml", "schema = 1\n")
+        marker = "TO" + "DO"
+        put(self.repo / "src/a.py", f"# {marker}: later\n# {marker}(#12): ok\n"
+            f"# FIX{'ME'}(PROJ-7) ok\n# rules for {marker}/FIX{'ME'} markers\n")
+        put(self.repo / "vendor/b.py", f"# {marker} excluded\n")
+        problems, warnings = standards.check_repository(
+            self.repo, self.BUNDLE, ["vendor"])
+        self.assertHas(problems, ".github/workflows/: exists")
+        self.assertHas(problems, "(VER-002)")
+        self.assertHas(problems, "CLAUDE.md: harness pointer file does not link")
+        self.assertFalse(any(p.startswith("GEMINI.md") for p in problems), problems)
+        self.assertHas(warnings, "no [agents] table")
+        self.assertHas(warnings, f"src/a.py:1: {marker} without a ticket")
+        self.assertEqual(len([w for w in warnings if "without a ticket" in w]), 1,
+                         warnings)
+
+    def test_clean_repository(self):
+        put(self.repo / "standards.toml",
+            'schema = 1\n[agents]\nai_services = []\n')
+        self.assertEqual(standards.check_repository(self.repo, self.BUNDLE, []),
+                         ([], []))
+
+    DESIGN = ("# Design\n\n## Overview\n\nBrand version: v2.1.1\n\n"
+              + "".join(f"## {s}\n\nText.\n\n"
+                        for s in standards.DESIGN_SECTIONS[1:]))
+
+    def design(self, settings, text=None, name="DESIGN.md"):
+        put(self.repo / "standards.toml", "schema = 1\n" + settings)
+        if text is not None:
+            put(self.repo / name, text)
+        problems, warnings = [], []
+        standards.check_design(self.repo, problems, warnings)
+        return problems, warnings
+
+    def test_design_not_required_without_ui_or_table(self):
+        self.assertEqual(self.design('[repository]\nprofiles = ["cli"]\n'),
+                         ([], []))
+
+    def test_design_valid(self):
+        ui = '[repository]\nprofiles = ["ui"]\n'
+        self.assertEqual(self.design(ui, self.DESIGN), ([], []))
+        table = ('[repository]\nprofiles = ["documentation"]\n'
+                 '[design]\nfile = "docs/design.md"\nbrand = "v2.1.1"\n')
+        text = self.DESIGN.replace("Brand version: v2.1.1\n", "")
+        self.assertEqual(self.design(table, text, "docs/design.md"), ([], []))
+
+    def test_design_missing_file(self):
+        problems, _ = self.design('[repository]\nprofiles = ["ui"]\n')
+        self.assertEqual(problems, ["DESIGN.md: product design file missing; "
+                                    "fix: create it with the sections of "
+                                    "UID-012 (UID-010)"])
+        problems, _ = self.design('[repository]\nprofiles = ["cli"]\n'
+                                  '[design]\nfile = "ui/DESIGN.md"\n')
+        self.assertHas(problems, "ui/DESIGN.md: product design file missing")
+
+    def test_design_sections_and_brand(self):
+        ui = '[repository]\nprofiles = ["ui"]\n'
+        text = self.DESIGN.replace("## Motion\n", "## Animation\n")
+        problems, _ = self.design(ui, text)
+        self.assertEqual(problems, ["DESIGN.md: missing sections Motion; fix: "
+                                    "add them as level-2 headings (UID-012)"])
+        text = self.DESIGN.replace("## Layout\n", "## X\n").replace(
+            "## Known gaps\n", "## Known gaps\n\n## Layout\n")
+        problems, _ = self.design(ui, text)
+        self.assertHas(problems, "DESIGN.md: sections out of order")
+        fenced = "```\n## Overview\n```\n" + self.DESIGN.replace(
+            "## Overview\n", "## Intro\n")
+        problems, _ = self.design(ui, fenced)
+        self.assertHas(problems, "missing sections Overview")
+        problems, _ = self.design(ui, self.DESIGN.replace(
+            "Brand version: v2.1.1\n", ""))
+        self.assertHas(problems, "DESIGN.md: no brand version recorded")
+        problems, _ = self.design(ui + '[design]\nbrand = "v3.0.0"\n',
+                                  self.DESIGN)
+        self.assertHas(problems, "brand version v2.1.1 differs from "
+                                 "design.brand 'v3.0.0'")
+
+    def test_design_outside_repository_and_encoding(self):
+        ui = '[repository]\nprofiles = ["ui"]\n'
+        put(self.tmp / "DESIGN.md", self.DESIGN)
+        os.symlink(self.tmp / "DESIGN.md", self.repo / "DESIGN.md")
+        problems, _ = self.design(ui)
+        self.assertEqual(problems, ["DESIGN.md: " + standards.OUTSIDE])
+        (self.repo / "DESIGN.md").unlink()
+        (self.repo / "DESIGN.md").write_bytes(b"\xff")
+        problems, _ = self.design(ui)
+        self.assertEqual(problems, ["DESIGN.md: " + standards.NOT_UTF8])
+
+    def test_design_color_literals_warn(self):
+        text = self.DESIGN.replace("## Tokens\n\nText.\n", (
+            "## Tokens\n\nAccent is #e05232, focus #FFF, rgb(0, 0, 0) and\n"
+            "hsla(0, 0%, 0%, .5). Not colors: #123, [link](#abc), &#123;.\n"))
+        problems, warnings = self.design('[repository]\nprofiles = ["ui"]\n',
+                                         text)
+        self.assertEqual(problems, [])
+        self.assertEqual([w.split(" color literal ")[1].split(";")[0]
+                          for w in warnings],
+                         ["#e05232", "#FFF", "rgb(", "hsla("])
+        self.assertHas(warnings, "DESIGN.md:9: color literal #e05232")
+
+    def test_design_settings_schema(self):
+        schema = json.loads((self.BUNDLE / standards.SETTINGS_SCHEMA).read_text())
+        base = {"schema": 1, "repository": {"profiles": ["ui"]}}
+        for design, ok in (({}, True), ({"file": "docs/DESIGN.md",
+                                         "brand": "v2.1.1"}, True),
+                           ({"file": "/etc/DESIGN.md"}, False),
+                           ({"file": "C:/DESIGN.md"}, False),
+                           ({"file": "c:DESIGN.md"}, False),
+                           ({"file": "../DESIGN.md"}, False),
+                           ({"file": "a/../DESIGN.md"}, False),
+                           ({"file": "DESIGN.txt"}, False),
+                           ({"brand": "2.1"}, False),
+                           ({"colors": {}}, False)):
+            errors = []
+            standards.validate({**base, "design": design}, schema, schema,
+                               [], errors)
+            self.assertEqual(not errors, ok, (design, errors))
+
+    def test_duplicate_rule_warning(self):
+        rule = "Every release ships an SBOM, checksums, and a signature for each artifact"
+        put(self.tmp / "b/a.md", f"# A\n\n- **AAA-001** {rule}.\n"
+            "- **AAA-002** Something entirely different about logging levels here.\n"
+            + BRIEFING)
+        put(self.tmp / "b/b.md", f"# B\n\n- **BBB-001** {rule}\n  always.\n"
+            "\n## Agent briefing\n\n> " + rule + "\n")
+        warnings = []
+        standards.lint_duplicates(self.tmp / "b", warnings)
+        self.assertEqual(warnings, ["a.md:3: rule AAA-001 repeats BBB-001 "
+                                    "(b.md:3); fix: keep one owner and "
+                                    "reference it by ID"])
+
+    def test_iso_mapping_warns_on_retired_ids(self):
+        put(self.tmp / "b/README.md", README)
+        put(self.tmp / "b/a.md", "# A\n\n- **AAA-001** One; maps `BBB-002`.\n"
+            + BRIEFING)
+        put(self.tmp / "b/b.md", "# B\n\n- **BBB-001** Rule.\n" + BRIEFING
+            + "\n## Retired rules\n\n- BBB-002: retired in v3.0.0; BBB-001\n")
+        old = standards.ISO_MAPPING
+        standards.ISO_MAPPING = "a.md"
+        self.addCleanup(setattr, standards, "ISO_MAPPING", old)
+        warnings = []
+        problems = standards.lint_bundle(self.tmp / "b", warnings)[0]
+        self.assertEqual(problems, [])
+        self.assertTrue(any("a.md:3: maps retired rule BBB-002" in w
+                            for w in warnings), warnings)
+
+
+class RecordsTest(TempDir):
+    def setUp(self):
+        super().setUp()
+        self.repo = self.tmp / "repo"
+        init_repo(self.repo)
+
+    def test_adr_names_and_numbers(self):
+        for name in ("0001-use-postgres.md", "0002-queue.md", "0002-other.md",
+                     "3-bad.md", "README.md"):
+            put(self.repo / "docs/adrs" / name, "# ADR\n")
+        errors = []
+        found = standards.adr_numbers(self.repo, errors)
+        self.assertEqual(set(found), {"0001", "0002"})
+        self.assertTrue(any("0002-queue.md: number 0002 is also used" in e
+                            for e in errors), errors)
+        self.assertTrue(any("3-bad.md: not named NNNN-<slug>.md" in e
+                            for e in errors), errors)
+        self.assertEqual(len(errors), 2, errors)
+
+    def test_spec_decisions_resolve(self):
+        v = {"where": "docs/specs/x/v1",
+             "meta": {"decisions": ["ADR-0001", "ADR-0009", "adr-1"]}}
+        errors = []
+        standards.check_decisions(v, {"0001": "0001-a.md"}, errors)
+        self.assertEqual(len(errors), 2, errors)
+        self.assertIn("decision ADR-0009 has no docs/adrs/0009-<slug>.md", errors[0])
+        self.assertIn("decision 'adr-1' is not 'ADR-NNNN'", errors[1])
+
+    def test_dev_note_names_and_headings(self):
+        notes = self.repo / "docs/dev-notes"
+        put(notes / "RM-12-guided-upload.md",
+            "# Note\n\n## 2026-01-02 Start\n\n## 2026-01-01 Earlier\n\n"
+            "## Summary\n\n```\n## not a heading\n```\n")
+        put(notes / "2026-02-30-bad-date.md", "# Note\n")
+        put(notes / "2026-02-03-fix-login.md", "# Note\n\n## 2026-02-03 Start\n")
+        put(notes / "Notes.md", "# Note\n")
+        put(notes / "README.md", "# Index\n")
+        errors = []
+        standards.check_dev_notes(self.repo, {"RM-12"}, errors)
+        self.assertEqual(sorted(errors), sorted([
+            "docs/dev-notes/2026-02-30-bad-date.md: not named <roadmap-id>-"
+            "<slug>.md or <YYYY-MM-DD>-<slug>.md; fix: rename it (RMP-037)",
+            "docs/dev-notes/Notes.md: not named <roadmap-id>-<slug>.md or "
+            "<YYYY-MM-DD>-<slug>.md; fix: rename it (RMP-037)",
+            "docs/dev-notes/RM-12-guided-upload.md:5: entry 2026-01-01 comes "
+            "after 2026-01-02; fix: add entries newest last and never reorder "
+            "them (RMP-038)",
+            "docs/dev-notes/RM-12-guided-upload.md:7: heading is not "
+            "'## YYYY-MM-DD <topic>'; fix: date the entry (RMP-038)"]))
+        errors = []
+        standards.check_dev_notes(self.repo, set(), errors)
+        self.assertTrue(any("RM-12-guided-upload.md: not named" in e
+                            for e in errors), errors)
+        errors = []
+        standards.check_dev_notes(self.repo, None, errors)
+        self.assertFalse(any("not named" in e for e in errors), errors)
+
+    def test_dev_notes_encoding_and_symlinks(self):
+        notes = self.repo / "docs/dev-notes"
+        notes.mkdir(parents=True)
+        (notes / "2026-01-01-bytes.md").write_bytes(b"## \xff\n")
+        put(self.tmp / "secret.md", "## x\n")
+        os.symlink(self.tmp / "secret.md", notes / "2026-01-02-link.md")
+        errors = []
+        standards.check_dev_notes(self.repo, set(), errors)
+        self.assertEqual(errors, [
+            "docs/dev-notes/2026-01-01-bytes.md: " + standards.NOT_UTF8,
+            "docs/dev-notes/2026-01-02-link.md: " + standards.OUTSIDE])
+
+    def test_handover_on_unknown_branch_warns(self):
+        put(self.repo / "README.md", "# R\n")
+        commit_all(self.repo)
+        git(self.repo, "checkout", "-q", "--detach")
+        put(self.repo / standards.HANDOVER, "# Handover\n")
+        for base in (None, "main"):
+            errors, warnings = [], []
+            standards.check_handover(self.repo, base, errors, warnings)
+            self.assertEqual(errors, [], base)
+            self.assertHas(warnings, "present on an unknown branch")
+        plain = self.tmp / "plain"
+        put(plain / standards.HANDOVER, "# Handover\n")
+        errors, warnings = [], []
+        standards.check_handover(plain, None, errors, warnings)
+        self.assertEqual(errors, [])
+        self.assertHas(warnings, "present on an unknown branch")
+
+    def assertHas(self, items, text):
+        self.assertTrue(any(text in x for x in items), f"{text!r} not in {items}")
+
+    def test_roadmap_ids_for_dev_notes(self):
+        self.assertEqual(standards.roadmap_ids(self.repo), set())
+        put(self.repo / "roadmap.yaml", ROADMAP)
+        self.assertEqual(standards.roadmap_ids(self.repo), {"RM-12", "RM-13"})
+
+    def test_handover_never_reaches_main(self):
+        put(self.repo / "README.md", "# R\n")
+        commit_all(self.repo)
+        git(self.repo, "checkout", "-q", "-b", "feat/x")
+        put(self.repo / standards.HANDOVER, "# Handover\n")
+        commit_all(self.repo, "pause")
+        errors, warnings = [], []
+        standards.check_handover(self.repo, "main", errors, warnings)
+        self.assertEqual(errors, [])
+        self.assertTrue(any("present on feat/x" in w for w in warnings), warnings)
+        git(self.repo, "checkout", "-q", "main")
+        git(self.repo, "merge", "-q", "feat/x")
+        errors, warnings = [], []
+        standards.check_handover(self.repo, None, errors, warnings)
+        self.assertTrue(any("present on main" in e for e in errors), errors)
+        git(self.repo, "checkout", "-q", "-b", "feat/y")
+        git(self.repo, "rm", "-q", standards.HANDOVER)
+        errors, warnings = [], []
+        standards.check_handover(self.repo, "main", errors, warnings)
+        self.assertEqual(warnings, [])
+        self.assertTrue(any("present at main" in e for e in errors), errors)
+
+    def test_check_specs_reports_records(self):
+        put(self.repo / "docs/dev-notes/notes.md", "# N\n")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), self.assertRaises(SystemExit) as cm:
+            standards.cmd_check_specs(self.repo, None)
+        self.assertEqual(cm.exception.code, 1)
+        self.assertIn("docs/dev-notes/notes.md: not named", out.getvalue())
+
+
 # ---------- install ----------
 
 class InstallTest(TempDir):
@@ -681,6 +1282,19 @@ class InstallTest(TempDir):
         resume = (target / ".agents/skills/s-resume/SKILL.md").read_text()
         self.assertIn("**AUS-025**", resume)
         self.assertNotIn("**AUS-023**", resume)
+
+    def test_procedure_rewrites_relative_links(self):
+        bundle = self.tmp / "b"
+        put(bundle / "x.md", "# X\n\n## S\n\nSee [other](other.md#part), "
+            "[below](#t), and [site](https://example.org/a).\n\n### T\n\n"
+            "- **X-001** Read [y](y.md).\n")
+        text = standards.procedure_text(bundle, ".standards/", "s-x", "d",
+                                        "x.md", "S", "T")
+        self.assertIn("other (`.standards/other.md#part`)", text)
+        self.assertIn("See other", text)
+        self.assertIn(", below, and", text)
+        self.assertIn("[site](https://example.org/a)", text)
+        self.assertIn("Read y (`.standards/y.md`)", text)
 
     def test_procedure_without_section_fails(self):
         bundle = self.tmp / "b"

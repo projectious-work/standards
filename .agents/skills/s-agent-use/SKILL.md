@@ -1,6 +1,6 @@
 ---
 name: s-agent-use
-description: Company standard for working with AI agents. Use when deciding what to delegate, planning verification-heavy agent work, capturing open work, keeping agent memory or knowledge notes, improving an agent workflow (repeated corrections become checks), or introducing agent work in a team or for a client.
+description: Working with agents: what to delegate, verification-heavy work, open work, agent memory, improving a workflow, introducing agents to a team. Not for agent definitions (s-agent-building) or pausing (s-pause).
 ---
 
 # s-agent-use
@@ -20,7 +20,6 @@ one escalation batch. Simulated personas are never evidence. *GTD*, *BASB*,
 
 Full standard: `standards/agent-use.md`. Sections:
 
-- Purpose and scope
 - What to delegate
 - Verification
 - Batch work
@@ -30,4 +29,3 @@ Full standard: `standards/agent-use.md`. Sections:
 - Improvement
 - Adoption
 - Session pause and resume
-- Retired rules

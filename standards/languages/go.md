@@ -5,6 +5,9 @@
 Go rules for repositories that declare `go` in `standards.toml`. The general
 rules are in the [language guides standard](../language-guides.md).
 
+Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/b297e1b84b6d8f72db99700f8cde033fdb387d03); see
+[README](../README.md#conventions).
+
 ## Style sources and toolchain
 
 | ID | Job | Choice |
@@ -32,7 +35,7 @@ go test -race ./...
 
 | ID | Class | Libraries |
 |---|---|---|
-| **LNG-GO-009** | Use | Standard library first (`net/http`, `log/slog`, `encoding/json`, `database/sql`, `testing`); `golang.org/x/sync/errgroup`; `github.com/google/go-cmp` |
+| **LNG-GO-009** | Use | Standard library first (`net/http`, `log/slog`, `encoding/json`, `database/sql`, `testing`); `golang.org/x/sync/errgroup`; `github.com/google/go-cmp`; `github.com/modelcontextprotocol/go-sdk/mcp` (MCP servers) |
 | **LNG-GO-010** | Allowed | `github.com/spf13/cobra` (CLIs with subcommands), `github.com/jackc/pgx/v5` (PostgreSQL driver, directly or through `database/sql`) |
 | **LNG-GO-011** | Avoid | `github.com/pkg/errors` (archived; use `%w`), `github.com/sirupsen/logrus` (maintenance mode; use `log/slog`) |
 

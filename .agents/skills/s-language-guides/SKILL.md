@@ -1,6 +1,6 @@
 ---
 name: s-language-guides
-description: Company language-guide standard (toolchains, style sources, doc comments, library lists, and language rules for Python, TypeScript/JavaScript, Go, Rust, Zig, C, Shell, SQL, Dockerfile, Terraform, Ansible). Use when writing, linting, formatting, testing, or configuring tools for code in a language the repository declares in standards.toml repository.languages, or when adding a dependency to such code.
+description: Language rules (Python, TypeScript, Go, Rust, Zig, C, Shell, SQL, Dockerfile, Terraform, Ansible): toolchains, style, linting, tests, doc comments, libraries. Not for module design (s-architecture) or dependency security (s-security).
 ---
 
 # s-language-guides
@@ -19,7 +19,6 @@ through supply-chain review. Suppressions name rule and reason.
 
 Full standard: `standards/language-guides.md`. Sections:
 
-- Purpose and scope
 - Contents of a guide
 - Applying a guide
 - Adding a guide

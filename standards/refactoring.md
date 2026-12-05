@@ -7,27 +7,27 @@ without changing behavior: breaking up large files, extracting libraries
 from monoliths, and paying down technical debt. It applies to every
 refactoring larger than a local rename.
 
-Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/6554641a11fdf99fdbdf09cc0602268e3db88966); see
+Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/b297e1b84b6d8f72db99700f8cde033fdb387d03); see
 [README](README.md#conventions).
 
 ## Principles
 
-- **REF-001** Refactoring changes structure, never behavior. Behavior changes are
-  separate work with their own review.
+- **REF-001** Refactoring follows the *Refactoring Catalog according to
+  Fowler*, including its Two Hats: behavior changes are separate work with
+  their own review.
 - **REF-002** The build and the test suite stay green at every commit.
 - **REF-003** A refactoring has a named target, not a general urge to "clean up".
 
 ## Procedure
 
-1. **REF-004** **Name the target.** State the *Code Smells* to remove (for example Long
-   Method, Feature Envy, Shotgun Surgery, Divergent Change) and the
-   refactorings from the *Refactoring Catalog according to Fowler* to apply.
+1. **REF-004** **Name the target.** State the *Code Smells* to remove and
+   the catalog refactorings to apply.
 2. **REF-005** **Know why the code is as it is** before removing a check, boundary, or
-   oddity (*Chesterton's Fence*).
+   oddity (*Chesterton's Fence*, `ARC-050`).
 3. **REF-006** **Secure behavior first.** If existing tests do not cover the code at its
    public boundary, add characterization tests before changing structure.
-4. **REF-007** **Move in small steps.** Each step is one catalog refactoring followed by
-   the affected test run.
+4. **REF-007** **Move in small steps.** Each step is one catalog
+   refactoring, done by its mechanics, followed by the affected test run.
 5. **REF-008** **Larger changes use the *Mikado Method*.** Record the Mikado
    graph in the pull request or development note. Never leave the build broken
    while digging.
@@ -38,8 +38,8 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
 7. **REF-010** **Keep scope.** Clean up code you touch anyway (*Boy Scout Rule*); larger
    findings become explicit follow-up work.
 8. **REF-011** **Commit cleanups separately.** A *Boy Scout Rule* cleanup goes
-   into its own commit, separate from the change that motivated it, so each
-   commit is either a behavior change or a structure change.
+   into its own commit, separate from the change that motivated it (Two
+   Hats, `REF-001`).
 
 ## Commits and review
 

@@ -7,7 +7,7 @@ updates, and licenses its dependencies, how releases prove what they contain,
 and how known vulnerabilities are handled and by when. It applies to every
 repository that has dependencies, vendored content, or published outputs.
 
-Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/6554641a11fdf99fdbdf09cc0602268e3db88966); see
+Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/b297e1b84b6d8f72db99700f8cde033fdb387d03); see
 [README](README.md#conventions).
 
 The checks here run as local verification gates of the
@@ -59,7 +59,7 @@ Supported dependency versions are tested in the release test matrix
   - vulnerability analysis of reachable code and dependency manifests;
   - static security analysis appropriate to the language;
   - licence and provenance review;
-  - SBOM generation;
+  - SBOM generation (`SSC-014`);
   - scanning of built artifacts, not only source;
   - checksums and signatures or attestations;
   - build metadata identifying the source commit and toolchain; and
@@ -68,7 +68,8 @@ Supported dependency versions are tested in the release test matrix
   an SBOM; documentation-only releases are exempt.
 - **SSC-015** Signing identities, publishing credentials, trust roots, and
   trusted caches MUST be scoped to the minimum release stage, subject,
-  destination, and lifetime that require them.
+  destination, and lifetime that require them (*Principle of Least
+  Privilege*).
 - **SSC-016** Production credentials MUST NOT be exposed to candidate
   preparation or credential-free validation.
 - **SSC-017** Authorization evidence MUST identify the exact immutable
@@ -77,8 +78,8 @@ Supported dependency versions are tested in the release test matrix
 - **SSC-018** Vulnerability evidence MUST preserve the complete raw scanner
   output and a normalized disposition.
 - **SSC-019** Fix-available findings at the blocking severity MUST fail the
-  gate. The blocking severity is `high` unless the repository's release
-  configuration sets a stricter one. No-fix findings at that severity become explicit
+  gate. The blocking severity is `high` unless the repository's documented
+  verification checks (`VER-001`) set a stricter one. No-fix findings at that severity become explicit
   publication-required warnings rather than being silently ignored or making
   release permanently impossible.
 - **SSC-020** Scanner failure and reviewed exceptions MUST be reported as
@@ -88,7 +89,9 @@ Supported dependency versions are tested in the release test matrix
   and no validation command or runtime probe is skipped. A repository that
   reuses caches MUST evidence the selected cache policy and cache identity,
   and a force-fresh mode MUST be available and used for cache-sensitive
-  changes.
+  changes: any change that can alter what a cache key fails to capture, for
+  example changes to the toolchain, lockfiles, build or cache configuration,
+  generated inputs, or environment-dependent build steps.
 - **SSC-022** Downloaded package and build caches MUST remain outside
   repository scanner roots or use an explicit reviewed exclusion.
 - **SSC-023** External runtime prerequisites MUST be inventoried separately
@@ -100,9 +103,8 @@ Supported dependency versions are tested in the release test matrix
 ## Vulnerability handling and fix deadlines
 
 - **SSC-025** Dependency alerts and automated security updates MUST be
-  switched on in the repository host settings. These are host settings, not
-  CI workflows; no workflow file is added, and the host runs these updates
-  itself.
+  switched on in the repository host settings; the host runs these updates
+  itself, and no workflow file is added (`VER-002`).
 - **SSC-026** Static security analysis appropriate to the language MUST run
   on every pull request that changes code or dependencies, as part of the
   mandatory core of the local change-risk verification gate (`VER-019`),

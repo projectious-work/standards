@@ -7,7 +7,7 @@ direction, track work in tickets, and connect completed and released outcomes
 to implementation evidence. It applies once a project discusses future work
 beyond the current release.
 
-Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/6554641a11fdf99fdbdf09cc0602268e3db88966); see
+Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/b297e1b84b6d8f72db99700f8cde033fdb387d03); see
 [README](README.md#conventions).
 
 **RMP-001** The canonical roadmap MUST be machine-readable YAML in
@@ -63,10 +63,8 @@ Extensions MUST not redefine the standard fields or statuses.
   verification passes without unexplained skips; specification, conformance
   matrix (where one exists, it MUST be accepted), and version-appropriate
   documentation agree; development evidence is complete. Items built through
-  the
-  [spec-driven cycle](spec-driven-development-cycle.md#10-complete-phase-evidence)
-  also meet its §10 list. Publication and release-wide gates may still be
-  pending.
+  the spec-driven cycle also meet `SDD-048`. Publication and release-wide
+  gates may still be pending.
 - **RMP-026** `released`: available in the named published release and
   supported by conformance evidence, documentation, and a development note
   when required.
@@ -131,7 +129,9 @@ cycle](spec-driven-development-cycle.md) map its events to statuses:
 ## Development notes
 
 - **RMP-036** Non-trivial roadmap items, material architectural changes,
-  migrations, and major release efforts maintain a development note. A small
+  migrations, and major release efforts maintain a development note. A
+  roadmap item is non-trivial when it changes user-visible behavior, a
+  public contract, or persisted data, or spans more than one pull request. A small
   fix MAY omit it when its pull request states why no development-note impact
   exists.
 - **RMP-037** Development notes live in `docs/dev-notes/`, one file per
@@ -154,6 +154,25 @@ cycle](spec-driven-development-cycle.md) map its events to statuses:
 - **RMP-040** Development notes explain why and what was proven. They do not
   narrate commits or replace stable user documentation.
 
+## Records and where they live
+
+**RMP-046** Development records live where this table says, unless the rule
+that owns the record names another place. A repository that keeps one
+elsewhere names the location in `AGENTS.md`.
+
+| Record | Location | Content rule |
+|---|---|---|
+| Cycle record and review designations | The development note of the roadmap item | `SDD-028`, `SDD-050` |
+| First phase under the spec-driven cycle | A dated entry in that phase's development note | `SDD-001` |
+| Usage of a delegated batch | The development note of the work; without one, the pull request | `BUD-020` |
+| Mikado graph | The pull request or the development note | `REF-008` |
+| Applicable verification checks | `CONTRIBUTING.md`; without one, `AGENTS.md` | `VER-001` |
+| Threat model | The `## Security and data` section of the `architecture` specification, or of the `feature` specification that adds the surface | `SEC-002`, `SDC-015` |
+| Flag registry | `flags.toml` in the repository root | `ARC-039` |
+| Agent inventory | `.agents/inventory.toml`, or the file `AGENTS.md` names | `ABL-013`, `ABL-014` |
+| Agent review session result | The agent's inventory entry and the change it proposes | `ABL-041` |
+| Interrupted work | `.agents/handover.md` on the work branch | `AUS-021` |
+
 ## Validation
 
 **RMP-041** Projects MUST validate roadmap YAML against the declared schema.
@@ -165,18 +184,8 @@ unknown `dependencies`, and references to absent development notes.
 **RMP-042** Generated roadmap pages MUST be reproducible locally and checked
 for drift.
 
-**RMP-043** Schema status enums, evidence conditions, validators, and
-renderers MUST support `done` and `released` together. During migration,
-validators MAY read the former status `shipped` as `released`; afterwards
-they reject it.
-
-**RMP-044** Adoption MUST NOT bulk-promote existing items: reconcile each
-status against implementation and release evidence.
-
-**RMP-045** A repository with development notes in a root `dev-notes/`
-directory moves them with `mkdir -p docs && git mv dev-notes docs/dev-notes`
-in one `chore/` pull request and updates every `devNote` path in the same
-change.
+Migration from earlier roadmap and development-note layouts follows
+`MIG-005` to `MIG-007`.
 
 ## Appendix: `roadmap.yaml` example (informative)
 

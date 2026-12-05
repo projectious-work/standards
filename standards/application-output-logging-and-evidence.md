@@ -6,7 +6,7 @@ This standard separates requested results, operational diagnostics, and
 durable domain evidence. It applies to command-line applications, services,
 workers, and user-facing applications according to their application profile.
 
-Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/6554641a11fdf99fdbdf09cc0602268e3db88966); see
+Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/b297e1b84b6d8f72db99700f8cde033fdb387d03); see
 [README](README.md#conventions).
 
 ## Three information channels
@@ -20,11 +20,11 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
 **LOG-001** These channels MAY share an internal event model but MUST have distinct
 contracts and retention.
 
-**LOG-002** Operational logs follow *Twelve-Factor App* factor XI: an application writes
-log events as an unbuffered stream (stdout for services, workers, and remote
-MCP servers; stderr for CLIs and stdio MCP servers, whose stdout carries only
-the protocol), and the environment collects, routes, and retains them. Logs may be
-rotated, sampled, or lost, so nothing may depend on them as proof. Whatever must
+**LOG-002** Operational logs follow *Twelve-Factor App* factor XI. The
+event stream goes to stdout for services, workers, and remote MCP servers,
+and to stderr for CLIs and stdio MCP servers, whose stdout carries only the
+protocol. Logs may be rotated, sampled, or lost, so nothing may depend on
+them as proof. Whatever must
 survive that, to support recovery or audit or to answer "what exactly
 happened", is evidence: the application writes it deliberately to its own store
 with its own retention. A log line becomes evidence only when a product
@@ -84,20 +84,21 @@ risk, and MUST NOT imply that known secrets are safe to print.
 
 ## Failure and correlation
 
-**LOG-012** Logs and evidence distinguish refusal, dependency failure, timeout,
-cancellation, partial success, and complete success. Child-process or remote
+**LOG-012** Logs and evidence distinguish the outcomes of `CMP-005` and name
+the failed dependency where one caused the failure. Child-process or remote
 events retain source attribution. Concurrent events carry correlation data and
 must not be reordered into a false lifecycle narrative.
 
 **LOG-013** Immutable validation evidence and mutable publication journals have separate
 contracts. Manifest-covered files stop changing before their digests are
 finalized; later publication commands and results cannot mutate that manifest.
+`HCP-014` applies it to host-gated releases.
 
 ## Evidence integrity
 
 **LOG-014** A gate or milestone pass records enough structured evidence to reproduce or
 independently assess the claim. Where applicable this includes the exact
-subject or candidate, validator and version, invocation or evaluation profile,
+subject or candidate, validator and version, invocation or evaluation settings,
 actor, occurrence time, outcome, warnings or exceptions, and a stable evidence
 locator or digest. A bare success sentence, HTTP status, or release URL is
 useful context but is not sufficient proof when stronger machine-verifiable

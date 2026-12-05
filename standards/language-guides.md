@@ -23,7 +23,7 @@ the guides that apply in `standards.toml` under `repository.languages`; see
 | `terraform` | [Terraform and HCL](languages/terraform.md) | `LNG-TF` |
 | `ansible` | [Ansible](languages/ansible.md) | `LNG-ANS` |
 
-Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/6554641a11fdf99fdbdf09cc0602268e3db88966); see
+Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/b297e1b84b6d8f72db99700f8cde033fdb387d03); see
 [README](README.md#conventions).
 
 ## Contents of a guide
@@ -44,8 +44,6 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
   [software supply-chain standard](software-supply-chain.md) when added.
 - **LNG-005** Each guide gives a starting value for the function-length limit
   of `ARC-024` where its linter supports one.
-- **LNG-006** Each guide ends with an `## Agent briefing` of at most six
-  lines.
 
 ## Applying a guide
 
@@ -76,6 +74,10 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
   uses that language, together with its key in the repository-settings schema
   and its prefix in the [rule-ID table](README.md#rule-ids).
 - **LNG-015** A guide names only real, well-known tools and style sources.
+
+## Retired rules
+
+- LNG-006: retired in v3.0.0; the README conventions require the agent briefing
 
 ## Agent briefing
 

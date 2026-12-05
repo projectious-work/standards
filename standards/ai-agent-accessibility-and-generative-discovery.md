@@ -11,7 +11,7 @@ with three supported access paths:
 2. public generative-discovery surfaces; and
 3. a readily usable Model Context Protocol (MCP) server.
 
-Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/6554641a11fdf99fdbdf09cc0602268e3db88966); see
+Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/b297e1b84b6d8f72db99700f8cde033fdb387d03); see
 [README](README.md#conventions).
 
 The standard applies to public software, libraries, themes, specifications,
@@ -32,7 +32,8 @@ harness integration are outside this standard.
    tools follow [Optional MCP product tools](#optional-mcp-product-tools).
 4. **AIA-004** **Released facts only.** Maturity, versions, compatibility,
    limitations, security boundaries, and examples match the released
-   implementation.
+   implementation; no AI-facing material describes unreleased features as
+   available (`RMP-006`).
 5. **AIA-005** **Open formats and stable identifiers.** Prefer Markdown,
    semantic HTML, JSON Schema, and stable canonical URLs over JavaScript-only
    presentation or proprietary agent formats.
@@ -104,7 +105,8 @@ internal process records.
 - a sitemap containing canonical public pages;
 - an explicit `robots.txt` crawl policy;
 - canonical link metadata and stable, descriptive URLs;
-- accurate titles, descriptions, headings, landmarks, and link text;
+- accurate titles, descriptions, headings, and link text, with accessibility
+  as `UID-008` requires;
 - structured data only when it matches visible content; and
 - visible version, recency, ownership, and provenance signals.
 
@@ -116,12 +118,10 @@ or repository authority.
 ### MCP access
 
 **AIA-018** Every in-scope project SHOULD provide a documented, readily
-usable, read-only MCP resource server once the shared server implementation
-(`AIA-019`) exists; until then it MAY provide one.
-
-**AIA-019** A shared projectious.work server implementation configured by a
-small per-project manifest SHOULD be used for the baseline instead of
-creating a bespoke protocol implementation in every repository.
+usable, read-only MCP resource server once a shared company implementation
+exists; until then it MAY provide a project-local one that meets this
+standard. A planned shared server would be configured by a small per-project
+manifest of references, not copied prose (informative).
 
 **AIA-020** The baseline server MUST expose resources for the applicable
 product material:
@@ -147,6 +147,11 @@ offered.
 credentials, unpublished plans, repository-operations records,
 maintainer-only operations, or arbitrary repository file access.
 
+The server is built under
+[Building an MCP server](agent-native-product-interfaces.md#building-an-mcp-server)
+(`ANI-053` to `ANI-071`), which also owns its version reporting and startup
+time.
+
 ## Optional MCP product tools
 
 **AIA-024** Tools follow the *Principle of Least Privilege*: product access
@@ -158,27 +163,13 @@ file, querying supported capabilities, or performing a bounded product
 operation. Merely wrapping document retrieval in a tool is insufficient;
 documents belong in MCP resources.
 
-**AIA-026** Tool inputs and outputs MUST have explicit schemas and
-deterministic error behavior.
-
 **AIA-027** A tool that creates content SHOULD return the proposed content to
 the client rather than writing to the user's filesystem unless direct
 mutation is the product's explicit purpose.
 
-**AIA-028** Any tool with side effects MUST additionally define:
-
-- the affected system, data, and reversibility;
-- least-privilege authentication and authorization;
-- product-verified approval and human-control expectations (client
-  confirmation is not approval; see
-  [agent-native product interfaces](agent-native-product-interfaces.md#identity-and-authorization));
-- secret, personal-data, logging, and retention behavior;
-- timeouts, retries, idempotency, and partial-failure behavior; and
-- security tests appropriate to its capability.
-
-**AIA-029** Side-effect-free tools (validation, returning generated content)
-need only the schema and deterministic-error rules above. Consequential MCP
-tools MUST also conform to
+**AIA-029** Every tool follows the schema and outcome rule `ANI-020`.
+Side-effect-free tools (validation, returning generated content) need
+nothing more. Tools with side effects MUST also conform to
 [Agent-native product interfaces](agent-native-product-interfaces.md), which
 defines the shared application-core, CLI-parity, capability, authorization,
 durable-operation, prompt/tool-safety, and recovery contract. The mandatory
@@ -193,27 +184,6 @@ of Agent-native product interfaces.
 **AIA-031** A project MUST NOT add a write-capable tool merely to satisfy
 this standard; a mutating tool requires an explicit product need,
 authorization design, and human control.
-
-## Project manifest and shared implementation
-
-**AIA-032** The company SHOULD maintain a versioned manifest schema and
-reusable read-only resource-server implementation. The manifest SHOULD contain
-references rather than copied prose and SHOULD declare:
-
-- product identifier, title, description, version, and canonical site;
-- canonical Markdown documents and public schemas;
-- resource names, media types, audiences, and version applicability;
-- server package/version and the local startup command; and
-- optional tools and their capability class.
-
-**AIA-033** The shared server SHOULD reject paths outside the declared public
-resource set, resolve links predictably, report its own product and protocol
-versions, and start without scanning the entire repository.
-
-**AIA-034** Until the shared implementation and manifest schema exist, a
-project MAY ship an equivalent project-local read-only server. This temporary
-implementation MUST still meet the verification and boundary requirements in
-this standard.
 
 ## Release and verification requirements
 
@@ -231,9 +201,6 @@ this standard.
 - tool schemas, errors, timeouts, and side-effect boundaries are tested; and
 - generated projections are clean or reproducibly regenerated.
 
-**AIA-036** A release MUST NOT publish AI-facing material that describes
-unreleased features as available.
-
 **AIA-037** The GitHub release notes and documentation changelog SHOULD state
 material changes to public schemas, MCP resources, tools, or discovery paths.
 
@@ -244,25 +211,25 @@ without an MCP server states that visibly in its README and documentation.
 
 ## Relationship to other standards
 
-- The [open-source documentation strategy](open-source-documentation-strategy.md)
-  governs the complete human-facing documentation and community contract.
-- [Compatibility and machine interfaces](compatibility-and-machine-interfaces.md)
-  governs schemas, versioning, and machine-consumed contract changes.
-- [Software supply chain](software-supply-chain.md) governs dependencies,
-  provenance, and release integrity;
-  [secrets, data, and cryptography](secrets-data-and-cryptography.md#secrets-and-sensitive-data)
-  governs secrets; [application security](application-security.md) governs
-  general security.
-- [Agent-native product interfaces](agent-native-product-interfaces.md)
-  governs operational MCP tools and equivalent CLI workflows.
-- [Software verification and release engineering](software-verification-and-release-engineering.md)
-  governs release evidence and validation depth.
-- Repository operability for AI agents is deliberately outside this standard.
+Owners elsewhere: human documentation (`DOC`), machine contracts (`CMP`),
+supply chain (`SSC`), secrets (`SDC`), security (`SEC`), building any MCP server
+and operational MCP tools (`ANI`), and release evidence (`VER`). Repository operability for AI
+agents is outside this standard.
 
 ## References
 
 - [The `llms.txt` proposal](https://llmstxt.org/)
 - [Robots Exclusion Protocol, RFC 9309](https://www.rfc-editor.org/rfc/rfc9309.html)
+
+## Retired rules
+
+- AIA-026: retired in v3.0.0; see `ANI-020`
+- AIA-028: retired in v3.0.0; see `AIA-029`
+- AIA-036: retired in v3.0.0; see `AIA-004`
+- AIA-019: retired in v3.0.0; see `AIA-018`
+- AIA-032: retired in v3.0.0; shared-server design, not a repository rule; see `AIA-018`
+- AIA-033: retired in v3.0.0; see `AIA-023`, `AIA-035`, `ANI-063`, `ANI-064`
+- AIA-034: retired in v3.0.0; see `AIA-018`
 
 ## Agent briefing
 

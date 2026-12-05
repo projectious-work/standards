@@ -1,6 +1,6 @@
 ---
 name: s-git-branching
-description: Company Git branching and release standard (GitHub Flow with Conventional Commits). Use when creating or naming feat/fix/chore/spec branches, running the feature, fix, or hotfix workflow, choosing a merge target, deciding who approves a merge (approval modes, risky changes), writing a squash-merge title or commit, cutting a release/* branch or release candidate, tagging, maintaining lts/* lines, cherry-picking fixes, or viewing history with git-graph.
+description: Git workflow. Use for branch names, Conventional Commits, squash-merge titles, merge approval (approval.mode, risky changes), release/* branches, tags, lts/* lines, cherry-picks, git-graph. Not for release evidence (s-release-engineering) or changelogs (s-public-docs).
 ---
 
 # s-git-branching
@@ -20,7 +20,6 @@ vX.Y.Z`; tag the squash commit. `lts/vN`: `main` first, `cherry-pick -x`.
 
 Full standard: `standards/git-branching-and-releases.md`. Sections:
 
-- Purpose and scope
 - Branches
 - Normal flow
 - Workflows
@@ -30,5 +29,17 @@ Full standard: `standards/git-branching-and-releases.md`. Sections:
 - Approval and merge authority
 - Protection and audit requirements
 - History view
-- Migration from version lines
-- Authoritative references
+
+## Migrations standard
+
+One-time migrations to the current standards. Version lines become `main`
+plus `lts/*` (`MIG-001`); `spec/` moves to `docs/specs/` in a commit with
+nothing else (`MIG-002`); `dev-notes/` moves to `docs/dev-notes/`
+(`MIG-007`). Legacy frozen specifications stay valid as `feature`
+(`MIG-004`). Never bulk-promote roadmap items on adoption (`MIG-006`).
+
+Full standard: `standards/migrations.md`. Sections:
+
+- Branch model: from version lines
+- Specifications: from `spec/` to `docs/specs/`
+- Roadmap and development notes

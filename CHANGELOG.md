@@ -48,9 +48,44 @@ existing files or settings; see *Migration*.
   verification commands, library lists, and language rules.
   Library lists cover validation, HTTP, CLI, database, logging, and tests
   where the language has an established choice.
+- `repository-documentation.md` (prefix `RDO`): documentation rules for
+  every repository (documentation as code, `docs/` layout, writing language,
+  documentation impact, changelog, writing quality), split from the
+  open-source documentation strategy, which keeps public presentation
+  (`DOC-002`, `DOC-009` to `DOC-015`, `DOC-056` to `DOC-059`, `DOC-068`,
+  `DOC-073` to `DOC-075` become `RDO-001` to `RDO-016`; former IDs stay
+  resolvable). `RDO-017` (new) carries "documentation follows
+  implementation" from the retired `DOC-001`. The `s-public-docs` skill
+  lists it.
+- `migrations.md` (prefix `MIG`): the one-time migrations and the legacy
+  states they leave, moved out of the Git, layout, and roadmap standards
+  (`GIT-072`, `SPL-043` to `SPL-045`, `RMP-043` to `RMP-045` become
+  `MIG-001` to `MIG-007`; former IDs stay resolvable). The skills
+  `s-git-branching`, `s-spec-driven-development`, and `s-roadmap` list it.
 - `iso-27001-control-mapping.md`: informative mapping of rules to ISO/IEC
   27001:2022 Annex A controls, with conformity evidence; no certification
   claim.
+- `security-testing.md` (prefix `SCT`): defensive security testing of our own
+  systems only: default-deny target scope, no active tests on production
+  without an exception, a security test plan per vulnerability class and
+  profile (`SCT-007`, `SCT-008`; every repository), fuzz tests for untrusted
+  parsers, an authorization matrix across tenants or principals, advisory
+  lookups that send only package coordinates, verification status `reproduced`, `static`, or `unconfirmed`,
+  differential evidence, suppressions with approver and release review. The
+  `s-security` skill lists it; the procedure skill `s-security-test` carries
+  the test run. The ISO mapping covers 8.34 and a security-test-run check.
+  **Breaking**: every repository needs a security test plan.
+- Application security: SSRF allowlist after DNS and on redirects, output
+  encoding per context, CSRF token or origin check, open-redirect allowlist,
+  request size, rate, and concurrency limits, and token verification
+  (`SEC-029` to `SEC-034`); review findings state their verification status
+  (`SEC-035`); static sites whose host cannot set headers use the headers
+  the platform allows and a `meta` Content-Security-Policy (`SEC-036`). The
+  review steps form the procedure skill `s-security-review`. **Breaking**:
+  `SEC-029` to `SEC-034` are new MUST rules.
+- Agent-native product interfaces: adversarial tests run from a versioned
+  corpus with deterministic oracles (`ANI-052`).
+- Procedure skills rewrite relative Markdown links to bundle paths.
 - Architecture: lint-enforced code quality and function length, Rule of
   Three, never swallow errors, never cross bounded contexts, code as agent
   input (no workarounds; nuance-heavy constructs lint-banned outside their
@@ -83,11 +118,46 @@ existing files or settings; see *Migration*.
   specifications.
 - Verification: review the proof, not the diff; agents drive the running
   application for UI work; property-based tests (SHOULD) and formal methods
-  (MAY); all gates are local.
+  (MAY); all gates are local. Parsers, decoders, and archive readers of
+  untrusted input MUST have fuzz or property tests (`VER-044`). **Breaking**
 - Documentation: configurable writing language (default English, code
   identifiers always English), managed `docs/specs/`, `docs/adrs/`,
   `docs/dev-notes/` kept out of user navigation, inverted pyramid, changelog
   entry for every user-visible change.
+- User-interface design: a product design file `DESIGN.md` for the `ui`
+  profile and for documentation sites that depart from the company theme
+  (`UID-010` to `UID-014`: fixed sections, product decisions only, brand
+  version recorded, brand wins), design tokens by role instead of literals
+  (`UID-015`, `UID-016`), component states and empty, loading, error, and
+  no-permission views (`UID-017`, `UID-018`), light and dark appearances
+  (`UID-019`), layout and touch targets (`UID-020`, `UID-021`), tabular
+  figures (`UID-022`), motion, icons, and synthetic screenshots (`UID-023` to
+  `UID-025`), charts (`UID-026`, `UID-027`), usability reviews with
+  *Nielsen's 10 Usability Heuristics* (`UID-028`), UI evidence per
+  appearance (`UID-029`), prohibited patterns (`UID-030` to `UID-035`), and
+  ANSI terminal colors (`UID-036`). New procedure skill `s-design-system`.
+  **Breaking** for repositories with the `ui` profile.
+- Optional `[design]` table in `standards.toml` (`file`, `brand`); existing
+  settings files stay valid. `standards.py check` checks the design file
+  (exists, sections in order, brand version) for the `ui` profile or a
+  `[design]` table, and warns on hex and `rgb()` color literals in it.
+- Agent-native product interfaces: new section *Building an MCP server*
+  (`ANI-053` to `ANI-071`) for every MCP server the company builds,
+  read-only resource servers included: task-shaped, prefixed tools;
+  descriptions written for the model; error-preventing parameter types;
+  result size caps, cursors, `outputSchema` with a text copy, `isError`
+  results; progress and cancellation; annotations mapped to side-effect
+  classes, hints only; resources, tools, prompts, and elicitation; no startup
+  scan, stdio hygiene, startup and exit times; the official SDK pinned, new
+  majors within 6 months, the previous protocol revision kept for 6 months;
+  conformance tests with the MCP Inspector or an SDK client, core unit
+  tests, list golden fixtures, agent evaluations; lockfile-pinned releases,
+  a registration snippet without secret values, generated tool reference.
+  Targets MCP specification `2026-07-28` (checked 2026-12-06; sources in
+  the standard's *References*). New procedure skill `s-mcp-server`;
+  `PRF-012` and `AIA` point to it, and the official MCP SDKs join
+  `LNG-PY-010`, `LNG-TS-010`, `LNG-GO-009`, and `LNG-RS-009`. **Breaking**
+  for repositories with the `mcp-server` profile.
 
 ### Changed
 
@@ -97,6 +167,65 @@ existing files or settings; see *Migration*.
   standard alone owns them. **Breaking**
 - Rules stated in two standards now have one owner; the other side points to
   it and its ID is listed under `## Retired rules`.
+- Host-gated release rules have one owner each: retries (`VER-025`) and
+  missing prerequisites (`SEC-028`). The general rules on separate evidence
+  and journals (`LOG-013`), portable locators (`CMP-012`), and
+  operator-interface rendering tests (`VER-037`) stay in their standards;
+  `HCP-014`, `HCP-010`, and `HCP-027` apply them to host-gated releases.
+- Specification lifecycle rules live in the layout standard and the cycle:
+  concept first (`SPL-006`), `Spec:` lines (`SPL-039`), phase merge
+  (`SDD-039`), roadmap status after merge (`RMP-029`); the Git standard points
+  to them.
+- Force-pushes to `release/*` are prohibited (`GIT-068`). **Breaking**
+- Pushing is deliberately relaxed (`GIT-073`, new): agents push their own
+  `feat/`, `fix/`, `chore/`, and `spec/` branches and push a `release/*`
+  branch to open its pull request without asking. The old rule "an agent
+  pushes only when the owner asked" (`AUS-024`) no longer applies. Merging,
+  and pushing to `main`, `lts/*`, or a tag, still need approval under
+  `approval.mode`.
+- Contradictions resolved: `agents.models`
+  role names are `default`, `review`, or repository-defined, and `[agents]`
+  is required only where the repository uses AI agents (`ABL-015`); the
+  `AGENTS.md` entry-point rule moves to `ABL-043` (was `DOC-079`); outcome
+  words follow `CMP-005`; "profile" now means only an application profile.
+- `PRF-036` (new) owns "not applicable" (reason stated where the artifact
+  lives, no approval) versus "exception" (`repository.exceptions` with a
+  person's approval and expiry; `accepted` findings and quarantined tests are
+  time-boxed exceptions); the verification, cycle, security, and data
+  standards cite it.
+- Always-on briefings are shorter: the communication briefing drops from
+  131 to about 110 words with the same meaning; `COM-024` and `COM-025` own
+  sub-agent briefs and reports (was also `BUD-018`); `BUD-007` merges into
+  `BUD-017`; `COM-016` repeated `COM-001` and is retired.
+- "Records and where they live" (`RMP-046`, new): one table of where the
+  cycle record, usage, Mikado graph, verification checks, threat model, flag
+  registry (`flags.toml`), agent inventory (`.agents/inventory.toml`), and
+  handover are kept. "Non-trivial" roadmap items are defined (`RMP-036`).
+- Principles that only repeated later rules are un-numbered prose citing
+  those rules (`BUD-001`, `BUD-004`, `SDD-006` to `SDD-009`, `ARC-001`
+  retired); the uncheckable `AUS-012`, `AUS-019`, `AUS-020` become
+  informative.
+- Smaller duplicates have one owner: test isolation (`VER-011`), release
+  record (`VER-038` to `VER-040`), accessibility (`UID-008`), "planned is
+  not released" (`RMP-006`), MCP tool contracts (`ANI-020`), roadmap and
+  development-note rules (`RMP`), Ubiquitous Language (`ARC-011`), tool
+  configuration and suppressions (`LNG-008`, `LNG-012`), secrets in
+  configuration (`SDC-001`), *Definition of Done* (`RMP-025`, extended by
+  `SDD-048`), machine-output streams (`LOG-008`), and `--dry-run` (`CLI-031`,
+  new). Retired: `GIT-024`, `GIT-040`, `VER-033`, `AIA-026`, `AIA-028`,
+  `AIA-036`, `DOC-001`, `DOC-005`, `DOC-006`, `DOC-053`, `DOC-055`,
+  `CFG-013`, `ISO-003`, `LNG-006`. `SDC-001` now covers every configuration
+  file and layer.
+- Shorter text: the ISO mapping lists ISMS-only controls in one paragraph;
+  approval channels (`GIT-061` to `GIT-066`), the verification standard's
+  release-identity prose, and the relationship sections of the AI-agent
+  accessibility and agent-native standards are condensed; section
+  references (§) become rule IDs. The shared MCP server rules that no
+  repository could meet (`AIA-019`, `AIA-032` to `AIA-034`) are retired;
+  `AIA-018` keeps the SHOULD and MAY; version reporting and startup time
+  move to `ANI-063` and `ANI-064`.
+- `VER-002` alone states the no-CI rule, now including "no
+  `.github/workflows/`"; repository-host settings are not CI.
 - Architecture documentation is the content of a frozen `architecture`
   specification instead of free documentation. **Breaking**
 - Language idioms move from the architecture standard to the language guides.
@@ -107,6 +236,40 @@ existing files or settings; see *Migration*.
   (`ABL-042` reserves the `s-` prefix); `sync` and `install` remove the old
   `standard-*` skills and links. New skills `s-operations` and
   `s-language-guides`; skill descriptions updated. **Breaking**
+- Skills: each description has at most about 35 words, precise triggers, and
+  a "Not for ... (s-x)" clause. New `s-repository-settings` (application
+  profiles, from `s-application-engineering`) and `s-host-gated-release`
+  (host phases and their conformance cases, from `s-release-engineering`).
+  `s-security` lists the ISO mapping to read on demand instead of inlining
+  its briefing. Skills no longer list boilerplate sections such as
+  *Purpose and scope* or *Retired rules*.
+- The bundle lint also checks the always-on size: a skill description has at
+  most 40 words and a "Not for" clause, a briefing at most 80 words (140 for
+  the communication briefing), and the always-on briefings plus all skill
+  descriptions at most 900 words.
+- Deterministic checks in `standards.py`, each citing its rule ID.
+  `check` and `sync --check` fail on `.github/workflows/` (`VER-002`,
+  `DOC-070`), on a `roadmap.yaml` that breaks the new
+  `schemas/roadmap-v1.schema.json` or its references (duplicate IDs, unknown
+  dependencies, absent development notes, unresolved or unfrozen specs;
+  `RMP-041`), and on a harness pointer file that does not link `AGENTS.md`
+  (`ABL-029`). They warn on a missing `[agents]` table (`ABL-015`) and on a
+  TODO or FIXME without a ticket (`ARC-034`). `check-specs` fails on ADR file
+  names or reused numbers (`ARC-048`), unresolved `decisions` in `SPEC.toml`
+  (`SPL-027`), development-note names and undated or out-of-order entries
+  (`RMP-037`, `RMP-038`), and `.agents/handover.md` on or at `main`
+  (`AUS-021`). The bundle lint warns on retired IDs in the ISO mapping
+  (`ISO-002`); `sync --check` warns on near-duplicate rules. **Breaking**
+  for repositories with such files.
+- The checks also report files that are not UTF-8 or that resolve outside
+  the repository, duplicate keys in `roadmap.yaml`, and a cancelled item with
+  an empty `decisions` and no `rationale` (`RMP-020`). The roadmap schema
+  accepts GitHub issue numbers in `issues` (`RMP-015`); an unquoted version
+  or date in `target` gets a "quote it" fix (`RMP-013`). Without PyYAML, the
+  YAML subset reader rejects input it would read differently from PyYAML. A
+  ticket for `ARC-034` is `#123`, a key such as `PROJ-123`, or a URL;
+  `UTF-8` and similar names do not count. A handover file on an unknown
+  branch (detached HEAD) warns instead of failing.
 
 - AI-agent accessibility: the read-only MCP resource server becomes SHOULD
   (MAY until the shared server exists); the Markdown product guide and
@@ -115,22 +278,55 @@ existing files or settings; see *Migration*.
   the company default; skills need evaluation cases only when they run on
   their own; a model or technique comparison becomes an ADR only when the
   choice changes.
+- Accessibility: *WCAG 2.2 AA* is the binding level, plus reduced motion
+  (`UID-008`); the documentation and AI-agent accessibility standards cite
+  `UID-008` instead of restating it. `UID-006` no longer repeats the
+  color rule of `UID-008`. **Breaking**
+- Follow-ups in the brand repository, not part of this release: a chart
+  palette for `UID-027`, and tokens in the *Design Tokens (W3C DTCG)*
+  format.
+- Semantic Anchors catalog pin moved to `b297e1b` (2026-11-29). Risky
+  changes (`GIT-058`), destructive CLI confirmation (`CLI-011`), and agent
+  capability classes (`ANI-019`) use *One-Way Door / Two-Way Door Decisions*
+  and *Blast Radius*; user documentation pages follow *Every Page is Page
+  One* (`DOC-082`, new).
+- Semantic Anchors conventions: every standard that uses italic anchors
+  links the catalog; the *GitHub Flow* deviations name the missing CI
+  (`VER-002`); `ABL-020` states its three *Progressive Disclosure* levels as
+  a deviation from the canonical two.
+- Rules that restated a Semantic Anchor now name it and keep only the
+  company deviations: `ARC-010`, `ARC-017`, `ARC-048`, `VER-010`,
+  `ABL-021`, `ABL-037` (*FMEA*), `ABL-039` (*Nelson Rules*), `AUS-013`
+  (*P.A.R.A. Method*), `AUS-016`, `DOC-036`, `DOC-038` (*Inverted Pyramid
+  Style*), `RDO-015`, `GIT-017`, `GIT-022`, `REF-001`, `REF-004`,
+  `REF-007`, `REF-011`, `LOG-002`, `CLI-003`, and the EARS step of the
+  spec-driven cycle.
+- Rules that use a catalog concept now name its Semantic Anchor: *Semantic
+  Versioning (SemVer)* (`GIT-041`, `CMP-001`), *Property-Based Testing*
+  (`VER-012`), *TDD, Chicago School* (`SDD-036`), *Testing Pyramid*
+  (`SDD-020`), *Principle of Least Privilege* (`ABL-006`, `SSC-015`,
+  `ANI-018`, `OPS-003` to `OPS-009`), *Poka-Yoke* (`ABL-025`), *Hemingway
+  Bridge* (`AUS-023`), *50/72 Rule* (`COM-022`), *SSOT* (`DOC-080`),
+  *Meaningful Human Control* (`GIT-058`, `ABL-007`), *Defense in Depth*
+  (`SEC-022`, `SEC-031`), and *Blast Radius* (`SCT-004`).
 
 ### Removed
 
 - `security-and-software-supply-chain.md`, split into the three security
   files above; no rule was dropped. **Breaking**
 - The rule that vision and architecture are documentation, not contracts.
+- `ARC-018` (Rule of Three), now part of *DRY (Don't Repeat Yourself)* in
+  `ARC-017`.
 
 ### Migration
 
 1. Install v3.0.0 (the scripts need Python 3.11 or newer), then create
-   `standards.toml` in the repository root, including `[agents]`
-   (`ABL-015`).
+   `standards.toml` in the repository root, including `[agents]` when the
+   repository uses AI agents (`ABL-015`).
 2. On one `chore/` branch: commit `mkdir -p docs && git mv spec docs/specs`
    alone, then commit `git mv dev-notes docs/dev-notes` with updated `devNote`
    paths, documentation links, and agent-instruction paths, and squash-merge
-   per `SPL-045`. Frozen hash manifests and tags stay valid.
+   per `MIG-002` and `MIG-007`. Frozen hash manifests and tags stay valid.
 3. Move existing ADRs to `docs/adrs/NNNN-<slug>.md`; move architecture
    documentation into an `architecture` specification at its next change.
 4. Before the next specification version freezes, draft and freeze a
@@ -140,7 +336,19 @@ existing files or settings; see *Migration*.
    `## Security and data` section in `requirements.md`; frozen legacy
    versions stay valid as `feature`.
 6. Update links to `security-and-software-supply-chain.md`.
-7. Run `python3 .standards/standards.py check` and
+7. Repositories with the `ui` profile: create `DESIGN.md` with the
+   sections of `UID-012` and record the brand version (`UID-011`); use the
+   `s-design-system` skill.
+8. Create the security test plan of `SCT-007` with the verification checks,
+   one row per applicable class of the `SCT` checklist and a reason for each
+   class that does not apply.
+9. Review the code against the new MUST rules `SEC-029` to `SEC-034` and
+   `VER-044`, and fix gaps or record exceptions (`PRF-036`).
+10. Repositories with the `mcp-server` profile: check each server against
+   `ANI-053` to `ANI-070`; add the list fixtures, the conformance test, and
+   the agent evaluation, and fix gaps or record exceptions
+   (`PRF-036`). Use the `s-mcp-server` skill.
+11. Run `python3 .standards/standards.py check` and
    `python3 .standards/standards.py check-specs --base main`.
 
 ## [2.3.0] - 2026-11-08

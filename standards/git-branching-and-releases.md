@@ -8,7 +8,7 @@ software.
 
 The model is *GitHub Flow* with *Conventional Commits*: every change is made
 on a short-lived branch from `main` and squash-merged back into `main`. The
-company deviates from canonical *GitHub Flow* in four places only:
+company deviates from canonical *GitHub Flow* in five places only:
 
 1. releases are cut on short-lived `release/*` branches (see
    [Releases and tags](#releases-and-tags));
@@ -18,7 +18,8 @@ company deviates from canonical *GitHub Flow* in four places only:
    [Long-term support](#long-term-support));
 4. a spec-driven phase with separate acceptance-test and implementation tracks
    integrates them on a phase branch before it reaches `main` (see
-   [Specifications](#specifications)).
+   [Specifications](#specifications));
+5. there is no CI: checks run locally before the merge (`VER-002`).
 
 **GIT-001** This is the single company flow; repositories do not select
 another branching strategy. Besides `main`, only `lts/*` lines are
@@ -29,7 +30,7 @@ The linked
 governs the evidence, tests, artifacts, and post-publication checks required
 before a merge or a tag.
 
-Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/6554641a11fdf99fdbdf09cc0602268e3db88966); see
+Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/b297e1b84b6d8f72db99700f8cde033fdb387d03); see
 [README](README.md#conventions).
 
 ## Branches
@@ -40,9 +41,9 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
 | **GIT-003** | `feat/<name>` | A feature. | short | `main` or its `lts/*` line |
 | **GIT-004** | `fix/<name>` | A bug fix, including a hotfix. | short | `main` or its `lts/*` line |
 | **GIT-005** | `chore/<name>` | Everything else: refactoring, docs, tests, build, toolchain, dependencies. | short | `main` or its `lts/*` line |
-| **GIT-006** | `spec/<name>-v<N>` | Drafting version N of a specification. | short | `main` |
+| **GIT-006** | `spec/<name>-v<N>` | Drafting version N of a specification (`SPL-013`). | short | `main` |
 | **GIT-007** | `<prefix>/<name>-tests`, `-impl` | Tracks of a spec-driven phase. | short | their phase branch `<prefix>/<name>` |
-| **GIT-008** | `release/vX.Y.Z` | Preparing one release; no development. | short | `main` or its `lts/*` line |
+| **GIT-008** | `release/vX.Y.Z` | Preparing one release (`GIT-035`). | short | `main` or its `lts/*` line |
 | **GIT-009** | `lts/vN` | A supported older major (or `lts/vN.M` for a minor line). | until end of support | never merged |
 
 **GIT-010** `gh-pages` and other generated publishing branches are outside
@@ -63,9 +64,8 @@ developed on.
 - **GIT-014** Work for an LTS line starts the name with `lts<N>-` (for
   `lts/vN`) or `lts<N>.<M>-` (for `lts/vN.M`; the only place a `.` is
   allowed), so the merge target is visible.
-- **GIT-015** `spec/[<issue>-]<slug>-v<N>` develops version N of a
-  specification (the first is `-v1`); its directory and tag are defined by
-  the [layout standard](specification-layout-and-lifecycle.md#names).
+- **GIT-015** `spec/` branch names, directories, and tags follow `SPL-012`
+  to `SPL-014`.
 - **GIT-016** `release/` names carry the exact version with `v`, including
   prereleases.
 
@@ -85,10 +85,9 @@ release/v1.4.1                 → cut from lts/v1
 ### Commit messages
 
 **GIT-017** Commit messages and squash-merge titles follow *Conventional
-Commits*: a type, an optional scope, and an imperative subject; `!` or a
-`BREAKING CHANGE:` footer marks a breaking change. Types map to *Keep a
-Changelog* sections and to the *Semantic Versioning (SemVer)* bump. Required
-attribution trailers follow the repository's policy.
+Commits*. Types map to *Keep a Changelog* sections and to the *Semantic
+Versioning (SemVer)* bump. Required attribution trailers follow the
+repository's policy.
 
 **GIT-018** Layout follows the *50/72 Rule*, with one deviation: a
 squash-merge title MAY exceed 50 characters for type, scope, and
@@ -97,11 +96,11 @@ pull-request number, but never 72.
 **GIT-019** Subject and body are written in the language of
 `writing.surfaces.commits` in `standards.toml` (default: `writing.language`,
 see the
-[documentation standard](open-source-documentation-strategy.md#writing-language));
+[repository documentation standard](repository-documentation.md#writing-language));
 pull-request titles and descriptions use `writing.surfaces.pull_requests`.
 Conventional Commit types, scopes, and footer tokens such as
 `BREAKING CHANGE:` and `Spec:` stay English; code identifiers follow
-`DOC-015`.
+`RDO-008`.
 
 **GIT-020** The squash-merge title MUST be a valid Conventional Commit whose
 type matches the branch prefix:
@@ -112,19 +111,19 @@ type matches the branch prefix:
 | `fix/` | `fix`; `perf` when it corrects a regression; `revert` when it undoes a regression |
 | `chore/` | `docs`, `refactor`, `test`, `build`, `style`, `perf`, `chore`, `revert` |
 | `spec/` | `docs(spec)` |
-| `release/` | `chore(release): vX.Y.Z`, the only commit |
+| `release/` | `chore(release): vX.Y.Z` (`GIT-035`) |
 
 **GIT-021** A breaking change keeps its branch prefix and carries `!` in the
 squash title.
 
 ## Normal flow
 
-**GIT-022** Every change follows these steps:
+**GIT-022** Every change runs the *GitHub Flow* cycle with these company
+steps:
 
 1. Fetch, then create the branch from the current tip of its target (`main`,
    or the `lts/*` line).
-2. Keep it focused and short-lived; rebase on or merge the target when it
-   drifts.
+2. Rebase on or merge the target when the branch drifts.
 3. Run the repository's documented verification on the branch head and put
    the result in the pull request.
 4. Obtain approval as the repository's approval mode requires (see
@@ -135,9 +134,6 @@ squash title.
 **GIT-023** Documentation, tests, schemas, migrations, and release metadata
 follow the same path as code.
 
-**GIT-024** AI agents MUST determine the target branch before creating a
-branch or pull request; an unclear target is a stop condition.
-
 ### Keeping `main` green
 
 **GIT-025** Verification runs locally or in the development container
@@ -147,22 +143,17 @@ target branch.
 **GIT-026** A red `main` or `lts/*` branch is fixed forward immediately,
 before new work builds on it.
 
-**GIT-027** Acceptance tests written ahead of their implementation merge
-together with the implementation that makes them pass; `main` never carries
-an intentionally failing test.
+**GIT-027** `main` never carries an intentionally failing test; acceptance
+tests written ahead of their implementation merge with it (`SDD-039`).
 
 ## Workflows
 
-- **GIT-028** **Feature.** If the change affects the product concept or
-  architecture, first freeze the next `concept` or `architecture` version;
-  then freeze the feature's specification version (each on its own `spec/`
-  branch, see the
-  [layout standard](specification-layout-and-lifecycle.md#specification-kinds));
-  then implement on `feat/`, citing `Spec: <slug>@v<N>`, following the
+- **GIT-028** **Feature.** First freeze the affected specification versions
+  in the order of `SPL-006`; then implement on `feat/`, citing
+  `Spec: <slug>@v<N>`, following the
   [spec-driven cycle](spec-driven-development-cycle.md).
-- **GIT-029** **Fix.** A short `fix/` branch that cites the specification
-  version stating the correct behavior (`Spec: <slug>@v<N>`). If that version
-  is wrong or silent about the case, its next version freezes first.
+- **GIT-029** **Fix.** A short `fix/` branch that cites a specification
+  version as `SPL-009` requires (`Spec: <slug>@v<N>`).
 - **GIT-030** **Hotfix.** When production is broken, a `fix/` branch MAY land
   without a new specification version. Its pull request cites the
   specification version it restores (`Spec: <slug>@v<N>`) or opens a
@@ -179,44 +170,37 @@ an intentionally failing test.
 Specifications are written before development, following the
 [spec-driven development cycle](spec-driven-development-cycle.md).
 
-1. **GIT-032** Specification versions follow the
-   [layout lifecycle](specification-layout-and-lifecycle.md#lifecycle):
-   branch `spec/[<issue>-]<slug>-v<N>`, freeze, squash merge, tag
-   `spec/<slug>/v<N>` on the squash commit. Frozen versions never change.
-2. **GIT-033** Implementation branches never change `docs/specs/`, except the
-   one-time migration of `SPL-045`. Their pull requests carry one
-   `Spec: <slug>@v<N>` line per specification they implement (none for pure
-   chores).
-3. **GIT-034** A phase with separate acceptance-test and implementation
-   tracks keeps them on `<prefix>/<slug>-tests` and `<prefix>/<slug>-impl`,
-   where `<slug>` names the phase (its roadmap item), not a specification.
-   The integration owner merges them (plain merge, no squash) into the phase
-   branch `<prefix>/<slug>`, which squash-merges into `main` once every
-   acceptance test passes. Track branches are the only branches that do not
-   target `main` or an `lts/*` line; the information barrier of the
-   [spec-driven cycle](spec-driven-development-cycle.md) applies to them.
+- **GIT-032** Specification versions follow the lifecycle of `SPL-035` to
+  `SPL-039`: draft on a `spec/` branch, freeze, squash merge, tag.
+  Implementation pull requests cite them as `SPL-039` requires.
+- **GIT-034** A phase with separate acceptance-test and implementation
+  tracks keeps them on `<prefix>/<slug>-tests` and `<prefix>/<slug>-impl`,
+  where `<slug>` names the phase (its roadmap item), not a specification.
+  The integration owner merges them (plain merge, no squash) into the phase
+  branch `<prefix>/<slug>`, which squash-merges into `main` as `SDD-039`
+  defines. Track branches are the only branches that do not target `main` or
+  an `lts/*` line; the information barrier of `SDD-034` applies to them.
 
 ## Releases and tags
 
 **GIT-035** A release branch contains no development. It holds exactly one
 commit, `chore(release): vX.Y.Z`, which updates the changelog (its entry is
 the curated release notes) and the version metadata. Roadmap statuses change
-afterwards (see the
-[roadmap standard](product-roadmap-and-development-evidence.md)).
+afterwards (`RMP-029`).
 
 **GIT-036** A release follows these steps:
 
 1. Create `release/vX.Y.Z` from the tip of `main`, or of the `lts/*` line for
    an LTS release.
 2. Make the release commit and run the release gates of the
-   [verification and release-engineering standard](software-verification-and-release-engineering.md).
+   [verification and release-engineering standard](software-verification-and-release-engineering.md);
+   push the branch and open its pull request (`GIT-073`).
 3. After approval by a person, squash-merge the release branch.
 4. Tag the squash commit on `main` (or `lts/*`) with `vX.Y.Z`, then publish.
 5. Delete the release branch.
 
 **GIT-037** If the release finds a defect, close the release pull request,
-fix the defect through `fix/*`, and cut a new release branch. Never fix on a
-release branch.
+fix the defect through `fix/*`, and cut a new release branch.
 
 **GIT-038** A version number is reused only if nothing was tagged or
 published with it.
@@ -225,13 +209,9 @@ published with it.
 signed. A published tag MUST never be moved or reused; a mistake is repaired
 by a new version.
 
-**GIT-040** Release artifacts MUST identify the version and the approved
-source tree; the release record binds the tag and its squash commit to that
-tree.
-
 **GIT-041** Prereleases use the same flow with a prerelease version, for
-example `release/v1.0.0-rc.1`. Version ordering follows Semantic Versioning
-2.0.0:
+example `release/v1.0.0-rc.1`. Version ordering follows *Semantic
+Versioning (SemVer)* 2.0.0:
 
 ```text
 alpha.N < beta.N < rc.N < final
@@ -289,8 +269,10 @@ the repository.
 | **GIT-057** | `formatting` | output of the repository's configured formatter, without behavior change. |
 
 **GIT-058** A risky change always needs a person's approval (the owner, or a
-listed approver in `second-person` mode), in every mode. Risky changes are at
-least:
+listed approver in `second-person` mode), in every mode (*Meaningful Human
+Control*). Risky changes are
+the one-way doors of *One-Way Door / Two-Way Door Decisions* and changes with
+a wide *Blast Radius*. They include at least:
 
 - security-relevant code or configuration: authentication, authorization,
   secrets, cryptography, trust-boundary validation, sandbox and permission
@@ -319,61 +301,54 @@ for those classes only.
 
 ### Approval channels
 
-**GIT-061** A required approval MAY be given either:
+**GIT-061** A required approval is either a recorded pull-request review or
+an explicit instruction from the approving person to the acting agent in the
+current, auditable conversation.
 
-- as a recorded pull-request review; or
-- as an explicit instruction from the approving person to the acting AI agent
-  in the current, auditable working conversation.
+**GIT-062** An agent that has verified source and target, reported the checks
+and risks, and received approval MAY merge on the approver's behalf. It
+records the approver and the channel in the merge or release evidence.
 
-**GIT-062** Approval is a human decision, not a particular review object. An
-AI agent that has verified the proposed source and target, reported the
-relevant checks and risks, and received explicit approval MAY perform the
-merge on the approver's behalf. The agent records the approver and the
-approval channel in the merge or release evidence.
+**GIT-063** Standing permission other than `GIT-060`, silence, an ambiguous
+"looks good", or approval of a different revision does not authorize a merge.
 
-**GIT-063** General standing permission (other than `GIT-060`), silence, an
-ambiguous "looks good", or approval for a different revision does not
-authorize a merge.
+**GIT-064** A repository that uses conversational approval MUST NOT configure
+a required review count that blocks the approved agent merge, unless the
+owner deliberately adds a recorded review as a gate.
 
-**GIT-064** Repositories MAY configure branch protection or rulesets to
-require a recorded approving review. This is an optional, project-level
-enforcement choice, appropriate when multiple maintainers, external
-contributors, regulatory controls, or project risk justify it. It is not the
-company default. A repository using conversational approval MUST NOT
-configure a required review count that prevents the approved AI-agent merge,
-unless the owner intentionally chooses to complete a recorded review as an
-additional gate.
-
-**GIT-065** An agent MUST NOT bypass a configured protection rule merely
-because approval exists elsewhere. If repository settings are stricter than
-the documented project policy, stop and reconcile the setting or obtain the
-required recorded approval; do not use an administrator bypass as the
-routine path.
+**GIT-065** An agent never bypasses a configured protection rule because
+approval exists elsewhere. If the settings are stricter than the documented
+policy, or the platform reports a missing review (such as GitHub's
+`REVIEW_REQUIRED`), it stops and reports the mismatch; an administrator
+bypass is never the routine path.
 
 **GIT-066** Before acting, an agent reports the branch type, source, target,
-and, for a release, the version. An unclear target is a stop condition, not
-permission to infer one. Before merging, it asks for explicit approval unless
-a valid approval for the exact revision is already recorded or the change is
-pre-approved under `GIT-053`. After approval, it may merge, tag, and continue
-the authorized release sequence; publication that needs the host follows the
-[host-phase standard](human-controlled-host-phase-execution.md). A
-platform result such as GitHub's `REVIEW_REQUIRED` means the repository settings still demand a
-recorded review; the agent reports the policy mismatch instead of bypassing
-it.
+and, for a release, the version; an unclear target is a stop condition.
+Before merging, it asks for approval unless a valid approval of the exact
+revision is recorded or the change is pre-approved (`GIT-053`). After
+approval it may merge, tag, and continue the authorized release sequence;
+host publication follows the
+[host-phase standard](human-controlled-host-phase-execution.md).
+
+### Pushing
+
+**GIT-073** Agents push their own work branches (`feat/`, `fix/`, `chore/`,
+`spec/`) without asking, and push a `release/*` branch to open its pull
+request (`GIT-036`). Merging, and pushing to `main`, `lts/*`, or a tag,
+require approval under the repository's approval mode (`GIT-050`).
 
 ## Protection and audit requirements
 
-- **GIT-067** Repositories SHOULD protect `main` and `lts/*` branches with
-  rulesets when the collaboration or risk profile warrants platform
-  enforcement. Technical branch protection is optional for owner-operated
-  repositories.
+- **GIT-067** Repositories SHOULD protect `main` and `lts/*` with rulesets,
+  which MAY require a recorded approving review, when several maintainers,
+  external contributors, regulatory controls, or project risk warrant
+  platform enforcement. Owner-operated repositories MAY omit them.
 - **GIT-068** Whether enforced by the platform or by the documented agent
-  workflow, prohibit force-pushes to `main` and `lts/*` and their deletion
-  except at end of support or through an explicitly approved recovery
-  procedure.
+  workflow, prohibit force-pushes to `main`, `lts/*`, and `release/*`, and
+  the deletion of `main` and `lts/*` except at end of support or through an
+  explicitly approved recovery procedure.
 - **GIT-069** Squash merge is the only merge method into `main` and `lts/*`.
-  The single exception is the
-  [migration from version lines](#migration-from-version-lines).
+  The single exception is the one-time migration of `MIG-001`.
 - **GIT-070** Restrict tagging rights to the release role or its explicitly
   authorized automation.
 - **GIT-071** Record every release as the
@@ -391,25 +366,6 @@ and copy as text; it works for any merge strategy), **Releases** (all release
 tags), and **Specifications** (every specification slug with its kind,
 versions, and freeze tags).
 
-## Migration from version lines
-
-**GIT-072** This standard replaces the earlier promotion model (`vX.x-dev`,
-`vX.x-pre-release`, `vX.x-release`, `vX.x-maintenance`, `phase/*`). Each
-repository migrates once:
-
-1. Inventory every non-`main` branch and its unique commits.
-2. For each released older major, the owner decides: freeze it as `lts/vN`
-   from its last release tag, or retire it after merging anything unique into
-   `main`.
-3. If a newer major line has diverged from `main`, first preserve the current
-   `main` (as `lts/vN` or a tag), then make `main` point at the newer line
-   with its history intact, so existing prerelease tags stay reachable. This
-   is the only permitted non-squash change of `main` and needs explicit owner
-   approval.
-4. Delete the old version-line branches once nothing unique remains. Rename
-   topic branches that use other prefixes to the prefixes above, or merge and
-   delete them.
-
 ## Authoritative references
 
 - [GitHub flow](https://docs.github.com/en/get-started/using-github/github-flow).
@@ -418,6 +374,12 @@ repository migrates once:
   annotated and signed release tags.
 - [git cherry-pick `-x`](https://git-scm.com/docs/git-cherry-pick).
 - [Semantic Versioning 2.0.0](https://semver.org/).
+
+## Retired rules
+
+- GIT-033: retired in v3.0.0; see `SPL-039`
+- GIT-024: retired in v3.0.0; see `GIT-066`
+- GIT-040: retired in v3.0.0; see `VER-038`, `VER-039`, `VER-040`
 
 ## Agent briefing
 

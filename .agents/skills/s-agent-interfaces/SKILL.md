@@ -1,6 +1,6 @@
 ---
 name: s-agent-interfaces
-description: Company standard for agent-native product interfaces. Use when a product exposes MCP tools or other agent-facing operations that validate, mutate, deploy, or administer state: MCP/CLI parity, application core, tool schemas, authorization and approval, durable operations, prompt/tool injection, and transport security.
+description: Agent-facing product operations. Use when MCP tools mutate, deploy, or administer product state: MCP/CLI parity, authorization, approval, durable operations, injection, transport. Not for MCP server basics (s-mcp-server) or agent definitions (s-agent-building).
 ---
 
 # s-agent-interfaces
@@ -11,16 +11,15 @@ Binding company standard. The rules below are the summary; the linked file is au
 
 ## Agent-native product interfaces
 
-Keep probabilistic reasoning apart from deterministic validation, authority,
-mutation, recovery, and evidence. MCP and CLI are peer adapters over one
-*Hexagonal Architecture* core; the CLI is a full recovery path. Tools: strict
-versioned schemas, no shell, typed results, safe next actions. Language, model
-confidence, client confirmation: never identity or approval; no self-approval
-or secrets in output. Mutations idempotent or durable; partial failure reported.
+Keep reasoning apart from validation, authority, mutation, and evidence. MCP
+and CLI are peer adapters over one *Hexagonal Architecture* core; the CLI is
+the recovery path. No shell tools; typed results, safe next actions. Language
+and annotations are never approval; no self-approval, no secrets out.
+Mutations idempotent or durable; partial failure reported. Every MCP server
+(`ANI-053` to `ANI-071`): task-shaped tools, capped results, clean stdout.
 
 Full standard: `standards/agent-native-product-interfaces.md`. Sections:
 
-- Purpose and scope
 - Product posture
 - Interface architecture
 - Capability design
@@ -30,5 +29,5 @@ Full standard: `standards/agent-native-product-interfaces.md`. Sections:
 - Security threats
 - Transport and deployment
 - Verification and release
-- Relationship to other standards
-- Former rule IDs
+- Building an MCP server
+- References

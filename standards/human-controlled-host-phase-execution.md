@@ -1,7 +1,5 @@
 # Human-controlled host-phase execution standard
 
-Version: 1.5
-
 ## Purpose and applicability
 
 This standard governs release or verification work that requires authority or
@@ -10,7 +8,7 @@ environment. Examples include native-host smoke tests, container-engine
 validation, signing, publication, and independent verification of prepared
 artifacts.
 
-Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/6554641a11fdf99fdbdf09cc0602268e3db88966); see
+Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/b297e1b84b6d8f72db99700f8cde033fdb387d03); see
 [README](README.md#conventions).
 
 **HCP-033** Host execution is an exception boundary, not a general escape
@@ -59,15 +57,16 @@ checks.
 - the applicable validation-manifest schema version; and
 - the supported target/platform claims.
 
-**HCP-010** Host instructions MUST use a version-bound or relative bundle locator. A
+**HCP-010** Host instructions MUST use a version-bound or relative bundle locator
+(`CMP-012`). A
 producer-local absolute path or opaque run identifier MAY appear as evidence
 metadata but MUST NOT be the operator-facing locator. When producer and
 verifier do not share storage, the project MUST define a portable export/import
 step and revalidate the imported bundle.
 
 **HCP-011** Target artifacts MUST be prepared before handover. A host MUST NOT compile
-source opportunistically unless the project's explicitly reviewed profile
-identifies host compilation as the property under test.
+source opportunistically unless the project explicitly reviewed host
+compilation as the property under test.
 
 ## Lifecycle and storage classes
 
@@ -86,15 +85,13 @@ identifies host compilation as the property under test.
 runtime/bootstrap state, immutable validation evidence, mutable publication
 journals, and optional persistent trusted caches.
 
-**HCP-014** The manifest MUST be finalized only after all manifest-covered evidence has
+**HCP-014** Under `LOG-013`, the manifest MUST be finalized only after all manifest-covered evidence has
 stopped changing. Publication commands and results belong to the publication
 journal and MUST NOT mutate the finalized validation manifest.
 
-**HCP-015** Human authorization and signing occur only after the final mutable candidate
-step. If a covered input or artifact changes afterward, the handover identity,
-affected validation, authorization, and signatures are invalid and a new
-candidate is required. After the squash merge, the publisher verifies that the
-tagged commit's tree equals the handover tree.
+**HCP-015** Human authorization and signing follow the candidate freeze of `VER-005`.
+After the squash merge, the publisher verifies that the tagged commit's tree
+equals the handover tree.
 
 ## Bootstrap and executable resolution
 
@@ -118,18 +115,16 @@ invocation path and target identity, and preserves the invocation basename for
 wrappers or multicall tools. Ambient `PATH` lookup, caller overrides, and
 unchecked helper discovery remain prohibited.
 
-**HCP-018** A gate MUST report a missing prerequisite and MAY give OS-specific,
-non-executing installation guidance. The gate MUST NOT install system packages,
-invoke elevation, or change system configuration.
+A missing prerequisite is reported as `SEC-028` requires.
 
 ## Capability adapters
 
 **HCP-019** Projects MUST select host implementations by required capabilities rather than
-product names. A reviewed adapter defines probes and invocation profiles for
+product names. A reviewed adapter defines probes and invocation forms for
 the capabilities it claims, such as container build, Compose, local-image
 inspection, manifest inspection, push, signing, or native execution.
 
-**HCP-020** Docker-compatible implementations and Podman MAY satisfy the same profile when
+**HCP-020** Docker-compatible implementations and Podman MAY satisfy the same capability when
 they pass its probes. Product detection alone is insufficient. Trusted helper
 or plugin executables MAY be staged into isolated configuration only when their
 identity and source are validated and evidenced.
@@ -145,18 +140,13 @@ authorized operation constrained to fixed repository coordinates and the
 artifacts or images listed by the finalized manifest.
 
 **HCP-023** Before every publication attempt, the publisher MUST revalidate the complete
-manifest and authorization boundary. Publication MUST be retryable and
-idempotent where the remote surface permits it; a failed upload MUST NOT force
-expensive candidate validation to rerun.
+manifest and authorization boundary. Retries follow `VER-025` against the
+finalized manifest; a failed upload MUST NOT force candidate validation to
+rerun.
 
-**HCP-024** On retry, the publisher reconciles existing remote tags, records, assets, and
-verification state against the finalized manifest. It reuses only matching
-immutable results, resumes missing operations, and fails closed on conflicts;
-it never treats mere existence as proof of identity.
-
-**HCP-025** `--dry-run` means full validation and release-ready evidence without commit,
-tag, push, signing, or publication. A no-execution preview uses a distinct name
-such as `--plan`.
+**HCP-025** For a host gate, `--dry-run` (`CLI-031`) produces full validation
+and release-ready evidence without commit, tag, push, signing, or
+publication.
 
 ## Operator contract
 
@@ -171,9 +161,9 @@ output, pass, warning, skip, failure, and cleanup. Presentation consumes events
 only after underlying evidence is flushed. A TUI failure MUST NOT rerun
 candidate work and a deterministic plain renderer MUST remain available.
 Progress uses a stable denominator and explicit pending, running, passed,
-warning, skipped, and failed states. Security-relevant layouts are tested for
-one visible frame per panel, absent empty containers, correct heading
-association, and equivalent narrow and wide semantic structure. Presentation
+warning, skipped, and failed states. The structural rendering tests of
+`VER-037` check one visible frame per panel, absent empty containers, correct
+heading association, and equivalent narrow and wide semantic structure. Presentation
 and clipboard state are not evidence.
 
 ## Coverage, vulnerabilities, and caches
@@ -200,6 +190,8 @@ examples, not mandatory templates.
 
 - HCP-029: retired in v3.0.0; see `SSC-018`, `SSC-019`, `SSC-020`
 - HCP-030: retired in v3.0.0; see `SSC-021`, `SSC-022`
+- HCP-018: retired in v3.0.0; see `SEC-028`
+- HCP-024: retired in v3.0.0; see `VER-025`, `HCP-023`
 
 ## Agent briefing
 

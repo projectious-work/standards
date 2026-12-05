@@ -1,6 +1,6 @@
 ---
 name: s-roadmap
-description: Company product roadmap and development-evidence standard. Use when creating or changing roadmap.yaml, changing an item's status, linking tickets in the configured ticket system, writing development notes in docs/dev-notes/, or preparing a release.
+description: Roadmap and development evidence. Use when creating or changing roadmap.yaml, setting an item done or released, linking tickets, or writing development notes in docs/dev-notes/. Not for release tags (s-git-branching) or release evidence (s-release-engineering).
 ---
 
 # s-roadmap
@@ -20,11 +20,25 @@ awaiting release. Tasks go to the ticket system (`tickets.system`). Dev notes:
 
 Full standard: `standards/product-roadmap-and-development-evidence.md`. Sections:
 
-- Purpose and scope
 - Principles
 - Required model
 - Status semantics
 - Tickets
 - Development notes
+- Records and where they live
 - Validation
 - Appendix: `roadmap.yaml` example (informative)
+
+## Migrations standard
+
+One-time migrations to the current standards. Version lines become `main`
+plus `lts/*` (`MIG-001`); `spec/` moves to `docs/specs/` in a commit with
+nothing else (`MIG-002`); `dev-notes/` moves to `docs/dev-notes/`
+(`MIG-007`). Legacy frozen specifications stay valid as `feature`
+(`MIG-004`). Never bulk-promote roadmap items on adoption (`MIG-006`).
+
+Full standard: `standards/migrations.md`. Sections:
+
+- Branch model: from version lines
+- Specifications: from `spec/` to `docs/specs/`
+- Roadmap and development notes

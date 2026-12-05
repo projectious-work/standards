@@ -9,7 +9,7 @@ repository. It also owns the repository settings file `standards.toml`, in
 which a repository declares its profiles and the other choices the standards
 leave open.
 
-Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/6554641a11fdf99fdbdf09cc0602268e3db88966); see
+Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/b297e1b84b6d8f72db99700f8cde033fdb387d03); see
 [README](README.md#conventions).
 
 ## Repository settings
@@ -35,9 +35,13 @@ The tables of `standards.toml` and the standards that own their meaning:
   ([Exceptions](#exceptions)); `classification`
   ([data classification](secrets-data-and-cryptography.md#data-classification-retention-and-deletion),
   `SDC-010`).
-- `[writing]`: [writing language](open-source-documentation-strategy.md#writing-language).
+- `[writing]`: [writing language](repository-documentation.md#writing-language).
 - `[approval]`: [approval modes](git-branching-and-releases.md#approval-modes).
 - `[tickets]`: [ticket system](product-roadmap-and-development-evidence.md#tickets).
+- `[design]` (optional): `file`, the path of the product design file
+  (default `DESIGN.md`), and `brand`, the brand release it follows
+  ([product design file](user-interface-design.md#product-design-file),
+  `UID-010`, `UID-011`).
 - `[agents]`: models and AI services
   ([agent inventory](agent-building.md#agent-inventory)); `review_rounds`
   MAY lower the review-round limit of `BUD-008` to 1.
@@ -58,7 +62,7 @@ language = "en"
 mode = "owner"
 
 [agents]
-models = { primary = "<model-id>" }
+models = { default = "<model-id>", review = "<model-id>" }
 ```
 
 ### Exceptions
@@ -71,6 +75,17 @@ models = { primary = "<model-id>" }
   An agent MAY propose an exception; it never approves one.
 - **PRF-007** An expired exception no longer applies: the rule applies again
   until a renewed exception is reviewed and approved.
+- **PRF-036** This standard owns the difference between the two ways a rule
+  is not met:
+  - **Not applicable:** the rule's condition does not hold, for example a
+    profile the repository does not declare or data a specification does not
+    handle. The reason is stated where the affected artifact lives (the
+    specification, the verification checks, the conformance record). It
+    needs no approval.
+  - **Exception:** the rule applies and is not met. It needs an entry under
+    `PRF-005` to `PRF-007`. A finding's `accepted` disposition (`SEC-023`)
+    and a quarantined test (`VER-034`) are time-boxed exceptions recorded
+    with the finding or the test, with the same approval and expiry.
 
 ## Baseline for every profile
 
@@ -112,8 +127,10 @@ and exit-code rules do not apply unless the project also ships a CLI.
 ### MCP server (`mcp-server`)
 
 **PRF-012** Applies
+[Building an MCP server](agent-native-product-interfaces.md#building-an-mcp-server)
+to every MCP server,
 [AI-agent accessibility](ai-agent-accessibility-and-generative-discovery.md)
-for read-only resource servers, and
+for read-only resource servers, and the rest of
 [agent-native product interfaces](agent-native-product-interfaces.md) for
 consequential tools. A local stdio server follows the CLI stream rules; a
 remote server also follows the Service or worker profile, including
@@ -166,7 +183,7 @@ deviation as an exception to the factor's rule ID.
 | **PRF-020** | II Dependencies | Followed: declared, with applications pinned by lockfile and libraries declaring ranges ([software supply chain](software-supply-chain.md#dependency-policy), `SSC-003`). |
 | **PRF-021** | III Config | **Deviation for CLIs:** layered files (system, user, project) plus environment and flags under the [configuration standard](application-configuration.md). Services and workers are environment-first. |
 | **PRF-022** | IV Backing services | Followed by services, workers, and MCP servers that use them. |
-| **PRF-023** | V Build, release, run | **Deviation:** no CI; the release is local and human-controlled. Stages stay separate: an immutable validated candidate, then bounded publication ([host-phase execution](human-controlled-host-phase-execution.md)). |
+| **PRF-023** | V Build, release, run | **Deviation:** no CI (`VER-002`); the release is local and human-controlled. Stages stay separate: an immutable validated candidate, then bounded publication ([host-phase execution](human-controlled-host-phase-execution.md)). |
 | **PRF-024** | VI Processes | Followed by services, workers, and MCP servers. CLIs keep state only in documented state locations. |
 | **PRF-025** | VII Port binding | Followed by services and remote MCP servers. |
 | **PRF-026** | VIII Concurrency | Followed by services and workers. |
@@ -193,7 +210,7 @@ publisher, capability adapters, and conformance cases.
 **PRF-033** The overlay is selected because of authority and trust
 boundaries, not because of implementation language or a particular container
 product. Projects record the host-only properties being proven and any
-reviewed non-applicable cases.
+reviewed non-applicable cases (`PRF-036`).
 
 ## Composite products
 
@@ -205,7 +222,7 @@ reviewed non-applicable cases.
 ## Agent briefing
 
 > Read `standards.toml` (schema-validated): profiles, overlays, languages,
-> writing, approval, tickets, agents. Select standards by product behavior,
+> writing, approval, tickets, design, agents. Select standards by product behavior,
 > not language; combine every declared profile. Deviations are exceptions
 > with rule ID, reason, approving person, and expiry. Security, secrets, and
 > supply chain apply to every profile; services, remote MCP servers, and

@@ -18,8 +18,8 @@ reports local edits and drift. The exact version is recorded in `lock.json`.
 
 ## Conventions
 
-- Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/6554641a11fdf99fdbdf09cc0602268e3db88966),
-  pinned to catalog commit `6554641a` (2026-11-06): the canonical meaning
+- Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/b297e1b84b6d8f72db99700f8cde033fdb387d03),
+  pinned to catalog commit `b297e1b` (2026-11-29): the canonical meaning
   applies, and a standard states only where the company deviates. Adopting a
   later catalog revision is a standards change. A standard MAY use the short form of
   a catalog title (for example *Hexagonal Architecture* for "Hexagonal
@@ -29,7 +29,7 @@ reports local edits and drift. The exact version is recorded in `lock.json`.
 - Each standard ends with an `## Agent briefing`, the binding summary loaded
   into agent context: at most six lines, except the always-on communication
   briefing. Briefing, skill, and full standard form three levels of
-  *Progressive Disclosure*.
+  *Progressive Disclosure* (`ABL-020`).
 - Each topic has one owning standard (*MECE Principle*); other standards
   refer to it instead of restating it (*DRY (Don't Repeat Yourself)*).
 - The standards are self-sufficient: the rules, the generated `s-*` skills,
@@ -92,11 +92,14 @@ rule exactly.
 | `iso-27001-control-mapping.md` | `ISO` |
 | `language-guides.md` | `LNG` |
 | `languages/<language>.md` | `LNG-<LANG>` (see `language-guides.md`) |
+| `migrations.md` | `MIG` |
 | `open-source-documentation-strategy.md` | `DOC` |
 | `operations-and-deployment.md` | `OPS` |
 | `product-roadmap-and-development-evidence.md` | `RMP` |
 | `refactoring.md` | `REF` |
+| `repository-documentation.md` | `RDO` |
 | `secrets-data-and-cryptography.md` | `SDC` |
+| `security-testing.md` | `SCT` |
 | `software-architecture-and-code-design.md` | `ARC` |
 | `software-supply-chain.md` | `SSC` |
 | `software-verification-and-release-engineering.md` | `VER` |

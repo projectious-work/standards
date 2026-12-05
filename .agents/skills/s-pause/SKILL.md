@@ -1,6 +1,6 @@
 ---
 name: s-pause
-description: Company procedure to pause work so another session, person, or agent can resume it. Use when stopping mid-task, ending a session with work open, or handing work over; writes and commits .agents/handover.md. Not for finished work (merge it instead).
+description: Pause work so another session, person, or agent can resume it. Use when stopping mid-task or handing work over; writes and commits .agents/handover.md. Not for finished work (merge it) or resuming (s-resume).
 ---
 
 # s-pause
@@ -28,9 +28,9 @@ and `s-resume` skills carry these rules.
   3. what is done, with the checks run and their results;
   4. what is in progress, including uncommitted changes;
   5. decisions taken and who took them, and decisions open for a person;
-  6. next actions in order, the first one doable in 2 minutes; and
+  6. next actions in order, the first one doable in 2 minutes (a *Hemingway
+     Bridge*); and
   7. known risks and unverified claims.
 - **AUS-024** Work in progress is committed on the work branch together with
   the handover (`chore: pause <topic>`); it is never discarded or left only in
-  a stash. Pushing follows the repository's approval rules; an agent pushes
-  only when the owner asked for it.
+  a stash. Pushing follows `GIT-073`.

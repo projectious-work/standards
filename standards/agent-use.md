@@ -11,7 +11,7 @@ It does not cover how agents are built ([agent building](agent-building.md)),
 how they talk ([agent communication](agent-communication.md)), or how much
 work they spend ([agent execution budget](agent-execution-budget.md)).
 
-Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/6554641a11fdf99fdbdf09cc0602268e3db88966); see
+Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/b297e1b84b6d8f72db99700f8cde033fdb387d03); see
 [README](README.md#conventions).
 
 ## What to delegate
@@ -73,16 +73,16 @@ Open work follows *GTD — Getting Things Done*:
   agent memory.
 - **AUS-011** **Clarify:** each open item has one concrete next action and an
   owner.
-- **AUS-012** **Reflect:** open issues, pull requests, and roadmap items are
-  reviewed at least weekly in active repositories and at least monthly in
-  the others; stale items are closed, rescheduled, or reassigned.
+- **Reflect** (informative): review open issues, pull requests, and roadmap
+  items regularly, for example weekly in active repositories, and close,
+  reschedule, or reassign stale items.
 
 ## Knowledge
 
-**AUS-013** Knowledge follows *Building a Second Brain (BASB)*: capture,
-organize, distill, express. Its organization maps to the repository:
+**AUS-013** Knowledge follows *Building a Second Brain (BASB)*. Its
+*P.A.R.A. Method* maps to the repository:
 
-| BASB | Location |
+| P.A.R.A. | Location |
 |---|---|
 | Projects | roadmap items and their specifications |
 | Areas | standards, portfolio, and product documentation |
@@ -96,9 +96,9 @@ organize, distill, express. Its organization maps to the repository:
 
 ## Improvement
 
-- **AUS-016** Agent workflows improve in *PDCA* cycles: plan a change with
-  its expected effect, try it on bounded work, check the effect against the
-  baseline, and adopt it into standards or repository guidance, or drop it.
+- **AUS-016** Agent workflows improve in *PDCA* cycles. Do runs on bounded
+  work, Check compares the effect with the baseline, and Act adopts the
+  change into standards or repository guidance or drops it.
 - **AUS-017** The retrospective of the
   [spec-driven cycle](spec-driven-development-cycle.md#11-retrospect-and-improve)
   is the default Check and Act step for development work.
@@ -108,11 +108,13 @@ as the deterministic check `ABL-025` requires.
 
 ## Adoption
 
-- **AUS-019** Teams are organized by *Team Topologies*: product teams are
+This section is informative.
+
+- Teams are organized by *Team Topologies*: product teams are
   stream-aligned; the agent platform (development containers, standards,
   shared skills) is a platform team's product; coaching for agent work is an
   enabling team's job with a planned end.
-- **AUS-020** Introducing agent-based work in a team or for a client follows
+- Introducing agent-based work in a team or for a client follows
   *Kotter's 8-Step Change Model*. Short-term wins come from real delivered
   work, and the change is anchored in that team's standards and guidance.
 
@@ -137,12 +139,12 @@ and `s-resume` skills carry these rules.
   3. what is done, with the checks run and their results;
   4. what is in progress, including uncommitted changes;
   5. decisions taken and who took them, and decisions open for a person;
-  6. next actions in order, the first one doable in 2 minutes; and
+  6. next actions in order, the first one doable in 2 minutes (a *Hemingway
+     Bridge*); and
   7. known risks and unverified claims.
 - **AUS-024** Work in progress is committed on the work branch together with
   the handover (`chore: pause <topic>`); it is never discarded or left only in
-  a stash. Pushing follows the repository's approval rules; an agent pushes
-  only when the owner asked for it.
+  a stash. Pushing follows `GIT-073`.
 
 ### Resume
 
@@ -159,6 +161,9 @@ and `s-resume` skills carry these rules.
 ## Retired rules
 
 - AUS-018: retired in v3.0.0; see `ABL-025`
+- AUS-012: retired in v3.0.0; informative, since no check can enforce a review cadence
+- AUS-019: retired in v3.0.0; informative, since no check can enforce team structure
+- AUS-020: retired in v3.0.0; informative, since no check can enforce a change model
 
 ## Agent briefing
 

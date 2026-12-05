@@ -1,6 +1,6 @@
 ---
 name: s-spec-driven-development
-description: Company spec-driven development cycle. Use when implementing a roadmap phase or material change against specifications: concept, architecture, and feature kinds and their basis, baselining, requirement inventories, planning and reviewing work packages, freezing, acceptance tests, verification, phase evidence; also specification layout (docs/specs/<slug>/vN/), SPEC.toml, the security and data section, freezing and tagging, Spec: references, and migrating from spec/.
+description: Spec-driven cycle and specification layout. Use for concept, architecture, and feature specs, basis, requirements, work packages, freezing, tags, docs/specs/<slug>/vN/, SPEC.toml, Spec: references, phase evidence. Not for ADRs (s-architecture) or roadmap status (s-roadmap).
 ---
 
 # s-spec-driven-development
@@ -20,7 +20,6 @@ requirement changes silently; small changes first freeze the next version.
 
 Full standard: `standards/spec-driven-development-cycle.md`. Sections:
 
-- Purpose and scope
 - Small-change path
 - Principles
 - 0. Establish the baseline
@@ -36,7 +35,6 @@ Full standard: `standards/spec-driven-development-cycle.md`. Sections:
 - 10. Complete phase evidence
 - 11. Retrospect and improve
 - Required cycle record
-- Retired rules
 
 ## Specification layout and lifecycle standard
 
@@ -49,7 +47,6 @@ change, any change is `vN+1`. Read the latest frozen version; cite `Spec: <slug>
 
 Full standard: `standards/specification-layout-and-lifecycle.md`. Sections:
 
-- Purpose and scope
 - Specification kinds
 - What gets a specification
 - Names
@@ -57,4 +54,17 @@ Full standard: `standards/specification-layout-and-lifecycle.md`. Sections:
 - Lifecycle
 - Reading rule for agents
 - Validation
-- Migration from `spec/` to `docs/specs/`
+
+## Migrations standard
+
+One-time migrations to the current standards. Version lines become `main`
+plus `lts/*` (`MIG-001`); `spec/` moves to `docs/specs/` in a commit with
+nothing else (`MIG-002`); `dev-notes/` moves to `docs/dev-notes/`
+(`MIG-007`). Legacy frozen specifications stay valid as `feature`
+(`MIG-004`). Never bulk-promote roadmap items on adoption (`MIG-006`).
+
+Full standard: `standards/migrations.md`. Sections:
+
+- Branch model: from version lines
+- Specifications: from `spec/` to `docs/specs/`
+- Roadmap and development notes

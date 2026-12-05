@@ -1,6 +1,6 @@
 ---
 name: s-security
-description: Company application security, secrets, data, cryptography, and software-supply-chain standard. Use when handling untrusted input, paths, subprocesses, web sessions, or authorization, handling secrets or classified data, choosing cryptography, adding or updating dependencies or licences, signing releases, reviewing a change for security, or responding to a vulnerability.
+description: Security rules: untrusted input, paths, subprocesses, sessions, authorization, secrets, classified data, cryptography, dependencies, licences, signing, vulnerabilities, ISO 27001. Not for reviews (s-security-review), tests (s-security-test), or MCP tools (s-agent-interfaces).
 ---
 
 # s-security
@@ -11,22 +11,20 @@ Binding company standard. The rules below are the summary; the linked file is au
 
 ## Application security standard
 
-Threat-model every external surface with *STRIDE*; review web interfaces
-against the *OWASP Top 10*. Validate untrusted input where it enters and
-before use; call tools with argument arrays, shell strings only if reviewed.
-Errors and logs expose nothing private. Lock down headers, CORS, and cookies;
-authorize identity and tenant, never by IP. Review changes step by step;
-report every finding with rule ID, file:line, severity, and disposition.
+Threat-model every external surface with *STRIDE*; check web interfaces
+against the *OWASP Top 10*. Validate input where it enters; encode output for
+its context; argument arrays, not shell strings. Errors and logs expose
+nothing private. Lock down headers, CORS, cookies, CSRF, redirects, outbound
+URLs, tokens, and limits; authorize identity and tenant, never by IP. Report
+every review finding with rule ID, location, severity, status, disposition.
 
 Full standard: `standards/application-security.md`. Sections:
 
-- Purpose and scope
 - Security model
 - Input, filesystem, and process safety
 - Web and identity
 - Security review of a change
 - Security regressions and response
-- Retired rules
 
 ## Secrets, data, and cryptography standard
 
@@ -39,11 +37,9 @@ confidential data encrypted at rest, keys in a secret store, OS randomness.
 
 Full standard: `standards/secrets-data-and-cryptography.md`. Sections:
 
-- Purpose and scope
 - Secrets and sensitive data
 - Data classification, retention, and deletion
 - Cryptography
-- Retired rules
 
 ## Software supply chain standard
 
@@ -56,26 +52,32 @@ verify the published artifact. Fix vulnerabilities within the deadlines.
 
 Full standard: `standards/software-supply-chain.md`. Sections:
 
-- Purpose and scope
 - Dependency policy
 - Licences
 - Release supply chain
 - Vulnerability handling and fix deadlines
-- Retired rules
 
-## ISO/IEC 27001:2022 control mapping
+## Security testing standard
 
-Informative map from rule IDs to ISO/IEC 27001:2022 Annex A controls; never
-claim certification or conformity. People, physical, and most organizational
-controls belong to the organization's ISMS. Conformity checks leave evidence
-where listed: SAST, SBOM, licence scan, vulnerability deadlines, secret scan,
-runbooks, approvals. Update the mapping in the same change as a mapped rule;
-every cited ID resolves.
+Test only this repository, local instances, and runbook-listed test
+instances; production only passively; no third parties or public listeners.
+Stop when out of scope. Keep a test plan per class; fuzz untrusted parsers;
+test the authorization matrix across tenants or principals. Mark findings reproduced, static, or
+unconfirmed; never drop one. Evidence is differential and reproducible,
+with canaries, not real secrets.
 
-Full standard: `standards/iso-27001-control-mapping.md`. Sections:
+Full standard: `standards/security-testing.md`. Sections:
 
-- Purpose and scope
-- Mapping rules
-- Conformity checks
-- Document control
-- Annex A mapping
+- Scope and authorization
+- Test plan
+- Finding verification
+- False positives and suppressions
+- Evidence
+- Vulnerability classes per profile
+- Security test run
+
+## Read on demand
+
+Read only the file the task needs:
+
+- ISO/IEC 27001:2022 control mapping: `standards/iso-27001-control-mapping.md`

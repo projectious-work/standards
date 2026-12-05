@@ -11,11 +11,14 @@ The agreement owns only how a session starts and what agents do not do
 without being asked. Every other item below is owned by another standard and
 cited by its rule ID.
 
+Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/b297e1b84b6d8f72db99700f8cde033fdb387d03); see
+[README](README.md#conventions).
+
 ## Session start
 
 - **WRK-001** At the start of a session, an agent reads the repository's
   `standards.toml` before it changes anything: the writing language
-  (`DOC-013`), the approval mode (`GIT-050`), the profiles (`PRF-002`), and
+  (`RDO-006`), the approval mode (`GIT-050`), the profiles (`PRF-002`), and
   the languages (`LNG-007`).
 - **WRK-002** Where `standards.toml` is missing, the defaults apply (writing
   language `en`, approval mode `owner`), and the agent reports the missing
@@ -56,8 +59,8 @@ standard it links to.
 
 ## Architecture and delivery
 
-- Architecture: ports and adapters with dependencies inward, deep modules,
-  root causes fixed; see the
+- Architecture: *Hexagonal Architecture* with dependencies inward, *Deep
+  Modules*, root causes fixed; see the
   [architecture standard](software-architecture-and-code-design.md).
 - Delivery flow: specification first, then a short branch, local
   verification with evidence, approval, squash merge, and release; see the

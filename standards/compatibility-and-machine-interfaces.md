@@ -9,7 +9,7 @@ persisted.
 
 ## Versioning
 
-**CMP-001** Product releases use Semantic Versioning 2.0.0 (`vX.Y.Z` tags; the bump follows
+**CMP-001** Product releases use *Semantic Versioning (SemVer)* 2.0.0 (`vX.Y.Z` tags; the bump follows
 the [Git standard](git-branching-and-releases.md#commit-messages)). Contract versions evolve independently when their
 compatibility lifecycle differs from the product release.
 
@@ -26,13 +26,10 @@ compatibility lifecycle differs from the product release.
 **CMP-003** Persisted or exchanged data MUST NOT be silently reinterpreted under new
 semantics.
 
-**CMP-004** Release handovers and validation manifests are exchanged machine contracts.
-They define schema version, supported-version window, finalization ordering,
-unknown-field behavior, immutable and mutable regions, retry/idempotency
-semantics, and positive and negative fixtures. A verifier binds them to the
-requested release version, tag, source commit, provenance, and artifact
-digests. Historical compatibility exceptions are narrow and named; malformed
-evidence is never accepted through a general fallback.
+**CMP-004** Release handovers and validation manifests are versioned contracts under
+`CMP-002`; their content and binding follow `HCP-009` to `HCP-014`.
+Historical compatibility exceptions are narrow and named; malformed evidence
+is never accepted through a general fallback.
 
 ## Machine-readable results
 
@@ -41,11 +38,10 @@ and structured payload. It distinguishes success, refusal, cancellation,
 timeout, partial failure, and complete failure. Ordering is deterministic where
 order has no domain meaning.
 
-**CMP-006** Human prose, ANSI formatting, progress output, and diagnostics do not
-contaminate a machine-output stream. Schemas validate all maintained examples,
+**CMP-006** A machine-output stream carries only the envelope (`LOG-008`). Schemas validate all maintained examples,
 including format constraints, and negative fixtures prove rejection.
 
-## CLI profile
+## CLI contracts
 
 **CMP-007** CLI applications additionally define:
 
@@ -79,7 +75,8 @@ regeneration without semantic inspection is prohibited.
 
 **CMP-012** Portable handover interfaces use relative or version-bound discovery. A
 producer-local absolute path or opaque run ID may be metadata but is not an
-operator-facing verifier locator.
+operator-facing verifier locator. `HCP-010` and `HGC-002` apply it to
+host-gated releases.
 
 ## Agent briefing
 

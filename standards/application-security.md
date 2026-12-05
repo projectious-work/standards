@@ -7,9 +7,9 @@ projectious.work software: the security model, safe handling of input,
 files, and processes, web and identity controls, security review of a
 change, and the response to security defects. Projects add stronger controls
 according to their trust boundary, data sensitivity, deployment model, and
-release profile.
+release risk.
 
-Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/6554641a11fdf99fdbdf09cc0602268e3db88966); see
+Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/b297e1b84b6d8f72db99700f8cde033fdb387d03); see
 [README](README.md#conventions).
 
 Related topics have their own owners:
@@ -20,6 +20,8 @@ Related topics have their own owners:
   [software supply chain](software-supply-chain.md);
 - deployed instances, containers, and networks:
   [operations and deployment](operations-and-deployment.md);
+- security test plans, test runs, and finding verification:
+  [security testing](security-testing.md);
 - identity and authorization of agent-facing operations:
   [agent-native product interfaces](agent-native-product-interfaces.md#identity-and-authorization).
 
@@ -72,7 +74,12 @@ Related topics have their own owners:
   packages, invoke elevation, or change system configuration. Host gates
   also follow the
   [human-controlled host-phase execution standard](human-controlled-host-phase-execution.md)
-  (`HCP-017` to `HCP-019`).
+  (`HCP-016`, `HCP-017`, `HCP-019`).
+- **SEC-029** A server-side request to a URL that untrusted input chooses or
+  influences MUST go only to an allowlisted destination. The check applies
+  to the resolved address after DNS resolution and again on every redirect;
+  loopback, link-local, private, and metadata addresses are denied unless
+  allowlisted.
 
 ## Web and identity
 
@@ -81,6 +88,10 @@ Related topics have their own owners:
   `Content-Security-Policy` for HTML, `X-Content-Type-Options: nosniff`,
   framing control (`frame-ancestors` or `X-Frame-Options`), and a
   `Referrer-Policy`.
+- **SEC-036** Where the hosting platform cannot set response headers, such as
+  a static site on GitHub Pages (`DOC-070`), `SEC-012` applies to the headers
+  the platform allows. The site sets a restrictive `Content-Security-Policy`
+  in a `meta` element where possible.
 - **SEC-013** CORS MUST NOT combine a wildcard or reflected origin with
   credentials. Allowed origins are an explicit list.
 - **SEC-014** Authorization MUST NOT rely on the client IP address or on
@@ -100,6 +111,22 @@ Related topics have their own owners:
   the server side for that operation and resource, following
   *Principle of Least Privilege*; hiding a control in the interface is not
   authorization.
+- **SEC-030** Output that carries untrusted data MUST be encoded for its
+  context (HTML body, attribute, URL, JavaScript, CSS, SQL, shell, or log).
+  Raw HTML from untrusted input passes an allowlist sanitizer before output.
+- **SEC-031** A state-changing request authenticated by a cookie MUST carry
+  a CSRF token or pass an `Origin` check against the allowed origins.
+  `SameSite` (`SEC-015`) is an additional layer of *Defense in Depth*, not
+  the defence.
+- **SEC-032** A redirect target taken from a request MUST be a relative path
+  or match an allowlist of destinations.
+- **SEC-033** Every external endpoint MUST limit request size, request rate,
+  and concurrent work per principal, and per client where no principal
+  exists. A rejected request fails before expensive work starts.
+- **SEC-034** A service that accepts a signed or encrypted token MUST verify
+  the signature with an expected, fixed algorithm, and check the issuer,
+  audience, expiry, and not-before time. A token that fails any check is
+  rejected.
 
 ## Security review of a change
 
@@ -118,13 +145,15 @@ where they apply.
   the evidence of `SSC-004` and `SSC-012` and a vulnerability scan; the full
   steps of `SEC-020` apply when the update adds a dependency or changes its
   licence.
+### Procedure
+
 - **SEC-020** The reviewer MUST follow these steps in order:
   1. List the changed files and classify each as surface, logic, data,
      dependency, configuration, or deployment.
   2. Identify the external surfaces and trust boundaries the change touches,
      and compare them with the documented security model and threat model.
-  3. Check every changed surface against `SEC-006` to `SEC-018`, `SEC-028`,
-     and the host-gate rules `HCP-017` to `HCP-019`, and web or HTTP
+  3. Check every changed surface against `SEC-006` to `SEC-018`, `SEC-028`
+     to `SEC-034`, and the host-gate rules `HCP-016`, `HCP-017`, and `HCP-019`, and web or HTTP
      changes against the *OWASP Top 10*.
   4. Check secrets, data handling, classification, retention, and
      cryptography against the secrets, data, and cryptography standard.
@@ -145,13 +174,14 @@ where they apply.
   | critical | Exploitable remotely without authentication, or exposes secrets or restricted data; fix before merge. |
   | high | Exploitable with low effort or limited access, or breaks a trust boundary; fix before merge. |
   | medium | Exploitable only under specific conditions, or weakens a control; fix before release. |
-  | low | Defence-in-depth gap with no known exploit path. |
+  | low | *Defense in Depth* gap with no known exploit path. |
   | info | Observation or hardening suggestion; no rule is violated. |
 
   Where a CVSS score exists, the qualitative CVSS rating maps to the same
   names.
 - **SEC-023** Disposition MUST be one of: `fixed` (with the fixing commit),
-  `accepted` (with owner approval, reason, and expiry), `deferred` (with a
+  `accepted` (an exception under `PRF-036`, with owner approval, reason, and
+  expiry), `deferred` (with a
   tracked issue and a deadline within the
   [fix deadlines](software-supply-chain.md#vulnerability-handling-and-fix-deadlines)
   of `SSC-028`),
@@ -159,6 +189,10 @@ where they apply.
 - **SEC-024** The findings list MUST be complete. Findings are never
   truncated, sampled, or summarized away; a long list is grouped, not cut.
   A review with no findings says so and lists the steps performed.
+- **SEC-035** Each finding MUST also state its verification status under
+  `SCT-012`. A `static` finding names the path from an external surface to
+  the flaw. An `unconfirmed` finding, and a `static` finding of high or
+  critical severity, is handed to a security test run (`SCT-021`).
 
 ## Security regressions and response
 
@@ -173,14 +207,14 @@ normally (`GIT-039`).
 ## Retired rules
 
 - SEC-010: retired in v3.0.0; see `HCP-017`, `HCP-019`
-- SEC-011: retired in v3.0.0; see `SEC-028`, `HCP-018`
+- SEC-011: retired in v3.0.0; see `SEC-028`
 - SEC-027: retired in v3.0.0; see `GIT-039`
 
 ## Agent briefing
 
-> Threat-model every external surface with *STRIDE*; review web interfaces
-> against the *OWASP Top 10*. Validate untrusted input where it enters and
-> before use; call tools with argument arrays, shell strings only if reviewed.
-> Errors and logs expose nothing private. Lock down headers, CORS, and cookies;
-> authorize identity and tenant, never by IP. Review changes step by step;
-> report every finding with rule ID, file:line, severity, and disposition.
+> Threat-model every external surface with *STRIDE*; check web interfaces
+> against the *OWASP Top 10*. Validate input where it enters; encode output for
+> its context; argument arrays, not shell strings. Errors and logs expose
+> nothing private. Lock down headers, CORS, cookies, CSRF, redirects, outbound
+> URLs, tokens, and limits; authorize identity and tenant, never by IP. Report
+> every review finding with rule ID, location, severity, status, disposition.

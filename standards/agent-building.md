@@ -13,7 +13,7 @@ It does not cover how agents talk to people
 agents call ([agent-native product interfaces](agent-native-product-interfaces.md)),
 or how people and teams work with agents ([agent use](agent-use.md)).
 
-Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/6554641a11fdf99fdbdf09cc0602268e3db88966); see
+Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/b297e1b84b6d8f72db99700f8cde033fdb387d03); see
 [README](README.md#conventions).
 
 ## Agent definition
@@ -34,11 +34,12 @@ one reviewable place. A skill states only the skill fields (`ABL-030` to
   audience of its results.
 - **ABL-005** **Instructions:** as defined under [Instructions](#instructions).
 - **ABL-006** **Tools:** the smallest tool set the job needs, each with its
-  contract.
+  contract (*Principle of Least Privilege*).
 - **ABL-007** **Authority:** what the agent may do without approval.
-  Everything else needs approval, given by a person through the mechanism the
-  [agent-native standard](agent-native-product-interfaces.md) defines, never
-  by the agent itself.
+  Everything else needs approval, given by a person through a channel of
+  `GIT-061` (in products, the mechanism the
+  [agent-native standard](agent-native-product-interfaces.md) defines), never
+  by the agent itself (`GIT-062`; *Meaningful Human Control*).
 - **ABL-008** **Examples:** for style-sensitive results, two or three real
   examples of the expected output.
 - **ABL-009** **Model and runtime:** the model class and the reason for it,
@@ -63,10 +64,13 @@ one reviewable place. A skill states only the skill fields (`ABL-030` to
   runtime); the entry does not copy the definition.
 - **ABL-014** A repository keeps its inventory in one committed file, and its
   `AGENTS.md` names that file.
-- **ABL-015** A repository MUST declare its models and AI services in the
-  `[agents]` table of its `standards.toml`
-  ([repository settings](application-profiles.md#repository-settings)):
-  `agents.models` maps a role to a model identifier, and `agents.ai_services`
+- **ABL-015** A repository that uses AI agents MUST declare its models and
+  AI services in the `[agents]` table of its `standards.toml`
+  ([repository settings](application-profiles.md#repository-settings)).
+  `agents.models` maps a role name to a model identifier: `default` for the
+  primary agent and every role without its own entry, `review` for
+  independent review gates (`BUD-008`), and further role names as the
+  repository needs them. `agents.ai_services`
   lists every external AI service that receives repository content,
   including the one behind the agent harness. A model or service not
   declared there is not used. Where `[agents]` is absent, the agent reports
@@ -104,13 +108,14 @@ states and justifies a deviation:
 - **ABL-020** Instructions load by *Progressive Disclosure*: a short
   always-on core, skills that load when the task matches, and full references
   read on demand. The company standards' briefing, skill, and standard levels
-  are the model.
-- **ABL-021** Each instruction covers one decision, and instructions do not
-  overlap or leave a known decision uncovered (*MECE Principle*). Shared rules
+  are the model. Unlike the canonical limit of two levels, three levels are
+  allowed, because each level loads on its own trigger.
+- **ABL-021** Each instruction covers one decision; together, instructions
+  follow the *MECE Principle*. Shared rules
   are referenced, not copied (*DRY (Don't Repeat Yourself)*); generated copies
   are allowed.
 - **ABL-022** Instructions follow the
-  [documentation writing rules](open-source-documentation-strategy.md#quality-accessibility-and-maintenance)
+  [documentation writing rules](repository-documentation.md#writing-quality) (`RDO-015`)
   for agent instructions (*Simplified Technical English (ASD-STE100)*).
 - **ABL-023** Instructions state the stakes of the job in one sentence of
   context. They contain no praise, threats, rewards, penalties, or urgency
@@ -129,8 +134,8 @@ The codebase is also the main input of the agents that change it
 ([code as agent input](software-architecture-and-code-design.md#code-as-agent-input)).
 
 - **ABL-025** A correction that an agent needs more than once becomes a
-  deterministic check: a lint rule, a type, a test, or an API or architecture
-  constraint. It does not become another line in agent instructions.
+  deterministic check (*Poka-Yoke*): a lint rule, a type, a test, or an API
+  or architecture constraint. It does not become another line in agent instructions.
 - **ABL-026** Enforcement effort follows a pyramid: most effort goes into
   code and static checks, then into verification, and only a thin layer of
   prose rules and skills covers what needs judgment.
@@ -140,9 +145,10 @@ The codebase is also the main input of the agents that change it
 
 ## Repository agent instructions
 
-`AGENTS.md` is the canonical, provider-neutral entry point, and harness files
-such as `CLAUDE.md` are thin pointers to it (`DOC-079`).
-
+- **ABL-043** `AGENTS.md` is the canonical, provider-neutral entry point for
+  agents. It links the same build, test, documentation, branching, and
+  release contracts that people use. Harness files such as `CLAUDE.md` are
+  thin pointers to it.
 - **ABL-028** `AGENTS.md` has two parts: the managed company block, generated
   from the installed standards and never edited by hand, and the repository's
   own rules outside that block. Repository rules add to or narrow the company
@@ -181,11 +187,10 @@ such as `CLAUDE.md` are thin pointers to it (`DOC-079`).
 ## Design and evaluation
 
 - **ABL-037** A new agent, or an agent whose job changes, is designed with
-  *DMADV*: define the job; measure the requirement as success metrics and
-  targets; analyze candidate designs; design, including a failure-mode
-  review; and verify on cases not used during design before release. Company
-  deviation: where a current agent or manual process exists, its measured
-  result is the baseline the targets are compared with. Underperformance of
+  *DMADV*; the design phase includes an *FMEA*, and verification uses cases
+  not used during design. Company deviation: where a current agent or
+  manual process exists, its measured result is the baseline the targets are
+  compared with. Underperformance of
   an unchanged job is handled under the evaluation rules below.
 - **ABL-038** Model and technique choices are compared with the current
   *SOTA (State-of-the-Art)* when the agent is designed and when it is
@@ -193,9 +198,9 @@ such as `CLAUDE.md` are thin pointers to it (`DOC-079`).
   An *ADR according to Nygard* is written when the model or technique choice
   changes.
 - **ABL-039** Evaluation scores are tracked across runs on a *Control Chart
-  (Shewhart)*. Change instructions or models for a special-cause signal or a
-  planned improvement, never in reaction to a single run inside the control
-  limits.
+  (Shewhart)*. Change instructions or models for a special-cause signal by
+  the *Nelson Rules* or a planned improvement, never in reaction to a single
+  run inside the control limits.
 - **ABL-040** Every change to an agent definition reruns its evaluation and
   is reviewed like code.
 - **ABL-041** Every agent that runs in production or at least monthly has a

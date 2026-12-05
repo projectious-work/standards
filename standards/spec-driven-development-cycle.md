@@ -5,7 +5,7 @@
 This standard defines how projectious.work implements a feature, fix, or
 roadmap phase against frozen specification versions. It applies when a
 repository has normative specifications. "Phase" below means the roadmap item
-being implemented, whether a feature or a phase of several features.
+being implemented, whether of `kind` `feature` or `phase` (`RMP-012`).
 
 Where specifications live, what a version contains, and how versions are
 frozen and changed is defined in the
@@ -17,7 +17,7 @@ explicit.
 names the first phase it applies to. Phases completed before that point are not reopened
 or re-gated; their evidence stands as recorded.
 
-Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/6554641a11fdf99fdbdf09cc0602268e3db88966); see
+Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/b297e1b84b6d8f72db99700f8cde033fdb387d03); see
 [README](README.md#conventions).
 
 ## Small-change path
@@ -36,7 +36,7 @@ cycle. The agent:
 3. decides open details with sensible defaults and lists them afterwards.
 
 No new alternatives, review round, or phase is required. During an active
-phase, the integration owner hands the new version to both tracks (§6).
+phase, the integration owner hands the new version to both tracks (`SDD-034`).
 
 **SDD-003** A change that alters scope, public interfaces, security,
 compatibility, or persistence, or that needs a new `concept` or
@@ -47,13 +47,10 @@ compatibility, or persistence, or that needs a new `concept` or
 - **SDD-004** Establish the contract before distributing implementation work.
 - **SDD-005** Trace normative requirements, not every explanatory sentence as
   if it were an independent requirement.
-- **SDD-006** Use parallel agents only where work and ownership are genuinely
-  separable.
-- **SDD-007** Review the plan and implementation independently against the
-  complete applicable specification.
-- **SDD-008** Never change the specification silently to legitimize
-  implementation drift.
-- **SDD-009** A phase is complete only when product truth and evidence agree.
+
+Further principles are owned by later rules: parallel work (`SDD-024`),
+independent review (`SDD-026`, `SDD-043`), specification drift (`SDD-041`,
+`SDD-042`), and phase completion (`SDD-048`).
 
 ## 0. Establish the baseline
 
@@ -84,8 +81,7 @@ also defines how it looks and feels, not only what exists:
   (different place, navigation, or attention guidance), with a mockup, what it
   makes easy, what it costs, when it wins, and a reasoned recommendation;
   extending an existing feature needs one alternative with a mockup;
-- the chosen alternative phrased as testable *EARS* requirements ("When
-  <trigger>, the product shall <response>").
+- the chosen alternative phrased as testable *EARS* requirements.
 
 **SDD-014** The owner approves the chosen alternative with the baseline; from then on it is
 as normative as the functional requirements.
@@ -102,11 +98,7 @@ journeys, schemas, fixtures, and examples, read together with its `basis`
 versions. A roadmap phase is covered by the specification versions of its
 features.
 
-**SDD-016** A change that affects the product concept or architecture first
-produces new `concept` or `architecture` versions, from the highest affected
-kind downwards, as the
-[layout standard](specification-layout-and-lifecycle.md#specification-kinds)
-defines; feature versions follow.
+For changes to the product concept or architecture, see `SPL-006`.
 
 **SDD-017** Owner decisions a specification depends on are made here, not
 during implementation. While drafting, the agent asks why each requested attribute
@@ -127,7 +119,8 @@ Quality requirements name their *ISO/IEC 25010* characteristic.
 **SDD-020** Produce a traceability matrix that maps every normative requirement to planned
 work, expected evidence, and verification method (end-to-end journey, unit or
 component test, or visual check). End-to-end journeys cover main paths and
-security-critical cases; everything else uses lower test layers.
+security-critical cases; everything else uses lower test layers (*Testing
+Pyramid*).
 
 **SDD-021** Identify cross-cutting invariants before tasks are distributed.
 
@@ -200,6 +193,8 @@ requires a specification change
 deferred with explicit authority
 ```
 
+"Not applicable" follows `PRF-036`.
+
 **SDD-031** Missing coverage, inconsistent sequencing, overlapping ownership, inadequate
 tests, and unjustified exclusions amend the plan before implementation.
 
@@ -209,7 +204,7 @@ tests, and unjustified exclusions amend the plan before implementation.
 evidence, accepted exclusions, risks, and integration order. The owner approves
 the reviewed specification versions, which are then frozen as the
 [layout standard](specification-layout-and-lifecycle.md#lifecycle) defines. The
-cycle record holds their `<slug>@v<N>` references; both tracks in §6 start
+cycle record holds their `<slug>@v<N>` references; both tracks (`SDD-034`) start
 from the commit that carries all their tags. Baselining makes changes
 visible; it does not prohibit learning.
 
@@ -233,12 +228,13 @@ is a separate session or sub-agent.
 - **SDD-035** **Acceptance-test track.** A fresh agent session, with no conversation
   history, works in its own worktree created from the frozen specification
   versions and commits to a tests-only branch. Its input is the contract, the
-  applicable acceptance journeys, and the test harness at the freeze commit (§5).
+  applicable acceptance journeys, and the test harness at the freeze commit (`SDD-032`).
   It does not read implementation branches and receives no implementation
   reasoning. Its tests exercise only public interfaces and name the requirement
   or acceptance ID each test verifies.
 - **SDD-036** **Implementation track.** Works from the frozen specification versions and the
-  codebase on its own branch, writes its unit and component tests test-first,
+  codebase on its own branch, writes its unit and component tests test-first
+  (*TDD, Chicago School*, `VER-010`),
   and does not see the acceptance tests, test plan, or test identifiers while
   the barrier lasts.
 
@@ -257,7 +253,7 @@ integration owner then runs the integration loop:
      acceptance-test track with the test ID, the specification reference, and
      the rationale, never with implementation details;
    - **contract defect:** the contract is ambiguous or wrong; affected work
-     stops and §7 applies;
+     stops and `SDD-041` applies;
    - **infrastructure failure:** handled under the
      [agent execution budget](agent-execution-budget.md) rerun rule.
 3. Repeat until every acceptance test passes without skips. A test changes
@@ -293,7 +289,7 @@ silently redefines the contract.
 ## 8. Verify implementation independently
 
 **SDD-043** After integration, an independent reviewer, under the same reviewer rules as
-§4, checks the implementation and evidence against the same complete baseline
+`SDD-026` to `SDD-028`, checks the implementation and evidence against the same complete baseline
 used for plan review. Summaries are
 inputs, not proof. Inspect source, tests, schemas, examples, generated output,
 documentation, roadmap, development notes, and applicable standards. The
@@ -331,23 +327,21 @@ closure is not completion.
 
 ## 10. Complete phase evidence
 
-**SDD-048** A phase is complete only when these items hold (its *Definition of Done*):
+**SDD-048** A phase is complete only when its roadmap item meets the
+*Definition of Done* of `RMP-025` and also:
 
-- implementation is integrated;
-- required verification passes without unexplained skips;
 - the conformance matrix is accepted;
 - implemented behavior conforms to the frozen specification versions and
   executable contracts;
 - user documentation describes observed behavior;
 - the development note captures decisions, deviations, and validation;
-- roadmap evidence links are updated (the status follows in a separate
-  `chore/` pull request, see the roadmap standard);
+- roadmap evidence links are updated (the status follows `RMP-029`);
 - changelog and release material are updated where applicable; and
 - follow-up work has explicit ownership and location.
 
 ## 11. Retrospect and improve
 
-This step closes the cycle's *PDCA* loop (plan §0–5, do §6–7, check §8–10).
+This step closes the cycle's *PDCA* loop (plan: steps 0 to 5, do: 6 and 7, check: 8 to 10).
 
 **SDD-049** For significant phases, compare planned and actual
 decomposition, agent/model cost and effectiveness, integration friction, specification gaps, late defect
@@ -365,6 +359,11 @@ accepted baseline changes, gap closures, and completion approval.
 ## Retired rules
 
 - SDD-025: retired in v3.0.0; see `BUD-015`, `BUD-017`
+- SDD-016: retired in v3.0.0; see `SPL-006`
+- SDD-006: retired in v3.0.0; see `SDD-024`
+- SDD-007: retired in v3.0.0; see `SDD-026`, `SDD-043`
+- SDD-008: retired in v3.0.0; see `SDD-041`, `SDD-042`
+- SDD-009: retired in v3.0.0; see `SDD-048`
 
 ## Agent briefing
 

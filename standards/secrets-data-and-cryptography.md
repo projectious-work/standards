@@ -8,7 +8,7 @@ cryptography. It applies to every repository, application, test suite, and
 deployed instance. Projects add stronger controls according to their data
 sensitivity and deployment model.
 
-Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/6554641a11fdf99fdbdf09cc0602268e3db88966); see
+Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/b297e1b84b6d8f72db99700f8cde033fdb387d03); see
 [README](README.md#conventions).
 
 Redaction mechanics are owned by the
@@ -19,8 +19,8 @@ and review by the [application security standard](application-security.md).
 
 ## Secrets and sensitive data
 
-- **SDC-001** Secrets MUST NOT be committed or placed in ordinary
-  configuration. They are injected, referenced, or obtained from an approved
+- **SDC-001** Secrets MUST NOT be committed or placed in any configuration
+  file or layer. They are injected, referenced, or obtained from an approved
   secret store.
 - **SDC-002** Every secret MUST be distinct per environment and per deployed
   instance (a tenant or installation; replicas of one deployment share it).
@@ -87,7 +87,7 @@ and review by the [application security standard](application-security.md).
   - the authentication and authorization model, including tenant
     boundaries;
   - the cryptography used, citing rows of the allow table; and
-  - the rule IDs that do not apply, each with a reason.
+  - the rule IDs that do not apply, each with a reason (`PRF-036`).
 
 ## Cryptography
 

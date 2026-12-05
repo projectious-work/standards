@@ -7,10 +7,10 @@ commands, arguments, and options are named and shaped. It offers three styles
 as options and a baseline every style follows. Streams, machine output, exit
 codes, and configuration precedence are defined in the
 [output](application-output-logging-and-evidence.md#streams-and-formats),
-[compatibility](compatibility-and-machine-interfaces.md#cli-profile), and
+[compatibility](compatibility-and-machine-interfaces.md#cli-contracts), and
 [configuration](application-configuration.md#precedence) standards.
 
-Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/6554641a11fdf99fdbdf09cc0602268e3db88966); see
+Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/b297e1b84b6d8f72db99700f8cde033fdb387d03); see
 [README](README.md#conventions).
 
 ## Choosing a style
@@ -31,9 +31,8 @@ subcommands; a CLI that uses either records it as that style.
 
 ## Baseline for every style
 
-**CLI-003** Every style follows the *Unix Philosophy*: each command does one job, results
-go to stdout and compose through pipes, and success is quiet unless output is
-requested.
+**CLI-003** Every style follows the *Unix Philosophy*, including quiet
+success unless output is requested.
 
 1. **CLI-004** `-h` and `--help` show help and ignore other arguments; help opens with
    examples. A command that requires arguments and gets none shows short help
@@ -55,12 +54,17 @@ requested.
    [secrets standard](secrets-data-and-cryptography.md#secrets-and-sensitive-data).
 8. **CLI-011** The CLI prompts only when stdin is a terminal. `--no-input` disables every
    prompt. Destructive commands offer `--dry-run`, confirm in proportion to
-   the damage (typing the resource name for irreversible actions), and accept
+   the *Blast Radius* (typing the resource name for a one-way door in the
+   sense of *One-Way Door / Two-Way Door Decisions*), and accept
    `--force` or an explicit confirmation option for scripts.
 9. **CLI-012** Errors state what happened and how to fix it; the most important line is
    last.
 10. **CLI-013** Verbs, option names, and formats mean the same thing in every command.
     Near-synonyms (`update` and `upgrade`) are not both used.
+11. **CLI-031** `--dry-run` runs every check the real command runs and
+    reports what would change, without changing state. A preview that
+    executes nothing uses a distinct name, such as `--plan`. Every other
+    standard that uses `--dry-run` uses this meaning.
 
 ## A. Unix utility style
 
