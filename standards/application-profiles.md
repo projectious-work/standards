@@ -71,6 +71,17 @@ models = { default = "<model-id>", review = "<model-id>" }
   An agent MAY propose an exception; it never approves one.
 - **PRF-007** An expired exception no longer applies: the rule applies again
   until a renewed exception is reviewed and approved.
+- **PRF-036** This standard owns the difference between the two ways a rule
+  is not met:
+  - **Not applicable:** the rule's condition does not hold, for example a
+    profile the repository does not declare or data a specification does not
+    handle. The reason is stated where the affected artifact lives (the
+    specification, the verification checks, the conformance record). It
+    needs no approval.
+  - **Exception:** the rule applies and is not met. It needs an entry under
+    `PRF-005` to `PRF-007`. A finding's `accepted` disposition (`SEC-023`)
+    and a quarantined test (`VER-034`) are time-boxed exceptions recorded
+    with the finding or the test, with the same approval and expiry.
 
 ## Baseline for every profile
 
@@ -193,7 +204,7 @@ publisher, capability adapters, and conformance cases.
 **PRF-033** The overlay is selected because of authority and trust
 boundaries, not because of implementation language or a particular container
 product. Projects record the host-only properties being proven and any
-reviewed non-applicable cases.
+reviewed non-applicable cases (`PRF-036`).
 
 ## Composite products
 

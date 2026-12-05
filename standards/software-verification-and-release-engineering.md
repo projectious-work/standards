@@ -9,7 +9,7 @@ defines branches, merges, and tags; this document defines what must be
 proven about the exact commit and artifacts at each gate.
 
 **VER-001** Repositories document the verification checks that apply to them. A
-skipped non-applicable check is explicit; an unexpected skip in a required
+skipped non-applicable check is explicit (`PRF-036`); an unexpected skip in a required
 gate is a failure.
 
 **VER-002** The company has no CI: every gate in this standard runs locally
@@ -199,8 +199,8 @@ Test doubles and fixtures remain legitimate inside test code.
 - **VER-032** Tests use temporary roots and controlled environments.
 - **VER-033** Tests do not depend on a developer home, locale, credentials, network, or
   mutable global state unless explicitly classified as integration tests.
-- **VER-034** Flaky tests are defects. Quarantine requires an owner, issue, scope, and
-  expiry; silent retry-until-green is prohibited.
+- **VER-034** Flaky tests are defects. Quarantine is a time-boxed exception
+  (`PRF-036`) and requires an owner, issue, scope, and expiry; silent retry-until-green is prohibited.
 - **VER-035** Coverage is a risk signal, not a universal percentage target.
 - Cache reuse never waives validation; it follows `SSC-021` and `SSC-022`.
 - Structural rendering tests for security-relevant operator interfaces
@@ -243,8 +243,8 @@ time-bounded, reviewable, and protected by documented compensating controls.
 They do not silently weaken the normal release identity or evidence contract.
 
 **VER-043** Repositories select assurance controls according to release risk and document
-each applicable control as passed, not applicable with rationale, or covered by
-an owned risk-accepted exception. A common vocabulary is encouraged; one
+each applicable control as passed, not applicable, or covered by an exception
+(`PRF-036`). A common vocabulary is encouraged; one
 company-wide phase count, registry, signing product, or
 implementation language is not required.
 

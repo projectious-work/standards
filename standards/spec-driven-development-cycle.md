@@ -197,6 +197,8 @@ requires a specification change
 deferred with explicit authority
 ```
 
+"Not applicable" follows `PRF-036`.
+
 **SDD-031** Missing coverage, inconsistent sequencing, overlapping ownership, inadequate
 tests, and unjustified exclusions amend the plan before implementation.
 

@@ -151,7 +151,8 @@ where they apply.
   Where a CVSS score exists, the qualitative CVSS rating maps to the same
   names.
 - **SEC-023** Disposition MUST be one of: `fixed` (with the fixing commit),
-  `accepted` (with owner approval, reason, and expiry), `deferred` (with a
+  `accepted` (an exception under `PRF-036`, with owner approval, reason, and
+  expiry), `deferred` (with a
   tracked issue and a deadline within the
   [fix deadlines](software-supply-chain.md#vulnerability-handling-and-fix-deadlines)
   of `SSC-028`),

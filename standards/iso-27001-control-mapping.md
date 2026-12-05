@@ -51,7 +51,7 @@ sample it without asking the team.
 | Vulnerability handling and fix deadlines | `SSC-018`, `SSC-028` | Raw scanner output, normalized disposition, fix or `accepted` disposition with dates | Release record; findings with their `SEC-023` disposition |
 | Runbook | `OPS-015`, `OPS-016` | Runbook with a dated restore test and recovery targets | Operations documentation of the instance |
 | Access and approval records | `GIT-060`, `GIT-062`, `VER-040` | Approver, approval channel, approved revision; pre-approved class and check results | Pull request and release record |
-| Rule exceptions | `PRF-005` | Rule ID, reason, approving person, expiry | `standards.toml` |
+| Rule exceptions | `PRF-005`, `PRF-036` | Rule ID, reason, approving person, expiry | `standards.toml` |
 
 ## Document control
 

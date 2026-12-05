@@ -87,7 +87,7 @@ and review by the [application security standard](application-security.md).
   - the authentication and authorization model, including tenant
     boundaries;
   - the cryptography used, citing rows of the allow table; and
-  - the rule IDs that do not apply, each with a reason.
+  - the rule IDs that do not apply, each with a reason (`PRF-036`).
 
 ## Cryptography
 

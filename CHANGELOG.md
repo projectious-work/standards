@@ -111,6 +111,11 @@ existing files or settings; see *Migration*.
   is required only where the repository uses AI agents (`ABL-015`); the
   `AGENTS.md` entry-point rule moves to `ABL-043` (was `DOC-079`); outcome
   words follow `CMP-005`; "profile" now means only an application profile.
+- `PRF-036` (new) owns "not applicable" (reason stated where the artifact
+  lives, no approval) versus "exception" (`repository.exceptions` with a
+  person's approval and expiry; `accepted` findings and quarantined tests are
+  time-boxed exceptions); the verification, cycle, security, and data
+  standards cite it.
 - `VER-002` alone states the no-CI rule, now including "no
   `.github/workflows/`"; repository-host settings are not CI.
 - Architecture documentation is the content of a frozen `architecture`
