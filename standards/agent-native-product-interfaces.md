@@ -250,10 +250,13 @@ has the schemas and outcome codes of `ANI-020`.
 - **ANI-053** Each tool MUST serve one task a user would ask for, not mirror
   an API endpoint or CLI command; steps an agent always chains are one tool.
 - **ANI-054** Tool names MUST match `^[a-z][a-z0-9_]{0,63}$`, start with the
-  service prefix, and read as verb and noun (`billing_list_invoices`).
+  service prefix (`ANI-023`), and read as verb and noun
+  (`billing_list_invoices`). Names SHOULD stay short: provider limits are 64
+  characters, and clients add a prefix such as `mcp__<server>__`.
 - **ANI-055** A tool description MUST tell the model what the tool does, when
-  to use it, when not to (naming the alternative), each parameter's meaning,
-  unit, and format, the result size cap, and one example call.
+  to use it, when not to (naming the alternative), and the result size cap,
+  and SHOULD give one example call. Each parameter's meaning, unit, and
+  format go in its `inputSchema` property description.
 - **ANI-056** Parameters MUST use enums for closed sets, units in the name
   (`timeout_seconds`), RFC 3339 timestamps, IDs instead of display names, and
   `additionalProperties: false`. State across calls uses opaque handles the
@@ -262,64 +265,99 @@ has the schemas and outcome codes of `ANI-020`.
   what was left out and how to get it. Lists page with an opaque cursor and a
   bounded default size. Large results SHOULD offer a `concise` or `detailed`
   `response_format`.
-- **ANI-058** The output schema of `ANI-020` MUST be the `outputSchema`; the
-  result carries `structuredContent` and the same data as text.
+- **ANI-058** A tool with a JSON result MUST declare the output schema of
+  `ANI-020` as `outputSchema` and return `structuredContent` plus the same
+  data as text, which the specification only recommends. Image and audio
+  results are exempt.
 - **ANI-059** Failures the model can correct (invalid input, unknown ID,
   business rule, upstream failure) MUST be results with `isError: true` that
-  name the cause, the offending input, and the next step; protocol errors are
-  only for unknown tools, malformed requests, and server faults.
+  name the cause, the offending input, and the next step. Protocol errors are
+  only for unknown tools, requests that fail the `CallToolRequest` schema,
+  and server faults.
 - **ANI-060** A tool that can run longer than 10 seconds MUST send progress
   notifications when the request carries a progress token. On cancellation
-  it stops, sends nothing more, and reports effects under `ANI-042` and
-  `ANI-044`.
-- **ANI-061** Tool annotations MUST match the side-effect class of `ANI-020`;
-  they are hints, never authority (`ANI-005`).
+  it stops and sends nothing more for that request; its effects are recorded
+  where `ANI-043` inspection finds them (`ANI-042`, `ANI-044`). Work that can
+  outlive a request follows `ANI-040`; the tasks extension MAY carry its
+  handle.
+- **ANI-061** Annotations MUST match the side-effect class of `ANI-020`:
+  `readOnlyHint` only without effects, `destructiveHint` for deletion or
+  overwrite, `idempotentHint` only when a repeat has no further effect, and
+  `openWorldHint` when the tool reaches outside systems. They are hints,
+  never authority (`ANI-005`, `ANI-036`).
 - **ANI-062** Addressable read-only content is a resource (`AIA-025`), a
   model-chosen action or query is a tool, and a user-invoked workflow is a
-  prompt. Elicitation MAY ask for missing non-secret input and is never
-  approval (`ANI-037`). Features the current specification deprecates
-  (Sampling, Roots, Logging) MUST NOT be added.
-- **ANI-063** A stdio server MUST keep stdout for protocol messages
-  (`LOG-002`), never prompt or read a terminal, answer its first request
-  within 2 seconds (slow setup waits for first use), and exit within 5 seconds
-  after stdin closes or `SIGTERM`.
-- **ANI-064** A server MUST use the official MCP SDK of its language (`LNG-PY-010`,
-  `LNG-TS-010`) at the current stable major, pinned and updated under `SSC-003` and `SSC-004`; it
-  documents and tests the protocol revisions it supports and reports its
-  version in its server identity.
+  prompt. Elicitation (an `InputRequiredResult`) MAY ask for missing input;
+  form mode never asks for secrets, which the specification sends through
+  URL mode, and no answer is approval (`ANI-005`, `ANI-035`). Features the
+  current specification deprecates (Sampling, Roots, Logging) MUST NOT be
+  added.
+- **ANI-063** A server MUST NOT scan a whole repository or data store at
+  startup; slow setup waits for first use. A stdio server MUST keep stdout
+  for protocol messages (`LOG-002`) and never prompt or read a terminal.
+  Installed, it SHOULD answer its first request within 2 seconds, because
+  older clients probe and fall back on a timeout, and SHOULD exit within 5
+  seconds after stdin closes or `SIGTERM`, before clients force a kill.
+- **ANI-064** A server MUST use the official MCP SDK of its language
+  (`LNG-PY-010`, `LNG-TS-010`, `LNG-GO-009`, `LNG-RS-009`) at a supported
+  major, pinned and updated under `SSC-003` and `SSC-004`, and move to a new
+  major within 6 months of its release. A language without an official SDK
+  needs an exception (`PRF-036`). The server documents and tests the protocol
+  revisions it supports, keeps the previous revision (now `2025-11-25`) for
+  at least 6 months after a new one or while a supported client needs it, and
+  reports its version in its server identity.
 - **ANI-065** The local gate MUST run a conformance test with the MCP
   Inspector CLI or an SDK test client: list every tool, resource, and prompt,
   call each tool with valid and invalid input, and for stdio parse every
-  stdout line as a protocol message.
+  stdout line as a protocol message. Consequential tools run against fake
+  adapters; `ANI-050` adds the release cases.
 - **ANI-066** Use cases MUST be unit tested without MCP (`ANI-010`).
-- **ANI-067** The `tools/list` result MUST be a committed golden fixture;
-  changes are reviewed and classified under `CMP-009` and `CMP-011`.
-- **ANI-068** A server with tools MUST have an agent evaluation of fixed,
-  realistic tasks with code-checked outcomes and a pinned model, measuring
-  tool choice, success, calls, and tokens; it reruns when a name,
-  description, or schema changes (`ABL-010`, `ABL-039`, `ABL-040`). Tools
-  that return untrusted content run the `ANI-052` corpus.
-- **ANI-069** A release MUST run on demand from a pinned version
-  (`uvx <pkg>@<version>`, `npx -y <pkg>@<version>`, or an image digest,
-  `OPS-007`). The README gives the client registration snippet with the
-  names of required environment variables; credentials come from the
-  environment or the OS keychain, never a client config file (`SDC-001`).
+- **ANI-067** The `tools/list` result, and `resources/list` and
+  `prompts/list` where offered, MUST be committed golden fixtures without
+  volatile fields (`ttlMs`, `cacheScope`); changes are reviewed and
+  classified under `CMP-009` and `CMP-011` (manifest tests: `ANI-050`).
+- **ANI-068** A server with tools MUST have an agent evaluation: a small
+  fixed set of realistic tasks with code-checked outcomes, run before each
+  release and whenever a tool name, description, or schema changes. A server
+  with more than 5 tools or a consequential tool SHOULD pin the model and
+  track scores under `ABL-039`. Tools that return untrusted content MUST run
+  the `ANI-052` corpus.
+- **ANI-069** A release MUST run on demand from a pinned version: a
+  lockfile-pinned bundle or an image digest (`OPS-007`). `uvx <pkg>@<version>`
+  and `npx -y <pkg>@<version>` leave transitive dependencies unpinned
+  (`SSC-003`); the README states that risk when it offers them. The README
+  gives the client registration snippet, which names environment variables
+  or references (such as `${env:API_TOKEN}`) and never holds secret values
+  (`SDC-001`).
 - **ANI-070** The tool reference MUST be generated from the tool definitions
   and drift-checked (`DOC-080`).
 
 ### Procedure
 
-- **ANI-071** The builder MUST follow these steps in order:
-  1. Assign each user task to a resource, tool, or prompt (`ANI-053`,
-     `ANI-062`); pin the SDK and protocol revision (`ANI-064`).
-  2. Write the use cases and their unit tests without MCP (`ANI-066`).
-  3. Define the tools (`ANI-054` to `ANI-061`) and commit the fixture
-     (`ANI-067`); for stdio apply `ANI-063`.
-  4. Run the conformance test and the agent evaluation (`ANI-065`,
-     `ANI-068`).
-  5. Package the release and generate the docs (`ANI-069`, `ANI-070`).
-  6. Apply the rest of this standard to consequential tools, and `ANI-048`
-     and the operations standard to a remote server.
+- **ANI-071** The builder MUST follow these steps in order; each ends when
+  its check passes:
+  1. Assign each user task to a resource, tool, or prompt, and mark each tool
+     consequential or not (`ANI-019`, `ANI-062`). Consequential tools need the
+     application core and CLI parity (`ANI-010`, `ANI-013`). Check: the list
+     is in the specification.
+  2. Pin the SDK and protocol revisions (`ANI-064`). Check: the lockfile is
+     committed.
+  3. Write the use cases and their unit tests without MCP (`ANI-066`).
+  4. Write the evaluation tasks and their checks (`ANI-068`).
+  5. Define the tools (`ANI-053` to `ANI-058`, `ANI-061`). Check: the
+     fixtures under `tests/fixtures/mcp/` are committed (`ANI-067`).
+  6. Implement runtime behavior: caps, error results, progress, and
+     cancellation (`ANI-057`, `ANI-059`, `ANI-060`), and `ANI-063` for stdio.
+  7. Run the conformance test (`ANI-065`), for example
+     `npx @modelcontextprotocol/inspector@<version> --cli <server command>
+     --method tools/list --format json`. Check: the gate passes.
+  8. Run the evaluation, tune names, descriptions, and schemas, update the
+     fixtures, and rerun until every task passes.
+  9. Package the release, write the registration snippet, and generate the
+     tool reference (`ANI-069`, `ANI-070`). Check: the snippet starts the
+     server on a clean machine.
+  10. Apply the rest of this standard to consequential tools, and `ANI-048`
+      and the operations standard to a remote server.
 
 ## Relationship to other standards
 
@@ -337,13 +375,20 @@ Checked on 2026-12-06. The rules target MCP specification revision
   and its [changelog](https://modelcontextprotocol.io/specification/2026-07-28/changelog):
   stateless requests, `server/discover`, Sampling, Roots, and Logging
   deprecated.
-- [MCP security best practices](https://modelcontextprotocol.io/specification/2026-07-28/basic/security_best_practices).
+- [MCP security best practices](https://modelcontextprotocol.io/specification/2026-07-28/basic/security_best_practices)
+  and [elicitation](https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation):
+  form mode MUST NOT request passwords, API keys, or tokens; URL mode
+  carries them.
 - Official SDKs: [Python](https://github.com/modelcontextprotocol/python-sdk)
   (`mcp` 2.3.0, 2026-10-02) and
   [TypeScript](https://github.com/modelcontextprotocol/typescript-sdk)
-  (`@modelcontextprotocol/server` 2.4.0, 2026-10-23).
+  (`@modelcontextprotocol/server` 2.4.0, 2026-10-23); further Tier 1 SDKs
+  for [Go](https://github.com/modelcontextprotocol/go-sdk) (supports
+  `2026-07-28` from v1.7.0) and
+  [Rust](https://github.com/modelcontextprotocol/rust-sdk) (`rmcp`), listed
+  on the [SDK page](https://modelcontextprotocol.io/docs/sdk).
 - [MCP Inspector](https://github.com/modelcontextprotocol/inspector), with a
-  CLI mode for scripted tests.
+  CLI mode for scripted tests (`--cli ... --method tools/list --format json`).
 - Anthropic, [Writing effective tools for agents](https://www.anthropic.com/engineering/writing-tools-for-agents),
   2025-09-11.
 
@@ -382,8 +427,8 @@ retired; the intent of each rule is unchanged.
 ## Agent briefing
 
 > Keep reasoning apart from validation, authority, mutation, and evidence. MCP
-> and CLI are peer adapters over one *Hexagonal Architecture* core; no shell
-> tools. Language, confirmation, annotations: never approval; no secrets out.
-> Mutations idempotent or durable. Every MCP server: task-shaped prefixed tools,
-> model-ready descriptions, capped results, `isError` results, clean stdout,
-> pinned official SDK, schema fixture, conformance test, agent evaluation.
+> and CLI are peer adapters over one *Hexagonal Architecture* core; the CLI is
+> the recovery path. No shell tools; typed results, safe next actions. Language
+> and annotations are never approval; no self-approval, no secrets out.
+> Mutations idempotent or durable; partial failure reported. Every MCP server
+> (`ANI-053` to `ANI-071`): task-shaped tools, capped results, clean stdout.

@@ -12,11 +12,11 @@ Binding company standard. The rules below are the summary; the linked file is au
 ## Agent-native product interfaces
 
 Keep reasoning apart from validation, authority, mutation, and evidence. MCP
-and CLI are peer adapters over one *Hexagonal Architecture* core; no shell
-tools. Language, confirmation, annotations: never approval; no secrets out.
-Mutations idempotent or durable. Every MCP server: task-shaped prefixed tools,
-model-ready descriptions, capped results, `isError` results, clean stdout,
-pinned official SDK, schema fixture, conformance test, agent evaluation.
+and CLI are peer adapters over one *Hexagonal Architecture* core; the CLI is
+the recovery path. No shell tools; typed results, safe next actions. Language
+and annotations are never approval; no self-approval, no secrets out.
+Mutations idempotent or durable; partial failure reported. Every MCP server
+(`ANI-053` to `ANI-071`): task-shaped tools, capped results, clean stdout.
 
 Full standard: `standards/agent-native-product-interfaces.md`. Sections:
 

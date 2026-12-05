@@ -146,17 +146,18 @@ existing files or settings; see *Migration*.
   read-only resource servers included: task-shaped, prefixed tools;
   descriptions written for the model; error-preventing parameter types;
   result size caps, cursors, `outputSchema` with a text copy, `isError`
-  results; progress and cancellation; annotations as hints only; resources,
-  tools, and prompts; stdio hygiene and startup and exit times; the official
-  SDK pinned; conformance tests with the MCP Inspector or an SDK client,
-  core unit tests, a `tools/list` golden fixture, agent evaluations; pinned
-  on-demand releases, registration snippet, credentials outside client
-  configuration, generated tool reference. Targets MCP specification
-  `2026-07-28` (checked 2026-12-06; sources in the standard's
-  *References*). New procedure skill `s-mcp-server`; `PRF-012` and `AIA`
-  point to it, and the official MCP SDKs join `LNG-PY-010` and
-  `LNG-TS-010`. **Breaking** for repositories with the `mcp-server`
-  profile.
+  results; progress and cancellation; annotations mapped to side-effect
+  classes, hints only; resources, tools, prompts, and elicitation; no startup
+  scan, stdio hygiene, startup and exit times; the official SDK pinned, new
+  majors within 6 months, the previous protocol revision kept for 6 months;
+  conformance tests with the MCP Inspector or an SDK client, core unit
+  tests, list golden fixtures, agent evaluations; lockfile-pinned releases,
+  a registration snippet without secret values, generated tool reference.
+  Targets MCP specification `2026-07-28` (checked 2026-12-06; sources in
+  the standard's *References*). New procedure skill `s-mcp-server`;
+  `PRF-012` and `AIA` point to it, and the official MCP SDKs join
+  `LNG-PY-010`, `LNG-TS-010`, `LNG-GO-009`, and `LNG-RS-009`. **Breaking**
+  for repositories with the `mcp-server` profile.
 
 ### Changed
 
@@ -344,8 +345,8 @@ existing files or settings; see *Migration*.
 9. Review the code against the new MUST rules `SEC-029` to `SEC-034` and
    `VER-044`, and fix gaps or record exceptions (`PRF-036`).
 10. Repositories with the `mcp-server` profile: check each server against
-   `ANI-053` to `ANI-070`; add the `tools/list` fixture, the conformance
-   test, and the agent evaluation, and fix gaps or record exceptions
+   `ANI-053` to `ANI-070`; add the list fixtures, the conformance test, and
+   the agent evaluation, and fix gaps or record exceptions
    (`PRF-036`). Use the `s-mcp-server` skill.
 11. Run `python3 .standards/standards.py check` and
    `python3 .standards/standards.py check-specs --base main`.

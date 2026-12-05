@@ -230,7 +230,6 @@ agents is outside this standard.
 - AIA-032: retired in v3.0.0; shared-server design, not a repository rule; see `AIA-018`
 - AIA-033: retired in v3.0.0; see `AIA-023`, `AIA-035`, `ANI-063`, `ANI-064`
 - AIA-034: retired in v3.0.0; see `AIA-018`
-- AIA-039: retired in v3.0.0; see `ANI-063`, `ANI-064`
 
 ## Agent briefing
 
