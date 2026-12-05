@@ -38,6 +38,10 @@ The tables of `standards.toml` and the standards that own their meaning:
 - `[writing]`: [writing language](repository-documentation.md#writing-language).
 - `[approval]`: [approval modes](git-branching-and-releases.md#approval-modes).
 - `[tickets]`: [ticket system](product-roadmap-and-development-evidence.md#tickets).
+- `[design]` (optional): `file`, the path of the product design file
+  (default `DESIGN.md`), and `brand`, the brand release it follows
+  ([product design file](user-interface-design.md#product-design-file),
+  `UID-010`, `UID-011`).
 - `[agents]`: models and AI services
   ([agent inventory](agent-building.md#agent-inventory)); `review_rounds`
   MAY lower the review-round limit of `BUD-008` to 1.
@@ -216,7 +220,7 @@ reviewed non-applicable cases (`PRF-036`).
 ## Agent briefing
 
 > Read `standards.toml` (schema-validated): profiles, overlays, languages,
-> writing, approval, tickets, agents. Select standards by product behavior,
+> writing, approval, tickets, design, agents. Select standards by product behavior,
 > not language; combine every declared profile. Deviations are exceptions
 > with rule ID, reason, approving person, and expiry. Security, secrets, and
 > supply chain apply to every profile; services, remote MCP servers, and

@@ -840,6 +840,89 @@ class RepositoryChecksTest(TempDir):
         self.assertEqual(standards.check_repository(self.repo, self.BUNDLE, []),
                          ([], []))
 
+    DESIGN = ("# Design\n\n## Overview\n\nBrand version: v2.1.1\n\n"
+              + "".join(f"## {s}\n\nText.\n\n"
+                        for s in standards.DESIGN_SECTIONS[1:]))
+
+    def design(self, settings, text=None, name="DESIGN.md"):
+        put(self.repo / "standards.toml", "schema = 1\n" + settings)
+        if text is not None:
+            put(self.repo / name, text)
+        problems, warnings = [], []
+        standards.check_design(self.repo, problems, warnings)
+        return problems, warnings
+
+    def test_design_not_required_without_ui_or_table(self):
+        self.assertEqual(self.design('[repository]\nprofiles = ["cli"]\n'),
+                         ([], []))
+
+    def test_design_valid(self):
+        ui = '[repository]\nprofiles = ["ui"]\n'
+        self.assertEqual(self.design(ui, self.DESIGN), ([], []))
+        table = ('[repository]\nprofiles = ["documentation"]\n'
+                 '[design]\nfile = "docs/design.md"\nbrand = "v2.1.1"\n')
+        text = self.DESIGN.replace("Brand version: v2.1.1\n", "")
+        self.assertEqual(self.design(table, text, "docs/design.md"), ([], []))
+
+    def test_design_missing_file(self):
+        problems, _ = self.design('[repository]\nprofiles = ["ui"]\n')
+        self.assertEqual(problems, ["DESIGN.md: product design file missing; "
+                                    "fix: create it with the sections of "
+                                    "UID-012 (UID-010)"])
+        problems, _ = self.design('[repository]\nprofiles = ["cli"]\n'
+                                  '[design]\nfile = "ui/DESIGN.md"\n')
+        self.assertHas(problems, "ui/DESIGN.md: product design file missing")
+
+    def test_design_sections_and_brand(self):
+        ui = '[repository]\nprofiles = ["ui"]\n'
+        text = self.DESIGN.replace("## Motion\n", "## Animation\n")
+        problems, _ = self.design(ui, text)
+        self.assertEqual(problems, ["DESIGN.md: missing sections Motion; fix: "
+                                    "add them as level-2 headings (UID-012)"])
+        text = self.DESIGN.replace("## Layout\n", "## X\n").replace(
+            "## Known gaps\n", "## Known gaps\n\n## Layout\n")
+        problems, _ = self.design(ui, text)
+        self.assertHas(problems, "DESIGN.md: sections out of order")
+        fenced = "```\n## Overview\n```\n" + self.DESIGN.replace(
+            "## Overview\n", "## Intro\n")
+        problems, _ = self.design(ui, fenced)
+        self.assertHas(problems, "missing sections Overview")
+        problems, _ = self.design(ui, self.DESIGN.replace(
+            "Brand version: v2.1.1\n", ""))
+        self.assertHas(problems, "DESIGN.md: no brand version recorded")
+        problems, _ = self.design(ui + '[design]\nbrand = "v3.0.0"\n',
+                                  self.DESIGN)
+        self.assertHas(problems, "brand version v2.1.1 differs from "
+                                 "design.brand 'v3.0.0'")
+
+    def test_design_color_literals_warn(self):
+        text = self.DESIGN.replace("## Tokens\n\nText.\n", (
+            "## Tokens\n\nAccent is #e05232, focus #FFF, rgb(0, 0, 0) and\n"
+            "hsla(0, 0%, 0%, .5). Not colors: #123, [link](#abc), &#123;.\n"))
+        problems, warnings = self.design('[repository]\nprofiles = ["ui"]\n',
+                                         text)
+        self.assertEqual(problems, [])
+        self.assertEqual([w.split(" color literal ")[1].split(";")[0]
+                          for w in warnings],
+                         ["#e05232", "#FFF", "rgb(", "hsla("])
+        self.assertHas(warnings, "DESIGN.md:9: color literal #e05232")
+
+    def test_design_settings_schema(self):
+        schema = json.loads((self.BUNDLE / standards.SETTINGS_SCHEMA).read_text())
+        base = {"schema": 1, "repository": {"profiles": ["ui"]}}
+        for design, ok in (({}, True), ({"file": "docs/DESIGN.md",
+                                         "brand": "v2.1.1"}, True),
+                           ({"file": "/etc/DESIGN.md"}, False),
+                           ({"file": "../DESIGN.md"}, False),
+                           ({"file": "a/../DESIGN.md"}, False),
+                           ({"file": "DESIGN.txt"}, False),
+                           ({"brand": "2.1"}, False),
+                           ({"colors": {}}, False)):
+            errors = []
+            standards.validate({**base, "design": design}, schema, schema,
+                               [], errors)
+            self.assertEqual(not errors, ok, (design, errors))
+
     def test_duplicate_rule_warning(self):
         rule = "Every release ships an SBOM, checksums, and a signature for each artifact"
         put(self.tmp / "b/a.md", f"# A\n\n- **AAA-001** {rule}.\n"

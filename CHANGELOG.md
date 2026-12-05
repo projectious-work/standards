@@ -113,6 +113,10 @@ existing files or settings; see *Migration*.
   appearance (`UID-029`), prohibited patterns (`UID-030` to `UID-035`), and
   ANSI terminal colors (`UID-036`). New procedure skill `s-design-system`.
   **Breaking** for repositories with the `ui` profile.
+- Optional `[design]` table in `standards.toml` (`file`, `brand`); existing
+  settings files stay valid. `standards.py check` checks the design file
+  (exists, sections in order, brand version) for the `ui` profile or a
+  `[design]` table, and warns on hex and `rgb()` color literals in it.
 
 ### Changed
 

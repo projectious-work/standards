@@ -12,7 +12,7 @@ Binding company standard. The rules below are the summary; the linked file is au
 ## Application profiles for engineering standards
 
 Read `standards.toml` (schema-validated): profiles, overlays, languages,
-writing, approval, tickets, agents. Select standards by product behavior,
+writing, approval, tickets, design, agents. Select standards by product behavior,
 not language; combine every declared profile. Deviations are exceptions
 with rule ID, reason, approving person, and expiry. Security, secrets, and
 supply chain apply to every profile; services, remote MCP servers, and

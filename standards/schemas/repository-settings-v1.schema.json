@@ -239,6 +239,24 @@
         }
       }
     },
+    "design": {
+      "description": "Product design file (user-interface-design.md, UID-010, UID-011). Optional; without it the file is DESIGN.md in the repository root.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "description": "Path of the product design file, relative to the repository root.",
+          "type": "string",
+          "pattern": "^(?!/)(?!(.*/)?\\.\\.(/|$))[^\\\\]+\\.md$",
+          "default": "DESIGN.md"
+        },
+        "brand": {
+          "description": "Brand release the design file follows, for example v2.1.1.",
+          "type": "string",
+          "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$"
+        }
+      }
+    },
     "agents": {
       "type": "object",
       "additionalProperties": false,
