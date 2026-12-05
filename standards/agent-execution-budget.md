@@ -13,14 +13,14 @@ and how long loops may continue.
 
 ## Principles
 
-- **BUD-001** Parallelism is a tool, not a goal. Uncapped fan-out exhausts
-  usage limits before it produces results.
+- Parallelism is a tool, not a goal: uncapped fan-out exhausts usage limits
+  before it produces results (`BUD-005`).
 - **BUD-002** The primary agent keeps the core work: concept, core
   implementation, integration, and review of delegated results. Sub-agents
   lack the full conversation context.
 - **BUD-003** Every loop has an exit: a round limit, a rerun limit, or an
   escalation.
-- **BUD-004** Waiting is not work.
+- Waiting is not work (`BUD-014`).
 
 ## Concurrency
 
@@ -91,6 +91,8 @@ and how long loops may continue.
 
 - BUD-007: retired in v3.0.0; see `BUD-017`
 - BUD-018: retired in v3.0.0; see `COM-024`, `COM-025`
+- BUD-001: retired in v3.0.0; see `BUD-005`
+- BUD-004: retired in v3.0.0; see `BUD-014`
 
 ## Agent briefing
 

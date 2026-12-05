@@ -73,9 +73,9 @@ Open work follows *GTD — Getting Things Done*:
   agent memory.
 - **AUS-011** **Clarify:** each open item has one concrete next action and an
   owner.
-- **AUS-012** **Reflect:** open issues, pull requests, and roadmap items are
-  reviewed at least weekly in active repositories and at least monthly in
-  the others; stale items are closed, rescheduled, or reassigned.
+- **Reflect** (informative): review open issues, pull requests, and roadmap
+  items regularly, for example weekly in active repositories, and close,
+  reschedule, or reassign stale items.
 
 ## Knowledge
 
@@ -108,11 +108,13 @@ as the deterministic check `ABL-025` requires.
 
 ## Adoption
 
-- **AUS-019** Teams are organized by *Team Topologies*: product teams are
+This section is informative.
+
+- Teams are organized by *Team Topologies*: product teams are
   stream-aligned; the agent platform (development containers, standards,
   shared skills) is a platform team's product; coaching for agent work is an
   enabling team's job with a planned end.
-- **AUS-020** Introducing agent-based work in a team or for a client follows
+- Introducing agent-based work in a team or for a client follows
   *Kotter's 8-Step Change Model*. Short-term wins come from real delivered
   work, and the change is anchored in that team's standards and guidance.
 
@@ -158,6 +160,9 @@ and `s-resume` skills carry these rules.
 ## Retired rules
 
 - AUS-018: retired in v3.0.0; see `ABL-025`
+- AUS-012: retired in v3.0.0; informative, since no check can enforce a review cadence
+- AUS-019: retired in v3.0.0; informative, since no check can enforce team structure
+- AUS-020: retired in v3.0.0; informative, since no check can enforce a change model
 
 ## Agent briefing
 

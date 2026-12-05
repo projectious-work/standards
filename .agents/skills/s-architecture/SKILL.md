@@ -31,6 +31,7 @@ Full standard: `standards/software-architecture-and-code-design.md`. Sections:
 - Feature flags and debug code
 - Testing consequences
 - Architecture documentation
+- Retired rules
 
 ## Refactoring standard
 

@@ -47,13 +47,13 @@ compatibility, or persistence, or that needs a new `concept` or
 - **SDD-004** Establish the contract before distributing implementation work.
 - **SDD-005** Trace normative requirements, not every explanatory sentence as
   if it were an independent requirement.
-- **SDD-006** Use parallel agents only where work and ownership are genuinely
-  separable.
-- **SDD-007** Review the plan and implementation independently against the
-  complete applicable specification.
-- **SDD-008** Never change the specification silently to legitimize
-  implementation drift.
-- **SDD-009** A phase is complete only when product truth and evidence agree.
+- Parallel agents only where work and ownership are separable (`SDD-024`).
+- Plan and implementation are reviewed independently against the complete
+  applicable specification (`SDD-026`, `SDD-043`).
+- The specification never changes silently to legitimize implementation
+  drift (`SDD-041`, `SDD-042`).
+- A phase is complete only when product truth and evidence agree
+  (`SDD-048`).
 
 ## 0. Establish the baseline
 
@@ -364,6 +364,10 @@ accepted baseline changes, gap closures, and completion approval.
 
 - SDD-025: retired in v3.0.0; see `BUD-015`, `BUD-017`
 - SDD-016: retired in v3.0.0; see `SPL-006`
+- SDD-006: retired in v3.0.0; see `SDD-024`
+- SDD-007: retired in v3.0.0; see `SDD-026`, `SDD-043`
+- SDD-008: retired in v3.0.0; see `SDD-041`, `SDD-042`
+- SDD-009: retired in v3.0.0; see `SDD-048`
 
 ## Agent briefing
 

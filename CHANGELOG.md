@@ -120,6 +120,14 @@ existing files or settings; see *Migration*.
   131 to about 110 words with the same meaning; `COM-024` and `COM-025` own
   sub-agent briefs and reports (was also `BUD-018`); `BUD-007` merges into
   `BUD-017`; `COM-016` repeated `COM-001` and is retired.
+- "Records and where they live" (`RMP-046`, new): one table of where the
+  cycle record, usage, Mikado graph, verification checks, threat model, flag
+  registry (`flags.toml`), agent inventory (`.agents/inventory.toml`), and
+  handover are kept. "Non-trivial" roadmap items are defined (`RMP-036`).
+- Principles that only repeated later rules are un-numbered prose citing
+  those rules (`BUD-001`, `BUD-004`, `SDD-006` to `SDD-009`, `ARC-001`
+  retired); the uncheckable `AUS-012`, `AUS-019`, `AUS-020` become
+  informative.
 - `VER-002` alone states the no-CI rule, now including "no
   `.github/workflows/`"; repository-host settings are not CI.
 - Architecture documentation is the content of a frozen `architecture`

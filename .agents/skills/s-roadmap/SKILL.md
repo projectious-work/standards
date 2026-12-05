@@ -26,5 +26,6 @@ Full standard: `standards/product-roadmap-and-development-evidence.md`. Sections
 - Status semantics
 - Tickets
 - Development notes
+- Records and where they live
 - Validation
 - Appendix: `roadmap.yaml` example (informative)

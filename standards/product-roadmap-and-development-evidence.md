@@ -131,7 +131,9 @@ cycle](spec-driven-development-cycle.md) map its events to statuses:
 ## Development notes
 
 - **RMP-036** Non-trivial roadmap items, material architectural changes,
-  migrations, and major release efforts maintain a development note. A small
+  migrations, and major release efforts maintain a development note. A
+  roadmap item is non-trivial when it changes user-visible behavior, a
+  public contract, or persisted data, or spans more than one pull request. A small
   fix MAY omit it when its pull request states why no development-note impact
   exists.
 - **RMP-037** Development notes live in `docs/dev-notes/`, one file per
@@ -153,6 +155,25 @@ cycle](spec-driven-development-cycle.md) map its events to statuses:
   - unresolved follow-up work linked to owned tickets.
 - **RMP-040** Development notes explain why and what was proven. They do not
   narrate commits or replace stable user documentation.
+
+## Records and where they live
+
+**RMP-046** Development records live where this table says, unless the rule
+that owns the record names another place. A repository that keeps one
+elsewhere names the location in `AGENTS.md`.
+
+| Record | Location | Content rule |
+|---|---|---|
+| Cycle record and review designations | The development note of the roadmap item | `SDD-028`, `SDD-050` |
+| First phase under the spec-driven cycle | A dated entry in that phase's development note | `SDD-001` |
+| Usage of a delegated batch | The development note of the work; without one, the pull request | `BUD-020` |
+| Mikado graph | The pull request or the development note | `REF-008` |
+| Applicable verification checks | `CONTRIBUTING.md`; without one, `AGENTS.md` | `VER-001` |
+| Threat model | The `## Security and data` section of the `architecture` specification, or of the `feature` specification that adds the surface | `SEC-002`, `SDC-015` |
+| Flag registry | `flags.toml` in the repository root | `ARC-039` |
+| Agent inventory | `.agents/inventory.toml`, or the file `AGENTS.md` names | `ABL-013`, `ABL-014` |
+| Agent review session result | The agent's inventory entry and the change it proposes | `ABL-041` |
+| Interrupted work | `.agents/handover.md` on the work branch | `AUS-021` |
 
 ## Validation
 

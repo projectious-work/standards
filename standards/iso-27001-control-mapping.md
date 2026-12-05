@@ -179,7 +179,7 @@ more; **ISMS** means the control is outside these standards.
 | 8.24 | Use of cryptography | `SDC-016`, `SDC-017`, `SDC-018`, `SDC-019`, `SDC-020`, `SDC-021`, `SDC-022` | mapped |
 | 8.25 | Secure development life cycle | `SEC-019`; [spec-driven cycle](spec-driven-development-cycle.md), [Git](git-branching-and-releases.md), [verification](software-verification-and-release-engineering.md) | mapped |
 | 8.26 | Application security requirements | `SEC-001`, `SEC-002`, `SPL-029` | mapped |
-| 8.27 | Secure system architecture and engineering principles | `ARC-001`, `SEC-004`, `ANI-006`, `ANI-013` | mapped |
+| 8.27 | Secure system architecture and engineering principles | `ARC-008`, `SEC-004`, `ANI-006`, `ANI-013` | mapped |
 | 8.28 | Secure coding | `SEC-006`, `SEC-007`, `SEC-008`, `SEC-009`, `ARC-027`, `ARC-028`; [language guides](language-guides.md) | mapped |
 | 8.29 | Security testing in development and acceptance | `SEC-003`, `SEC-025`, `SSC-026`, `ANI-050` | mapped |
 | 8.30 | Outsourced development | `GIT-050`, `VER-015` | partial |

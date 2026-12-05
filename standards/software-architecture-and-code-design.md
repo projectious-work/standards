@@ -14,7 +14,8 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
 
 ## Principles
 
-- **ARC-001** The core does not know its delivery mechanism or infrastructure.
+- The core does not know its delivery mechanism or infrastructure
+  (`ARC-007`, `ARC-008`).
 - **ARC-002** Each architectural frame has one job; frames are not mixed into
   vague hybrids.
 - **ARC-003** Module boundaries are as deliberate as service boundaries.
@@ -196,6 +197,10 @@ test style follows the
 - **ARC-050** Before removing a boundary, check, or rule whose purpose is
   unclear, find the reason it exists (*Chesterton's Fence*), usually in an
   ADR.
+
+## Retired rules
+
+- ARC-001: retired in v3.0.0; see `ARC-007`, `ARC-008`
 
 ## Agent briefing
 
