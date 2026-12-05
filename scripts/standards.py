@@ -365,6 +365,23 @@ def agents_text(agents_path, block):
     return pre + block.rstrip("\n") + post
 
 
+MD_LINK = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
+
+
+def unlink(text, prefix):
+    """Rewrite relative Markdown links for a skill file, which lives outside
+    the bundle: a link to a file becomes its text and the bundle path, a link
+    to an anchor becomes its text. Absolute URLs stay links."""
+    def repl(m):
+        label, target = m.groups()
+        if re.match(r"[a-z][a-z0-9+.-]*:", target, re.I):
+            return m.group(0)
+        if target.startswith("#"):
+            return label
+        return f"{label} (`{prefix}{target}`)"
+    return MD_LINK.sub(repl, text)
+
+
 def procedure_text(bundle, prefix, skill, desc, f, section, sub):
     text = read(bundle / f)
     m = re.search(rf"^## {re.escape(section)}\n(.*?)(?=^## |\Z)", text, re.M | re.S)
@@ -380,9 +397,9 @@ def procedure_text(bundle, prefix, skill, desc, f, section, sub):
         f"# {skill}\n", GENERATED + "\n",
         f"Binding company procedure from `{prefix}{f}` ({section}). Follow "
         "the rules in order.\n",
-        intro + "\n",
+        unlink(intro, prefix) + "\n",
         f"## {sub}\n",
-        s.group(1).strip() + "\n"])
+        unlink(s.group(1).strip(), prefix) + "\n"])
 
 
 def skill_names():
