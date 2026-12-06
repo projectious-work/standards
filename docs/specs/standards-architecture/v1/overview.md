@@ -1,0 +1,204 @@
+# standards-architecture: overview (architecture, v1)
+
+Non-normative. Structure follows *arc42 Architecture Documentation*; sections that carry no
+information are left out (arc42 §12 glossary is in `requirements.md`; §10 and §11 share section 10). Requirements: `STA-NNN`
+in `requirements.md`; catalog ids in `interfaces.toml`. This version documents the tool as it is
+and designs only what `standards@v1` adds: the bundle manifest, the meta-standard, kinds and
+templates, `new-standard`, `new-bundle`, placeholders, and seven new checks.
+
+## 1. Introduction and quality goals
+
+| Goal (*ISO/IEC 25010*) | Meaning here | Requirements |
+|---|---|---|
+| Self-sufficiency (portability, installability) | A bundle works from its own files with Python and git; no process tool, CI, or network | `STA-001`, `STA-002`, `STA-048` |
+| Determinism (reliability) | Same inputs give byte-identical output | `STA-004`, `STA-011` |
+| Offline operation (security) | No network at install, sync, or check | `STA-002`, `STA-053` |
+| Actionable errors (usability) | Every error names file, cause, fix; exit status distinguishes failure from misuse | `STA-040`, `STA-046` |
+| Small always-on footprint (efficiency of agent context) | At most 950 words always loaded | `STA-009`, `STA-047` |
+
+## 2. Constraints
+
+Python 3.11 or later and git; one stdlib-only file; no CI; the owner approves every merge; text is
+public-safe; a repository uses exactly one bundle (`STS-011`); output must stay compatible with
+generated views of release v3.0.0 (`STA-011`).
+
+## 3. Context and scope (C4 context)
+
+```mermaid
+C4Context
+  Person(owner, "Standards owner", "Writes standards, releases")
+  Person(dev, "Consumer maintainer", "Installs and checks a release")
+  Person(agent, "AI agent", "Reads always-on block and skills")
+  Person(other, "Other organisation", "Bootstraps its own bundle")
+  System(std, "standards product", "Bundle + standards.py + templates")
+  System_Ext(git, "git", "History, tags, base refs")
+  System_Ext(host, "Git host", "Pull requests, merge approval; not contacted by the tool")
+  Rel(owner, std, "new-standard, new-bundle, sync, check-specs")
+  Rel(dev, std, "install, check")
+  Rel(agent, std, "reads AGENTS.md, s-* skills, .standards/")
+  Rel(other, std, "new-bundle")
+  Rel(std, git, "argument-list subprocess calls")
+```
+
+Out of scope: hosting, MCP servers, runtime policy enforcement (`STS-007`, `STS-008`).
+
+## 4. Solution strategy
+
+- **Data-driven generator.** What the bundle contains (skills, procedures, always-on entries, limits,
+  pin) lives in `standards/bundle.toml`; `standards.py` is a generic engine. A bootstrapped bundle
+  reuses the engine unchanged (D-01).
+- **Three levels of *Progressive Disclosure*.** Full standard (authoritative), generated skill
+  (on demand), always-on block (capped).
+- **Lint as the enforcement point.** Meta-rules that are machine-checkable become lint checks; the
+  meta-standard states the rest (D-02, D-07).
+- **Scaffolding from templates.** New standards and bundles start from kind templates with explicit
+  placeholders, so open decisions are visible and a release gate can stop them (D-03 to D-06).
+- **Single file, functions as modules.** *Hexagonal Architecture* in the small: pure functions on text
+  and `Path` values form the core; `git()`, `read`, `write` are the adapters; `main()` is the
+  composition root. Splitting into several files is rejected: one stdlib-only file is what
+  `STS-003` requires and keeps vendoring a plain copy.
+
+## 5. Building-block view (C4 container, and modules)
+
+```mermaid
+C4Container
+  Person(owner, "Owner")
+  Person(dev, "Consumer maintainer")
+  System_Boundary(tool, "Standards repository") {
+    Container(script, "standards.py", "Python 3.11 stdlib", "CLI: install, sync, check, check-specs, new-standard, new-bundle")
+    ContainerDb(bundle, "standards/", "Markdown, TOML, JSON", "standards, bundle.toml, schemas")
+    Container(tpl, "templates/", "Markdown", "kind templates, bundle skeletons; not vendored")
+    Container(tests, "scripts/tests/", "unittest", "offline tests")
+  }
+  System_Boundary(cons, "Consumer repository") {
+    ContainerDb(vend, ".standards/", "vendored copy", "bundle, standards.py, lock.json")
+    ContainerDb(views, "Generated views", "Markdown", ".agents/skills/s-*, .claude/skills links, AGENTS.md block")
+  }
+  Rel(owner, script, "runs in source mode")
+  Rel(script, bundle, "reads manifest and standards")
+  Rel(script, tpl, "renders")
+  Rel(script, vend, "install writes")
+  Rel(script, views, "sync writes")
+  Rel(dev, vend, "check runs the vendored copy")
+```
+
+Modules of `standards.py` (catalog: `module.*`): `manifest` (new), `render`, `lint`, `settings`,
+`repo-checks`, `specs`, `install`, `scaffold` (new), `adapters`, `cli`. Dependencies point toward
+`adapters` and pure helpers; `cli` composes. The component view is not drawn further: each module is a
+function group with the signatures in `interfaces.toml`.
+
+## 6. Runtime view
+
+1. **install** (source mode): require clean checkout and release tag; load and validate the manifest;
+   list tracked files under `standards/`; copy them and `standards.py`, `git-graph.py`, `LICENSE-CODE`
+   to `<repo>/.standards/`; hash into `lock.json`; run `render` for skills and block. Failure at any
+   step before the copy leaves the repository untouched.
+2. **sync** (both modes): load manifest; compute expected files in memory; write the differences
+   (skills, links, block between markers), remove stale generated skills; lint. `--check` prints
+   `stale:` lines and writes nothing.
+3. **check** (consumer): verify hashes against `lock.json`; `sync --check` equivalent; lint with the
+   vendored manifest; validate `standards.toml`; repository checks. One summary line.
+4. **sync --check [--release] [--base ref]** (source): as 2, plus new lints; placeholders are
+   warnings, or errors with `--release`; with `--base`, read standards at `<ref>` through git to find
+   vanished IDs and the changelog rule.
+5. **check-specs [--base ref]**: unchanged (`SPL-042`).
+6. **new-standard**: require source mode and manifest; validate arguments; render the template; compute
+   the README row and the manifest edit in memory; validate the resulting bundle; write all files;
+   print the manual steps.
+7. **new-bundle**: validate `<dir>`, name, owner; build every file text in memory (manifest from name and
+   owner, templates, STD copy, schemas, script, licence files); write; then run the equivalent of
+   `sync` and `sync --check` in `<dir>` and fail if the check does not exit 0.
+
+## 7. Deployment view
+
+```text
+standards repository (source mode)        consumer repository (consumer mode)
+  standards/  bundle.toml, *.md, schemas    .standards/  copy of standards/, standards.py,
+  scripts/standards.py, tests/                           git-graph.py, LICENSE-CODE, lock.json
+  templates/standards, templates/bundle     .agents/skills/s-*/SKILL.md   (generated)
+  CHANGELOG.md, docs/specs/                 .claude/skills/s-* -> ../../.agents/skills/s-*
+        | install (tag vX.Y.Z)              AGENTS.md  (block between marker lines generated)
+        +---------------------------------> standards.toml (repository's own settings)
+```
+
+`templates/` and `scripts/tests/` stay in the source repository. A bundle made by `new-bundle` is a
+source repository of its own (it has the manifest, script, and templates) and is installed into
+consumers the same way.
+
+## 8. Crosscutting concepts
+
+Error format and exit codes, determinism, path containment, no network, atomic edits (`crosscutting.*`
+in the catalog). Rule IDs, briefings, and anchors follow the meta-standard. Schema validation uses the
+tool's own validator for `standards.toml`, `roadmap.yaml`, and the manifest.
+
+## 9. Decisions
+
+Local ids `D-NN`; none is an ADR yet (see open questions).
+
+| Id | Decision | Rationale and rejected options |
+|---|---|---|
+| D-01 | Bundle manifest `standards/bundle.toml`, schema `bundle-v1`, instead of constants in code | A bootstrapped bundle needs the same generator with other content; code constants would force a fork. Python module as manifest: rejected, it executes content. YAML: rejected, needs a subset parser; TOML is already read |
+| D-02 | Meta-standard `standard-design.md` (`STD`) owns meta-rules; README keeps pointers | One owner per topic; copyable into new bundles (so it cites only `STD` IDs, `STA-013`) |
+| D-03 | Seven kinds, one template each in `templates/standards/<kind>.md` at the tool root | Templates serve authors, not consumers: under `standards/` they would be vendored, linted as standards, and inflate every install. At the tool root they ship with `standards.py` in the source repository and are copied into new bundles |
+| D-04 | `new-standard` with `--file --prefix --kind --title` and `--skill` or `--on-demand`; source mode only; atomic | Registration is mechanical and error-prone by hand; consumers have no templates or manifest source of truth. Auto-generated skill name rejected: a description needs the author's judgment |
+| D-05 | `new-bundle` creates a standalone bundle; skeletons `SPC`, `GIT`, `VER` | Concept `STS-032` to `STS-035`; no layering (`STS-011`). Branding-free by test (`STA-025`) |
+| D-06 | Placeholder `{{decide: <question>}}`; warning in `check`/`sync --check`, error under `--release` | Not `TODO`/`FIXME` (no clash with `ARC-034`); the release gate is a flag on `sync --check` because the release check is already that command |
+| D-07 | Seven new checks (`STA-032` to `STA-038`) | Close gaps that let a standard exist unlisted, a skill reference dangle, or a rule vanish silently. Base-dependent checks sit on `sync --check --base` (not `check-specs`) because they read standards history, and consumers have none |
+| D-08 | Always-on cap 950, set in the manifest | `STS-015`; a limit in data can differ per bundle |
+
+Deviations from the recommendations, with reason:
+
+- The manifest also holds `title`, `source`, `marker`, `generator`, and `long_briefing`, not only name
+  and owner. The block heading, lock `source`, marker lines, and the generated-file marker are
+  company text today; leaving them in code would brand every bundle, and changing the generated-file
+  marker would make a new release refuse older generated skills (`STA-011`).
+- `new-standard` needs `--skill` or `--on-demand` unless the kind fixes the placement.
+- `new-bundle` also copies `templates/`, so the new owner can run `new-standard` there.
+
+## 10. Quality requirements, risks, and technical debt
+
+Quality scenarios are `STA-046` to `STA-049`; goals in section 1.
+
+| Risk or debt | Handling |
+|---|---|
+| Existing standards fail new checks: `host-gated-release-conformance.md`, `human-controlled-host-phase-execution.md`, and `software-verification-and-release-engineering.md` lack `## Purpose and scope`; some files use italics without the anchor line | The feature that implements this version fixes them in the same release |
+| Moving constants to data changes generated output | Golden test `STA-049`; marker kept (`STA-011`) |
+| Unsigned releases | Accepted (`standards@v1`); install diff reviewed in the consumer's pull request |
+| One 2 600-line file grows with scaffolding | Accepted; function groups are the modules; revisit if over 3 500 lines |
+| Placeholder text counts toward the always-on words | Skeleton descriptions are short; the cap check still applies |
+
+## Trace: concept requirements to architecture elements
+
+| STS | Elements |
+|---|---|
+| 001, 002 | `container.*`; `STA-005`, `STA-022` |
+| 003, 024 | `STA-001`, `STA-005`, `STA-006` |
+| 004, 016, 018 | `STA-041`, `STA-043`; `command.install` |
+| 005, 010 | `STA-001`, `STA-002`, `STA-028`, `STA-049` |
+| 006 | this specification |
+| 007, 008, 009 | no element: excluded by `container.*`; sources stay under `standards/sources/` |
+| 011, 017 | `STA-042` |
+| 012, 013 | `STA-027`, `STA-032`, `STA-038`; `check.lint.rule-ids` |
+| 014, 026 | `STA-012`, `STA-013`, `STA-015` |
+| 015 | `STA-009`, `STA-047` |
+| 019, 020 | `STA-043` |
+| 021, 022, 023 | `STA-044`, `STA-045`, `STA-040`, `STA-046` |
+| 025 | `STA-041`, `STA-043` |
+| 027 | `STA-014` |
+| 028 | `STA-018` to `STA-021`; `command.new-standard` |
+| 029 | `STA-037` |
+| 030, 031 | local gates `STA-049`; owner approval is a git-host control; public-safe text by owner review |
+| 032, 033, 034 | `STA-022` to `STA-026`, `STA-029` to `STA-031`; `command.new-bundle` |
+| 035 | `STA-027` |
+| 036 | `STA-050`, `STA-053` |
+| 037, 038 | `STA-051`; `STA-053` and the secrets paragraph of the security section |
+
+## Open questions for the owner
+
+1. Record D-01 to D-08 as ADRs (`docs/adrs/` does not exist yet)? `SPEC.toml` lists none.
+2. Confirm the required sections per kind (`kind.*` in the catalog) and the skeleton prefixes
+   `SPC`, `GIT`, `VER`.
+3. Which licence does `new-bundle` write for the new bundle's text? `LICENSE-CODE` (MIT) covers the
+   script only.
+4. Release number: the concept says minor (v3.1.0); the new lints fail on three existing standards
+   until fixed, which the same release does.

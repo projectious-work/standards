@@ -1,0 +1,84 @@
+# standards-architecture: acceptance journeys (architecture, v1)
+
+Each journey is observable and cites requirement IDs; catalog ids are in `interfaces.toml`.
+Journeys of `standards@v1` (J1 to J8) stay valid; these add architecture-level checks.
+
+## A1 Generator runs from the manifest
+
+1. In the source repository, run `sync --check`: exit 0 (`STA-043`).
+2. Compare `sync` output with the files of release v3.0.0: skills and block differ only in the version
+   line and changed standards (`STA-011`).
+3. Add a skill to `bundle.toml` with a missing file: exit 1, message names `standards/bundle.toml`
+   and the key (`STA-007`, `STA-008`).
+4. Remove the `s-` prefix of a skill name: exit 1 `lint.manifest` (`STA-008`).
+5. Set `limits.always_on_words` to 100: exit 1 `lint.always-on-size` (`STA-009`).
+6. `grep` `standards.py` for the company name, repository URL, and a skill name: no match (`STA-006`).
+
+## A2 Consumer install, upgrade, check
+
+1. `install <repo>` from a tag: `.standards/` holds `bundle.toml`, `lock.json` lists it (`STA-010`,
+   `STA-041`).
+2. `install` from an untagged HEAD, or a dirty checkout: exit 1, repository unchanged (`STA-042`).
+3. `.standards/standards.py check`: exit 0; edit `bundle.toml` there: exit 1 `modified:` (`STA-044`).
+4. `templates/` does not exist in `.standards/`, and `new-standard` there is a usage error, exit 2
+   (`STA-003`, `STA-016`).
+5. Run `sync` twice: the second prints no action (`STA-004`, `STA-043`).
+
+## A3 Add a standard with new-standard
+
+1. Run `new-standard --file release-notes.md --prefix RLN --kind process --title "Release notes"
+   --skill s-release-engineering` (`STA-018`).
+2. Observe the file with the process sections, the README row in sorted position, and the manifest
+   entry (`STA-015`, `STA-018`).
+3. The command prints the five manual steps (`STA-020`).
+4. `sync --check`: exit 0 with `warning: open item:` lines (`STA-030`).
+5. Repeat the command: exit 1, nothing changed (file exists). Use `--prefix SEC`: exit 1. Use
+   `--prefix rln`: exit 1 (`STA-019`).
+6. Run it with `--kind nonsense`: exit 1; omit `--title`: exit 2 (`STA-019`).
+
+## A4 Release gate
+
+1. `sync --check --release` with an open placeholder: exit 1, one `error:` per placeholder
+   (`STA-031`).
+2. Resolve all and rerun: exit 0 (`STA-031`).
+3. Change a standard without touching `CHANGELOG.md`; `sync --check --base main`: exit 1
+   `lint.changelog` (`STA-037`).
+4. Delete a rule and its ID without a retired entry; `--base main`: exit 1 `lint.vanished-id`
+   (`STA-036`); list it as retired: exit 0.
+5. Put a retired entry for `SEC-004` in `git-branching-and-releases.md`: exit 1 `lint.retired-owner`
+   (`STA-038`).
+6. `--base no-such-ref`: exit 1 naming the ref; without `--base` those checks are skipped (`STA-039`).
+
+## A5 Structural lints
+
+1. Copy a standard into `standards/` without registering it: exit 1 `lint.unlisted-standard`
+   (`STA-032`).
+2. Write `(s-nothing)` in a skill description: exit 1 `lint.skill-ref` (`STA-033`).
+3. Delete `## Purpose and scope` from a standard: exit 1 `lint.purpose-section` (`STA-034`).
+4. Use `*term*` in a standard without the anchor line: exit 1 `lint.anchor-line`; the same text in a
+   code span does not trigger it (`STA-035`).
+
+## A6 Bootstrap a bundle
+
+1. `new-bundle /tmp/acme --name acme --owner "Acme Ltd"`: exit 0, files as listed (`STA-022`).
+2. In `/tmp/acme`: `sync --check` exits 0 with one open item per placeholder; `diff` of
+   `standards/standard-design.md` with the source is empty (`STA-022`, `STA-024`).
+3. `grep -ril projectious /tmp/acme` lists only `ATTRIBUTION.md`, `LICENSE-CODE`, and
+   `scripts/standards.py` (`STA-025`).
+4. Run `new-bundle` on `/tmp/acme` again: exit 1, nothing written; `--name Acme`: exit 1
+   (`STA-023`).
+5. In `/tmp/acme`, run `new-standard` for a new standard: works (`STA-018`).
+6. Remove `verification.md` and its manifest entry while `git-and-releases.md` cites a `VER` ID: exit 1
+   `lint.rule-ids` (`STA-027`).
+7. `sync --check --release`: exit 1 until all placeholders are decided (`STA-031`).
+
+## A7 Hostile input
+
+1. A consumer `standards.toml` or Markdown contains shell text and `..` paths: the tool only parses
+   them; no file outside the repository changes (`STA-050`, `STA-053`).
+2. `.claude/skills/s-x` is a symlink pointing outside the repository: `sync` exits 1 with a `fix:`
+   line (`STA-050`).
+3. `--base --upload-pack=x` is treated as a ref name and fails to resolve, exit 1 (`STA-039`,
+   `STA-053`).
+4. `--title $'a\nb'`: exit 1 (`STA-053`).
+5. With the network disabled, every command in A1 to A6 behaves the same (`STA-002`).
