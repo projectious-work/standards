@@ -1,0 +1,6 @@
+slug = "standards"
+kind = "concept"
+version = 1
+status = "frozen"
+basis = []
+decisions = []

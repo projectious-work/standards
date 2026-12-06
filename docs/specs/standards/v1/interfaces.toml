@@ -1,0 +1,106 @@
+# Public surfaces of the standards product at user level (concept v1).
+# "planned" entries are decided but not yet implemented.
+
+[[surface]]
+id = "bundle"
+name = "Vendored bundle"
+location = ".standards/ in a consumer repository"
+requirements = ["STS-003", "STS-004", "STS-012", "STS-014", "STS-016"]
+check = "standards.py check exits 0; exits 1 after any local edit under .standards/"
+
+[[surface.item]]
+path = ".standards/standards/*.md"
+content = "one standard per file, each ending with ## Agent briefing; rule IDs PREFIX-NNN"
+
+[[surface.item]]
+path = ".standards/standards/schemas/"
+content = "JSON schemas, among them repository-settings-v1 and roadmap-v1"
+
+[[surface.item]]
+path = ".standards/lock.json"
+content = "version, commit, SHA-256 of every vendored file"
+
+[[surface.item]]
+path = ".agents/skills/s-*/SKILL.md, .claude/skills/s-* (symlinks)"
+content = "generated skills, loaded on demand by description"
+
+[[surface.item]]
+path = "AGENTS.md between COMPANY_STANDARDS markers"
+content = "generated always-on block; at most 950 words with all skill descriptions"
+
+[[surface]]
+id = "settings"
+name = "Repository settings"
+location = "standards.toml in the repository root"
+schema = "standards/schemas/repository-settings-v1.schema.json"
+requirements = ["STS-021"]
+keys = ["profiles", "languages", "exceptions (rule ID, reason, expiry)", "writing language",
+        "approval.mode", "ticket system", "agents", "repository.classification"]
+check = "standards.py check exits 1 with file and key when a value violates the schema"
+
+[[surface]]
+id = "cli"
+name = "standards.py"
+requires = "Python >= 3.11, git"
+global_options = ["-h/--help", "--version", "--"]
+exit_codes = { success = 0, check_failure_or_operational_error = 1, usage_error = 2 }
+requirements = ["STS-016", "STS-017", "STS-018", "STS-019", "STS-020", "STS-021", "STS-022", "STS-023", "STS-024"]
+
+[[surface.command]]
+name = "install"
+usage = "standards.py install <consumer-repo> [--allow-unreleased]"
+status = "implemented"
+effect = "vendors bundle, writes lock.json, generates skills and AGENTS.md block"
+check = "lock.json names the tag version; sync --check in the consumer exits 0"
+
+[[surface.command]]
+name = "sync"
+usage = "standards.py sync [--check]"
+status = "implemented"
+effect = "regenerates skills and AGENTS.md block; --check writes nothing, exit 1 when stale"
+check = "second sync produces no diff"
+
+[[surface.command]]
+name = "check"
+usage = ".standards/standards.py check"
+status = "implemented"
+effect = "local edits, drift, bundle lint, standards.toml, repository checks"
+check = "exit 1 after editing a vendored file"
+
+[[surface.command]]
+name = "check-specs"
+usage = "standards.py check-specs [--base <ref>]"
+status = "implemented"
+effect = "validates docs/specs/ per the specification layout standard, ADR and note names, handover not on main"
+check = "exit 1 for a missing required file or a changed frozen version (with --base)"
+
+[[surface.command]]
+name = "new-standard"
+usage = "standards.py new-standard <name>"
+status = "planned"
+requirements = ["STS-028"]
+effect = "creates standards/<name>.md with required anatomy and registers its prefix"
+check = "sync --check exits 0; exit 1 when name or prefix exists"
+
+[[surface.command]]
+name = "new-bundle"
+usage = "standards.py new-bundle <dir>"
+status = "planned"
+requirements = ["STS-032", "STS-033", "STS-034", "STS-035"]
+effect = "creates a standalone bundle: conventions, ID scheme, generator, checker, STD copied as-is, skeleton standards (specification chain, Git, verification) with marked placeholders"
+check = "sync --check and check exit 0 in <dir> without edits; placeholders listed as open items"
+
+[[surface]]
+id = "meta"
+name = "Authoring meta-standard and skill"
+status = "planned"
+requirements = ["STS-026", "STS-027"]
+items = ["standards/standard-design.md (prefix STD)", "skill s-standard-design"]
+check = "README.md contains pointers only for the meta-rules; sync generates s-standard-design"
+
+[[surface]]
+id = "release"
+name = "Release artifacts"
+requirements = ["STS-029", "STS-030", "STS-031"]
+items = ["git tag vX.Y.Z", "CHANGELOG.md (Keep a Changelog, Unreleased section)"]
+check = "every tag has a CHANGELOG section of the same version; install refuses an untagged state without --allow-unreleased"
