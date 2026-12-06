@@ -31,8 +31,13 @@ The three levels follow *Progressive Disclosure*; the always-on cap protects age
 - Architecture decisions (module layout, file formats beyond those public today, how `new-standard`
   and `new-bundle` work) belong to the architecture specification (`standards@v1` basis).
 
+## Release level
+
+Moving the README conventions into `STD` adds rule IDs but no new obligation for products: the
+release is minor (v3.1.0).
+
 ## Decisions of 2026-12-06 reflected here
 
 Always-on cap raised from 900 to 950 words; `standard-design.md` and `s-standard-design` added;
-bundle bootstrapping in scope; the repository follows concept, architecture, feature.
+bundle bootstrapping in scope (standalone replacement with neutral skeletons, no layering); the repository follows concept, architecture, feature.
 `scripts/standards.py` still enforces 900 words until the implementing feature lands.

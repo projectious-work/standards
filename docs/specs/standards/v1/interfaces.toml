@@ -5,7 +5,7 @@
 id = "bundle"
 name = "Vendored bundle"
 location = ".standards/ in a consumer repository"
-requirements = ["STS-003", "STS-004", "STS-011", "STS-013", "STS-016"]
+requirements = ["STS-003", "STS-004", "STS-012", "STS-014", "STS-016"]
 check = "standards.py check exits 0; exits 1 after any local edit under .standards/"
 
 [[surface.item]]
@@ -33,7 +33,7 @@ id = "settings"
 name = "Repository settings"
 location = "standards.toml in the repository root"
 schema = "standards/schemas/repository-settings-v1.schema.json"
-requirements = ["STS-021", "STS-022"]
+requirements = ["STS-021"]
 keys = ["profiles", "languages", "exceptions (rule ID, reason, expiry)", "writing language",
         "approval.mode", "ticket system", "agents", "repository.classification"]
 check = "standards.py check exits 1 with file and key when a value violates the schema"
@@ -44,7 +44,7 @@ name = "standards.py"
 requires = "Python >= 3.11, git"
 global_options = ["-h/--help", "--version", "--"]
 exit_codes = { success = 0, check_failure_or_operational_error = 1, usage_error = 2 }
-requirements = ["STS-016", "STS-017", "STS-018", "STS-019", "STS-020", "STS-021", "STS-023", "STS-024", "STS-025"]
+requirements = ["STS-016", "STS-017", "STS-018", "STS-019", "STS-020", "STS-021", "STS-022", "STS-023", "STS-024"]
 
 [[surface.command]]
 name = "install"
@@ -78,7 +78,7 @@ check = "exit 1 for a missing required file or a changed frozen version (with --
 name = "new-standard"
 usage = "standards.py new-standard <name>"
 status = "planned"
-requirements = ["STS-030"]
+requirements = ["STS-028"]
 effect = "creates standards/<name>.md with required anatomy and registers its prefix"
 check = "sync --check exits 0; exit 1 when name or prefix exists"
 
@@ -86,21 +86,21 @@ check = "sync --check exits 0; exit 1 when name or prefix exists"
 name = "new-bundle"
 usage = "standards.py new-bundle <dir>"
 status = "planned"
-requirements = ["STS-036", "STS-037", "STS-038"]
-effect = "creates a bare bundle: conventions, ID scheme, generator, baseline standards"
-check = "sync --check and check exit 0 in <dir> without edits"
+requirements = ["STS-032", "STS-033", "STS-034", "STS-035"]
+effect = "creates a standalone bundle: conventions, ID scheme, generator, checker, STD copied as-is, skeleton standards (specification chain, Git, verification) with marked placeholders"
+check = "sync --check and check exit 0 in <dir> without edits; placeholders listed as open items"
 
 [[surface]]
 id = "meta"
 name = "Authoring meta-standard and skill"
 status = "planned"
-requirements = ["STS-027", "STS-028", "STS-029"]
+requirements = ["STS-026", "STS-027"]
 items = ["standards/standard-design.md (prefix STD)", "skill s-standard-design"]
 check = "README.md contains pointers only for the meta-rules; sync generates s-standard-design"
 
 [[surface]]
 id = "release"
 name = "Release artifacts"
-requirements = ["STS-032", "STS-033", "STS-034", "STS-035"]
+requirements = ["STS-029", "STS-030", "STS-031"]
 items = ["git tag vX.Y.Z", "CHANGELOG.md (Keep a Changelog, Unreleased section)"]
 check = "every tag has a CHANGELOG section of the same version; install refuses an untagged state without --allow-unreleased"

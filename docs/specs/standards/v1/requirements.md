@@ -35,107 +35,99 @@ Normative, *EARS* style. IDs `STS-NNN` are unique in this slug, never reused.
   restated, and adapted text names its source (`standards/sources/`).
 - **STS-010** The product SHALL NOT provide a CI workflow; its gates run locally (`VER-002`).
 
+- **STS-011** The product SHALL NOT support layering several bundles in one repository; a
+  repository uses exactly one bundle, and bundles share no namespaces.
+
 ## Product capabilities: the bundle and its rules
 
-- **STS-011** Every normative rule SHALL carry a rule ID of the form `<PREFIX>-<NNN>` (language
-  guides `LNG-<LANG>-<NNN>`), defined exactly once in the file that owns its prefix; every reference
-  SHALL resolve to a defined or retired ID, and `check` SHALL fail otherwise.
-- **STS-012** Each topic SHALL have one owning standard; other standards refer to it.
-- **STS-013** Each standard SHALL end with an `## Agent briefing` of at most six lines, except the
-  always-on communication briefing.
-- **STS-014** Where a standard uses an italic term, the term SHALL be a Semantic Anchor of catalog
-  commit `b297e1b`; adopting a later catalog revision is a standards change.
-- **STS-015** The always-on content written into `AGENTS.md` (briefings plus all skill descriptions)
+- **STS-012** Every normative rule SHALL carry a stable rule ID, defined exactly once; every
+  reference SHALL resolve to a defined or retired ID, and `check` SHALL fail otherwise.
+- **STS-013** Each topic SHALL have one owning standard; other standards refer to it.
+- **STS-014** The bundle's standards SHALL follow the meta-standard `standard-design.md`, and `check`
+  SHALL enforce its machine-checkable parts.
+- **STS-015** The always-on content delivered to an agent (briefings plus all skill descriptions)
   SHALL NOT exceed 950 words.
 
 ## Product capabilities: installing and delivering
 
-- **STS-016** When a user runs `install` from a release tag against a repository, the tool SHALL
-  vendor the bundle into `.standards/`, write `lock.json` (version, commit, file hashes), generate
-  one `s-*` skill per standard group under `.agents/skills/` with `.claude/skills/` symlinks, and
-  write the always-on block into `AGENTS.md` between the `COMPANY_STANDARDS` markers.
-- **STS-017** If `install` runs from an unreleased state, then the tool SHALL refuse unless
-  `--allow-unreleased` is given.
-- **STS-018** When `install` runs again from a newer tag, the tool SHALL replace the vendored bundle
-  and regenerate the views, and skills of older naming (`standard-*`) SHALL be removed.
-- **STS-019** When a user runs `sync`, the tool SHALL regenerate the skills and the `AGENTS.md`
-  block from the bundle; with `--check` it SHALL write nothing and exit 1 when a view is stale.
-- **STS-020** The tool SHALL leave all content of `AGENTS.md` outside the markers unchanged.
+- **STS-016** When a user installs a released version into a repository, the repository SHALL contain
+  the vendored bundle with its exact version recorded, the generated agent skills, and the always-on
+  block in its `AGENTS.md`.
+- **STS-017** If the source is not a released version, then install SHALL refuse unless the user
+  explicitly allows it.
+- **STS-018** When a user installs a newer release over an installed one, the repository SHALL end in
+  the new release's state with no stale generated views.
+- **STS-019** When a user regenerates the agent views, they SHALL match the vendored bundle; in check
+  mode nothing SHALL be written and a stale view SHALL fail.
+- **STS-020** Regeneration SHALL leave all `AGENTS.md` content outside the generated block unchanged.
 
 ## Product capabilities: checking
 
-- **STS-021** When a user runs `check` in a consumer repository, the tool SHALL exit 1 on local
-  edits to `.standards/`, drift between bundle and views, bundle lint failures (rule IDs, briefings,
-  skill descriptions, always-on size, relative links), and an invalid `standards.toml`.
-- **STS-022** The tool SHALL validate `standards.toml` against
-  `schemas/repository-settings-v1.schema.json`.
-- **STS-023** When a user runs `check-specs [--base <ref>]`, the tool SHALL validate `docs/specs/`
-  as the specification layout standard defines.
-- **STS-024** The tool SHALL use exit code 0 for success, 1 for check failures and operational
-  errors, and 2 for usage errors, and SHALL print an actionable message with file and cause for each
-  failure.
-- **STS-025** The tool SHALL require only Python 3.11 or later and git.
+- **STS-021** When a user checks a repository, the tool SHALL fail on local edits to the vendored
+  bundle, drift between bundle and generated views, rule-integrity violations, and an invalid
+  `standards.toml`.
+- **STS-022** When a user checks specifications, optionally against a base ref, the tool SHALL fail
+  on violations of the specification layout standard.
+- **STS-023** Each failure SHALL name the file and cause, and the tool SHALL distinguish a failed
+  check from a usage error by its exit status.
+- **STS-024** The tool SHALL need only a current Python 3 runtime and git.
 
 ## Product capabilities: agents working under the standards
 
-- **STS-026** While an agent works in a consumer repository, the always-on block SHALL be present in
+- **STS-025** While an agent works in a consumer repository, the always-on block SHALL be present in
   its `AGENTS.md`, and the agent SHALL find each full standard at the path its skill names.
 
 ## Product capabilities: authoring standards
 
-- **STS-027** The product SHALL include a meta-standard `standard-design.md` (prefix `STD`) that
-  owns how a standard is written: anatomy, rule IDs, RFC 2119 keywords, Semantic Anchors, briefing,
-  one owner per topic, lifecycle, and semantic versioning of standards.
-- **STS-028** The `README.md` of the bundle SHALL keep only pointers to the meta-rules `STS-027`
-  places in `standard-design.md`.
-- **STS-029** The product SHALL include a skill `s-standard-design` that guides creating a standard
+- **STS-026** The product SHALL include a meta-standard `standard-design.md` (prefix `STD`) that owns
+  how a standard is written; the bundle README SHALL keep only pointers to it.
+- **STS-027** The product SHALL include a skill `s-standard-design` that guides creating a standard
   through brief or concept, outline or architecture, rules, integrate, and verify.
-- **STS-030** When an owner runs `new-standard <name>` (planned), the tool SHALL create a standard
-  file with the required anatomy, register its prefix, and exit 1 if the name or prefix already
-  exists.
-- **STS-031** When a rule changes, the owner SHALL change the rule's text, its briefing, and its ID
-  per the stability rules, then run `sync`; a rule with new intent gets a new ID, and a removed rule
-  is listed as retired with a reason or successor.
+- **STS-028** When an owner runs `new-standard <name>` (planned), the tool SHALL create a standard
+  file with the required anatomy, register its prefix, and fail if the name or prefix exists.
 
 ## Product capabilities: releasing
 
-- **STS-032** The product SHALL list every release in `CHANGELOG.md` (*Keep a Changelog*) and tag it
+- **STS-029** The product SHALL list every release in `CHANGELOG.md` (*Keep a Changelog*) and tag it
   `vX.Y.Z`.
-- **STS-033** A rule change SHALL raise at least the minor version; a rule that products must newly
-  act on, or a renamed file, SHALL raise the major version.
-- **STS-034** The product SHALL merge only with the owner's approval (`approval.mode = "owner"`),
-  after `sync --check`, `check-specs`, and the tests pass locally.
-- **STS-035** The standards text SHALL be public-safe: no internal strategy, customers, private
+- **STS-030** The product SHALL merge only with the owner's approval, after the local gates pass.
+- **STS-031** The standards text SHALL be public-safe: no internal strategy, customers, private
   repository names, or internal decision IDs.
 
 ## Product capabilities: bootstrapping another bundle
 
-- **STS-036** The product SHALL provide a procedure and a command `new-bundle <dir>` (planned) that
-  creates a bare bundle for another domain or organisation: conventions, ID scheme, the generator
-  and checker, and baseline standards (specification chain, Git, verification) as defaults.
-- **STS-037** A bundle created by `new-bundle` SHALL pass its own `sync --check` and `check` without
-  edits and contain no projectious.work branding other than attribution and licences.
-- **STS-038** Where the new bundle drops a baseline standard, the tool SHALL fail the check if
-  another standard still references its IDs.
+- **STS-032** When an owner runs `new-bundle <dir>` (planned), the tool SHALL create a standalone
+  bundle for another domain or organisation: conventions, ID scheme, generator, checker, and the
+  meta-standard `STD` copied as-is.
+- **STS-033** The new bundle SHALL contain skeleton standards for specification chain, Git, and
+  verification: structure kept, key decisions as marked placeholders, no company rule text; the new
+  owner fills them using `s-standard-design`.
+- **STS-034** A new bundle SHALL pass its own checks without edits, reporting each unfilled
+  placeholder as an open item, not an error, and SHALL contain no projectious.work branding other
+  than attribution and licences.
+- **STS-035** When a skeleton standard is removed, the check SHALL fail while another standard
+  references its IDs.
 
 ## Security and data
 
 - **Surfaces and trust boundaries:** the tool reads local files and git metadata and writes only
-  inside the target repository; it opens no network connection or listener. Trusted: the checked-out
-  release tag. Untrusted: repository content (`standards.toml`, `SPEC.toml`, Markdown), parsed and
+  inside the target repository; it opens no network connection or listener. Trusted: the release checkout. Untrusted: repository content (`standards.toml`, `SPEC.toml`, Markdown), parsed and
   never executed. *STRIDE* threat model: architecture specification.
-- **STS-039** The tool SHALL NOT evaluate repository content, build subprocesses from it, or write
+- **STS-036** The tool SHALL NOT evaluate repository content, build subprocesses from it, or write
   outside the target repository root, including through symlinks; `--base` values SHALL NOT be read
   as options.
 - **Data:** standards text, the `.standards/` copy, `lock.json` (version, commit, SHA-256 hashes),
   generated skills, the `AGENTS.md` block. Class: public. A consumer's `standards.toml` and `docs/`
   keep that repository's class (`repository.classification`).
-- **STS-040** The tool SHALL NOT transmit, log, or store file content outside the target repository.
+- **STS-037** The tool SHALL NOT transmit, log, or store file content outside the target repository.
 - **Retention and deletion:** no store beyond repository files; git history and release tags are the
   retention, deletion is a repository operation.
+- **Accepted risk:** `install` trusts the release checkout it is given. Signed releases and tag
+  verification are out of scope for v1: the owner controls the single source and a consumer reviews
+  the install diff in its own pull request.
 - **Secrets:** none needed to install, sync, or check; releases use the owner's git credentials,
   never stored by the tool.
-- **STS-041** The standards text and the tool SHALL contain no secret, credential, token, or private
+- **STS-038** The standards text and the tool SHALL contain no secret, credential, token, or private
   host name.
 - **Authentication and authorization:** none in the product; git-host write access and the owner's
   merge approval (`GIT-058`) are the only control. No tenants.
