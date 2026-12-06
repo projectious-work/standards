@@ -86,7 +86,9 @@ and crosscutting rules; this file cites their `id`s.
   copied byte-identically; skeleton standards `specification-chain.md` (`SPC`), `git-and-releases.md`
   (`GIT`), `verification.md` (`VER`) from `templates/bundle/`; the schemas; `scripts/standards.py`;
   `templates/`; `LICENSE-CODE`; `ATTRIBUTION.md`; `CHANGELOG.md`; and an `AGENTS.md` with the
-  generated always-on block.
+  generated always-on block. The licence of the new bundle's own text SHALL be a placeholder in
+  `standards/README.md` (`{{decide: licence for this bundle's text}}`); `ATTRIBUTION.md` SHALL state the
+  licence and source of `standard-design.md` and the code licence of `standards.py`.
 - **STA-023** If `<dir>` exists and is not empty, or `--name` does not match `[a-z][a-z0-9-]*`, or
   `--owner` is empty, multi-line, or longer than 80 characters, then the tool SHALL write nothing and
   exit 1.
