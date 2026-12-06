@@ -70,7 +70,7 @@ Normative, *EARS* style. IDs `STS-NNN` are unique in this slug, never reused.
   on violations of the specification layout standard.
 - **STS-023** Each failure SHALL name the file and cause, and the tool SHALL distinguish a failed
   check from a usage error by its exit status.
-- **STS-024** The tool SHALL need only a current Python 3 runtime and git.
+- **STS-024** The tool SHALL need only Python 3.11 or later and git.
 
 ## Product capabilities: agents working under the standards
 
