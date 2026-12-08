@@ -2,8 +2,8 @@
 
 ## Purpose and scope
 
-This standard defines how projectious.work software projects express future
-direction, track work in tickets, and connect completed and released outcomes
+This standard defines how projectious.work software projects record ideas,
+express future direction, track work in tickets, and connect completed and released outcomes
 to implementation evidence. It applies once a project discusses future work
 beyond the current release.
 
@@ -154,6 +154,49 @@ cycle](spec-driven-development-cycle.md) map its events to statuses:
 - **RMP-040** Development notes explain why and what was proven. They do not
   narrate commits or replace stable user documentation.
 
+## Ideas
+
+Ideas are proposals nobody has agreed to pursue yet. They are recorded so
+they are not lost, and kept out of the roadmap until someone decides on them.
+The chain is: idea → roadmap item → specifications (`concept`, then
+`architecture`, then `feature` or fix, see the
+[spec-driven development cycle](spec-driven-development-cycle.md)).
+
+- **RMP-047** Ideas live in `docs/ideas/`, one file per idea, named
+  `docs/ideas/<YYYY-MM-DD>-<slug>.md`, dated when the idea was recorded.
+  `<slug>` follows the
+  [branch-name slug rules](git-branching-and-releases.md#branch-names).
+  Anyone, person or agent, may add an idea without approval, ticket, or
+  specification. Chat, ticket comments, and agent memory are not the record.
+- **RMP-048** An idea file starts with YAML front matter and has three
+  sections:
+
+  | Field | Requirement |
+  |---|---|
+  | `title` | Short, outcome-oriented name. |
+  | `status` | One of `open`, `adopted`, `declined`, or `superseded`. |
+  | `recorded` | Date the idea was recorded (`YYYY-MM-DD`). |
+  | `source` | Who or what raised it: a role, a ticket, a review, or a session. Never a private contact detail. |
+  | `roadmap` | Required for `adopted`: the roadmap item ID (`RMP-008`). |
+  | `rationale` | Required for `declined`: why it is not pursued. |
+  | `supersededBy` | Required for `superseded`: the file name of the idea that replaces it. |
+
+  The sections are `## Problem or opportunity`, `## Proposal`, and
+  `## Open questions`.
+- **RMP-049** An idea stays `open` until the owner decides on it. Adopting it
+  creates a roadmap item (status `idea` or `planned`) and records its ID in
+  `roadmap`; from then on the roadmap item and its specifications are the
+  source, and only the idea's front matter changes. Declining or superseding
+  it records the reason. Idea files are never deleted or renamed, so the
+  history of what was considered stays visible.
+- **RMP-050** Work never starts from an idea directly: implementation needs
+  an adopted roadmap item and its specifications. An agent that meets an idea
+  outside the scope of its current task records it under `RMP-047` and does
+  not widen the change.
+- **RMP-051** Projects SHOULD validate ideas: file names, required fields,
+  statuses, fields required by the status, and that each `roadmap` ID exists
+  in the roadmap.
+
 ## Records and where they live
 
 **RMP-046** Development records live where this table says, unless the rule
@@ -172,6 +215,7 @@ elsewhere names the location in `AGENTS.md`.
 | Agent inventory | `.agents/inventory.toml`, or the file `AGENTS.md` names | `ABL-013`, `ABL-014` |
 | Agent review session result | The agent's inventory entry and the change it proposes | `ABL-041` |
 | Interrupted work | `.agents/handover.md` on the work branch | `AUS-021` |
+| Ideas not yet decided | `docs/ideas/<YYYY-MM-DD>-<slug>.md` | `RMP-047` to `RMP-049` |
 
 ## Validation
 
@@ -218,9 +262,9 @@ groups:
 
 ## Agent briefing
 
-> `roadmap.yaml` is the only roadmap source; validate it against the schema,
-> generate pages, check drift. Status is observed state; never bulk-promote.
-> `done` needs agreed scope, tests, docs, and a dev note if non-trivial;
-> `released` also needs a published `release`; show unreleased work as Done —
-> awaiting release. Tasks go to the ticket system (`tickets.system`). Dev notes:
-> `docs/dev-notes/<roadmap-id>-<slug>.md` or `<YYYY-MM-DD>-<slug>.md`, dated entries.
+> `roadmap.yaml` is the only roadmap source; validate and check drift. Status
+> is observed state; never bulk-promote. `done` needs scope, tests, docs, and a
+> dev note if non-trivial; `released` needs a `release`. Tasks go to the ticket
+> system. Dev notes: `docs/dev-notes/<roadmap-id>-<slug>.md`, dated entries.
+> Ideas: `docs/ideas/<YYYY-MM-DD>-<slug>.md`; adopt into the roadmap before any
+> spec; record out-of-scope ideas instead of widening the change.

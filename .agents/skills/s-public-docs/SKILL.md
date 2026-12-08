@@ -13,7 +13,7 @@ Binding company standard. The rules below are the summary; the linked file is au
 
 Docs, examples, and changelog live in the repository and change with the
 code; every change assesses its documentation impact. Managed docs:
-`docs/specs/`, `docs/adrs/`, `docs/dev-notes/`, outside user navigation.
+`docs/specs/`, `docs/adrs/`, `docs/dev-notes/`, `docs/ideas/`, outside user navigation.
 Language per `writing.language`; identifiers English. Text meets
 *Plain Language (ISO 24495)* and the product's Ubiquitous Language. Every
 user-visible change adds a *Keep a Changelog* entry under `Unreleased`.

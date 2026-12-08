@@ -181,9 +181,9 @@ SKILLS = [
      ["repository-documentation.md", "open-source-documentation-strategy.md",
       "ai-agent-accessibility-and-generative-discovery.md"]),
     ("s-roadmap",
-     "Roadmap and development evidence. Use when creating or changing "
-     "roadmap.yaml, setting an item done or released, linking tickets, or "
-     "writing development notes in docs/dev-notes/. Not for release tags "
+     "Ideas, roadmap, and development evidence. Use when recording an idea "
+     "in docs/ideas/, changing roadmap.yaml or item status, linking "
+     "tickets, or writing docs/dev-notes/. Not for release tags "
      "(s-git-branching) or release evidence (s-release-engineering).",
      ["product-roadmap-and-development-evidence.md", "migrations.md"]),
 ]
