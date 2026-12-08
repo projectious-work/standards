@@ -1,0 +1,6 @@
+slug = "standards-architecture"
+kind = "architecture"
+version = 1
+status = "frozen"
+basis = ["standards@v1"]
+decisions = []

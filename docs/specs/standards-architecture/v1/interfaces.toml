@@ -1,0 +1,344 @@
+# Interface catalog of standards-architecture@v1: containers, modules, formats, commands,
+# checks, and crosscutting rules. "new" marks what this version adds to the existing tool.
+
+[[container]]
+id = "tool-repo"
+name = "Standards repository (source mode)"
+holds = ["standards/ (bundle)", "scripts/standards.py", "scripts/git-graph.py", "scripts/tests/", "templates/ (new)", "CHANGELOG.md", "docs/specs/"]
+requirements = ["STA-003", "STA-016"]
+
+[[container]]
+id = "script"
+name = "standards.py"
+technology = "Python >= 3.11, standard library only, one file"
+requirements = ["STA-001", "STA-002", "STA-006"]
+
+[[container]]
+id = "bundle"
+name = "Bundle (standards/)"
+holds = ["standards/*.md", "standards/languages/*.md", "standards/bundle.toml (new)", "standards/schemas/*.json", "standards/sources/"]
+requirements = ["STA-005", "STA-010"]
+
+[[container]]
+id = "templates"
+name = "Templates (new)"
+location = "templates/standards/<kind>.md, templates/bundle/*"
+vendored = false
+requirements = ["STA-016", "STA-017", "STA-022"]
+
+[[container]]
+id = "consumer"
+name = "Consumer repository (consumer mode)"
+holds = [".standards/ (bundle, standards.py, git-graph.py, LICENSE-CODE, lock.json)", ".agents/skills/s-*/SKILL.md", ".claude/skills/s-* (symlinks)", "AGENTS.md block", "standards.toml"]
+requirements = ["STA-003", "STA-041", "STA-043", "STA-044"]
+
+[[container]]
+id = "git"
+name = "git executable"
+kind = "external"
+requirements = ["STA-052", "STA-053"]
+
+# Building blocks inside standards.py (function groups; ports are the git() and read/write
+# functions, the composition root is main()).
+[[module]]
+id = "manifest"
+status = "new"
+api = ["load_manifest(bundle) -> Manifest", "validate_manifest(m, bundle) -> list[str]"]
+requirements = ["STA-005", "STA-007", "STA-008"]
+
+[[module]]
+id = "render"
+status = "existing, reads Manifest instead of constants"
+api = ["skill_text", "procedure_text", "block_text", "expected_outputs(target, bundle, prefix, version, consumer)", "apply(target, bundle, prefix, version, consumer, check)"]
+requirements = ["STA-011", "STA-043"]
+
+[[module]]
+id = "lint"
+status = "existing, extended"
+api = ["lint_bundle(bundle, manifest, warnings) -> (problems, defined, retired)", "lint_rule_ids", "lint_briefings", "lint_skills", "lint_links", "lint_duplicates", "lint_listing (new)", "lint_structure (new)", "lint_placeholders (new)", "lint_against_base (new)"]
+requirements = ["STA-009", "STA-030", "STA-032", "STA-033", "STA-034", "STA-035", "STA-036", "STA-037", "STA-038"]
+
+[[module]]
+id = "settings"
+status = "existing"
+api = ["check_settings", "validate(value, schema, root, path, errors)", "load_toml", "load_yaml"]
+requirements = ["STA-007", "STA-044"]
+
+[[module]]
+id = "repo-checks"
+status = "existing"
+api = ["check_repository", "check_roadmap", "check_design", "check_todos"]
+requirements = ["STA-044"]
+
+[[module]]
+id = "specs"
+status = "existing"
+api = ["cmd_check_specs(root, base)"]
+requirements = ["STA-045"]
+
+[[module]]
+id = "install"
+status = "existing"
+api = ["cmd_install(source_root, target, allow_unreleased)", "lock_data", "verify_lock"]
+requirements = ["STA-041", "STA-042"]
+
+[[module]]
+id = "scaffold"
+status = "new"
+api = ["cmd_new_standard(root, file, prefix, kind, title, skill, on_demand)", "cmd_new_bundle(root, dest, name, owner)", "render_template(text, variables)", "edit_manifest(text, change) -> text"]
+requirements = ["STA-018", "STA-019", "STA-021", "STA-022", "STA-023", "STA-028"]
+
+[[module]]
+id = "adapters"
+status = "existing"
+api = ["git(repo, *args) -> str | None", "read(path)", "write(path, text)", "inside(repo, path)"]
+requirements = ["STA-050", "STA-051", "STA-052"]
+
+[[module]]
+id = "cli"
+status = "existing, extended"
+api = ["main(argv)", "source_main", "consumer_main", "split_operands", "parse_base"]
+requirements = ["STA-003", "STA-040"]
+
+# File formats.
+[[format]]
+id = "bundle-manifest"
+path = "standards/bundle.toml"
+schema = "standards/schemas/bundle-v1.schema.json"
+status = "new"
+required = ["schema = 1", "[bundle] name, title, owner, source, marker, generator", "[anchors] catalog", "[limits] always_on_words, description_words, briefing_words, long_briefing_words, long_briefing", "[[always_on]] heading, file", "[[skill]] name, description, files", "[[procedure]] name, description, file, section, subsection", "[on_demand] <skill> = [globs]"]
+example_company = { name = "projectious-work", title = "Company standards", owner = "projectious.work", source = "https://github.com/projectious-work/standards", marker = "COMPANY_STANDARDS", generator = "projectious-work/standards", always_on_words = 950, description_words = 40, briefing_words = 80, long_briefing_words = 140 }
+constraints = ["name matches [a-z][a-z0-9-]*", "owner: one line, at most 80 characters", "marker matches [A-Z][A-Z0-9_]*", "skill and procedure names start with s-, unique", "paths relative, no '..'", "limits are positive integers"]
+requirements = ["STA-005", "STA-007", "STA-008"]
+
+[[format]]
+id = "lock"
+path = ".standards/lock.json"
+fields = { source = "bundle.source", version = "tag or unreleased-<12 hex>", commit = "40 hex", files = "path -> sha256 of every vendored file except lock.json" }
+status = "existing"
+
+[[format]]
+id = "placeholder"
+syntax = "{{decide: <question>}}"
+regex = '\{\{decide: [^{}\n]+\}\}'
+scope = "standard files of the bundle; fenced code and code spans ignored"
+requirements = ["STA-029", "STA-030", "STA-031"]
+
+[[format]]
+id = "template-variables"
+variables = { title = "--title value", prefix = "--prefix value", file = "--file value" }
+requirements = ["STA-017", "STA-053"]
+
+[[format]]
+id = "readme-prefix-row"
+syntax = "| `<file>` | `<PREFIX>` |"
+position = "sorted by file name in the table under '## Rule IDs' of standards/README.md"
+requirements = ["STA-018"]
+
+[[format]]
+id = "retired-entry"
+syntax = "- <ID>: retired in vX.Y.Z; <reason or successor ID>"
+location = "'## Retired rules' of the file that owns the prefix"
+status = "existing"
+
+# Kinds of standards: required '##' sections in order. Every template and standard.design.md
+# state them; '## Purpose and scope' first and '## Agent briefing' last for all kinds.
+[[kind]]
+id = "practice"
+name = "Engineering practice"
+sections = ["Purpose and scope", "Principles", "Rules", "Verification", "Agent briefing"]
+[[kind]]
+id = "process"
+name = "Process or cycle"
+sections = ["Purpose and scope", "Cycle", "Roles and approvals", "Evidence", "Agent briefing"]
+[[kind]]
+id = "layout"
+name = "Artifact layout"
+sections = ["Purpose and scope", "Layout", "Names", "Validation", "Agent briefing"]
+[[kind]]
+id = "interface"
+name = "Interface contract"
+sections = ["Purpose and scope", "Interface", "Errors and exit codes", "Compatibility", "Agent briefing"]
+[[kind]]
+id = "policy"
+name = "Policy or governance"
+sections = ["Purpose and scope", "Policy", "Responsibilities", "Exceptions", "Agent briefing"]
+[[kind]]
+id = "always-on"
+name = "Always-on behaviour"
+sections = ["Purpose and scope", "Behaviour", "Agent briefing"]
+placement = "[[always_on]] entry"
+[[kind]]
+id = "language"
+name = "Language guide"
+sections = ["Purpose and scope", "Style sources and toolchain", "Verification commands", "Libraries", "Rules", "Agent briefing"]
+file_pattern = "languages/[a-z0-9-]+.md"
+prefix_pattern = "LNG-[A-Z]{1,4}"
+
+# Commands. Exit codes: 0 success, 1 failed check or operational error, 2 usage error.
+[[command]]
+id = "install"
+usage = "standards.py install <consumer-repo> [--allow-unreleased]"
+mode = "source"
+status = "existing"
+effect = "vendors bundle to .standards/, writes lock.json, generates skills and block"
+observable = "lock.json version equals the tag; consumer check exits 0"
+errors = ["not a clean checkout", "HEAD has no release tag", "target is the source repo", ".standards/ not installed by this bundle (source differs)", "symlink or non-regular file in standards/"]
+requirements = ["STA-041", "STA-042"]
+
+[[command]]
+id = "sync"
+usage = "standards.py sync [--check] [--release] [--base <ref>]"
+mode = "source and consumer (--check, --release, --base: source only)"
+status = "existing, options new"
+effect = "regenerates skills and block; --check lints and writes nothing; --release turns placeholders into errors (needs --check); --base enables lint.vanished-id and lint.changelog (needs --check)"
+observable = "second sync prints no action; --check exits 1 on a stale view or a finding"
+requirements = ["STA-030", "STA-031", "STA-036", "STA-037", "STA-043"]
+
+[[command]]
+id = "check"
+usage = ".standards/standards.py check"
+mode = "consumer"
+status = "existing"
+effect = "lock hashes, view drift, bundle lint, standards.toml, repository checks"
+observable = "exit 1 and 'modified: .standards/<file>' after an edit"
+requirements = ["STA-044"]
+
+[[command]]
+id = "check-specs"
+usage = "standards.py check-specs [--base <ref>]"
+mode = "source and consumer"
+status = "existing"
+effect = "validates docs/specs/ per SPL-042"
+requirements = ["STA-045"]
+
+[[command]]
+id = "new-standard"
+usage = "standards.py new-standard --file <name> --prefix <PFX> --kind <kind> --title <text> [--skill <name> | --on-demand <skill>]"
+mode = "source"
+status = "new"
+effect = "creates standards/<name> from templates/standards/<kind>.md, adds the README prefix row, registers it in the manifest"
+observable = "sync --check exits 0 with an open item per placeholder; the file, the row, and the manifest entry exist"
+errors = ["file exists", "prefix exists or malformed", "kind unknown", "file name malformed", "no manifest (consumer mode: usage error, exit 2)"]
+manual_steps = ["resolve each {{decide: ...}} placeholder", "write the rules and the agent briefing", "run sync", "run sync --check", "add a CHANGELOG.md entry under [Unreleased]"]
+requirements = ["STA-018", "STA-019", "STA-020", "STA-021"]
+
+[[command]]
+id = "new-bundle"
+usage = "standards.py new-bundle <dir> --name <slug> --owner <text>"
+mode = "source"
+status = "new"
+effect = "creates a standalone bundle repository"
+creates = ["standards/bundle.toml", "standards/README.md", "standards/standard-design.md", "standards/specification-chain.md", "standards/git-and-releases.md", "standards/verification.md", "standards/schemas/*.json", "scripts/standards.py", "templates/standards/*.md", "templates/bundle/*", "LICENSE-CODE", "ATTRIBUTION.md", "CHANGELOG.md", "AGENTS.md"]
+observable = "in <dir>: sync --check exits 0 with open items; no file but ATTRIBUTION.md, LICENSE-CODE, and the standards.py header contains 'projectious'"
+errors = ["<dir> not empty", "name or owner malformed", "consumer mode (usage error, exit 2)"]
+requirements = ["STA-022", "STA-023", "STA-024", "STA-025", "STA-026"]
+
+# Skeleton standards of new-bundle (templates/bundle/).
+[[skeleton]]
+file = "specification-chain.md"
+prefix = "SPC"
+kind = "layout"
+template = "templates/bundle/specification-chain.md"
+[[skeleton]]
+file = "git-and-releases.md"
+prefix = "GIT"
+kind = "process"
+template = "templates/bundle/git-and-releases.md"
+[[skeleton]]
+file = "verification.md"
+prefix = "VER"
+kind = "practice"
+template = "templates/bundle/verification.md"
+
+# Checks. severity error = exit 1; warning = exit 0.
+[[check]]
+id = "lint.manifest"
+severity = "error"
+message = "standards/bundle.toml: <cause>; fix: <action>"
+requirements = ["STA-007", "STA-008"]
+[[check]]
+id = "lint.always-on-size"
+severity = "error"
+message = "always-on context has <n> words (always-on briefings and skill descriptions); fix: shorten them to at most <limit> in total"
+requirements = ["STA-009"]
+[[check]]
+id = "lint.rule-ids"
+severity = "error"
+status = "existing"
+message = "<file>:<line>: <cause>; fix: <action>"
+requirements = ["STA-027"]
+[[check]]
+id = "lint.unlisted-standard"
+severity = "error"
+message = "<file>: standard is in no skill, procedure, on-demand, or always-on entry; fix: list it in standards/bundle.toml"
+exempt = ["README.md", "sources/", "schemas/"]
+requirements = ["STA-032"]
+[[check]]
+id = "lint.skill-ref"
+severity = "error"
+message = "standards/bundle.toml: skill <name> description names (<s-x>), which is not a skill; fix: use an existing skill name"
+requirements = ["STA-033"]
+[[check]]
+id = "lint.purpose-section"
+severity = "error"
+message = "<file>: no '## Purpose and scope' section; fix: add it"
+exempt = ["README.md"]
+requirements = ["STA-034"]
+[[check]]
+id = "lint.anchor-line"
+severity = "error"
+message = "<file>: uses italic terms but has no Semantic Anchors line; fix: add a line linking [Semantic Anchors](<anchors.catalog>)"
+italic_regex = '(?<![*\w])\*(?![\s*])[^*\n]+?(?<![\s*])\*(?![*\w])'
+exempt = ["README.md"]
+requirements = ["STA-035"]
+[[check]]
+id = "lint.vanished-id"
+severity = "error"
+needs = "--base <ref>"
+message = "<file>: rule <ID> existed at <ref> and is neither defined nor retired; fix: restore it or list it under '## Retired rules'"
+requirements = ["STA-036"]
+[[check]]
+id = "lint.changelog"
+severity = "error"
+needs = "--base <ref>"
+message = "CHANGELOG.md: standards/ changed against <ref> but CHANGELOG.md did not; fix: add an entry under [Unreleased]"
+requirements = ["STA-037"]
+[[check]]
+id = "lint.retired-owner"
+severity = "error"
+message = "<file>:<line>: retired entry for <ID>, but <prefix> is owned by <owner file>; fix: move the entry there"
+requirements = ["STA-038"]
+[[check]]
+id = "lint.placeholder"
+severity = "warning"
+message = "open item: <file>:<line>: <question>"
+requirements = ["STA-030"]
+[[check]]
+id = "lint.placeholder-release"
+severity = "error"
+needs = "--release"
+message = "<file>:<line>: placeholder remains: <question>; fix: decide and replace it"
+requirements = ["STA-031"]
+
+# Crosscutting rules.
+[[crosscutting]]
+id = "error-format"
+rule = "error: <file>[:<line>]: <cause>; fix: <action> on stdout; warnings on stderr; exit 1 on failure, 2 on usage error"
+requirements = ["STA-040", "STA-046"]
+[[crosscutting]]
+id = "determinism"
+rule = "no clock, randomness, absolute path, or locale in generated output; sorted iteration"
+requirements = ["STA-004", "STA-011"]
+[[crosscutting]]
+id = "path-containment"
+rule = "writes only below the target root; symlinks refused; manifest paths relative without '..'"
+requirements = ["STA-050"]
+[[crosscutting]]
+id = "no-network"
+rule = "no socket, URL fetch, or package install; git only, by argument list with a 300 s timeout"
+requirements = ["STA-002", "STA-052"]
+[[crosscutting]]
+id = "atomic-edit"
+rule = "compute and validate all new file texts first; write only when every one is valid"
+requirements = ["STA-021", "STA-023"]
