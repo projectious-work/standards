@@ -2987,10 +2987,10 @@ def toml_escape(text):
 
 def one_line(text):
     """True for a non-empty single line of at most TEXT_MAX characters
-    without control characters."""
+    without control characters or undecodable bytes (lone surrogates)."""
     return (0 < len(text.strip()) and len(text) <= TEXT_MAX
             and not any(c in LINE_ENDS or ord(c) < 32 or ord(c) == 127
-                        for c in text))
+                        or 0xD800 <= ord(c) <= 0xDFFF for c in text))
 
 
 def render(text, values):

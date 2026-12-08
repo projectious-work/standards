@@ -679,6 +679,13 @@ class TemplateTest(unittest.TestCase):
         self.assertRegex(text, r"`STD-\d{3}`")
 
 
+class OneLineTest(unittest.TestCase):
+    def test_sau_029_rejects_undecodable_bytes(self):
+        """SAU-029: a value with a lone surrogate (invalid UTF-8 in argv) is refused, not a traceback."""
+        self.assertFalse(standards.one_line("T\udcff"))
+        self.assertTrue(standards.one_line("Release notes"))
+
+
 class NewStandardTest(Base):
     def test_new_standard(self):
         """new-standard (SAU-034): stdout equals the golden output; second sync prints no write."""
