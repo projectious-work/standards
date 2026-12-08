@@ -1,0 +1,784 @@
+# Interface catalog of standards-authoring@v1: everything the feature makes observable.
+# Commands run as `python3 scripts/standards.py <args>` in a repo (source mode) unless a case says
+# otherwise. Exit codes: 0 success, 1 failed check or operational error, 2 usage error.
+# Findings go to stdout as `error: <file>[:<line>]: <cause>; fix: <action>`; warnings and usage
+# errors go to stderr. A "cause phrase" is text a finding's <cause> contains.
+
+[[mode]]
+id = "source"
+selected = "no lock.json beside the script"
+commands = ["install", "sync", "sync --check [--release] [--base <ref>]", "check-specs", "new-standard", "new-bundle"]
+exit_2 = ["check"]
+
+[[mode]]
+id = "consumer"
+selected = "lock.json beside the script (.standards/)"
+commands = ["check", "sync", "check-specs"]
+exit_2 = ["install", "new-standard", "new-bundle", "sync --check", "sync --release", "sync --base"]
+
+# ---------------------------------------------------------------- formats
+
+[[format]]
+id = "bundle-manifest"
+path = "standards/bundle.toml"
+schema = "standards/schemas/bundle-v1.schema.json"
+tables = [
+  "schema = 1 (integer, required)",
+  "[bundle] name, title, owner, source, marker, generator (strings, required)",
+  "[anchors] catalog (string, required)",
+  "[limits] always_on_words, description_words, briefing_words, long_briefing_words (positive integers), long_briefing (array of file names, may be empty) (required)",
+  "[[always_on]] heading, file (optional, in order)",
+  "[[skill]] name, description, files (array of file names, at least one) (at least one table)",
+  "[[procedure]] name, description, file, section, subsection (optional)",
+  "[on_demand] <skill name> = [globs relative to the bundle root] (optional)",
+]
+constraints = [
+  "bundle.name matches [a-z][a-z0-9-]*",
+  "bundle.owner, title, generator: one line, at most 80 characters",
+  "bundle.marker matches [A-Z][A-Z0-9_]*",
+  "skill and procedure names start with s- and are unique across both",
+  "all paths and globs are relative, contain no '..', and do not start with '/'",
+  "no key other than those listed (additionalProperties false at every table)",
+]
+company_limits = { always_on_words = 950, description_words = 40, briefing_words = 80, long_briefing_words = 140 }
+company_always_on = [["communication", "agent-communication.md"], ["execution budget", "agent-execution-budget.md"], ["working agreement", "working-agreement.md"]]
+company_on_demand = { "s-language-guides" = ["languages/*.md"], "s-security" = ["iso-27001-control-mapping.md"] }
+company_counts = { always_on = 3, skill = 16, procedure = 7 }
+example = '''
+schema = 1
+
+[bundle]
+name = "acme-co"
+title = "Standards of Acme Ltd"
+owner = "Acme Ltd"
+source = "{{decide: repository URL of this bundle}}"
+marker = "ACME_CO_STANDARDS"
+generator = "acme-co/standards"
+
+[anchors]
+catalog = "https://github.com/llm-coding/Semantic-Anchors/tree/b297e1b84b6d8f72db99700f8cde033fdb387d03"
+
+[limits]
+always_on_words = 950
+description_words = 40
+briefing_words = 80
+long_briefing_words = 140
+long_briefing = []
+
+[[skill]]
+name = "s-verification"
+description = "Verification and release gates. Use for test layers, local gates, and pull-request proof. Not for branches or tags."
+files = ["verification.md"]
+'''
+requirements = ["SAU-007", "SAU-008", "SAU-011", "SAU-040"]
+
+[[format]]
+id = "placeholder"
+syntax = "{{decide: <question>}}"
+regex = '\{\{decide: [^{}\n]+\}\}'
+scope = "Markdown files of the bundle root that are standards (README.md included); not standards/sources/, standards/schemas/, standards/bundle.toml; fenced code and code spans ignored; files over 1 000 000 bytes skipped"
+requirements = ["SAU-052", "SAU-055"]
+
+[[format]]
+id = "open-item"
+syntax = "warning: open item: <file>:<line>: <question>"
+stream = "stderr"
+order = "file path, then line"
+requirements = ["SAU-053"]
+
+[[format]]
+id = "release-finding"
+syntax = "error: <file>:<line>: placeholder remains: <question>; fix: decide and replace it"
+stream = "stdout"
+requirements = ["SAU-054"]
+
+[[format]]
+id = "template-variables"
+kind_templates = { title = "--title value, escaped for Markdown", prefix = "--prefix value", file = "--file value" }
+bundle_templates = { name = "--name", title = "Standards of <owner>", owner = "--owner", marker = "derived, SAU-040", upstream_source = "bundle.source of the source manifest", upstream_owner = "bundle.owner of the source manifest" }
+substitution = "single pass, left to right, plain string replacement; replaced text is not scanned again"
+requirements = ["SAU-025", "SAU-030", "SAU-035", "SAU-051"]
+
+[[format]]
+id = "readme-prefix-row"
+syntax = "| `<file>` | `<PFX>` |"
+table = "the table whose header row is `| File | Prefix |` in standards/README.md"
+position = "before the first row whose first cell (backticks removed) sorts after <file> bytewise; else last"
+requirements = ["SAU-031"]
+
+[[format]]
+id = "idea-file"
+note = "Informative: the folder format that the skeleton SPC-006..SPC-010 and the STD procedure describe. The tool does not read it (SAU-077)."
+folder = "docs/ideas/ (suggested; a bundle decides)"
+name = "<YYYY-MM-DD>-<slug>.md (suggested)"
+front_matter = { always = ["title", "status", "recorded", "source"], by_status = { adopted = "roadmap", declined = "rationale", superseded = "supersededBy" } }
+statuses = ["open", "adopted", "declined", "superseded"]
+example = '''
+---
+title: Standard for release notes
+status: adopted
+recorded: 2026-12-08
+source: owner, 2026-12-08
+roadmap: RM-52
+---
+Release notes need one owner standard.
+'''
+requirements = ["SAU-019", "SAU-046", "SAU-077"]
+
+# ---------------------------------------------------------------- kinds
+
+[[kind]]
+id = "practice"
+sections = ["Purpose and scope", "Principles", "Rules", "Verification", "Agent briefing"]
+placement = "--skill or --on-demand"
+[[kind]]
+id = "process"
+sections = ["Purpose and scope", "Cycle", "Roles and approvals", "Evidence", "Agent briefing"]
+placement = "--skill or --on-demand"
+[[kind]]
+id = "layout"
+sections = ["Purpose and scope", "Layout", "Names", "Validation", "Agent briefing"]
+placement = "--skill or --on-demand"
+managed_folder_prompts = { Layout = ["Folder:", "Required fields:", "Lifecycle:"], Names = ["File-name pattern:"], Validation = ["Checked by:"] }
+[[kind]]
+id = "interface"
+sections = ["Purpose and scope", "Interface", "Errors and exit codes", "Compatibility", "Agent briefing"]
+placement = "--skill or --on-demand"
+[[kind]]
+id = "policy"
+sections = ["Purpose and scope", "Policy", "Responsibilities", "Exceptions", "Agent briefing"]
+placement = "--skill or --on-demand"
+[[kind]]
+id = "always-on"
+sections = ["Purpose and scope", "Behaviour", "Agent briefing"]
+placement = "[[always_on]] entry; --skill and --on-demand are usage errors"
+[[kind]]
+id = "language"
+sections = ["Purpose and scope", "Style sources and toolchain", "Verification commands", "Libraries", "Rules", "Agent briefing"]
+file_pattern = 'languages/[a-z0-9-]+\.md'
+prefix_pattern = 'LNG-[A-Z]{1,4}'
+placement = "covered by the glob languages/*.md; --skill and --on-demand are usage errors"
+
+# ---------------------------------------------------------------- procedure skill
+
+[[procedure_entry]]
+name = "s-standard-design"
+description = "Writing or changing a standard. Use when adding a standard, choosing its kind, prefix, rule IDs, briefing, or skill group, starting from the idea behind it. Not for editing specifications or roadmap items."
+file = "standard-design.md"
+section = "Authoring a standard"
+subsection = "Procedure"
+steps = ["Idea", "Brief or concept", "Outline or architecture", "Rules", "Integrate", "Verify"]
+step_1_must_contain = ["ideas folder", "docs/ideas/", "status: open", "adopted", "roadmap", "before"]
+words = 33
+requirements = ["SAU-018", "SAU-019"]
+
+# ---------------------------------------------------------------- commands
+
+[[command]]
+id = "new-standard"
+usage = "standards.py new-standard --file <name> --prefix <PFX> --kind <kind> --title <text> [--skill <name> | --on-demand <skill>]"
+mode = "source"
+stdout_success = '''
+created: standards/<name>
+registered: standards/README.md prefix <PFX>
+registered: standards/bundle.toml <placement>
+<write:/link: lines of the regeneration, as sync prints them>
+next steps:
+  1. resolve each {{decide: ...}} placeholder in standards/<name>
+  2. write the rules and the agent briefing
+  3. run: python3 scripts/standards.py sync
+  4. run: python3 scripts/standards.py sync --check
+  5. add an entry under [Unreleased] in CHANGELOG.md
+'''
+next_steps_extra_for_new_skill_group = "  6. replace the description of skill <skill> in standards/bundle.toml"
+placement_text = { always-on = "[[always_on]]", language = "covered by languages/*.md", skill = "skill <name>", on-demand = "on-demand <skill>" }
+observable = "sync --check exits 0 with an open item per placeholder; the file, the README row, and the manifest entry exist"
+requirements = ["SAU-028", "SAU-029", "SAU-030", "SAU-031", "SAU-032", "SAU-033", "SAU-034", "SAU-035", "SAU-036", "SAU-037"]
+
+[[command]]
+id = "new-bundle"
+usage = "standards.py new-bundle <dir> --name <slug> --owner <text>"
+mode = "source"
+stdout_success = '''
+created: <path relative to <dir>>   (one line per file, sorted)
+next steps:
+  1. cd <dir>
+  2. run: python3 scripts/standards.py sync --check   (lists the open items)
+  3. resolve each {{decide: ...}} placeholder
+  4. fill the skeleton standards, following the s-standard-design skill
+  5. run: python3 scripts/standards.py sync --check --release
+'''
+requirements = ["SAU-038", "SAU-039", "SAU-040", "SAU-041", "SAU-042", "SAU-043", "SAU-044", "SAU-045", "SAU-046", "SAU-047", "SAU-048", "SAU-049", "SAU-050", "SAU-051"]
+
+[[command]]
+id = "sync"
+usage = "standards.py sync [--check [--release] [--base <ref>]]"
+mode = "source (--check, --release, --base: source only)"
+finding_order = "bundle lints, then settings, then repository checks; findings sorted by file, then line"
+observable = "exit 1 with `stale: <path>; fix: run sync` on a stale view; open items on stderr; --release turns them into errors"
+requirements = ["SAU-053", "SAU-054", "SAU-060", "SAU-067"]
+
+[[command]]
+id = "check"
+usage = ".standards/standards.py check"
+mode = "consumer"
+summary_line = "<bundle.title> <version>: ok | <bundle.title> <version>: FAILED (<reasons>)"
+requirements = ["SAU-065", "SAU-068"]
+
+[[command]]
+id = "install"
+usage = "standards.py install <consumer-repo> [--allow-unreleased]"
+mode = "source"
+vendors = ["standards/ files including bundle.toml and schemas/", "scripts/standards.py", "scripts/git-graph.py", "LICENSE-CODE"]
+never_vendors = ["templates/"]
+requirements = ["SAU-013", "SAU-024", "SAU-066"]
+
+# ---------------------------------------------------------------- placements (golden diffs of the manifest)
+
+[[placement]]
+id = "skill-existing"
+command = "new-standard --file release-notes.md --prefix RLN --kind process --title \"Release notes\" --skill s-release-engineering"
+diff = '''
+@@ [[skill]] name = "s-release-engineering"
+-files = ["software-verification-and-release-engineering.md"]
++files = ["software-verification-and-release-engineering.md", "release-notes.md"]
+'''
+[[placement]]
+id = "skill-new"
+command = "new-standard --file release-notes.md --prefix RLN --kind process --title \"Release notes\" --skill s-release-notes"
+diff = '''
++[[skill]]
++name = "s-release-notes"
++description = "Draft: {{decide: description of skill s-release-notes, with a Not for clause}}"
++files = ["release-notes.md"]
+'''
+note = "appended after the last [[skill]] table; one blank line before it"
+[[placement]]
+id = "on-demand-new-key"
+command = "new-standard --file cheatsheet.md --prefix CHT --kind policy --title \"Cheat sheet\" --on-demand s-operations"
+diff = '''
+ [on_demand]
++"s-operations" = ["cheatsheet.md"]
+'''
+[[placement]]
+id = "on-demand-existing-key"
+command = "new-standard --file cheatsheet.md --prefix CHT --kind policy --title \"Cheat sheet\" --on-demand s-security"
+diff = '''
+-"s-security" = ["iso-27001-control-mapping.md"]
++"s-security" = ["iso-27001-control-mapping.md", "cheatsheet.md"]
+'''
+[[placement]]
+id = "always-on"
+command = "new-standard --file tone.md --prefix TON --kind always-on --title \"tone\""
+diff = '''
++[[always_on]]
++heading = "tone"
++file = "tone.md"
+'''
+note = "appended after the last [[always_on]] table"
+[[placement]]
+id = "language"
+command = "new-standard --file languages/ruby.md --prefix LNG-RB --kind language --title \"Ruby\""
+diff = "none; README row `languages/ruby.md` / `LNG-RB` inserted"
+
+# ---------------------------------------------------------------- messages (cause phrases)
+
+[[message]]
+id = "file-exists"
+text = "error: standards/<name>: file exists; fix: choose another --file or edit the existing standard"
+[[message]]
+id = "prefix-defined"
+text = "error: --prefix <PFX>: prefix already defined in <standards/README.md | standards/<file>>; fix: choose an unused prefix"
+[[message]]
+id = "prefix-malformed"
+text = "error: --prefix <value>: does not match <regex>; fix: use letters like SEC (language: LNG-PY)"
+[[message]]
+id = "kind-unknown"
+text = "error: --kind <value>: unknown kind; fix: use one of practice, process, layout, interface, policy, always-on, language"
+[[message]]
+id = "file-malformed"
+text = "error: --file <value>: not a plain file name matching <regex>; fix: use lower-case letters, digits, and hyphens"
+[[message]]
+id = "title-malformed"
+text = "error: --title: title must be one non-empty line of at most 80 characters; fix: shorten or correct it"
+[[message]]
+id = "skill-name"
+text = "error: --skill <value>: skill name must start with s-; fix: use a name like s-example"
+[[message]]
+id = "on-demand-unknown"
+text = "error: --on-demand <value>: no such skill in standards/bundle.toml; fix: use an existing skill name"
+[[message]]
+id = "manifest-missing"
+text = "error: standards/bundle.toml: file not found; fix: create it (new-bundle writes one)"
+[[message]]
+id = "manifest-invalid"
+text = "error: standards/bundle.toml: <key path>: <rule>; fix: <action>"
+[[message]]
+id = "symlink"
+text = "error: <path>: write target is a symlink or leaves the root; fix: replace it with a regular file or directory"
+[[message]]
+id = "dir-not-empty"
+text = "error: <dir>: directory is not empty; fix: use a new or empty directory"
+[[message]]
+id = "dir-inside-repo"
+text = "error: <dir>: directory is inside or contains the standards repository; fix: use a directory outside it"
+[[message]]
+id = "dir-parent-missing"
+text = "error: <dir>: parent directory does not exist; fix: create it first"
+[[message]]
+id = "name-malformed"
+text = "error: --name <value>: does not match [a-z][a-z0-9-]*; fix: use lower-case letters, digits, and hyphens"
+[[message]]
+id = "owner-malformed"
+text = "error: --owner: owner must be one non-empty line of at most 80 characters; fix: shorten or correct it"
+[[message]]
+id = "ref-unresolved"
+text = "error: --base <ref>: ref does not resolve; fix: use an existing branch, tag, or commit"
+[[message]]
+id = "stale"
+text = "stale: <path>; fix: run sync"
+
+# ---------------------------------------------------------------- manifest cases (SAU-008)
+# Each row: a change applied to the valid company manifest; expected exit 1 and a finding for
+# standards/bundle.toml whose cause starts with the key path.
+
+[[manifest_case]]
+id = "m01"
+change = "delete the key `schema`"
+key_path = "schema"
+rule = "is required"
+[[manifest_case]]
+id = "m02"
+change = "schema = 2"
+key_path = "schema"
+rule = "must be 1"
+[[manifest_case]]
+id = "m03"
+change = "add `extra = 1` under [bundle]"
+key_path = "bundle.extra"
+rule = "unknown key"
+[[manifest_case]]
+id = "m04"
+change = "bundle.name = \"Acme\""
+key_path = "bundle.name"
+rule = "does not match"
+[[manifest_case]]
+id = "m05"
+change = "bundle.owner = a string of 81 characters"
+key_path = "bundle.owner"
+rule = "at most 80"
+[[manifest_case]]
+id = "m06"
+change = "bundle.marker = \"lower\""
+key_path = "bundle.marker"
+rule = "does not match"
+[[manifest_case]]
+id = "m07"
+change = "limits.always_on_words = 0"
+key_path = "limits.always_on_words"
+rule = "must be positive"
+[[manifest_case]]
+id = "m08"
+change = "limits.always_on_words = \"950\""
+key_path = "limits.always_on_words"
+rule = "must be an integer"
+[[manifest_case]]
+id = "m09"
+change = "name of the third [[skill]] = \"git\""
+key_path = "skill[2].name"
+rule = "does not match"
+[[manifest_case]]
+id = "m10"
+change = "files of the first [[skill]] = [\"../x.md\"]"
+key_path = "skill[0].files[0]"
+rule = "relative path without .."
+[[manifest_case]]
+id = "m11"
+change = "files of the first [[skill]] = []"
+key_path = "skill[0].files"
+rule = "at least one"
+[[manifest_case]]
+id = "m12"
+change = "on_demand.\"s-security\" = [\"/etc/passwd\"]"
+key_path = "on_demand.s-security[0]"
+rule = "relative path without .."
+[[manifest_case]]
+id = "m13"
+change = "delete the [anchors] table"
+key_path = "anchors"
+rule = "is required"
+[[manifest_case]]
+id = "m14"
+change = "the file is not valid TOML"
+key_path = "(file)"
+rule = "not valid TOML"
+
+# ---------------------------------------------------------------- failure cases (exit codes)
+# `setup` is applied to a fresh copy of the repo; every exit 1 and exit 2 case leaves the tree
+# byte-identical (`git status --porcelain` and a file hash listing are unchanged).
+
+[[case]]
+id = "c01"
+command = "new-standard --file release-notes.md --prefix RLN --kind process --title \"Release notes\""
+exit = 2
+cause = "--skill or --on-demand is required for kind process"
+[[case]]
+id = "c02"
+command = "new-standard --prefix RLN --kind process --title T --skill s-roadmap"
+exit = 2
+cause = "--file is required"
+[[case]]
+id = "c03"
+command = "new-standard --file a.md --file b.md --prefix RLN --kind process --title T --skill s-roadmap"
+exit = 2
+cause = "--file given twice"
+[[case]]
+id = "c04"
+command = "new-standard --file a.md --prefix RLN --kind process --title T --skill s-roadmap --on-demand s-security"
+exit = 2
+cause = "--skill and --on-demand exclude each other"
+[[case]]
+id = "c05"
+command = "new-standard --file a.md --prefix RLN --kind always-on --title T --skill s-roadmap"
+exit = 2
+cause = "--skill is not allowed for kind always-on"
+[[case]]
+id = "c06"
+command = "new-standard --file a.md --prefix RLN --kind process --title T --skill s-roadmap extra"
+exit = 2
+cause = "unexpected operand"
+[[case]]
+id = "c07"
+command = "new-standard --kind nonsense --prefix RLN --file a.md --skill s-roadmap"
+exit = 2
+cause = "--title is required (usage error takes precedence over kind-unknown)"
+[[case]]
+id = "c08"
+command = "new-standard --file refactoring.md --prefix RLN --kind process --title T --skill s-roadmap"
+exit = 1
+message = "file-exists"
+[[case]]
+id = "c09"
+command = "new-standard --file a.md --prefix SEC --kind process --title T --skill s-roadmap"
+exit = 1
+message = "prefix-defined"
+[[case]]
+id = "c10"
+command = "new-standard --file a.md --prefix rln --kind process --title T --skill s-roadmap"
+exit = 1
+message = "prefix-malformed"
+[[case]]
+id = "c11"
+command = "new-standard --file a.md --prefix ABCDE --kind process --title T --skill s-roadmap"
+exit = 1
+message = "prefix-malformed"
+[[case]]
+id = "c12"
+command = "new-standard --file a.md --prefix RLN --kind nonsense --title T --skill s-roadmap"
+exit = 1
+message = "kind-unknown"
+[[case]]
+id = "c13"
+command = "new-standard --file ../a.md --prefix RLN --kind process --title T --skill s-roadmap"
+exit = 1
+message = "file-malformed"
+[[case]]
+id = "c14"
+command = "new-standard --file A.md --prefix RLN --kind process --title T --skill s-roadmap"
+exit = 1
+message = "file-malformed"
+[[case]]
+id = "c15"
+command = "new-standard --file languages/ruby.md --prefix RLN --kind process --title T --skill s-roadmap"
+exit = 1
+message = "file-malformed"
+[[case]]
+id = "c16"
+command = "new-standard --file ruby.md --prefix LNG-RB --kind language --title Ruby"
+exit = 1
+message = "file-malformed"
+[[case]]
+id = "c17"
+command = "new-standard --file languages/ruby.md --prefix LNG-PY --kind language --title Ruby"
+exit = 1
+message = "prefix-defined"
+[[case]]
+id = "c18"
+command = "new-standard --file a.md --prefix RLN --kind process --title $'a\\nb' --skill s-roadmap"
+exit = 1
+message = "title-malformed"
+[[case]]
+id = "c19"
+command = "new-standard --file a.md --prefix RLN --kind process --title <81 characters> --skill s-roadmap"
+exit = 1
+message = "title-malformed"
+[[case]]
+id = "c20"
+command = "new-standard --file a.md --prefix RLN --kind process --title T --skill roadmap"
+exit = 1
+message = "skill-name"
+[[case]]
+id = "c21"
+command = "new-standard --file a.md --prefix RLN --kind process --title T --on-demand s-nothing"
+exit = 1
+message = "on-demand-unknown"
+[[case]]
+id = "c22"
+setup = "delete standards/bundle.toml"
+command = "new-standard --file a.md --prefix RLN --kind process --title T --skill s-roadmap"
+exit = 1
+message = "manifest-missing"
+[[case]]
+id = "c23"
+setup = "set bundle.name = \"Acme\" in standards/bundle.toml"
+command = "new-standard --file a.md --prefix RLN --kind process --title T --skill s-roadmap"
+exit = 1
+message = "manifest-invalid"
+[[case]]
+id = "c24"
+setup = "make standards/languages a symlink to a directory outside the repo"
+command = "new-standard --file languages/ruby.md --prefix LNG-RB --kind language --title Ruby"
+exit = 1
+message = "symlink"
+[[case]]
+id = "c25"
+command = "new-bundle"
+exit = 2
+cause = "<dir> is required"
+[[case]]
+id = "c26"
+command = "new-bundle ../x --name acme"
+exit = 2
+cause = "--owner is required"
+[[case]]
+id = "c27"
+command = "new-bundle ../x ../y --name acme --owner Acme"
+exit = 2
+cause = "unexpected operand"
+[[case]]
+id = "c28"
+setup = "<dir> exists and holds a file"
+command = "new-bundle <dir> --name acme --owner Acme"
+exit = 1
+message = "dir-not-empty"
+[[case]]
+id = "c29"
+command = "new-bundle <dir> --name Acme --owner Acme"
+exit = 1
+message = "name-malformed"
+[[case]]
+id = "c30"
+command = "new-bundle <dir> --name acme --owner \"\""
+exit = 1
+message = "owner-malformed"
+[[case]]
+id = "c31"
+command = "new-bundle <dir> --name acme --owner <81 characters>"
+exit = 1
+message = "owner-malformed"
+[[case]]
+id = "c32"
+setup = "<dir> is a symlink to an empty directory"
+command = "new-bundle <dir> --name acme --owner Acme"
+exit = 1
+message = "symlink"
+[[case]]
+id = "c33"
+command = "new-bundle <repo>/sub --name acme --owner Acme"
+exit = 1
+message = "dir-inside-repo"
+[[case]]
+id = "c34"
+command = "new-bundle <tmp>/missing/x --name acme --owner Acme"
+exit = 1
+message = "dir-parent-missing"
+[[case]]
+id = "c35"
+mode = "consumer"
+command = "new-standard --file a.md --prefix RLN --kind process --title T --skill s-roadmap"
+exit = 2
+cause = "unknown command"
+[[case]]
+id = "c36"
+mode = "consumer"
+command = "new-bundle <dir> --name acme --owner Acme"
+exit = 2
+cause = "unknown command"
+[[case]]
+id = "c37"
+mode = "source"
+command = "check"
+exit = 2
+cause = "unknown command"
+[[case]]
+id = "c38"
+command = "sync --release"
+exit = 2
+cause = "--release needs --check"
+[[case]]
+id = "c39"
+command = "sync --base main"
+exit = 2
+cause = "--base needs --check"
+[[case]]
+id = "c40"
+mode = "consumer"
+command = "sync --check"
+exit = 2
+cause = "unknown command or arguments"
+[[case]]
+id = "c41"
+command = "sync --check --base no-such-ref"
+exit = 1
+message = "ref-unresolved"
+[[case]]
+id = "c42"
+command = "sync --check --base --upload-pack=x"
+exit = 1
+message = "ref-unresolved"
+[[case]]
+id = "c43"
+command = "sync --check --base main --base main"
+exit = 2
+cause = "--base given twice"
+
+# ---------------------------------------------------------------- checks
+
+[[check]]
+id = "lint.manifest"
+severity = "error"
+message = "standards/bundle.toml: <cause>; fix: <action>"
+causes = [
+  "skill <name> is duplicated",
+  "name <name> must start with s-",
+  "file <file> does not exist in standards/",
+  "glob <glob> matches no file",
+  "file <file> is in more than one skill",
+]
+requirements = ["SAU-010"]
+[[check]]
+id = "lint.always-on-size"
+severity = "error"
+message = "always-on context has <n> words (always-on briefings and skill descriptions); fix: shorten them to at most <limit> in total"
+requirements = ["SAU-012"]
+[[check]]
+id = "lint.rule-ids"
+severity = "error"
+status = "existing, any bundle"
+message = "<file>:<line>: <cause>; fix: <action>"
+requirements = ["SAU-064"]
+[[check]]
+id = "lint.unlisted-standard"
+severity = "error"
+message = "<file>: standard is in no skill, procedure, on-demand, or always-on entry; fix: list it in standards/bundle.toml"
+exempt = ["README.md", "sources/", "schemas/"]
+requirements = ["SAU-056"]
+[[check]]
+id = "lint.skill-ref"
+severity = "error"
+message = "standards/bundle.toml: skill <name> description names (<s-x>), which is not a skill; fix: use an existing skill name"
+requirements = ["SAU-057"]
+[[check]]
+id = "lint.purpose-section"
+severity = "error"
+message = "<file>: no '## Purpose and scope' section; fix: add it"
+exempt = ["README.md"]
+requirements = ["SAU-058"]
+[[check]]
+id = "lint.anchor-line"
+severity = "error"
+message = "<file>: uses italic terms but has no Semantic Anchors line; fix: add a line linking [Semantic Anchors](<anchors.catalog>)"
+italic_regex = '(?<![*\w])\*(?![\s*])[^*\n]+?(?<![\s*])\*(?![*\w])'
+exempt = ["README.md"]
+requirements = ["SAU-059"]
+[[check]]
+id = "lint.vanished-id"
+severity = "error"
+needs = "--base <ref>"
+message = "<file>: rule <ID> existed at <ref> and is neither defined nor retired; fix: restore it or list it under '## Retired rules'"
+requirements = ["SAU-061"]
+[[check]]
+id = "lint.changelog"
+severity = "error"
+needs = "--base <ref>"
+message = "CHANGELOG.md: standards/ changed against <ref> but CHANGELOG.md did not; fix: add an entry under [Unreleased]"
+requirements = ["SAU-062"]
+[[check]]
+id = "lint.retired-owner"
+severity = "error"
+message = "<file>:<line>: retired entry for <ID>, but <prefix> is owned by <owner file>; fix: move the entry there"
+requirements = ["SAU-063"]
+[[check]]
+id = "lint.placeholder"
+severity = "warning"
+message = "open item: <file>:<line>: <question>"
+requirements = ["SAU-053"]
+[[check]]
+id = "lint.placeholder-release"
+severity = "error"
+needs = "--release"
+message = "<file>:<line>: placeholder remains: <question>; fix: decide and replace it"
+requirements = ["SAU-054"]
+
+# ---------------------------------------------------------------- new-bundle
+
+[[bundle_file]]
+paths = [
+  "AGENTS.md", "ATTRIBUTION.md", "CHANGELOG.md", "LICENSE-CODE", "standards.toml",
+  "scripts/standards.py",
+  "standards/README.md", "standards/bundle.toml", "standards/git-and-releases.md",
+  "standards/specification-chain.md", "standards/standard-design.md", "standards/verification.md",
+  "standards/schemas/bundle-v1.schema.json", "standards/schemas/repository-settings-v1.schema.json",
+  "standards/schemas/roadmap-v1.schema.json",
+  "templates/standards/practice.md", "templates/standards/process.md", "templates/standards/layout.md",
+  "templates/standards/interface.md", "templates/standards/policy.md", "templates/standards/always-on.md",
+  "templates/standards/language.md",
+  "templates/bundle/specification-chain.md", "templates/bundle/git-and-releases.md",
+  "templates/bundle/verification.md", "templates/bundle/README.md", "templates/bundle/standards.toml",
+  "templates/bundle/ATTRIBUTION.md", "templates/bundle/CHANGELOG.md",
+  ".agents/skills/s-git-and-releases/SKILL.md", ".agents/skills/s-specification-chain/SKILL.md",
+  ".agents/skills/s-standard-design/SKILL.md", ".agents/skills/s-verification/SKILL.md",
+  ".claude/skills/s-git-and-releases", ".claude/skills/s-specification-chain",
+  ".claude/skills/s-standard-design", ".claude/skills/s-verification",
+]
+note = "exactly these; no .git, no docs/, no .standards/"
+
+[[skeleton]]
+file = "specification-chain.md"
+prefix = "SPC"
+kind = "layout"
+template = "templates/bundle/specification-chain.md"
+skill = "s-specification-chain"
+rule_ids = ["SPC-001 chain and kinds", "SPC-002 where specifications live", "SPC-003 names", "SPC-004 freeze and change", "SPC-005 validation", "SPC-006 ideas folder and file names", "SPC-007 idea front matter", "SPC-008 idea statuses", "SPC-009 adoption into the roadmap", "SPC-010 the chain from idea to feature or fix"]
+ideas_placeholders = ["{{decide: ideas folder path}}", "{{decide: idea file-name pattern}}", "{{decide: front matter fields by status}}", "{{decide: roadmap file path}}"]
+suggested_values = ["docs/ideas/", "<YYYY-MM-DD>-<slug>.md", "roadmap for adopted, rationale for declined, supersededBy for superseded"]
+cites = ["GIT-001"]
+[[skeleton]]
+file = "git-and-releases.md"
+prefix = "GIT"
+kind = "process"
+template = "templates/bundle/git-and-releases.md"
+skill = "s-git-and-releases"
+rule_ids = ["GIT-001 branch names", "GIT-002 commit messages", "GIT-003 merge approval", "GIT-004 release tags", "GIT-005 release gates"]
+cites = ["VER-001"]
+[[skeleton]]
+file = "verification.md"
+prefix = "VER"
+kind = "practice"
+template = "templates/bundle/verification.md"
+skill = "s-verification"
+rule_ids = ["VER-001 test layers", "VER-002 local gates", "VER-003 proof in pull requests"]
+cites = ["SPC-001"]
+
+# ---------------------------------------------------------------- tests and fixtures
+
+[[fixture]]
+id = "golden-v3.0.0"
+path = "scripts/tests/golden/v3.0.0/"
+holds = ["standards/ tree of tag v3.0.0", "bundle.toml equal to the v3.0.0 constants", "the files that release v3.0.0 generated (.agents/skills, AGENTS.md block, source and consumer mode)"]
+requirements = ["SAU-011", "SAU-014"]
+
+[[fixture]]
+id = "test-naming"
+rule = "test_<id with '.' and '-' replaced by '_'> for every command, check, case, and manifest_case id; example test_lint_manifest, test_c08"
+requirements = ["SAU-076"]
