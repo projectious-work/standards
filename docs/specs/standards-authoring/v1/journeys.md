@@ -27,7 +27,7 @@ otherwise. Journeys of `standards@v1` and `standards-architecture@v1` stay valid
 2. The `Conventions` and `Rule IDs` sections of `standards/README.md` hold only pointers
    (`SAU-016`).
 3. `grep -ic projectious standards/standard-design.md` prints 0 (`SAU-017`).
-4. `sync`: `.agents/skills/s-standard-design/SKILL.md` and its link exist; the skill lists six steps
+4. `sync`: `.agents/skills/s-standard-design/SKILL.md` and its link exist; the skill lists five steps
    in order (`SAU-018`).
 5. The first step names the ideas folder, `docs/ideas/`, status `open`, adoption, the roadmap item,
    and "before"; the file contains no `RMP-` text (`SAU-019`).

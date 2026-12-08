@@ -142,15 +142,15 @@ Exit codes of every command: 0 success, 1 failed check or operational error, 2 u
   for it, with the description of `interfaces.toml` `[[procedure_entry]]` (at most 40 words, with a
   `Not for` clause, naming no skill). After `sync`, `.agents/skills/s-standard-design/SKILL.md`
   SHALL exist, with the link `.claude/skills/s-standard-design`, and contain the text of
-  `### Procedure`. The procedure SHALL be a numbered list of exactly six steps with the bold
-  titles, in this order: `Idea`, `Brief or concept`, `Outline or architecture`, `Rules`,
-  `Integrate`, `Verify`. Accept: the skill file contains the six titles in order; the description
+  `### Procedure`. The procedure SHALL be a numbered list of exactly five steps with the bold
+  titles, in this order: `Brief or concept`, `Outline or architecture`, `Rules`, `Integrate`,
+  `Verify` (STS-027, STA-014). Accept: the skill file contains the five titles in order; the description
   has at most 40 words; the always-on count with this skill is at most 950 (`SAU-072`).
-- **SAU-019** Step `Idea` SHALL require: (1) search the ideas folder (`docs/ideas/` unless the
+- **SAU-019** Step `Brief or concept` SHALL begin with the idea and require: (1) search the ideas folder (`docs/ideas/` unless the
   repository's specification chain standard names another folder) for an idea behind the new
   standard, comparing titles and sources of all ideas; (2) when none exists, record one before any
   other step: a file `<YYYY-MM-DD>-<slug>.md` with the front matter fields `title`, `status:
-  open`, `recorded`, `source` (`SAU-046` lists them); (3) before the next step, the idea SHALL be
+  open`, `recorded`, `source` (`SAU-046` lists them); (3) before the brief is written, the idea SHALL be
   adopted: `status: adopted` and `roadmap` naming a roadmap item, because an adopted idea
   becomes a roadmap item before any specification or standard text exists; a `declined` or
   `superseded` idea stops the procedure; (4) the later steps cite the roadmap item. The step SHALL

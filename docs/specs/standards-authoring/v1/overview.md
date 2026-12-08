@@ -23,13 +23,13 @@ out of the tool.
 
 | Place | Requirement | What it does |
 |---|---|---|
-| `s-standard-design` step 1 `Idea` | `SAU-019` | Searches the ideas folder; records an `open` idea when none exists; requires adoption into a roadmap item before the next step |
+| `s-standard-design` step 1 `Brief or concept` | `SAU-019` | Begins by searching the ideas folder; records an `open` idea when none exists; requires adoption into a roadmap item before the brief |
 | `layout` kind rule and template | `SAU-020`, `SAU-027` | A standard for a managed folder states folder, file-name pattern, required fields, lifecycle, validation, the way the idea rules do |
 | Skeleton `specification-chain.md` | `SAU-046` | Neutral `### Ideas` subsection with `SPC-006` to `SPC-010`; every bundle decision is a placeholder with a suggested value |
 | Non-goal | `SAU-077` | The tool does not read, create, or validate ideas; `new-bundle` creates no `docs/` and no `docs/ideas/README.md` |
 
 The chain for a change becomes: idea, roadmap item, concept, architecture, feature or fix. For a
-standard the procedure maps it to the six steps of `SAU-018`.
+standard the procedure maps it to the five steps of `SAU-018`.
 
 ## 3. Design notes
 
@@ -128,44 +128,27 @@ Reverse: `SAU-001`, `SAU-073`, `SAU-074`, `SAU-075` realise release delivery (`S
 `SAU-077` realises the non-goal and the ideas rule; `SAU-019`, `SAU-020`, `SAU-027`, `SAU-046`
 realise the ideas intake and have no `STA` counterpart (see section 7, items 1 and 2).
 
-## 7. Open questions for the owner
+## 7. Decisions on the open questions of the draft
 
-1. **Text of `RMP-047` to `RMP-051`.** The rules are not in `standards/` on `main` yet. This
-   specification restates the content it needs (`SAU-019`, `SAU-046`, `format idea-file`) and cites
-   no `RMP` ID in a standard (`SAU-017`). The mapping of status to field (`adopted` to `roadmap`,
-   `declined` to `rationale`, `superseded` to `supersededBy`) is an assumption; align it with the
-   merged rule text before freezing.
-2. **Step `Idea` is a sixth step.** `STA-014` and `STS-027` name five steps (brief or concept,
-   outline or architecture, rules, integrate, verify). A leading step does not remove any of them,
-   but the lists differ. Confirm that `Idea` is added, or that it stays a precondition of step 1.
-3. **`STD` cannot cite `RMP` IDs.** `STA-013` allows only `STD` IDs in `standard-design.md`, so the
-   procedure names the ideas folder generically (`docs/ideas/` unless the specification chain
-   standard names another) and does not cite `RMP-047` to `RMP-051`. Should `specification-layout-and-lifecycle.md`
-   or the roadmap standard carry the company binding?
-4. **Attribution line.** `STA-013` allows an attribution line in `standard-design.md`; `STA-025`
-   forbids the text `projectious` in a new bundle outside `ATTRIBUTION.md`, `LICENSE-CODE`, and the
-   SPDX header, and `STA-022` copies the file as-is. `SAU-017` reconciles them with the line
-   `Attribution: see ATTRIBUTION.md.` that names no one. Confirm.
-5. **Release gate and `bundle.toml`.** The placeholder scope (`format.placeholder`) is the
-   standard files. A new skill group's description placeholder (`SAU-032`) and the `bundle.source`
-   placeholder of a new bundle (`SAU-040`) sit in `bundle.toml` and are neither open items nor
-   release errors. `new-standard` prints a sixth step for the description; `bundle.source` is caught
-   only when `install` compares sources. Extending the scan to `bundle.toml` needs a new version of
-   `standards-architecture`.
-6. **Files not named in `STA-022`.** `new-bundle` also writes `standards.toml` and the roadmap
-   schema, because `sync --check` of `STA-024` fails without them (`SAU-039`, `SAU-051`); and the
-   bundle templates use more variables than `STA-017` allows for kind templates (`SAU-051`).
-   Confirm, or extend the architecture.
-7. **Title limit.** `--title` is limited to 80 characters, like `--owner` (`SAU-029`); `STA` fixes
-   no limit.
-8. **Suggested prefixes of the skeletons.** `SPC`, `GIT`, `VER` (open question 2 of the
-   architecture) and the title `Standards of <owner>` and the licence line `CC BY 4.0` for
-   `standard-design.md` in `ATTRIBUTION.md` (`SAU-043`) are assumptions.
-9. **Release number.** Unchanged from the architecture: v3.1.0 (minor); the new lints fail on four
-   existing standards until `SAU-070` and `SAU-071` are applied in the same release.
+1. **`RMP-047` to `RMP-051`.** The rule text (pull request #18) uses the status-to-field mapping
+   assumed here: `adopted` → `roadmap`, `declined` → `rationale`, `superseded` → `supersededBy`.
+2. **Idea step.** No sixth step: the idea is the start of step 1 `Brief or concept`, so the five
+   steps of `STA-014` and `STS-027` stand (`SAU-018`, `SAU-019`).
+3. **`STD` cites no `RMP` ID.** The procedure names the ideas folder generically; the company
+   binding stays in the roadmap standard (`RMP-047`).
+4. **Attribution line.** `Attribution: see ATTRIBUTION.md.` (`SAU-017`) is accepted.
+5. **Placeholders in `bundle.toml`.** Out of scope: the frozen placeholder scope is the standard
+   files (`format.placeholder`). Recorded as an idea for `standards-architecture@v2`
+   (`docs/ideas/2026-12-08-placeholders-in-bundle-manifest.md`).
+6. **Extra files of `new-bundle`.** Accepted as needed to satisfy `STA-024`.
+7. **Title limit.** 80 characters, accepted.
+8. **Skeleton prefixes and attribution details.** `SPC`, `GIT`, `VER`; title `Standards of <owner>`;
+   `CC BY 4.0` for `standard-design.md` in `ATTRIBUTION.md`, accepted.
+9. **Release number.** v3.1.0 (minor); `SAU-070` and `SAU-071` fix the existing standards in the
+   same release.
 
 ## 8. Basis conflicts found
 
-None that forces a change of the basis. Items 2, 3, 4, 5, and 6 of section 7 are tensions inside
+None that forces a change of the basis. Items 2 to 6 of section 7 were tensions inside
 the basis or between the basis and the new ideas rule; each is resolved in the narrowest way
 that keeps every `STS` and `STA` requirement true, and none edits the basis.
