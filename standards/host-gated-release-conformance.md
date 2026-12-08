@@ -1,6 +1,6 @@
 # Host-gated release conformance
 
-## Purpose
+## Purpose and scope
 
 This document defines reusable acceptance cases for implementations of the
 [human-controlled host-phase execution standard](human-controlled-host-phase-execution.md).

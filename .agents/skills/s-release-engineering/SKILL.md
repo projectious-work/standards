@@ -20,7 +20,6 @@ what was published.
 
 Full standard: `standards/software-verification-and-release-engineering.md`. Sections:
 
-- Purpose and relationship to branching
 - Release identity and chain of custody
 - Test layers
 - Review the proof, not the diff

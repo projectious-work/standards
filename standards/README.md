@@ -16,61 +16,35 @@ reports local edits and drift. The exact version is recorded in `lock.json`.
 - `sources/i-have-adhd/`: third-party, MIT License, © 2026 Ayoub Ghriss; see
   its `LICENSE` and `UPSTREAM.md`. `agent-communication.md` adapts it.
 
-## Conventions
+## Using the standards
 
-- Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/b297e1b84b6d8f72db99700f8cde033fdb387d03),
-  pinned to catalog commit `b297e1b` (2026-11-29): the canonical meaning
-  applies, and a standard states only where the company deviates. Adopting a
-  later catalog revision is a standards change. A standard MAY use the short form of
-  a catalog title (for example *Hexagonal Architecture* for "Hexagonal
-  Architecture (Ports & Adapters)") when the short form is unambiguous.
-- MUST, MUST NOT, SHOULD, and MAY are used as in RFC 2119; lowercase forms are
-  ordinary prose.
-- Each standard ends with an `## Agent briefing`, the binding summary loaded
-  into agent context: at most six lines, except the always-on communication
-  briefing. Briefing, skill, and full standard form three levels of
-  *Progressive Disclosure* (`ABL-020`).
-- Each topic has one owning standard (*MECE Principle*); other standards
-  refer to it instead of restating it (*DRY (Don't Repeat Yourself)*).
 - The standards are self-sufficient: the rules, the generated `s-*` skills,
   and the scripts depend on no external process tool or agent framework. A
   repository MAY use such tools in addition; a standard never requires one.
-- Every normative rule has a stable rule ID; see [Rule IDs](#rule-ids).
 - Repository-specific choices (profiles, languages, writing language, merge
   approval mode, ticket system, agent settings) are declared in the
   repository's `standards.toml`; see the
   [application profiles standard](application-profiles.md) and
   [`schemas/repository-settings-v1.schema.json`](schemas/repository-settings-v1.schema.json).
 
+## Conventions
+
+How standards are written is owned by the [standard design standard](standard-design.md).
+
+- Semantic Anchors (terms in italics) and the pinned catalog commit:
+  [standard-design.md](standard-design.md#semantic-anchors).
+- RFC 2119 keywords: [standard-design.md](standard-design.md#normative-language).
+- Agent briefings and generated skills:
+  [standard-design.md](standard-design.md#agent-briefings).
+- One owner per topic: [standard-design.md](standard-design.md#one-owner-per-topic).
+- Kinds of standards and how to write one:
+  [standard-design.md](standard-design.md#kinds-of-standards).
+
 ## Rule IDs
 
-Rule IDs let reviews, findings, exceptions, and control mappings cite one
-rule exactly.
-
-- Format: `<PREFIX>-<NNN>`, for example `SEC-004`; language guides use
-  `LNG-<LANG>-<NNN>`, for example `LNG-PY-012`. `NNN` has three digits.
-- Definition: the ID in bold at the start of the rule's list item, paragraph,
-  or the `ID` column of a rule table, for example
-  `- **SEC-004** Validate untrusted input where it enters.` Each ID is defined
-  exactly once in the bundle, in the file that owns its prefix.
-- Reference: the ID in code format, for example `` `SEC-004` ``. Every
-  reference resolves to a defined or retired ID.
-- What gets an ID: every normative statement of a standard, wherever it
-  stands, including a binding sentence in `## Purpose and scope`. Descriptive
-  text, informative examples, references, and the `## Agent briefing` carry no
-  IDs. One ID covers one decision.
-- Stability: IDs are assigned in reading order when a standard is first
-  numbered and are never renumbered or reused. A rule keeps its ID while its
-  intent is unchanged; a rule with a new intent gets a new ID. A removed rule
-  is listed under `## Retired rules` in its standard as
-  `- SEC-014: retired in vX.Y.Z; <reason or successor ID>`.
-- Renaming: a rule whose ID changes for a reason other than retirement (for
-  example IDs that predate this convention) lists the old IDs in a
-  `## Former rule IDs` table (`Former ID | Rule ID`); references to former IDs
-  stay resolvable.
-- The checker verifies format, uniqueness, prefixes, and references:
-  `python3 .standards/standards.py check` in a consuming repository, and
-  `python3 scripts/standards.py sync --check` in the standards repository.
+Rule format, definition, stability, retirement, and renaming:
+[standard-design.md](standard-design.md#rule-ids). The prefix of each
+standard is listed here.
 
 | File | Prefix |
 |---|---|
@@ -105,5 +79,6 @@ rule exactly.
 | `software-verification-and-release-engineering.md` | `VER` |
 | `spec-driven-development-cycle.md` | `SDD` |
 | `specification-layout-and-lifecycle.md` | `SPL` |
+| `standard-design.md` | `STD` |
 | `user-interface-design.md` | `UID` |
 | `working-agreement.md` | `WRK` |
