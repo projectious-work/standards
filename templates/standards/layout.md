@@ -12,7 +12,7 @@ Required fields: {{decide: fields every file in the folder must have}}
 
 Lifecycle: {{decide: statuses of a file and the changes each status allows}}
 
-- **{{prefix}}-001** A file of this kind lives in the folder named above, has the required fields, and follows the lifecycle; the folder is a managed folder as `STD-008` requires.
+- **{{prefix}}-001** A file of this kind lives in the folder named above, has the required fields, and follows the lifecycle; the folder is a managed folder as `STD-023` requires.
 
 ## Names
 

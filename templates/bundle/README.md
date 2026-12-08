@@ -2,7 +2,13 @@
 
 Standards of {{owner}}. Each file in this directory is one standard; its `## Agent briefing` is the short binding summary.
 
-How a standard is written, numbered, and changed is defined in [standard-design.md](standard-design.md).
+## Conventions
+
+How a standard is written, numbered, and changed is defined in [standard-design.md](standard-design.md):
+Semantic Anchors (terms in italics) and the pinned catalog commit
+([standard-design.md](standard-design.md#semantic-anchors)), RFC 2119 keywords
+([standard-design.md](standard-design.md#normative-language)), and agent briefings
+([standard-design.md](standard-design.md#agent-briefings)).
 
 ## Rule IDs
 

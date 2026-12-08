@@ -453,7 +453,8 @@ class ManifestTest(Base):
 
     def test_sau_014_current_skills_equal_the_v3_files_when_unchanged(self):
         """SAU-014: skills whose standards did not change since v3.0.0 are byte-identical."""
-        changed = {"s-roadmap", "s-public-docs", "s-standard-design"}
+        # s-release-engineering: its standard renamed a heading to Purpose and scope (SAU-070).
+        changed = {"s-roadmap", "s-public-docs", "s-standard-design", "s-release-engineering"}
         for d in sorted((REPO / ".agents/skills").iterdir()):
             if d.name in changed:
                 continue
@@ -1510,7 +1511,7 @@ class MetaStandardTest(unittest.TestCase):
     def test_sau_015_sections_and_rules_per_section(self):
         """SAU-015: the eleven sections in order; each but the first and last defines an STD rule."""
         self.assertEqual(headings(self.TEXT), DESIGN_SECTIONS)
-        for sec, body in re.findall(r"^## (.+)\n(.*?)(?=^## |\Z)", self.TEXT, re.M | re.S):
+        for sec, body in re.findall(r"^## ([^\n]+)\n(.*?)(?=^## |\Z)", self.TEXT, re.M | re.S):
             if sec not in ("Purpose and scope", "Agent briefing"):
                 self.assertTrue(re.search(r"\*\*STD-\d{3}\*\*", body), sec)
         self.assertIn("| `standard-design.md` | `STD` |", (REPO / "standards/README.md").read_text())
