@@ -1,0 +1,7 @@
+schema = 1
+
+[repository]
+profiles = ["cli"]
+
+[approval]
+mode = "owner"
