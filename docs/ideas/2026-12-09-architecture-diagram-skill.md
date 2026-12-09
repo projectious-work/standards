@@ -32,15 +32,38 @@ A `Diagrams` section in the architecture standard (one owner, `ARC`) with a
   legible in light and dark themes;
 - freshness: a diagram changes in the same change as the structure it
   shows, and the review checks it against the code or the specification;
+- source evidence: each key element cites where it comes from (file and
+  line range at a pinned revision, or a specification requirement ID);
+  arrows are cited on the element that owns them;
+- honest content: unresolved points are written beside the claim; a
+  configuration value or label never becomes a service nobody observed;
+  configured, injected, stubbed, and durable components are told apart;
+  conditions and gates sit on the arrow they affect; arrow labels state
+  action, protocol, direction, and whether the call is asynchronous;
 - the procedure: pick the view from the question it answers, draw it from
   the specification or the code, check every element and arrow against the
-  source, add the text alternative, place it (`docs/specs/<slug>/vN/` or
-  `docs/`).
+  source, read the diagram back (answer the original question from the
+  diagram alone, ideally by a fresh reviewer), add the text alternative,
+  place it (`docs/specs/<slug>/vN/` or `docs/`); stop when every
+  responsibility asked for is covered by a source, not at a node count;
+- the report states the abstraction level, what was left out, missing
+  evidence, and whether the rendering was looked at.
+
+Lessons from studying archify (github.com/tt-a1i/archify, Apache-2.0, read
+2026-12-09; not adopted): per-element source citations, the read-back test,
+the stop rule, labelled conditions, and the honest report come from there.
+Not taken: its proprietary JSON diagram format and interactive HTML viewer
+(not reviewable as a diff), its browser render pipeline, and its explainer
+and video features.
 
 ## Open questions
 
 - Mermaid as the only default, or Structurizr DSL for C4 models with
-  several views?
+  several views? Suggested: Mermaid; Structurizr only where one model must
+  yield several C4 views.
 - Is the agent allowed to check rendering itself (for example `mmdc`), or is
-  that a host-side step?
+  that a host-side step? Suggested: an optional local syntax check without
+  network, never required.
 - Does `VER-014` evidence need the rendered image, or is the source enough?
+  Suggested: the source with its citations is the evidence; a rendered image
+  only where a surface cannot render the source (for example a README SVG).
