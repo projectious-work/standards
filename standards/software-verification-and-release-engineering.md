@@ -1,6 +1,6 @@
 # Software verification and release-engineering standard
 
-## Purpose and relationship to branching
+## Purpose and scope
 
 This standard defines the evidence required to integrate, release, and publish
 projectious.work software. The

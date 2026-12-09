@@ -1,6 +1,6 @@
 # Human-controlled host-phase execution standard
 
-## Purpose and applicability
+## Purpose and scope
 
 This standard governs release or verification work that requires authority or
 capabilities intentionally unavailable inside the isolated development

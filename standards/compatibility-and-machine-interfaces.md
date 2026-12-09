@@ -7,6 +7,9 @@ CLI behavior, APIs, protocols, schemas, files, persisted state, events, and
 generated output. It applies only to surfaces a project declares public or
 persisted.
 
+Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/b297e1b84b6d8f72db99700f8cde033fdb387d03); see
+[README](README.md#conventions).
+
 ## Versioning
 
 **CMP-001** Product releases use *Semantic Versioning (SemVer)* 2.0.0 (`vX.Y.Z` tags; the bump follows
