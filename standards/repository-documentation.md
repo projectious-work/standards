@@ -37,6 +37,7 @@ checks; `RMP-006` covers planned behavior.
   | `docs/specs/` | Specifications, `docs/specs/<slug>/v<N>/` | [Specification layout](specification-layout-and-lifecycle.md) |
   | `docs/adrs/` | Architecture decision records, `docs/adrs/NNNN-<slug>.md` | [Architecture](software-architecture-and-code-design.md#architecture-documentation) |
   | `docs/dev-notes/` | Development notes | [Roadmap and development evidence](product-roadmap-and-development-evidence.md#development-notes) |
+  | `docs/ideas/` | Ideas not yet decided, `docs/ideas/<YYYY-MM-DD>-<slug>.md` | [Roadmap and development evidence](product-roadmap-and-development-evidence.md#ideas) |
 
 - **RDO-003** Managed directories are excluded from the user documentation
   navigation and search by default. A project that publishes them labels
@@ -125,7 +126,7 @@ strategy. They were moved, not retired; the intent of each rule is unchanged.
 
 > Docs, examples, and changelog live in the repository and change with the
 > code; every change assesses its documentation impact. Managed docs:
-> `docs/specs/`, `docs/adrs/`, `docs/dev-notes/`, outside user navigation.
+> `docs/specs/`, `docs/adrs/`, `docs/dev-notes/`, `docs/ideas/`, outside user navigation.
 > Language per `writing.language`; identifiers English. Text meets
 > *Plain Language (ISO 24495)* and the product's Ubiquitous Language. Every
 > user-visible change adds a *Keep a Changelog* entry under `Unreleased`.

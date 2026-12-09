@@ -6,6 +6,15 @@ All notable changes to the standards are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Ideas intake (`RMP-047` to `RMP-051`): ideas not yet decided live in the
+  managed folder `docs/ideas/`, one file per idea with front matter
+  (`status`: `open`, `adopted`, `declined`, `superseded`). An idea is adopted
+  into the roadmap before any specification; agents record out-of-scope
+  ideas instead of widening a change. `docs/ideas/` joins the managed
+  directories (`RDO-002`); `s-roadmap` covers it.
+
 ## [3.0.0] - 2026-12-06
 
 Major release: standards gain rule IDs, repository settings, and new

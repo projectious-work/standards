@@ -1,6 +1,6 @@
 ---
 name: s-roadmap
-description: Roadmap and development evidence. Use when creating or changing roadmap.yaml, setting an item done or released, linking tickets, or writing development notes in docs/dev-notes/. Not for release tags (s-git-branching) or release evidence (s-release-engineering).
+description: Ideas, roadmap, and development evidence. Use when recording an idea in docs/ideas/, changing roadmap.yaml or item status, linking tickets, or writing docs/dev-notes/. Not for release tags (s-git-branching) or release evidence (s-release-engineering).
 ---
 
 # s-roadmap
@@ -11,12 +11,12 @@ Binding company standard. The rules below are the summary; the linked file is au
 
 ## Product roadmap and development evidence standard
 
-`roadmap.yaml` is the only roadmap source; validate it against the schema,
-generate pages, check drift. Status is observed state; never bulk-promote.
-`done` needs agreed scope, tests, docs, and a dev note if non-trivial;
-`released` also needs a published `release`; show unreleased work as Done —
-awaiting release. Tasks go to the ticket system (`tickets.system`). Dev notes:
-`docs/dev-notes/<roadmap-id>-<slug>.md` or `<YYYY-MM-DD>-<slug>.md`, dated entries.
+`roadmap.yaml` is the only roadmap source; validate and check drift. Status
+is observed state; never bulk-promote. `done` needs scope, tests, docs, and a
+dev note if non-trivial; `released` needs a `release`. Tasks go to the ticket
+system. Dev notes: `docs/dev-notes/<roadmap-id>-<slug>.md`, dated entries.
+Ideas: `docs/ideas/<YYYY-MM-DD>-<slug>.md`; adopt into the roadmap before any
+spec; record out-of-scope ideas instead of widening the change.
 
 Full standard: `standards/product-roadmap-and-development-evidence.md`. Sections:
 
@@ -25,6 +25,7 @@ Full standard: `standards/product-roadmap-and-development-evidence.md`. Sections
 - Status semantics
 - Tickets
 - Development notes
+- Ideas
 - Records and where they live
 - Validation
 - Appendix: `roadmap.yaml` example (informative)
