@@ -1,6 +1,6 @@
 slug = "standards-authoring"
 kind = "feature"
 version = 1
-status = "draft"
+status = "frozen"
 basis = ["standards-architecture@v1"]
 decisions = []
