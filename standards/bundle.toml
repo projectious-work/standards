@@ -52,7 +52,7 @@ files = ["software-verification-and-release-engineering.md"]
 
 [[skill]]
 name = "s-host-gated-release"
-description = "Human-controlled host phases. Use when release work needs the native host, a container engine, signing, or publication authority: producer/verifier handover, operator steps, conformance cases. Not for other release evidence (s-release-engineering) or deployment (s-operations)."
+description = "Human-controlled host phases: release work needing the native host, a container engine, signing, or publication authority; producer/verifier handover, operator steps, conformance cases. Not for other release evidence (s-release-engineering) or deployment (s-operations)."
 files = ["human-controlled-host-phase-execution.md", "host-gated-release-conformance.md"]
 
 [[skill]]
@@ -62,7 +62,7 @@ files = ["spec-driven-development-cycle.md", "specification-layout-and-lifecycle
 
 [[skill]]
 name = "s-architecture"
-description = "Architecture, code design, and refactoring. Use for module boundaries, ports and adapters, arc42 and C4 specs, ADRs, comments, feature flags, error handling, splitting files, refactoring beyond a rename. Not for language tooling (s-language-guides)."
+description = "Architecture, code design, and refactoring: module boundaries, ports and adapters, arc42 specs, ADRs, comments, feature flags, error handling, splitting files. Not for diagrams (s-architecture-diagram) or language tooling (s-language-guides)."
 files = ["software-architecture-and-code-design.md", "refactoring.md"]
 
 [[skill]]
@@ -77,7 +77,7 @@ files = ["application-profiles.md"]
 
 [[skill]]
 name = "s-application-engineering"
-description = "Application behavior contracts. Use for CLI command grammar and options, layered configuration, output, logs, JSON results, evidence channels, and compatibility of machine interfaces. Not for MCP tools (s-mcp-server), deployment (s-operations), or standards.toml (s-repository-settings)."
+description = "Application behavior contracts: CLI grammar and options, layered configuration, output, logs, JSON results, evidence channels, machine-interface compatibility. Not for MCP tools (s-mcp-server), deployment (s-operations), or standards.toml (s-repository-settings)."
 files = ["command-line-interface-design.md", "application-configuration.md", "application-output-logging-and-evidence.md", "compatibility-and-machine-interfaces.md"]
 
 [[skill]]
@@ -125,14 +125,14 @@ files = ["product-roadmap-and-development-evidence.md"]
 
 [[procedure]]
 name = "s-pause"
-description = "Pause work so another session, person, or agent can resume it. Use when stopping mid-task or handing work over; writes and commits .agents/handover.md. Not for finished work (merge it) or resuming (s-resume)."
+description = "Pause work so another session, person, or agent can resume it: stopping mid-task or handing over; writes and commits .agents/handover.md. Not for finished work (merge it) or resuming (s-resume)."
 file = "agent-use.md"
 section = "Session pause and resume"
 subsection = "Pause"
 
 [[procedure]]
 name = "s-resume"
-description = "Resume paused or interrupted work. Use at the start of a session that continues earlier work: reads and verifies .agents/handover.md, reports the state, then continues. Not for new work or pausing (s-pause)."
+description = "Resume paused or interrupted work at the start of a session: reads and verifies .agents/handover.md, reports the state, then continues. Not for new work or pausing (s-pause)."
 file = "agent-use.md"
 section = "Session pause and resume"
 subsection = "Resume"
@@ -170,6 +170,13 @@ name = "s-standard-design"
 description = "Writing or changing a standard. Use when adding a standard, choosing its kind, prefix, rule IDs, briefing, or skill group, starting from the idea behind it. Not for editing specifications or roadmap items."
 file = "standard-design.md"
 section = "Authoring a standard"
+subsection = "Procedure"
+
+[[procedure]]
+name = "s-architecture-diagram"
+description = "Drawing or updating diagrams: C4, sequence, state, or ER views in Mermaid with cited elements. Not for architecture decisions (s-architecture) or UI charts (s-ui-design)."
+file = "software-architecture-and-code-design.md"
+section = "Diagrams"
 subsection = "Procedure"
 
 # Reference files a skill lists by title and path, not inlined (bundle globs).

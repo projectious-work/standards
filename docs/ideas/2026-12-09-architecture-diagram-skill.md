@@ -1,8 +1,9 @@
 ---
 title: Rules and a skill for architecture diagrams
-status: open
+status: adopted
 recorded: 2026-12-09
 source: owner, standards-authoring session
+roadmap: RM-1
 ---
 
 ## Problem or opportunity
