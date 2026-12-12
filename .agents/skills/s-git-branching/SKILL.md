@@ -30,16 +30,8 @@ Full standard: `standards/git-branching-and-releases.md`. Sections:
 - Protection and audit requirements
 - History view
 
-## Migrations standard
+## Read on demand
 
-One-time migrations to the current standards. Version lines become `main`
-plus `lts/*` (`MIG-001`); `spec/` moves to `docs/specs/` in a commit with
-nothing else (`MIG-002`); `dev-notes/` moves to `docs/dev-notes/`
-(`MIG-007`). Legacy frozen specifications stay valid as `feature`
-(`MIG-004`). Never bulk-promote roadmap items on adoption (`MIG-006`).
+Read only the file the task needs:
 
-Full standard: `standards/migrations.md`. Sections:
-
-- Branch model: from version lines
-- Specifications: from `spec/` to `docs/specs/`
-- Roadmap and development notes
+- Migrations standard: `standards/migrations.md`
