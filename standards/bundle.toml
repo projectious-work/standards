@@ -43,7 +43,7 @@ file = "working-agreement.md"
 [[skill]]
 name = "s-git-branching"
 description = "Git workflow. Use for branch names, Conventional Commits, squash-merge titles, merge approval (approval.mode, risky changes), release/* branches, tags, lts/* lines, cherry-picks, git-graph. Not for release evidence (s-release-engineering) or changelogs (s-public-docs)."
-files = ["git-branching-and-releases.md", "migrations.md"]
+files = ["git-branching-and-releases.md"]
 
 [[skill]]
 name = "s-release-engineering"
@@ -52,7 +52,7 @@ files = ["software-verification-and-release-engineering.md"]
 
 [[skill]]
 name = "s-host-gated-release"
-description = "Human-controlled host phases. Use when release work needs the native host, a container engine, signing, or publication authority: producer/verifier handover, operator steps, conformance cases. Not for other release evidence (s-release-engineering) or deployment (s-operations)."
+description = "Human-controlled host phases: release work needing the native host, a container engine, signing, or publication authority; producer/verifier handover, operator steps, conformance cases. Not for other release evidence (s-release-engineering) or deployment (s-operations)."
 files = ["human-controlled-host-phase-execution.md", "host-gated-release-conformance.md"]
 
 [[skill]]
@@ -62,7 +62,7 @@ files = ["spec-driven-development-cycle.md", "specification-layout-and-lifecycle
 
 [[skill]]
 name = "s-architecture"
-description = "Architecture, code design, and refactoring. Use for module boundaries, ports and adapters, arc42 and C4 specs, ADRs, comments, feature flags, error handling, splitting files, refactoring beyond a rename. Not for language tooling (s-language-guides)."
+description = "Architecture, code design, and refactoring: module boundaries, ports and adapters, arc42 specs, ADRs, comments, feature flags, error handling, splitting files. Not for diagrams (s-architecture-diagram) or language tooling (s-language-guides)."
 files = ["software-architecture-and-code-design.md", "refactoring.md"]
 
 [[skill]]
@@ -77,7 +77,7 @@ files = ["application-profiles.md"]
 
 [[skill]]
 name = "s-application-engineering"
-description = "Application behavior contracts. Use for CLI command grammar and options, layered configuration, output, logs, JSON results, evidence channels, and compatibility of machine interfaces. Not for MCP tools (s-mcp-server), deployment (s-operations), or standards.toml (s-repository-settings)."
+description = "Application behavior contracts: CLI grammar and options, layered configuration, output, logs, JSON results, evidence channels, machine-interface compatibility. Not for MCP tools (s-mcp-server), deployment (s-operations), or standards.toml (s-repository-settings)."
 files = ["command-line-interface-design.md", "application-configuration.md", "application-output-logging-and-evidence.md", "compatibility-and-machine-interfaces.md"]
 
 [[skill]]
@@ -118,21 +118,21 @@ files = ["repository-documentation.md", "open-source-documentation-strategy.md",
 [[skill]]
 name = "s-roadmap"
 description = "Ideas, roadmap, and development evidence. Use when recording an idea in docs/ideas/, changing roadmap.yaml or item status, linking tickets, or writing docs/dev-notes/. Not for release tags (s-git-branching) or release evidence (s-release-engineering)."
-files = ["product-roadmap-and-development-evidence.md", "migrations.md"]
+files = ["product-roadmap-and-development-evidence.md"]
 
 # Procedure skills: the skill holds the section's introduction and the
 # subsection's rules verbatim.
 
 [[procedure]]
 name = "s-pause"
-description = "Pause work so another session, person, or agent can resume it. Use when stopping mid-task or handing work over; writes and commits .agents/handover.md. Not for finished work (merge it) or resuming (s-resume)."
+description = "Pause work so another session, person, or agent can resume it: stopping mid-task or handing over; writes and commits .agents/handover.md. Not for finished work (merge it) or resuming (s-resume)."
 file = "agent-use.md"
 section = "Session pause and resume"
 subsection = "Pause"
 
 [[procedure]]
 name = "s-resume"
-description = "Resume paused or interrupted work. Use at the start of a session that continues earlier work: reads and verifies .agents/handover.md, reports the state, then continues. Not for new work or pausing (s-pause)."
+description = "Resume paused or interrupted work at the start of a session: reads and verifies .agents/handover.md, reports the state, then continues. Not for new work or pausing (s-pause)."
 file = "agent-use.md"
 section = "Session pause and resume"
 subsection = "Resume"
@@ -172,7 +172,15 @@ file = "standard-design.md"
 section = "Authoring a standard"
 subsection = "Procedure"
 
+[[procedure]]
+name = "s-architecture-diagram"
+description = "Drawing or updating diagrams: C4, sequence, state, or ER views in Mermaid with cited elements. Not for architecture decisions (s-architecture) or UI charts (s-ui-design)."
+file = "software-architecture-and-code-design.md"
+section = "Diagrams"
+subsection = "Procedure"
+
 # Reference files a skill lists by title and path, not inlined (bundle globs).
 [on_demand]
+"s-git-branching" = ["migrations.md"]
 "s-language-guides" = ["languages/*.md"]
 "s-security" = ["iso-27001-control-mapping.md"]

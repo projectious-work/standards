@@ -41,6 +41,15 @@ All notable changes to the standards are listed here. The format follows
 
 Spec: standards-authoring@v1
 
+- Diagram rules (`ARC-051` to `ARC-059`, architecture standard, new section
+  *Diagrams*): diagrams are Mermaid source reviewed in the diff (Structurizr
+  DSL for multi-view C4 models), one view per question, a title, scope and
+  legend, labelled arrows, a cited source for every key element, a text
+  alternative, no colour-only meaning, and updates in the same change as the
+  structure. New procedure skill `s-architecture-diagram`. Roadmap item
+  `RM-1`; lessons from studying archify (not adopted) are in the idea file.
+- `roadmap.yaml` for this repository, with `RM-1`.
+
 ### Changed
 
 - The always-on word cap rises from 900 to 950 to make room for the
@@ -53,6 +62,13 @@ Spec: standards-authoring@v1
   now `## Purpose and scope`; no rule changes.
 - `compatibility-and-machine-interfaces.md`: adds the Semantic Anchors line;
   no rule changes.
+- Skill descriptions of `s-architecture`, `s-host-gated-release`,
+  `s-application-engineering`, `s-pause`, and `s-resume` are shorter, to keep
+  the always-on budget under 950 words with room for new standards (now 934).
+- `migrations.md` has one owner skill, `s-spec-driven-development`;
+  `s-git-branching` reads it on demand and `s-roadmap` no longer includes it.
+  A standard in two skill groups, or in two on-demand lists, now fails
+  `lint.manifest` (`SAU-010`).
 
 ## [3.0.0] - 2026-12-06
 

@@ -272,10 +272,10 @@ M_CASES = {
             "limits.always_on_words", "must be an integer"),
     "m09": (lambda t: t.replace('name = "s-host-gated-release"', 'name = "git"', 1),
             "skill[2].name", "does not match"),
-    "m10": (lambda t: t.replace('files = ["git-branching-and-releases.md", "migrations.md"]',
+    "m10": (lambda t: t.replace('files = ["git-branching-and-releases.md"]',
                                 'files = ["../x.md"]', 1),
             "skill[0].files[0]", "relative path without .."),
-    "m11": (lambda t: t.replace('files = ["git-branching-and-releases.md", "migrations.md"]',
+    "m11": (lambda t: t.replace('files = ["git-branching-and-releases.md"]',
                                 "files = []", 1),
             "skill[0].files", "at least one"),
     "m12": (lambda t: t.replace('"s-security" = ["iso-27001-control-mapping.md"]',
@@ -355,7 +355,7 @@ class ManifestTest(Base):
         problems, warnings = lint(lambda d: d["skill"][1].update(name=d["skill"][0]["name"]))
         self.assertEqual(len(problems), 1, problems)
         self.assertIn("skill s-git-branching is duplicated", problems[0])
-        problems, _ = lint(lambda d: d["skill"][0].update(name="git"))
+        problems, _ = lint(lambda d: d["skill"][1].update(name="git"))
         self.assertEqual(len(problems), 1, problems)
         self.assertIn("name git must start with s-", problems[0])
         problems, _ = lint(lambda d: d["skill"][0]["files"].append("missing.md"))
@@ -365,10 +365,11 @@ class ManifestTest(Base):
         self.assertEqual(len(problems), 1, problems)
         self.assertIn("glob nothing/*.md matches no file", problems[0])
         problems, _ = lint(lambda d: d["skill"][0]["files"].append("refactoring.md"))
-        self.assertEqual(problems, [])
-        self.assertTrue(lint(lambda d: d["skill"][0]["files"].append("refactoring.md"))[1])
-        problems, _ = lint(lambda d: d["skill"][0]["files"].append("agent-use.md"))
-        self.assertEqual(problems, [])
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("file refactoring.md is in more than one skill", problems[0])
+        problems, _ = lint(lambda d: d["on_demand"].update({"s-roadmap": ["migrations.md"]}))
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("file migrations.md is in more than one on-demand list", problems[0])
         problems, _ = lint(lambda d: d["skill"][0]["files"].extend(["agent-use.md"] * 2))
         self.assertIn("is in more than one skill", problems[0])
         self.assertEqual(lint(lambda d: None), ([], lint(lambda d: None)[1]))
@@ -383,21 +384,33 @@ class ManifestTest(Base):
         """SAU-011: the manifest holds the v3.0.0 constants in order, plus the new procedure."""
         old, new = manifest_data(GOLDEN / "bundle.toml"), manifest_data()
         self.assertEqual((len(new["always_on"]), len(new["skill"]), len(new["procedure"])),
-                         (3, 16, 7))
+                         (3, 16, 8))
         self.assertEqual(new["always_on"], old["always_on"])
         self.assertEqual(new["bundle"], old["bundle"])
         self.assertEqual(new["anchors"], old["anchors"])
+        # After v3.0.0, migrations.md has one owner skill and is read on
+        # demand from s-git-branching (SAU-010).
+        for sk in old["skill"]:
+            if sk["name"] in ("s-git-branching", "s-roadmap"):
+                sk["files"].remove("migrations.md")
+        old["on_demand"] = {"s-git-branching": ["migrations.md"], **old["on_demand"]}
         self.assertEqual(new["on_demand"], old["on_demand"])
         self.assertEqual([(s["name"], s["files"]) for s in new["skill"]],
                          [(s["name"], s["files"]) for s in old["skill"]])
-        for a, b in zip(new["skill"], old["skill"]):
-            if a["name"] != "s-roadmap":   # description changed after v3.0.0
+        # Descriptions changed after v3.0.0 (ideas, diagrams, word budget).
+        reworded = {"s-roadmap", "s-architecture", "s-host-gated-release",
+                    "s-application-engineering", "s-pause", "s-resume"}
+        for a, b in zip(new["skill"] + new["procedure"], old["skill"] + old["procedure"]):
+            if a["name"] not in reworded:
                 self.assertEqual(a["description"], b["description"], a["name"])
-        self.assertEqual(new["procedure"][:6], old["procedure"])
-        self.assertEqual(new["procedure"][6]["name"], "s-standard-design")
-        self.assertEqual(new["procedure"][6]["file"], "standard-design.md")
-        self.assertLessEqual(len(new["procedure"][6]["description"].split()), 40)
-        self.assertIn("Not for", new["procedure"][6]["description"])
+        strip = lambda ps: [{k: v for k, v in p.items() if k != "description"} for p in ps]
+        self.assertEqual(strip(new["procedure"][:6]), strip(old["procedure"]))
+        added = {p["name"]: p for p in new["procedure"][6:]}
+        self.assertEqual(sorted(added), ["s-architecture-diagram", "s-standard-design"])
+        self.assertEqual(added["s-standard-design"]["file"], "standard-design.md")
+        for p in added.values():
+            self.assertLessEqual(len(p["description"].split()), 40)
+            self.assertIn("Not for", p["description"])
         self.assertEqual({k: v for k, v in new["limits"].items() if k != "always_on_words"},
                          {k: v for k, v in old["limits"].items() if k != "always_on_words"})
         self.assertEqual((new["limits"]["always_on_words"], old["limits"]["always_on_words"]),
@@ -454,7 +467,10 @@ class ManifestTest(Base):
     def test_sau_014_current_skills_equal_the_v3_files_when_unchanged(self):
         """SAU-014: skills whose standards did not change since v3.0.0 are byte-identical."""
         # s-release-engineering: its standard renamed a heading to Purpose and scope (SAU-070).
-        changed = {"s-roadmap", "s-public-docs", "s-standard-design", "s-release-engineering"}
+        changed = {"s-roadmap", "s-public-docs", "s-standard-design", "s-release-engineering",
+                   "s-git-branching", "s-architecture", "s-architecture-diagram",
+                   "s-host-gated-release", "s-application-engineering", "s-pause",
+                   "s-resume"}
         for d in sorted((REPO / ".agents/skills").iterdir()):
             if d.name in changed:
                 continue
@@ -963,7 +979,8 @@ class NewBundleTest(Base):
             self.assertIn("Not for", s["description"])
             for ref in re.findall(r"\((s-[a-z-]+)\)", s["description"]):
                 self.assertIn(ref, names)
-        self.assertEqual(m["procedure"], [src["procedure"][-1]])
+        self.assertEqual(m["procedure"],
+                         [p for p in src["procedure"] if p["file"] == "standard-design.md"])
 
     def test_sau_041_readme_of_the_new_bundle(self):
         """SAU-041: heading, pointers, sorted prefix table, one licence placeholder."""
