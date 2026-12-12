@@ -53,6 +53,10 @@ Spec: standards-authoring@v1
   now `## Purpose and scope`; no rule changes.
 - `compatibility-and-machine-interfaces.md`: adds the Semantic Anchors line;
   no rule changes.
+- `migrations.md` has one owner skill, `s-spec-driven-development`;
+  `s-git-branching` reads it on demand and `s-roadmap` no longer includes it.
+  A standard in two skill groups, or in two on-demand lists, now fails
+  `lint.manifest` (`SAU-010`).
 
 ## [3.0.0] - 2026-12-06
 
