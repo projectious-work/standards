@@ -6,5 +6,7 @@ groups:
       - id: RM-1
         title: Architecture diagram rules and skill
         summary: Agents and people draw C4, sequence, state, and ER diagrams as reviewed source with cited elements, through the s-architecture-diagram skill.
-        status: planned
-        target: 3.1.0
+        status: released
+        release: v3.1.0
+        specs: []
+        devNote: docs/dev-notes/RM-1-architecture-diagrams.md
