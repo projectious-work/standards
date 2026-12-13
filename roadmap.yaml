@@ -21,7 +21,9 @@ groups:
       - id: RM-3
         title: Runtime-structure and measure-first rules
         summary: Explicit dependencies, explicit state machines, bounded queues, observer lifetimes, undoable commands, determinism, and measured optimisations, in our own words with Game Programming Patterns cited.
-        status: planned
+        status: in_progress
+        specs: []
+        devNote: docs/dev-notes/RM-3-runtime-structure-rules.md
         target: 3.2.0
       - id: RM-4
         title: Architecture decision and review skill

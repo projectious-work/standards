@@ -1,6 +1,6 @@
 ---
 name: s-architecture
-description: Architecture, code design, and refactoring: module boundaries, ports and adapters, arc42 specs, ADRs, comments, feature flags, error handling, splitting files. Not for diagrams (s-architecture-diagram) or language tooling (s-language-guides).
+description: Architecture, code design, and refactoring: module boundaries, ports and adapters, state machines, queues, performance, arc42 specs, ADRs, comments, feature flags, error handling, splitting files. Not for diagrams (s-architecture-diagram) or language tooling (s-language-guides).
 ---
 
 # s-architecture
@@ -11,12 +11,12 @@ Binding company standard. The rules below are the summary; the linked file is au
 
 ## Software architecture and code design standard
 
-Ports in the core, adapters at the edge, dependencies inward (*Hexagonal
-Architecture*); *Clean Architecture* inside; *Deep Modules* per bounded
-context, never crossed. *KISS Principle*, *YAGNI*, Rule of Three; never
-swallow errors. Linter enforces style and function length; nuance-heavy
-constructs are lint-banned outside their layer; fix root causes. Comments
-say why; public elements documented; registered flags; ADRs in `docs/adrs/`.
+Ports in the core, adapters at the edge, dependencies inward and explicit
+(*Hexagonal Architecture*, *Clean Architecture*); *Deep Modules* per bounded
+context; *KISS Principle*, *YAGNI*. Never swallow errors; fix root causes.
+Linter enforces style and function length; nuance-heavy constructs banned.
+Explicit state machines, bounded queues; optimize only against measurements.
+Comments say why; public elements documented; flags registered; ADRs in `docs/adrs/`.
 
 Full standard: `standards/software-architecture-and-code-design.md`. Sections:
 
@@ -31,6 +31,8 @@ Full standard: `standards/software-architecture-and-code-design.md`. Sections:
 - Testing consequences
 - Architecture documentation
 - Diagrams
+- Runtime structure
+- Performance
 
 ## Refactoring standard
 
