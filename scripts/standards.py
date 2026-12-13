@@ -362,11 +362,19 @@ def lint_manifest(bundle, m, extra_files=()):
                             f"fix: list it once in skill {skill}")
     for f, skills in sorted(owners.items()):
         if len(skills) > 1:
-            # Deviation from SAU-010: a standard shared by skill groups (the
-            # company lists migrations.md in three) is reported, not failed.
-            warnings.append(f"{MANIFEST}: file {f} is in more than one skill "
-                            f"({', '.join(skills)}); fix: list it in one group "
-                            "or accept the shared use")
+            problems.append(f"{MANIFEST}: file {f} is in more than one skill "
+                            f"({', '.join(skills)}); fix: list it in one skill "
+                            "group and read it on demand from one other")
+    demand = {}
+    for skill, globs in sorted(m.on_demand.items()):
+        for g in globs:
+            for f in src.glob(g):
+                demand.setdefault(f, []).append(skill)
+    for f, skills in sorted(demand.items()):
+        if len(skills) > 1:
+            problems.append(f"{MANIFEST}: file {f} is in more than one "
+                            f"on-demand list ({', '.join(skills)}); fix: keep "
+                            "it in one")
     return problems, warnings
 
 

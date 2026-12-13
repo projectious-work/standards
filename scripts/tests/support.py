@@ -97,10 +97,23 @@ def copy_standards(dest):
 def copy_repo(dest, with_git=True):
     """A copy of the repository (templates, scripts, standards, generated
     views) at `dest`, text fixes applied; committed on main when with_git."""
-    shutil.copytree(
-        REPO, dest, symlinks=True,
-        ignore=shutil.ignore_patterns(".git", "__pycache__", "tmp", ".DS_Store",
-                                      "golden"))
+    # Copy what git tracks or would track, so ignored local state (sockets,
+    # editor and container files) never enters the copy.
+    listed = subprocess.run(
+        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+        cwd=REPO, capture_output=True, check=True).stdout.decode().split("\0")
+    skip = {".git", "__pycache__", "tmp", ".DS_Store", "golden"}
+    for name in filter(None, listed):
+        rel_path = Path(name)
+        src = REPO / rel_path
+        if skip & set(rel_path.parts) or not (src.is_file() or src.is_symlink()):
+            continue
+        target = Path(dest) / rel_path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if src.is_symlink():
+            os.symlink(os.readlink(src), target)
+        else:
+            shutil.copy2(src, target)
     fixup_standards(dest / "standards")
     r = run(dest / "scripts/standards.py", "sync", cwd=dest)
     if r.returncode != 0:

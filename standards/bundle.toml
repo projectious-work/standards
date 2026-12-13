@@ -43,7 +43,7 @@ file = "working-agreement.md"
 [[skill]]
 name = "s-git-branching"
 description = "Git workflow. Use for branch names, Conventional Commits, squash-merge titles, merge approval (approval.mode, risky changes), release/* branches, tags, lts/* lines, cherry-picks, git-graph. Not for release evidence (s-release-engineering) or changelogs (s-public-docs)."
-files = ["git-branching-and-releases.md", "migrations.md"]
+files = ["git-branching-and-releases.md"]
 
 [[skill]]
 name = "s-release-engineering"
@@ -118,7 +118,7 @@ files = ["repository-documentation.md", "open-source-documentation-strategy.md",
 [[skill]]
 name = "s-roadmap"
 description = "Ideas, roadmap, and development evidence. Use when recording an idea in docs/ideas/, changing roadmap.yaml or item status, linking tickets, or writing docs/dev-notes/. Not for release tags (s-git-branching) or release evidence (s-release-engineering)."
-files = ["product-roadmap-and-development-evidence.md", "migrations.md"]
+files = ["product-roadmap-and-development-evidence.md"]
 
 # Procedure skills: the skill holds the section's introduction and the
 # subsection's rules verbatim.
@@ -174,5 +174,6 @@ subsection = "Procedure"
 
 # Reference files a skill lists by title and path, not inlined (bundle globs).
 [on_demand]
+"s-git-branching" = ["migrations.md"]
 "s-language-guides" = ["languages/*.md"]
 "s-security" = ["iso-27001-control-mapping.md"]
