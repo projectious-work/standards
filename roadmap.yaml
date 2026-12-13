@@ -1,0 +1,10 @@
+schemaVersion: 1
+groups:
+  - id: authoring
+    title: Writing and drawing standards-conform artefacts
+    items:
+      - id: RM-1
+        title: Architecture diagram rules and skill
+        summary: Agents and people draw C4, sequence, state, and ER diagrams as reviewed source with cited elements, through the s-architecture-diagram skill.
+        status: planned
+        target: 3.1.0

@@ -384,7 +384,7 @@ class ManifestTest(Base):
         """SAU-011: the manifest holds the v3.0.0 constants in order, plus the new procedure."""
         old, new = manifest_data(GOLDEN / "bundle.toml"), manifest_data()
         self.assertEqual((len(new["always_on"]), len(new["skill"]), len(new["procedure"])),
-                         (3, 16, 7))
+                         (3, 16, 8))
         self.assertEqual(new["always_on"], old["always_on"])
         self.assertEqual(new["bundle"], old["bundle"])
         self.assertEqual(new["anchors"], old["anchors"])
@@ -397,14 +397,20 @@ class ManifestTest(Base):
         self.assertEqual(new["on_demand"], old["on_demand"])
         self.assertEqual([(s["name"], s["files"]) for s in new["skill"]],
                          [(s["name"], s["files"]) for s in old["skill"]])
-        for a, b in zip(new["skill"], old["skill"]):
-            if a["name"] != "s-roadmap":   # description changed after v3.0.0
+        # Descriptions changed after v3.0.0 (ideas, diagrams, word budget).
+        reworded = {"s-roadmap", "s-architecture", "s-host-gated-release",
+                    "s-application-engineering", "s-pause", "s-resume"}
+        for a, b in zip(new["skill"] + new["procedure"], old["skill"] + old["procedure"]):
+            if a["name"] not in reworded:
                 self.assertEqual(a["description"], b["description"], a["name"])
-        self.assertEqual(new["procedure"][:6], old["procedure"])
-        self.assertEqual(new["procedure"][6]["name"], "s-standard-design")
-        self.assertEqual(new["procedure"][6]["file"], "standard-design.md")
-        self.assertLessEqual(len(new["procedure"][6]["description"].split()), 40)
-        self.assertIn("Not for", new["procedure"][6]["description"])
+        strip = lambda ps: [{k: v for k, v in p.items() if k != "description"} for p in ps]
+        self.assertEqual(strip(new["procedure"][:6]), strip(old["procedure"]))
+        added = {p["name"]: p for p in new["procedure"][6:]}
+        self.assertEqual(sorted(added), ["s-architecture-diagram", "s-standard-design"])
+        self.assertEqual(added["s-standard-design"]["file"], "standard-design.md")
+        for p in added.values():
+            self.assertLessEqual(len(p["description"].split()), 40)
+            self.assertIn("Not for", p["description"])
         self.assertEqual({k: v for k, v in new["limits"].items() if k != "always_on_words"},
                          {k: v for k, v in old["limits"].items() if k != "always_on_words"})
         self.assertEqual((new["limits"]["always_on_words"], old["limits"]["always_on_words"]),
@@ -462,7 +468,9 @@ class ManifestTest(Base):
         """SAU-014: skills whose standards did not change since v3.0.0 are byte-identical."""
         # s-release-engineering: its standard renamed a heading to Purpose and scope (SAU-070).
         changed = {"s-roadmap", "s-public-docs", "s-standard-design", "s-release-engineering",
-                   "s-git-branching"}
+                   "s-git-branching", "s-architecture", "s-architecture-diagram",
+                   "s-host-gated-release", "s-application-engineering", "s-pause",
+                   "s-resume"}
         for d in sorted((REPO / ".agents/skills").iterdir()):
             if d.name in changed:
                 continue
@@ -971,7 +979,8 @@ class NewBundleTest(Base):
             self.assertIn("Not for", s["description"])
             for ref in re.findall(r"\((s-[a-z-]+)\)", s["description"]):
                 self.assertIn(ref, names)
-        self.assertEqual(m["procedure"], [src["procedure"][-1]])
+        self.assertEqual(m["procedure"],
+                         [p for p in src["procedure"] if p["file"] == "standard-design.md"])
 
     def test_sau_041_readme_of_the_new_bundle(self):
         """SAU-041: heading, pointers, sorted prefix table, one licence placeholder."""

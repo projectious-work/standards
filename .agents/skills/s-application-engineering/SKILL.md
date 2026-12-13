@@ -1,6 +1,6 @@
 ---
 name: s-application-engineering
-description: Application behavior contracts. Use for CLI command grammar and options, layered configuration, output, logs, JSON results, evidence channels, and compatibility of machine interfaces. Not for MCP tools (s-mcp-server), deployment (s-operations), or standards.toml (s-repository-settings).
+description: Application behavior contracts: CLI grammar and options, layered configuration, output, logs, JSON results, evidence channels, machine-interface compatibility. Not for MCP tools (s-mcp-server), deployment (s-operations), or standards.toml (s-repository-settings).
 ---
 
 # s-application-engineering
