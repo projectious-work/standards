@@ -1,0 +1,7 @@
+slug = "standards-authoring"
+kind = "feature"
+version = 2
+status = "draft"
+supersedes = "standards-authoring@v1"
+basis = ["standards-architecture@v2"]
+decisions = []
