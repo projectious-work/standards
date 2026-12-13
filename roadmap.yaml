@@ -10,3 +10,28 @@ groups:
         release: v3.1.0
         specs: []
         devNote: docs/dev-notes/RM-1-architecture-diagrams.md
+  - id: architecture
+    title: Architecture decisions and runtime structure
+    items:
+      - id: RM-2
+        title: Always-on budget of 1,100 words
+        summary: The always-on cap rises from 950 to 1,100 words so new skills can be described, through new concept, architecture, and authoring specification versions.
+        status: planned
+        target: 3.2.0
+      - id: RM-3
+        title: Runtime-structure and measure-first rules
+        summary: Explicit dependencies, explicit state machines, bounded queues, observer lifetimes, undoable commands, determinism, and measured optimisations, in our own words with Game Programming Patterns cited.
+        status: planned
+        target: 3.2.0
+      - id: RM-4
+        title: Architecture decision and review skill
+        summary: The s-architecture-decision skill decides, revises, and reviews a system's architecture style against an advisory complexity budget, with ranked quality goals, fitness functions, and ADR governance.
+        status: planned
+        dependencies: [RM-2, RM-3]
+        target: 3.2.0
+      - id: RM-5
+        title: Real-time overlay for games and simulations
+        summary: A realtime overlay with fixed time steps, update order, data-oriented layout, spatial partitions, and sandboxed scripting, and a simulation-core page in the style catalogue.
+        status: planned
+        dependencies: [RM-3, RM-4]
+        target: 3.3.0
