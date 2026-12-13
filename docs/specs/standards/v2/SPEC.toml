@@ -1,7 +1,7 @@
 slug = "standards"
 kind = "concept"
 version = 2
-status = "draft"
+status = "frozen"
 supersedes = "standards@v1"
 basis = []
 decisions = []
