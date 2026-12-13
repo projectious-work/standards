@@ -1,0 +1,7 @@
+slug = "standards"
+kind = "concept"
+version = 2
+status = "draft"
+supersedes = "standards@v1"
+basis = []
+decisions = []
