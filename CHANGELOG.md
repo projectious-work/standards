@@ -6,6 +6,11 @@ All notable changes to the standards are listed here. The format follows
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-13
+
+Minor release: ideas intake, the meta-standard with authoring tools, and
+diagram rules with the `s-architecture-diagram` skill.
+
 ### Added
 
 - Ideas intake (`RMP-047` to `RMP-051`): ideas not yet decided live in the
