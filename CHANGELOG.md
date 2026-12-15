@@ -18,6 +18,13 @@ All notable changes to the standards are listed here. The format follows
   on Nystrom's *Game Programming Patterns* (cited, not adapted). `s-architecture`
   covers them. Roadmap: RM-3.
 
+### Changed
+
+- The always-on budget (briefings plus all skill descriptions) rises from
+  950 to 1,100 words (`limits.always_on_words` in `standards/bundle.toml`),
+  so new skills can be described.
+  Spec: standards@v2, standards-architecture@v2, standards-authoring@v2.
+
 ## [3.1.0] - 2026-12-13
 
 Minor release: ideas intake, the meta-standard with authoring tools, and

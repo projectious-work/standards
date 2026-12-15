@@ -16,7 +16,8 @@ groups:
       - id: RM-2
         title: Always-on budget of 1,100 words
         summary: The always-on cap rises from 950 to 1,100 words so new skills can be described, through new concept, architecture, and authoring specification versions.
-        status: planned
+        status: in_progress
+        specs: [standards@v2, standards-architecture@v2, standards-authoring@v2]
         target: 3.2.0
       - id: RM-3
         title: Runtime-structure and measure-first rules

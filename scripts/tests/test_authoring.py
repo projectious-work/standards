@@ -266,9 +266,9 @@ M_CASES = {
             "bundle.owner", "at most 80"),
     "m06": (lambda t: t.replace('marker = "COMPANY_STANDARDS"', 'marker = "lower"', 1),
             "bundle.marker", "does not match"),
-    "m07": (lambda t: t.replace("always_on_words = 950", "always_on_words = 0", 1),
+    "m07": (lambda t: t.replace("always_on_words = 1100", "always_on_words = 0", 1),
             "limits.always_on_words", "must be positive"),
-    "m08": (lambda t: t.replace("always_on_words = 950", 'always_on_words = "950"', 1),
+    "m08": (lambda t: t.replace("always_on_words = 1100", 'always_on_words = "1100"', 1),
             "limits.always_on_words", "must be an integer"),
     "m09": (lambda t: t.replace('name = "s-host-gated-release"', 'name = "git"', 1),
             "skill[2].name", "does not match"),
@@ -414,7 +414,7 @@ class ManifestTest(Base):
         self.assertEqual({k: v for k, v in new["limits"].items() if k != "always_on_words"},
                          {k: v for k, v in old["limits"].items() if k != "always_on_words"})
         self.assertEqual((new["limits"]["always_on_words"], old["limits"]["always_on_words"]),
-                         (950, 900))
+                         (1100, 900))
 
     def test_lint_always_on_size(self):
         """lint.always-on-size (SAU-012): the limit comes from the manifest; N passes, N-1 fails."""
@@ -422,9 +422,9 @@ class ManifestTest(Base):
         problems = []
         n = standards.lint_skills(self.std, problems, m)
         self.assertEqual(problems, [])
-        self.assertLessEqual(n, 950)
+        self.assertLessEqual(n, 1100)
         print(f"always-on words with the company manifest: {n}")
-        self.manifest(lambda t: t.replace("always_on_words = 950", f"always_on_words = {n}"))
+        self.manifest(lambda t: t.replace("always_on_words = 1100", f"always_on_words = {n}"))
         self.assertOk(self.check())
         self.manifest(lambda t: t.replace(f"always_on_words = {n}", f"always_on_words = {n - 1}"))
         r = self.check()
@@ -1348,7 +1348,7 @@ class LintTest(Base):
         self.assertOk(self.check())
 
     def test_sau_072_company_bundle_against_v3_0_0(self):
-        """SAU-072: sync --check --release --base v3.0.0 exits 0; the count is at most 950."""
+        """SAU-072: sync --check --release --base v3.0.0 exits 0; the count is at most 1,100."""
         repo = self.tmp / "hist"
         init_repo(repo)
         shutil.copytree(GOLDEN / "standards", repo / "standards")
@@ -1371,7 +1371,7 @@ class LintTest(Base):
         self.assertNotIn("open item", r.stderr)
         self.assertNotIn("ALWAYS_ON_WORDS", (SCRIPTS / "standards.py").read_text())
         m, _ = standards.load_manifest(repo / "standards")
-        self.assertLessEqual(standards.lint_skills(repo / "standards", [], m), 950)
+        self.assertLessEqual(standards.lint_skills(repo / "standards", [], m), 1100)
 
 
 # ---------- install, sync, check (SAU-013, SAU-024, SAU-065 to SAU-068) ----------
@@ -1517,7 +1517,7 @@ class ProcedureSkillTest(Base):
         self.assertEqual((proc["file"], proc["section"], proc["subsection"]),
                          ("standard-design.md", "Authoring a standard", "Procedure"))
         m, _ = standards.load_manifest(self.std)
-        self.assertLessEqual(standards.lint_skills(self.std, [], m), 950)
+        self.assertLessEqual(standards.lint_skills(self.std, [], m), 1100)
 
     def test_sau_019_first_step_starts_at_the_idea(self):
         """SAU-019: step 1 names the ideas folder, status open, adoption, roadmap, before; no RMP-."""
