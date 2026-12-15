@@ -53,7 +53,8 @@
           "uniqueItems": true,
           "items": {
             "enum": [
-              "host-gated-release"
+              "host-gated-release",
+              "realtime"
             ]
           }
         },

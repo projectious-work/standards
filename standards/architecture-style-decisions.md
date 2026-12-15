@@ -5,7 +5,7 @@
 This standard governs how a system is split into deployable units: which
 architecture style it uses (layered or modular monolith, pipeline,
 microkernel, service-based, event-driven, microservices, service-oriented,
-space-based), how that choice is decided against an advisory complexity
+space-based, simulation core), how that choice is decided against an advisory complexity
 budget, when it is revised, and how an existing system is reviewed against
 it. The inside of each unit (ports and adapters, *Clean Architecture*,
 modules, runtime structure) stays with the
@@ -79,6 +79,7 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
   | Microservices | domain | distributed, database per service | 21 | 1 | 1 | 5 | 4 | 5 | 2 | 5 | 5 | 4 | 4 |
   | Service-oriented (orchestration) | technical | distributed, central bus | 21 | 1 | 1 | 1 | 1 | 1 | 2 | 3 | 3 | 3 | 5 |
   | Space-based | technical | distributed, in-memory data grid | 21 | 1 | 2 | 3 | 1 | 3 | 5 | 5 | 5 | 3 | 2 |
+  | Simulation core | technical (systems) | one process, optionally an authoritative server | 5 | 3 | 4 | 2 | 4 | 3 | 5 | 2 | 1 | 2 | 2 |
 
   *Hexagonal Architecture* and *Clean Architecture* are not styles here:
   they shape the inside of every unit and always apply (`ARC-006` to
@@ -134,6 +135,13 @@ fitness functions that keep it healthy (`ARC-070`), and when to move on.
 - **Space-based:** for extreme, spiky load on shared data. Goes wrong in
   cost, testing, and data consistency. Fitness functions: load tests at the
   peak the quality goal names (`ARC-068`).
+- **Simulation core:** a fixed-step simulation with systems over
+  components, for games and simulations under the `realtime` overlay
+  (`PRF-037`). Chosen when a frame budget is a top-three goal (performance).
+  Goes wrong with variable steps, hidden update-order dependencies, and
+  allocation in hot paths. Fitness functions: headless replays and
+  frame-time benchmarks (`RTS-019`, `RTS-020`). For multiplayer, add an
+  authoritative server as a second unit (`RTS-012`).
 
 ### Budget
 

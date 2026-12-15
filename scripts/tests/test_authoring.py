@@ -393,7 +393,8 @@ class ManifestTest(Base):
         for sk in old["skill"]:
             if sk["name"] in ("s-git-branching", "s-roadmap"):
                 sk["files"].remove("migrations.md")
-        old["on_demand"] = {"s-architecture": ["architecture-style-decisions.md"],
+        old["on_demand"] = {"s-architecture": ["architecture-style-decisions.md",
+                                               "realtime-simulation.md"],
                             "s-git-branching": ["migrations.md"], **old["on_demand"]}
         self.assertEqual(new["on_demand"], old["on_demand"])
         self.assertEqual([(s["name"], s["files"]) for s in new["skill"]],

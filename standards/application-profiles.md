@@ -212,6 +212,20 @@ boundaries, not because of implementation language or a particular container
 product. Projects record the host-only properties being proven and any
 reviewed non-applicable cases (`PRF-036`).
 
+### Real-time simulation (`realtime`)
+
+**PRF-037** Applies when the product advances its state in a frame or tick
+loop under a time budget: games, simulations, and interactive
+visualizations with a simulation step. It activates the
+[real-time simulation standard](realtime-simulation.md). It combines with
+the profiles of each part, for example `ui` for a game client, `service`
+for a game server, and `library` for an engine.
+
+**PRF-038** The overlay is selected because of the loop and its time
+budget, not because of an engine or a language. A part without a
+simulation step, such as an account service or an asset tool, does not
+apply it (`PRF-035`).
+
 ## Composite products
 
 - **PRF-034** A product MAY declare several profiles. Requirements combine;

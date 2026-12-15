@@ -37,6 +37,8 @@ groups:
       - id: RM-5
         title: Real-time overlay for games and simulations
         summary: A realtime overlay with fixed time steps, update order, data-oriented layout, spatial partitions, and sandboxed scripting, and a simulation-core page in the style catalogue.
-        status: planned
+        status: in_progress
+        specs: []
+        devNote: docs/dev-notes/RM-5-realtime-overlay.md
         dependencies: [RM-3, RM-4]
-        target: 3.3.0
+        target: 3.2.0
