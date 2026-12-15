@@ -3,7 +3,8 @@
 ## Purpose and scope
 
 This standard defines the default structure of projectious.work software:
-how boundaries, modules, and code are shaped, and how architecture is
+how boundaries, modules, and code are shaped, how a running unit holds
+state and passes work, when code is optimized, and how architecture is
 documented. It applies to applications with domain logic and external
 integrations — CLIs, services, workers, and MCP servers. Libraries apply the
 inner rules and leave composition to their host. Language-specific tools and
@@ -249,6 +250,68 @@ diagram in a specification, in `docs/`, and in pull-request evidence
    `docs/`. Report the level of abstraction, what was left out, missing
    evidence, and whether the rendering was looked at (`ARC-058`).
 
+## Runtime structure
+
+How a running unit holds its state and passes work between its parts. The
+rules draw on Robert Nystrom's
+[Game Programming Patterns](https://gameprogrammingpatterns.com/), whose
+lessons are not specific to games; the real-time rules of games and
+simulations are out of scope here.
+
+- **ARC-060** Code receives its dependencies explicitly, as constructor or
+  function parameters wired by the composition root (`ARC-009`). Outside the
+  composition root, code does not reach a collaborator through global
+  mutable state, a *GoF-Singleton Pattern* instance, or a service locator.
+  Where a framework imposes a global, one adapter wraps it (`ARC-028`).
+  Constants and a logger configured once at start-up are not global mutable
+  state.
+- **ARC-061** A lifecycle with more than two states, or with states that
+  forbid some operations, is an explicit *Finite State Machine*: its states,
+  allowed transitions, and triggering events are defined in one place, and
+  an illegal transition fails instead of being ignored. Several booleans
+  that together encode one state are replaced by that machine. Nested or
+  parallel states use a statechart. The state diagram (`ARC-052`) shows that
+  definition, and `VER-012` covers its tests.
+- **ARC-062** Every queue, channel, buffer, and event bus states its
+  capacity, its ordering guarantee, what happens when it is full (block,
+  reject, or drop and count), and what happens when a handler fails (retry
+  with a limit, dead-letter, or stop). An unbounded queue needs its reason in
+  the `architecture` specification.
+- **ARC-063** Every *GoF-Observer Pattern* subscription has an owner that
+  ends it, so no listener outlives its use: it is released when the subject
+  or the listener ends, or held weakly. Notification is synchronous unless
+  the subject documents otherwise, so a listener with slow or blocking work
+  hands it to a queue (`ARC-062`).
+- **ARC-064** In a product that offers undo, redo, replay, or an action
+  history, each user action that changes state is a *GoF-Command Pattern*
+  object. A command has an inverse, or is marked as not undoable, and the
+  interface says so before it runs.
+- **ARC-065** Code whose results must reproduce (replays, simulations,
+  saved-state loading, golden tests) takes time, randomness with its seed,
+  and iteration order from ports or explicit inputs (`ARC-007`). It never
+  reads the wall clock, an unseeded generator, or the order of an unordered
+  collection. Identical floating-point results across platforms are promised
+  only where the specification says so. Tests follow `VER-011`.
+
+## Performance
+
+- **ARC-066** An optimization that makes code harder to change (a cache, an
+  object pool, a spatial index, a data-layout change, hand-written
+  concurrency) is made only against a measurement on representative data,
+  recorded in the change's evidence (`VER-014`): numbers before and after,
+  the tool, and the environment. Without a measured problem, the simpler
+  design stays (`ARC-005`). Object pools in runtimes with a generational
+  garbage collector are measured with special care, because they often make
+  things slower.
+- **ARC-067** Every cache names its key, the events that invalidate an
+  entry, and the code that owns the invalidation. A cache that can serve
+  stale data states the staleness its users accept. Build and package
+  caches follow `SSC-021`.
+- **ARC-068** A performance target is written as a *Quality Attribute
+  Scenario* of the *ISO/IEC 25010* characteristic performance efficiency,
+  with its load and environment, and is checked by a benchmark or test that
+  the change-risk gate selects (`VER-018`).
+
 ## Retired rules
 
 - ARC-001: retired in v3.0.0; see `ARC-007`, `ARC-008`
@@ -257,9 +320,9 @@ diagram in a specification, in `docs/`, and in pull-request evidence
 
 ## Agent briefing
 
-> Ports in the core, adapters at the edge, dependencies inward (*Hexagonal
-> Architecture*); *Clean Architecture* inside; *Deep Modules* per bounded
-> context, never crossed. *KISS Principle*, *YAGNI*, Rule of Three; never
-> swallow errors. Linter enforces style and function length; nuance-heavy
-> constructs are lint-banned outside their layer; fix root causes. Comments
-> say why; public elements documented; registered flags; ADRs in `docs/adrs/`.
+> Ports in the core, adapters at the edge, dependencies inward and explicit
+> (*Hexagonal Architecture*, *Clean Architecture*); *Deep Modules* per bounded
+> context; *KISS Principle*, *YAGNI*. Never swallow errors; fix root causes.
+> Linter enforces style and function length; nuance-heavy constructs banned.
+> Explicit state machines, bounded queues; optimize only against measurements.
+> Comments say why; public elements documented; flags registered; ADRs in `docs/adrs/`.

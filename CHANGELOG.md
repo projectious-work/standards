@@ -6,6 +6,18 @@ All notable changes to the standards are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Runtime-structure rules in the architecture standard (`ARC-060` to
+  `ARC-065`): explicit dependencies (no singleton or service locator outside
+  the composition root), explicit state machines, bounded queues with stated
+  ordering and failure behaviour, observer lifetimes, undoable commands, and
+  reproducible code. Performance rules (`ARC-066` to `ARC-068`): optimize
+  only against a recorded measurement, every cache names its invalidation
+  owner, and performance targets are quality-attribute scenarios. They draw
+  on Nystrom's *Game Programming Patterns* (cited, not adapted). `s-architecture`
+  covers them. Roadmap: RM-3.
+
 ### Changed
 
 - The always-on budget (briefings plus all skill descriptions) rises from
