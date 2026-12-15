@@ -28,3 +28,9 @@
   - A direct standards change through `s-standard-design` (`specs: []`).
 - **Follow-up:** calibrate the simulation-core ratings with the first game
   repository.
+
+## 2026-12-15 Released in v3.2.0
+
+- Status `released`, release v3.2.0. Verification at the release commit:
+  `sync --check --release --base v3.1.0` exit 0, `check-specs` ok, unit
+  tests 280 OK (2 skipped), always-on words 970 of 1,100.

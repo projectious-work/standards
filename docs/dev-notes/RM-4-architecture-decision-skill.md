@@ -30,3 +30,9 @@
   company's own repositories; architecture katas stay an open idea
   (`docs/ideas/2026-12-13-architecture-katas.md`); RM-5 adds a
   simulation-core style.
+
+## 2026-12-15 Released in v3.2.0
+
+- Status `released`, release v3.2.0. Verification at the release commit:
+  `sync --check --release --base v3.1.0` exit 0, `check-specs` ok, unit
+  tests 280 OK (2 skipped), always-on words 970 of 1,100.
