@@ -58,6 +58,7 @@ standard is listed here.
 | `application-output-logging-and-evidence.md` | `LOG` |
 | `application-profiles.md` | `PRF` |
 | `application-security.md` | `SEC` |
+| `architecture-style-decisions.md` | `ASD` |
 | `command-line-interface-design.md` | `CLI` |
 | `compatibility-and-machine-interfaces.md` | `CMP` |
 | `git-branching-and-releases.md` | `GIT` |

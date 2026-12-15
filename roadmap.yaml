@@ -29,7 +29,9 @@ groups:
       - id: RM-4
         title: Architecture decision and review skill
         summary: The s-architecture-decision skill decides, revises, and reviews a system's architecture style against an advisory complexity budget, with ranked quality goals, fitness functions, and ADR governance.
-        status: planned
+        status: in_progress
+        specs: []
+        devNote: docs/dev-notes/RM-4-architecture-decision-skill.md
         dependencies: [RM-2, RM-3]
         target: 3.2.0
       - id: RM-5
