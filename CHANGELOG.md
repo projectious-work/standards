@@ -6,6 +6,12 @@ All notable changes to the standards are listed here. The format follows
 
 ## [Unreleased]
 
+## [3.2.0] - 2026-12-15
+
+Minor release: architecture style decisions with `s-architecture-decision`,
+runtime-structure and performance rules, the `realtime` overlay for games
+and simulations, and an always-on budget of 1,100 words.
+
 ### Added
 
 - Conditional overlay `realtime` (`PRF-037`, `PRF-038`; also in

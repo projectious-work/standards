@@ -16,29 +16,30 @@ groups:
       - id: RM-2
         title: Always-on budget of 1,100 words
         summary: The always-on cap rises from 950 to 1,100 words so new skills can be described, through new concept, architecture, and authoring specification versions.
-        status: in_progress
+        status: released
+        release: v3.2.0
+        devNote: docs/dev-notes/RM-2-always-on-budget.md
         specs: [standards@v2, standards-architecture@v2, standards-authoring@v2]
-        target: 3.2.0
       - id: RM-3
         title: Runtime-structure and measure-first rules
         summary: Explicit dependencies, explicit state machines, bounded queues, observer lifetimes, undoable commands, determinism, and measured optimisations, in our own words with Game Programming Patterns cited.
-        status: in_progress
+        status: released
+        release: v3.2.0
         specs: []
         devNote: docs/dev-notes/RM-3-runtime-structure-rules.md
-        target: 3.2.0
       - id: RM-4
         title: Architecture decision and review skill
         summary: The s-architecture-decision skill decides, revises, and reviews a system's architecture style against an advisory complexity budget, with ranked quality goals, fitness functions, and ADR governance.
-        status: in_progress
+        status: released
+        release: v3.2.0
         specs: []
         devNote: docs/dev-notes/RM-4-architecture-decision-skill.md
         dependencies: [RM-2, RM-3]
-        target: 3.2.0
       - id: RM-5
         title: Real-time overlay for games and simulations
         summary: A realtime overlay with fixed time steps, update order, data-oriented layout, spatial partitions, and sandboxed scripting, and a simulation-core page in the style catalogue.
-        status: in_progress
+        status: released
+        release: v3.2.0
         specs: []
         devNote: docs/dev-notes/RM-5-realtime-overlay.md
         dependencies: [RM-3, RM-4]
-        target: 3.2.0
