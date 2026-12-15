@@ -17,7 +17,7 @@ catalog = "https://github.com/llm-coding/Semantic-Anchors/tree/b297e1b84b6d8f72d
 # Always-on size caps in words (ABL-030). `long_briefing` lists the standards
 # whose briefing may use `long_briefing_words`.
 [limits]
-always_on_words = 950
+always_on_words = 1100
 description_words = 40
 briefing_words = 80
 long_briefing_words = 140
