@@ -384,7 +384,7 @@ class ManifestTest(Base):
         """SAU-011: the manifest holds the v3.0.0 constants in order, plus the new procedure."""
         old, new = manifest_data(GOLDEN / "bundle.toml"), manifest_data()
         self.assertEqual((len(new["always_on"]), len(new["skill"]), len(new["procedure"])),
-                         (3, 16, 8))
+                         (3, 16, 9))
         self.assertEqual(new["always_on"], old["always_on"])
         self.assertEqual(new["bundle"], old["bundle"])
         self.assertEqual(new["anchors"], old["anchors"])
@@ -393,7 +393,8 @@ class ManifestTest(Base):
         for sk in old["skill"]:
             if sk["name"] in ("s-git-branching", "s-roadmap"):
                 sk["files"].remove("migrations.md")
-        old["on_demand"] = {"s-git-branching": ["migrations.md"], **old["on_demand"]}
+        old["on_demand"] = {"s-architecture": ["architecture-style-decisions.md"],
+                            "s-git-branching": ["migrations.md"], **old["on_demand"]}
         self.assertEqual(new["on_demand"], old["on_demand"])
         self.assertEqual([(s["name"], s["files"]) for s in new["skill"]],
                          [(s["name"], s["files"]) for s in old["skill"]])
@@ -406,7 +407,8 @@ class ManifestTest(Base):
         strip = lambda ps: [{k: v for k, v in p.items() if k != "description"} for p in ps]
         self.assertEqual(strip(new["procedure"][:6]), strip(old["procedure"]))
         added = {p["name"]: p for p in new["procedure"][6:]}
-        self.assertEqual(sorted(added), ["s-architecture-diagram", "s-standard-design"])
+        self.assertEqual(sorted(added), ["s-architecture-decision", "s-architecture-diagram",
+                                         "s-standard-design"])
         self.assertEqual(added["s-standard-design"]["file"], "standard-design.md")
         for p in added.values():
             self.assertLessEqual(len(p["description"].split()), 40)
@@ -470,7 +472,7 @@ class ManifestTest(Base):
         changed = {"s-roadmap", "s-public-docs", "s-standard-design", "s-release-engineering",
                    "s-git-branching", "s-architecture", "s-architecture-diagram",
                    "s-host-gated-release", "s-application-engineering", "s-pause",
-                   "s-resume"}
+                   "s-resume", "s-architecture-decision"}
         for d in sorted((REPO / ".agents/skills").iterdir()):
             if d.name in changed:
                 continue

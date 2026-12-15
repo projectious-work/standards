@@ -62,7 +62,7 @@ files = ["spec-driven-development-cycle.md", "specification-layout-and-lifecycle
 
 [[skill]]
 name = "s-architecture"
-description = "Architecture, code design, and refactoring: module boundaries, ports and adapters, state machines, queues, performance, arc42 specs, ADRs, comments, feature flags, error handling, splitting files. Not for diagrams (s-architecture-diagram) or language tooling (s-language-guides)."
+description = "Architecture, code design, and refactoring: module boundaries, ports and adapters, state machines, queues, performance, arc42 specs, ADRs, comments, feature flags, error handling, splitting files. Not for style decisions (s-architecture-decision), diagrams (s-architecture-diagram), or language tooling (s-language-guides)."
 files = ["software-architecture-and-code-design.md", "refactoring.md"]
 
 [[skill]]
@@ -178,9 +178,16 @@ description = "Drawing or updating diagrams: C4, sequence, state, or ER views in
 file = "software-architecture-and-code-design.md"
 section = "Diagrams"
 subsection = "Procedure"
+[[procedure]]
+name = "s-architecture-decision"
+description = "Choosing, revising, or reviewing a system's architecture style (monolith, service-based, event-driven, microservices) against an advisory complexity budget; writes the style ADR. Not for code-level design (s-architecture) or diagrams (s-architecture-diagram)."
+file = "architecture-style-decisions.md"
+section = "Deciding an architecture style"
+subsection = "Procedure"
 
 # Reference files a skill lists by title and path, not inlined (bundle globs).
 [on_demand]
+"s-architecture" = ["architecture-style-decisions.md"]
 "s-git-branching" = ["migrations.md"]
 "s-language-guides" = ["languages/*.md"]
 "s-security" = ["iso-27001-control-mapping.md"]

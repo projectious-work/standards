@@ -1,6 +1,6 @@
 ---
 name: s-architecture
-description: Architecture, code design, and refactoring: module boundaries, ports and adapters, state machines, queues, performance, arc42 specs, ADRs, comments, feature flags, error handling, splitting files. Not for diagrams (s-architecture-diagram) or language tooling (s-language-guides).
+description: Architecture, code design, and refactoring: module boundaries, ports and adapters, state machines, queues, performance, arc42 specs, ADRs, comments, feature flags, error handling, splitting files. Not for style decisions (s-architecture-decision), diagrams (s-architecture-diagram), or language tooling (s-language-guides).
 ---
 
 # s-architecture
@@ -48,3 +48,9 @@ Full standard: `standards/refactoring.md`. Sections:
 - Principles
 - Procedure
 - Commits and review
+
+## Read on demand
+
+Read only the file the task needs:
+
+- Architecture style decisions standard: `standards/architecture-style-decisions.md`

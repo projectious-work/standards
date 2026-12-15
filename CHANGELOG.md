@@ -8,6 +8,17 @@ All notable changes to the standards are listed here. The format follows
 
 ### Added
 
+- `architecture-style-decisions.md` (prefix `ASD`, `ASD-001` to `ASD-017`):
+  choosing how a system is split into deployable units. Our own style
+  catalogue (nine styles, ten characteristics, points), add-ons, an advisory
+  complexity budget, the `architecture` front matter of the style ADR,
+  revision triggers, and review checks with severities. Read on demand by
+  `s-architecture`. Roadmap: RM-4.
+- Procedure skill `s-architecture-decision` (Decide, Revise, Review),
+  generated from `## Deciding an architecture style`.
+- `ARC-069` (top three quality goals with quality-attribute scenarios),
+  `ARC-070` (fitness functions in the local fast gate), `ARC-071` (Governance
+  section in every ADR).
 - Runtime-structure rules in the architecture standard (`ARC-060` to
   `ARC-065`): explicit dependencies (no singleton or service locator outside
   the composition root), explicit state machines, bounded queues with stated

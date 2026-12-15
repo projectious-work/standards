@@ -191,6 +191,21 @@ test style follows the
 - **ARC-050** Before removing a boundary, check, or rule whose purpose is
   unclear, find the reason it exists (*Chesterton's Fence*), usually in an
   ADR. `REF-005` applies it to refactoring.
+- **ARC-069** The `architecture` specification ranks the top three quality
+  goals of the product, each as an *ISO/IEC 25010* characteristic with a
+  *Quality Attribute Scenario*. A `feature` specification that adds or
+  removes a deployable unit restates them or names what changed. The
+  system's architecture style is decided from them under the
+  [architecture style decisions standard](architecture-style-decisions.md).
+- **ARC-070** Structural rules that a tool can check are fitness functions
+  in the local fast gate (`VER-017`): inward dependencies (`ARC-008`),
+  bounded contexts and module boundaries (`ARC-012`, `ARC-015`), acyclic
+  dependencies (`ARC-016`), and the composition root (`ARC-060`), with
+  tools such as import-linter, dependency-cruiser, ArchUnit, or arch-go. The
+  `architecture` specification names them.
+- **ARC-071** Every ADR has a Governance section that says how compliance
+  with the decision is checked: by a fitness function (`ARC-070`) where one
+  can check it, otherwise by a named review step.
 
 ## Diagrams
 
