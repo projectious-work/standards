@@ -54,3 +54,4 @@ Full standard: `standards/refactoring.md`. Sections:
 Read only the file the task needs:
 
 - Architecture style decisions standard: `standards/architecture-style-decisions.md`
+- Real-time simulation standard: `standards/realtime-simulation.md`

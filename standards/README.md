@@ -71,6 +71,7 @@ standard is listed here.
 | `open-source-documentation-strategy.md` | `DOC` |
 | `operations-and-deployment.md` | `OPS` |
 | `product-roadmap-and-development-evidence.md` | `RMP` |
+| `realtime-simulation.md` | `RTS` |
 | `refactoring.md` | `REF` |
 | `repository-documentation.md` | `RDO` |
 | `secrets-data-and-cryptography.md` | `SDC` |

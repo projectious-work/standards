@@ -270,8 +270,9 @@ diagram in a specification, in `docs/`, and in pull-request evidence
 How a running unit holds its state and passes work between its parts. The
 rules draw on Robert Nystrom's
 [Game Programming Patterns](https://gameprogrammingpatterns.com/), whose
-lessons are not specific to games; the real-time rules of games and
-simulations are out of scope here.
+lessons are not specific to games. Games and simulations with a frame or
+tick loop also apply the
+[real-time simulation standard](realtime-simulation.md) (`PRF-037`).
 
 - **ARC-060** Code receives its dependencies explicitly, as constructor or
   function parameters wired by the composition root (`ARC-009`). Outside the
