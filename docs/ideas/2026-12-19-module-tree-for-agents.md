@@ -1,8 +1,9 @@
 ---
 title: Modular design that keeps AI agents effective, in configurable levels
-status: open
+status: adopted
 recorded: 2026-12-19
 source: owner, standards session
+roadmap: RM-8
 ---
 
 ## Problem or opportunity
