@@ -48,3 +48,11 @@ groups:
         specs: []
         devNote: docs/dev-notes/RM-5-realtime-overlay.md
         dependencies: [RM-3, RM-4]
+  - id: settings
+    title: Settings that repositories can tune
+    items:
+      - id: RM-7
+        title: Layered settings with a query command
+        summary: Repositories tune selected values in standards.toml over company and profile defaults, and agents read the value in force and its origin with standards.py config.
+        status: planned
+        specs: []
