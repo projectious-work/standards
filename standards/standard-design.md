@@ -96,8 +96,9 @@ exactly.
 ## Lifecycle of a standard
 
 - **STD-016** A decision that is not yet made is written as a placeholder
-  `{{decide: <question>}}` in prose. The checker lists every placeholder as an
-  open item and ignores code spans and fenced code. A standard is released
+  `{{decide: <question>}}`, in the prose of a standard or in a string of
+  `bundle.toml`. The checker lists every placeholder as an open item and
+  ignores code spans, fenced code, and TOML comments. A bundle is released
   only when no placeholder remains.
 - **STD-017** Every change to a standard has an entry under `## [Unreleased]`
   in `CHANGELOG.md`, and reaches a consuming repository only by a release and

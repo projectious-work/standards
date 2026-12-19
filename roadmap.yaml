@@ -13,8 +13,8 @@ groups:
       - id: RM-6
         title: Open placeholders in the bundle manifest
         summary: The checks list undecided placeholders in standards/bundle.toml as open items, and the release check fails while one remains.
-        status: planned
-        specs: []
+        status: in_progress
+        specs: [standards-architecture@v3, standards-authoring@v3]
   - id: architecture
     title: Architecture decisions and runtime structure
     items:

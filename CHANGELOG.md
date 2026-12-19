@@ -6,6 +6,16 @@ All notable changes to the standards are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The placeholder scan also covers the strings of `standards/bundle.toml`:
+  `sync --check` and `check` list an undecided `bundle.source` or skill
+  description as an open item, and `sync --check --release` fails on it
+  (`STD-016`). A bundle made by `new-bundle` has one more open item, its
+  source. `new-standard` and `new-bundle` escape `{{` of `--title` and
+  `--owner` in TOML, so that user text is never an open item. Roadmap: RM-6.
+  Spec: standards-architecture@v3, standards-authoring@v3.
+
 ## [3.2.0] - 2026-12-15
 
 Minor release: architecture style decisions with `s-architecture-decision`,

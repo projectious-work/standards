@@ -866,7 +866,7 @@ next steps:
         self.assertNotIn("decide: x", "".join(q for f, n, q in standards.scan_placeholders(self.std)))
         m = manifest_data(self.std / "bundle.toml")
         self.assertEqual(m["always_on"][-1]["heading"], title)
-        self.assertIn(r'heading = "A \"B\" {{decide: x}}"', (self.std / "bundle.toml").read_text())
+        self.assertIn(r'heading = "A \"B\" \u007b\u007bdecide: x}}"', (self.std / "bundle.toml").read_text())
         self.assertEqual(standards.md_escape("a\\b`c*d_e{f}g[h]i<j>k"),
                          "a\\\\b\\`c\\*d\\_e\\{f\\}g\\[h\\]i\\<j\\>k")
 
@@ -1107,9 +1107,11 @@ class NewBundleTest(Base):
             items = [l for l in r.stderr.splitlines() if l.startswith("warning: open item:")]
             n = sum(len(standards.PLACEHOLDER.findall(standards.split_code(
                 standards.strip_fences(p.read_text()))[0]))
-                for p in (where / "standards").glob("*.md"))
+                for p in (where / "standards").glob("*.md")) + 1   # bundle.source (SAU-040)
             self.assertEqual(len(items), n)
-            self.assertEqual(n, 18)
+            self.assertEqual(n, 19)
+            self.assertRegex(r.stderr, r"(?m)^warning: open item: standards/bundle\.toml:\d+: "
+                                       r"repository URL of this bundle$")
             self.assertEqual(self.tool_in(where, "sync").stdout.count("write:"), 0)
             rel = self.tool_in(where, "sync", "--check", "--release")
             self.assertEqual(rel.returncode, 1)
@@ -1235,7 +1237,7 @@ class PlaceholderTest(Base):
         self.assertEqual(self.tool("sync", "--release").returncode, 2)
 
     def test_sau_055_scan_scope(self):
-        """SAU-055: sources, docs, bundle.toml are not scanned; a 2 MB file is skipped; README is."""
+        """SAU-055: sources, docs, manifest comments are not scanned; a 2 MB file is skipped; README is."""
         self.put("standards/sources/x.md", "# X\n\n{{decide: s}}\n")
         self.put("docs/x.md", "{{decide: d}}\n")
         self.manifest(lambda t: t + '\n# {{decide: in the manifest}}\n')
@@ -1244,6 +1246,49 @@ class PlaceholderTest(Base):
         self.assertEqual(found, [])
         self.edit("standards/README.md", lambda t: t + "\n{{decide: readme}}\n")
         self.assertEqual([f[0] for f in standards.scan_placeholders(self.std)], ["README.md"])
+
+    def test_sau_055_manifest_strings_are_scanned(self):
+        """SAU-052 to SAU-055: a placeholder in a manifest string is an open item, then a release error."""
+        source = 'source = "https://github.com/projectious-work/standards"'
+        self.manifest(lambda t: t.replace(
+            source, 'source = "a # b {{decide: which URL}}"  # {{decide: in a comment}}', 1))
+        lines = (self.std / "bundle.toml").read_text().splitlines()
+        line = next(i for i, l in enumerate(lines, 1) if "which URL" in l)
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(self.items(r),
+                         [f"warning: open item: standards/bundle.toml:{line}: which URL"])
+        r = self.check("--release")
+        self.assertEqual(r.returncode, 1)
+        self.assertEqual([l for l in r.stdout.splitlines() if "placeholder remains" in l],
+                         [f"error: standards/bundle.toml:{line}: placeholder remains: which URL; "
+                          "fix: decide and replace it"])
+        self.manifest(lambda t: t.replace("{{decide: which URL}}", "c"))
+        self.assertOk(self.check("--release"))
+
+    def test_sau_052_toml_string_forms(self):
+        """SAU-052: every TOML string form is read as written; comments and escapes are not."""
+        (self.tmp / "b").mkdir()
+        (self.tmp / "b/bundle.toml").write_text(
+            '# it\'s {{decide: no}} "quoted {{decide: no}}"\n'
+            'a = "x \\" # {{decide: basic}}" # {{decide: no}}\n'
+            "b = '{{decide: literal}} \\'\n"
+            'c = """\none "two"\n{{decide: multi}}"""\n'
+            "d = '''\n{{decide: multi literal}}'''\n"
+            'e = ["", "{{decide: array}}"]\n'
+            'f = "\\u007b\\u007bdecide: no}}"\n')
+        self.assertEqual(standards.scan_placeholders(self.tmp / "b"), [
+            ("bundle.toml", 2, "basic"), ("bundle.toml", 3, "literal"),
+            ("bundle.toml", 6, "multi"), ("bundle.toml", 8, "multi literal"),
+            ("bundle.toml", 9, "array")])
+
+    def test_sau_053_new_skill_group_description(self):
+        """SAU-032, SAU-053: the draft description that new-standard writes is an open item."""
+        self.assertOk(self.new_standard("--file", "tone.md", "--prefix", "TON", "--kind",
+                                        "practice", "--title", "Tone", "--skill", "s-tone"))
+        self.assertTrue(any(re.match(r"warning: open item: standards/bundle\.toml:\d+: "
+                                     r"description of skill s-tone", l)
+                            for l in self.items(self.check())))
 
 
 # ---------- lints (SAU-056 to SAU-065) ----------
