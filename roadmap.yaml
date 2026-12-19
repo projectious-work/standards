@@ -10,6 +10,11 @@ groups:
         release: v3.1.0
         specs: []
         devNote: docs/dev-notes/RM-1-architecture-diagrams.md
+      - id: RM-6
+        title: Open placeholders in the bundle manifest
+        summary: The checks list undecided placeholders in standards/bundle.toml as open items, and the release check fails while one remains.
+        status: planned
+        specs: []
   - id: architecture
     title: Architecture decisions and runtime structure
     items:
