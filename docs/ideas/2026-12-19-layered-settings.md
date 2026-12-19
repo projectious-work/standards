@@ -1,8 +1,9 @@
 ---
 title: Layered settings with a query command
-status: open
+status: adopted
 recorded: 2026-12-19
 source: owner, standards session
+roadmap: RM-7
 ---
 
 ## Problem or opportunity
@@ -33,10 +34,15 @@ Suggested shape:
   and the layer it came from. `sync` writes the resolved values into the
   generated skills, so agents see them without a call.
 
+## Decision
+
+The owner decided on 2026-12-19: project values stay in `standards.toml`, and
+the query is a command of `standards.py`, not a separate Go tool. Go would add
+per-platform binaries, signing, and an SBOM, and consumers need Python for
+`check` anyway.
+
 ## Open questions
 
-- A command of `standards.py` or a separate Go tool? Go adds per-platform
-  binaries, signing, and an SBOM, and consumers need Python for `check` anyway.
 - Which five to ten values come first?
 - Does the vendored bundle need a second, organisation-level layer for
   bundles made with `new-bundle`?
