@@ -1,0 +1,8 @@
+slug = "standards-authoring"
+kind = "feature"
+version = 3
+status = "draft"
+supersedes = "standards-authoring@v2"
+basis = ["standards-architecture@v3"]
+roadmap = ["RM-6"]
+decisions = []
