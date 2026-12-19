@@ -6,6 +6,11 @@ All notable changes to the standards are listed here. The format follows
 
 ## [Unreleased]
 
+## [3.3.0] - 2026-12-19
+
+Minor release: the placeholder scan also covers the bundle manifest, so a
+release fails while a value in `standards/bundle.toml` is undecided.
+
 ### Changed
 
 - The placeholder scan also covers the strings of `standards/bundle.toml`:
