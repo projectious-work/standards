@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 projectious.work
+"""Reading, writing, and confining file access to a root."""
+import hashlib
+
+
+def read(path):
+    return path.read_text(encoding="utf-8")
+
+
+def write(path, text):
+    path.write_text(text, encoding="utf-8", newline="\n")
+
+
+def inside(repo, path):
+    """True when path, after resolving symlinks, lies within repo."""
+    return path.resolve().is_relative_to(repo.resolve())
+
+
+NOT_UTF8 = "not UTF-8 text; fix: save it as UTF-8"
+
+OUTSIDE = ("resolves outside the repository; fix: replace the symlink with a "
+           "file inside the repository (SEC-007)")
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+SYMLINK_CAUSE = "write target is a symlink or leaves the root"
+SYMLINK_FIX = "replace it with a regular file or directory"
+
+
+def symlink_finding(path):
+    return f"{path}: {SYMLINK_CAUSE}; fix: {SYMLINK_FIX}"
+
+
+def unsafe_target(root, path):
+    """True when `path` or one of its parents below `root` is a symlink, or
+    when it resolves outside `root` (SAU-036)."""
+    cur = root
+    try:
+        parts = path.relative_to(root).parts
+    except ValueError:
+        return True
+    for part in parts:
+        cur = cur / part
+        if cur.is_symlink():
+            return True
+    return not path.resolve().is_relative_to(root.resolve())

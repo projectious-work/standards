@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 projectious.work
+"""Checks of the repository that uses the standards.
+
+Public API: the names imported below. Everything else is private.
+"""
+from .checks import check_repository
+from .settings import check_settings

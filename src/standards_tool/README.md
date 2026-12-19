@@ -1,0 +1,21 @@
+# Module guide of the standards tool
+
+Source of `scripts/standards.py`. Each directory is a module with a public API,
+the names its `__init__.py` imports; everything else in it is private. Pick the
+row, open that directory's `__init__.py`, then only the file you need.
+
+| Module | Owns |
+|---|---|
+| `main.py` | Entry point: mode, help, version. The text of `--help` is its docstring. |
+| `commands/` | Arguments and flow of `install`, `sync`, `check`; calls the modules below. |
+| `scaffold/` | `new-standard` and `new-bundle`. |
+| `lint/` | Checks of the bundle's text: rule IDs, briefings, links, skills, placeholders, changes against a ref. |
+| `views/` | Generated skills, links, and the `AGENTS.md` block. |
+| `repository/` | Checks of a repository: `standards.toml`, `roadmap.yaml`, `DESIGN.md`, harness files, TODO markers. |
+| `specs/` | `check-specs`: specifications, freezes, ADRs, development notes, handover. |
+| `bundle/` | What a bundle is: files, manifest, briefings, lock. |
+| `formats/` | TOML, JSON Schema, YAML subset. |
+| `foundation/` | Shared helpers: console and usage texts, files, git, Markdown, shared names. |
+
+After a change, run `python3 scripts/build-standards.py`. It checks the module
+boundaries (its docstring lists the rules) and writes `scripts/standards.py`.
