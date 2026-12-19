@@ -1,8 +1,9 @@
 ---
 title: Report placeholders in the bundle manifest
-status: open
+status: adopted
 recorded: 2026-12-08
 source: review of the standards-authoring@v1 draft
+roadmap: RM-6
 ---
 
 ## Problem or opportunity
