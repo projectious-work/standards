@@ -46,7 +46,8 @@ script, else source mode.
 (definition, prefix, uniqueness, references, retired IDs), agent briefings,
 skill descriptions and always-on size, listed standards, purpose and anchor
 lines, and relative links between standards. Placeholders of the form
-`{{decide: <question>}}` are reported as open items. `check` and
+`{{decide: <question>}}`, in a standard or in a string of `bundle.toml`, are
+reported as open items. `check` and
 `sync --check` validate the repository's `standards.toml` against
 `schemas/repository-settings-v1.schema.json` and run the repository checks:
 no `.github/workflows/`, `roadmap.yaml` against
@@ -934,20 +935,38 @@ def lint_anchor_line(bundle, problems, m):
 
 PLACEHOLDER = re.compile(r"\{\{decide: [^{}\n]+\}\}")
 PLACEHOLDER_MAX_BYTES = 1_000_000
+# A TOML string (group 1) or a comment; the first match at a position wins, so
+# a `#` inside a string starts no comment and a quote in a comment no string.
+TOML_STRING = re.compile(
+    r'("""(?:\\.|[^\\])*?"{3,5}|' r"'''.*?'{3,5}|"
+    r'"(?:\\.|[^"\\\n])*"|' r"'[^'\n]*')|#[^\n]*", re.S)
+
+
+def toml_strings(text):
+    """`text` with everything outside its quoted TOML strings blanked, line
+    breaks kept. Strings stay as written: no escape is decoded."""
+    out, pos = [], 0
+    for hit in TOML_STRING.finditer(text):
+        if hit.group(1) is not None:
+            out += [re.sub(r"[^\n]", " ", text[pos:hit.start()]), hit.group(1)]
+            pos = hit.end()
+    return "".join(out)
 
 
 def scan_placeholders(bundle):
     """[(bundle-relative file, line, question)] of every {{decide: ...}} in
-    the standards of the bundle, prose only, sorted by file and line."""
+    the standards of the bundle (prose only) and in the strings of its
+    manifest, sorted by file and line."""
     found = []
-    for path in standard_files(bundle):
+    for path in [*standard_files(bundle), bundle / MANIFEST]:
         try:
             if path.stat().st_size > PLACEHOLDER_MAX_BYTES:
                 continue
             text = read(path)
         except (OSError, UnicodeDecodeError):
             continue
-        prose, _ = split_code(strip_fences(text))
+        prose = (toml_strings(text) if path.name == MANIFEST
+                 else split_code(strip_fences(text))[0])
         for hit in PLACEHOLDER.finditer(prose):
             found.append((rel(bundle, path), line_of(prose, hit.start()),
                           hit.group(0)[len("{{decide: "):-2]))
@@ -2990,7 +3009,10 @@ def md_escape(text):
 
 
 def toml_escape(text):
-    return text.replace("\\", "\\\\").replace('"', '\\"')
+    """Text for a basic TOML string; `{{` is escaped too, so that user text
+    never reads as a placeholder (SAU-035)."""
+    return (text.replace("\\", "\\\\").replace('"', '\\"')
+            .replace("{{", "\\u007b\\u007b"))
 
 
 def one_line(text):
