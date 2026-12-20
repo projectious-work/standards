@@ -1,0 +1,7 @@
+slug = "standards-flags"
+kind = "feature"
+version = 1
+status = "frozen"
+basis = ["standards-architecture@v5"]
+roadmap = ["RM-9"]
+decisions = []
