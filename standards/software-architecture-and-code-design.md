@@ -64,6 +64,81 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
 - **ARC-017** Code follows *DRY (Don't Repeat Yourself)*, including its
   Rule of Three.
 
+## Modularization levels
+
+- **ARC-072** A repository sets one level as `architecture.modularization` in
+  `standards.toml`. Changing it is an architecture decision (`ARC-048`).
+
+  | Level | Rules that apply | For |
+  |---|---|---|
+  | `none` | `ARC-006` to `ARC-016` and their checks in `ARC-070` do not apply | scripts, documentation, prototypes |
+  | `minimal` (default) | `ARC-006` to `ARC-016`, `ARC-070` | applications and libraries |
+  | `advanced` | as `minimal`, plus the module tree: `ARC-073` to `ARC-078` | large codebases whose boundaries must hold, or several teams or agents at work in parallel |
+
+  `advanced` is not free. In a pilot on a tool of 3,600 lines, agents were as
+  correct with the tree as without it and used 7% more tokens, 20% on a
+  change that crossed modules. Larger codebases are not measured yet.
+
+### The module tree (level `advanced`)
+
+The tree shows who owns what. Dependencies are a second, restricted graph on
+top of it.
+
+- **ARC-073** Modules form a tree. Each module hides one decision that can
+  change on its own. Code outside a module uses only the module's public API;
+  its submodules are private to it and lie inside its path.
+- **ARC-074** A module uses its siblings and the siblings of its ancestors. It
+  does not use its own parent, and at no level do siblings depend on each
+  other in a cycle.
+- **ARC-075** Shared code lives at the lowest common parent of its users.
+  Code that everything needs goes into one small foundation module.
+- **ARC-076** A module is not split further when a part would not change
+  independently, when its interface would be nearly as complex as its content
+  (`ARC-013`), when it cannot be tested through its own API, or when it needs
+  its parent's internals.
+- **ARC-077** The tree is declared in the module map `modules.toml` in the
+  repository root: for each module its `id` (`parent/name`), `path`, what it
+  `owns`, the files of its public `api`, and the modules it `uses`. The map
+  MAY stop at any depth. It changes in the same pull request as the code.
+  `boundary_check` names the command that compares the code with the tree;
+  that command is a fitness function in the local fast gate (`ARC-070`).
+  `standards.py check` validates the map itself.
+- **ARC-078** Agents read the map first, then only the modules the task
+  touches and the public APIs these use. A `feature` specification names the
+  modules it changes. A change that crosses many modules is a reason to review
+  the cut, not a prohibition.
+
+Example (informative):
+
+```toml
+schema = 1
+boundary_check = "lint-imports"
+
+[[module]]
+id = "billing"
+path = "src/billing"
+owns = "How an order becomes an invoice"
+api = ["src/billing/__init__.py"]
+uses = ["foundation"]
+
+[[module]]
+id = "billing/tax"
+path = "src/billing/tax"
+owns = "Tax rules per country"
+api = ["src/billing/tax/__init__.py"]
+uses = ["foundation"]
+
+[[module]]
+id = "foundation"
+path = "src/foundation"
+owns = "Money and dates"
+api = ["src/foundation/__init__.py"]
+```
+
+Tools for the boundary check: import-linter or Tach (Python),
+dependency-cruiser (TypeScript), `internal/` directories or arch-go (Go),
+crate boundaries and `pub(in path)` (Rust), ArchUnit (Java).
+
 ## Code conventions
 
 - **ARC-019** The repository's formatter and linter configuration is
@@ -337,8 +412,8 @@ tick loop also apply the
 ## Agent briefing
 
 > Ports in the core, adapters at the edge, dependencies inward and explicit
-> (*Hexagonal Architecture*, *Clean Architecture*); *Deep Modules* per bounded
-> context; *KISS Principle*, *YAGNI*. Never swallow errors; fix root causes.
-> Linter enforces style and function length; nuance-heavy constructs banned.
-> Explicit state machines, bounded queues; optimize only against measurements.
-> Comments say why; public elements documented; flags registered; ADRs in `docs/adrs/`.
+> (*Hexagonal Architecture*); *Deep Modules* per bounded context; *KISS
+> Principle*. Level in `standards.toml`; `advanced`: read `modules.toml` first,
+> use only public APIs. Never swallow errors; fix root causes. Explicit state
+> machines, bounded queues; optimize only against measurements. Comments say
+> why; public elements documented; flags registered; ADRs in `docs/adrs/`.

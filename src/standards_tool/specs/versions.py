@@ -5,7 +5,7 @@ import os, re
 from pathlib import Path
 
 from ..formats import load_toml
-from ..foundation import SPEC_ROOT, SYMLINK_FIX, git, read
+from ..foundation import SPEC_ROOT, git, read
 
 LEGACY_SPEC_ROOT = "spec"
 SLUG = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")  # use fullmatch
@@ -67,6 +67,10 @@ def legacy_spec_dirs(root):
         q.is_dir() and VERSION_DIR.fullmatch(q.name) for q in p.iterdir()))
 
 
+SPEC_SYMLINK_FIX = ("fix: replace it with a regular file or directory; "
+                    "specifications contain no symlinks (SEC-007)")
+
+
 def scan_specs(root, errors):
     """Return {slug: [N, ...]} of well-formed slug and version directories.
     Symlinked slug or version directories are reported and skipped."""
@@ -75,14 +79,14 @@ def scan_specs(root, errors):
     for i in range(1, len(parts) + 1):
         link = "/".join(parts[:i])
         if (root / link).is_symlink():
-            errors.append(f"{link}: is a symlink; {SYMLINK_FIX}")
+            errors.append(f"{link}: is a symlink; {SPEC_SYMLINK_FIX}")
             return slugs
     if not spec_root.is_dir():
         return slugs
     for sdir in sorted(spec_root.iterdir()):
         where = f"{SPEC_ROOT}/{sdir.name}"
         if sdir.is_symlink():
-            errors.append(f"{where}: is a symlink; {SYMLINK_FIX}")
+            errors.append(f"{where}: is a symlink; {SPEC_SYMLINK_FIX}")
             continue
         if not sdir.is_dir():
             errors.append(f"{where}: unexpected file; fix: {SPEC_ROOT}/ holds "
@@ -95,7 +99,7 @@ def scan_specs(root, errors):
         entries = sorted(sdir.iterdir())
         for p in entries:
             if p.is_symlink():
-                errors.append(f"{where}/{p.name}: is a symlink; {SYMLINK_FIX}")
+                errors.append(f"{where}/{p.name}: is a symlink; {SPEC_SYMLINK_FIX}")
         is_version = [p for p in entries if not p.is_symlink() and p.is_dir()
                       and VERSION_DIR.fullmatch(p.name)]
         versions = sorted(int(p.name[1:]) for p in is_version)
@@ -109,7 +113,7 @@ def scan_specs(root, errors):
                           "must be v1..vN without gaps")
         for n in versions:
             for link in symlinks_in(sdir / f"v{n}"):
-                errors.append(f"{where}/v{n}/{link}: is a symlink; {SYMLINK_FIX}")
+                errors.append(f"{where}/v{n}/{link}: is a symlink; {SPEC_SYMLINK_FIX}")
         bad = {n: control_names(sdir / f"v{n}") for n in versions}
         bad = {n: names for n, names in bad.items() if names}
         for n, names in bad.items():

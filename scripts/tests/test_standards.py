@@ -651,7 +651,9 @@ class SpecsTest(TempDir):
         self.assertEqual(code, 1, out)
         for where in ("docs/specs/shop-concept/v1/link.md",
                       "docs/specs/shop-concept/v2", "docs/specs/other"):
-            self.assertIn(f"error: {where}: is a symlink", out)
+            self.assertIn(f"error: {where}: is a symlink; fix: replace it with a "
+                          "regular file or directory; specifications contain no "
+                          "symlinks (SEC-007)", out)
         self.assertNotIn("docs/specs/shop-concept/v2: missing", out)
 
     def test_crlf_freeze_manifest(self):

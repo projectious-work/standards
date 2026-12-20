@@ -13,7 +13,7 @@ company strategy live in other repositories.
 - `python3 scripts/standards.py sync --check` must exit 0 before a merge.
 - `scripts/standards.py` is built. Change its source in `src/standards_tool/`
   (module guide: `src/standards_tool/README.md`), then run
-  `python3 scripts/build-standards.py`.
+  `python3 scripts/build-standards.py`. Modules are declared in `modules.toml`.
 - Branches, commit titles, and releases follow
   `standards/git-branching-and-releases.md`. Squash merges; merge approval mode
   is `owner` (`standards.toml`): the owner approves every merge. No GitHub Actions.

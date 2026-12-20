@@ -21,6 +21,7 @@ class ModuleTreeTest(unittest.TestCase):
         self.tree = self.root / tool.TREE
         shutil.copytree(REPO / tool.TREE, self.tree,
                         ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copy2(REPO / tool.MAP, self.root / tool.MAP)
 
     def edit(self, name, old, new):
         p = self.tree / name
@@ -62,6 +63,14 @@ class ModuleTreeTest(unittest.TestCase):
         self.edit("foundation/git.py", "GIT_TIMEOUT = ",
                   "from .files import read\nY = read\nGIT_TIMEOUT = ")
         self.assertFinding("modules import each other in a cycle")
+
+    def test_map_differs_from_imports(self):
+        """STM-016"""
+        p = self.root / tool.MAP
+        text = p.read_text()
+        p.write_text(text.replace('uses = ["formats", "foundation"]',
+                                  'uses = ["foundation"]', 1))
+        self.assertFinding("declares uses ['foundation'] but imports")
 
     def test_duplicate_name(self):
         self.edit("lint/links.py", "LINK = ", "FENCE = 1\nLINK = ")

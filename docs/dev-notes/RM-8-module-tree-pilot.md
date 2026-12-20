@@ -50,3 +50,16 @@
   because runs shared the machine.
 - **Limits:** as in the protocol. The result does not speak for larger
   codebases, parallel agents, or harder tasks.
+
+## 2026-12-20 Decision and implementation
+
+- **Decision:** the owner merges the split and ships the level `advanced`, so
+  that larger repositories can test it. The default stays `minimal`.
+- **Scope:** `ARC-072` to `ARC-078`, the key `architecture.modularization`, and
+  the check of `modules.toml`. Specifications: `standards@v3`,
+  `standards-architecture@v4`, `standards-modularity@v1`.
+- **Dependency dropped:** the level is one key, so RM-8 does not wait for the
+  query command of RM-7.
+- **Follow-up:** trials in larger repositories with
+  `docs/guides/modularization-trial.md`; their results decide whether the
+  advice in `ARC-072` changes.
