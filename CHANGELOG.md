@@ -6,6 +6,11 @@ All notable changes to the standards are listed here. The format follows
 
 ## [Unreleased]
 
+## [3.4.0] - 2026-12-20
+
+Minor release: a repository chooses how strictly its code is modularized. A
+repository that sets nothing keeps its rules.
+
 ### Added
 
 - Modularization levels: a repository sets `architecture.modularization` in
