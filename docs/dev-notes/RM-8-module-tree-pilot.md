@@ -63,3 +63,13 @@
 - **Follow-up:** trials in larger repositories with
   `docs/guides/modularization-trial.md`; their results decide whether the
   advice in `ARC-072` changes.
+
+## 2026-12-20 Released in v3.4.0
+
+- **Roadmap item:** RM-8, released in v3.4.0 (release commit 0f6d3c8).
+- **Tests:** at the release commit, `sync --check --release --base v3.3.0` and
+  `build-standards.py --check` exit 0, `check-specs` ok, 304 unit tests OK.
+  Trial upgrades from v2.3.0 and v3.3.0 passed `check`.
+- **Consequences:** no migration; a repository that sets no level keeps its
+  rules.
+- **Follow-up:** aibox is asked to run the first trial in a large codebase.
