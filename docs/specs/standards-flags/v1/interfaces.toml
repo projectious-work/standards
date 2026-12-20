@@ -1,0 +1,75 @@
+# Interface catalog of standards-flags@v1: the flag registry and the messages.
+
+[[format]]
+id = "flag-registry"
+path = "flags.toml"
+schema = "standards/schemas/repository-settings-v1.schema.json#/$defs/flag_registry"
+keys = [
+  "schema: 1 (optional)",
+  "[[flag]]: any number, also none",
+  "flag.name: matches ^[A-Za-z0-9][A-Za-z0-9._:/-]*$ (required)",
+  "flag.kind: release, operational, or experiment (required)",
+  "flag.owner: non-empty string without control characters (required)",
+  "flag.created: quoted date YYYY-MM-DD (required)",
+  "flag.remove-by: quoted date YYYY-MM-DD (required for release and experiment, optional for operational)",
+  "flag.default: on or off, the state when no value can be read (optional)",
+  "other keys of a flag: allowed and ignored; other top-level keys: not allowed",
+]
+requirements = ["STF-002", "STF-003", "STF-004"]
+example = '''
+schema = 1
+
+[[flag]]
+name = "new-checkout"
+kind = "release"
+owner = "payments team"
+created = "2026-11-02"
+remove-by = "2027-02-01"
+
+[[flag]]
+name = "fraud-check"
+kind = "operational"
+owner = "payments team"
+created = "2026-11-02"
+default = "on"
+'''
+
+# Errors. Every message starts with "flags.toml: " and is printed after "error: ".
+[[message]]
+id = "registry.not-file"
+severity = "error"
+text = "not a regular file; fix: replace it with a file, or remove it (ARC-039)"
+[[message]]
+id = "registry.outside"
+severity = "error"
+text = "resolves outside the repository; fix: replace the symlink with a file (ARC-039)"
+[[message]]
+id = "registry.syntax"
+severity = "error"
+text = "not valid TOML (<reason>); fix: correct the syntax (ARC-039)"
+[[message]]
+id = "registry.schema"
+severity = "error"
+text = "<key path>: <cause>; fix: <action> (ARC-039)"
+[[message]]
+id = "flag.twice"
+severity = "error"
+text = "<name>: listed twice; fix: keep one entry per flag (ARC-039)"
+[[message]]
+id = "flag.no-date"
+severity = "error"
+text = "<name>: <kind> flag without remove-by; fix: add the date by which the flag is removed (ARC-039)"
+[[message]]
+id = "flag.default-on"
+severity = "error"
+text = "<name>: <kind> flag with default on; fix: set default to off and switch the flag on deliberately (ARC-079)"
+
+# Warnings. Every message starts with "flags.toml: " and is printed after "warning: ".
+[[message]]
+id = "flag.overdue"
+severity = "warning"
+text = "<name>: <n> day(s) overdue, remove-by <date>, owner <owner>; fix: remove the flag and the code path it disables, or set a new date in a reviewed change (ARC-041)"
+[[message]]
+id = "flag.no-default"
+severity = "warning"
+text = "<name>: operational flag without default; fix: state on or off, whichever is safe when no value can be read (ARC-079)"
