@@ -61,6 +61,7 @@ groups:
       - id: RM-8
         title: Modularization levels with a module tree
         summary: Repositories choose none, minimal (the default, Hexagonal Architecture and Domain-Driven Design), or advanced (a checked module tree), so that people and agents change one module without reading the rest.
-        status: done
+        status: released
+        release: v3.4.0
         specs: [standards@v3, standards-architecture@v4, standards-modularity@v1]
         devNote: docs/dev-notes/RM-8-module-tree-pilot.md
