@@ -1,0 +1,96 @@
+# Interface catalog of standards-modularity@v1: the setting, the map, and the messages.
+
+[[setting]]
+id = "level"
+file = "standards.toml"
+key = "architecture.modularization"
+values = ["none", "minimal", "advanced"]
+default = "minimal"
+requirements = ["STM-001"]
+
+[[format]]
+id = "module-map"
+path = "modules.toml"
+schema = "standards/schemas/repository-settings-v1.schema.json#/$defs/module_map"
+keys = [
+  "schema = 1 (required)",
+  "boundary_check: non-empty string (required); the command of the repository's own boundary check",
+  "[[module]] (at least one)",
+  "module.id: segments of [A-Za-z0-9._-]+ joined by / (required)",
+  "module.path: relative path of a file or directory, no '..' (required)",
+  "module.owns: non-empty string, the decision the module hides (required)",
+  "module.api: list of at least one relative path, the files that define the public API (required)",
+  "module.uses: list of module ids, unique (default empty)",
+]
+requirements = ["STM-004"]
+example = '''
+schema = 1
+boundary_check = "make boundaries"
+
+[[module]]
+id = "billing"
+path = "src/billing"
+owns = "How an order becomes an invoice"
+api = ["src/billing/api.py"]
+uses = ["foundation"]
+
+[[module]]
+id = "billing/tax"
+path = "src/billing/tax"
+owns = "Tax rules per country"
+api = ["src/billing/tax/api.py"]
+uses = ["foundation"]
+
+[[module]]
+id = "foundation"
+path = "src/foundation"
+owns = "Money and dates"
+api = ["src/foundation/api.py"]
+'''
+
+# Every message starts with "modules.toml: " and is printed after "error: ".
+[[message]]
+id = "map.missing"
+text = "missing, but architecture.modularization is advanced; fix: add the module map, or choose minimal (ARC-077)"
+[[message]]
+id = "map.syntax"
+text = "not valid TOML (<reason>); fix: correct the syntax (ARC-077)"
+[[message]]
+id = "map.schema"
+text = "<key path>: <cause>; fix: <action> (ARC-077)"
+[[message]]
+id = "module.twice"
+text = "<id>: declared twice; fix: keep one entry per module (ARC-077)"
+[[message]]
+id = "module.parent"
+text = "<id>: parent <parent> is not declared; fix: add an entry for it (ARC-073)"
+[[message]]
+id = "path.absent"
+text = "<id>: path <path> does not exist; fix: correct the path (ARC-077)"
+[[message]]
+id = "path.outside"
+text = "<id>: path <path> resolves outside the repository; fix: name a path inside it (ARC-077)"
+[[message]]
+id = "path.not-in-parent"
+text = "<id>: path <path> is not below the path of <parent>; fix: move the module below its parent (ARC-073)"
+[[message]]
+id = "path.overlap"
+text = "<id>: path <path> overlaps the path of <other>; fix: give each module its own files (ARC-073)"
+[[message]]
+id = "api.absent"
+text = "<id>: api <file> does not exist; fix: correct the path (ARC-077)"
+[[message]]
+id = "api.not-in-module"
+text = "<id>: api <file> is not in the module's path; fix: name a file of the module (ARC-073)"
+[[message]]
+id = "uses.unknown"
+text = "<id>: uses <used>, which is not declared; fix: correct the id or add the module (ARC-077)"
+[[message]]
+id = "uses.own-tree"
+text = "<id>: uses <used>, which is in its own tree; fix: remove it, and move what a submodule needs from its parent to a sibling (ARC-074)"
+[[message]]
+id = "uses.private"
+text = "<id>: uses <used>, which is private; fix: use the public API of <visible ancestor> (ARC-073)"
+[[message]]
+id = "uses.cycle"
+text = "modules use each other in a cycle: <a> -> <b> -> <a>; fix: move the shared part to a module below both (ARC-074)"
