@@ -54,8 +54,10 @@ no `.github/workflows/`, `roadmap.yaml` against
 subset), harness pointer files that link AGENTS.md, the product design file
 (`DESIGN.md`: sections and brand version) for the `ui` profile or a
 `[design]` table, the module map `modules.toml` when
-`architecture.modularization` is `advanced`, and warnings for a missing `[agents]` table, color
-literals in the design file, and TODO/FIXME markers without a ticket.
+`architecture.modularization` is `advanced`, the flag registry `flags.toml`
+when it exists, and warnings for overdue feature flags, a missing `[agents]`
+table, color literals in the design file, and TODO/FIXME markers without a
+ticket.
 `check-specs` validates `docs/specs/<slug>/v<N>/` as the specification layout
 standard defines, ADR names and SPEC.toml decision references, development
 note names and dated headings, and that `.agents/handover.md` never reaches

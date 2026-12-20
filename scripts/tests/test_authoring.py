@@ -1464,6 +1464,34 @@ class ConsumerTest(Base):
         self.assertIn("modified: .standards/bundle.toml", c.stdout)
         self.assertIn("FAILED (vendored files modified", c.stdout)
 
+    def test_flag_registry_commands(self):
+        """standards-flags@v1 (STF-001, STF-010): check and sync --check, with and without
+        --release, warn about an overdue flag on stderr and fail only on an incomplete entry."""
+        target, r = self.install()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        flag = ('[[flag]]\nname = "old-flag"\nkind = "release"\nowner = "a team"\n'
+                'created = "2020-01-01"\n')
+        for root, script, args in (
+                (target, ".standards/standards.py", ["check"]),
+                (self.repo, "scripts/standards.py", ["sync", "--check"]),
+                (self.repo, "scripts/standards.py", ["sync", "--check", "--release"])):
+            with self.subTest(args=args):
+                (root / "flags.toml").unlink(missing_ok=True)
+                r = run(root / script, *args, cwd=root)
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                self.assertNotIn("flags.toml", r.stdout + r.stderr)
+                (root / "flags.toml").write_text(flag + 'remove-by = "2020-02-01"\n')
+                r = run(root / script, *args, cwd=root)
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                self.assertRegex(r.stderr, r"(?m)^warning: flags\.toml: old-flag: \d+ "
+                                 r"day\(s\) overdue, remove-by 2020-02-01, owner a team; fix: ")
+                self.assertNotIn("overdue", r.stdout)
+                (root / "flags.toml").write_text(flag)
+                r = run(root / script, *args, cwd=root)
+                self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+                self.assertIn("error: flags.toml: old-flag: release flag without remove-by; "
+                              "fix: ", r.stdout)
+
     def test_sau_066_refusals(self):
         """SAU-066: untagged HEAD, a dirty tree, and a foreign source exit 1; the target is unchanged."""
         target = self.tmp / "app"

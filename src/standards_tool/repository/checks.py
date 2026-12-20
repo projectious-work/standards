@@ -4,6 +4,7 @@
 
 from .agents import check_agents_table, check_harness_pointers
 from .design import check_design
+from .flags import check_flags
 from .modules import check_modules
 from .roadmap import check_roadmap
 from .todos import check_todos
@@ -34,5 +35,6 @@ def check_repository(repo, bundle, exclude, m):
     check_agents_table(repo, warnings)
     check_design(repo, problems, warnings)
     check_modules(repo, bundle, problems)
+    check_flags(repo, bundle, problems, warnings)
     check_todos(repo, list(exclude) + generated_paths(repo, m), warnings)
     return problems, warnings

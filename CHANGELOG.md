@@ -6,6 +6,23 @@ All notable changes to the standards are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `check` and `sync --check` read the feature flag registry `flags.toml` when
+  it exists. Incomplete or duplicate entries, and release or experiment flags
+  with `default = "on"`, are errors. A flag past its `remove-by` date is a
+  warning, also with `--release`. A repository without the file sees no
+  change. Roadmap: RM-9.
+  Spec: standards@v4, standards-architecture@v5, standards-flags@v1.
+- `ARC-079`: release and experiment flags are off in production until they are
+  switched on deliberately; an operational flag states its safe default.
+
+### Changed
+
+- `ARC-039` fixes the format of `flags.toml`: one `[[flag]]` table per flag,
+  quoted dates, and an optional `default`. A registry of another shape is
+  converted once by hand.
+
 ## [3.4.0] - 2026-12-20
 
 Minor release: a repository chooses how strictly its code is modularized. A

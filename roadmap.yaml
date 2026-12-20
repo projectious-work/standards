@@ -68,5 +68,6 @@ groups:
       - id: RM-9
         title: Checked feature flags that start off
         summary: The checks read flags.toml and report incomplete and overdue feature flags, and release flags are off by default, so that forgotten flags and their old code are removed.
-        status: planned
-        specs: []
+        status: done
+        specs: [standards@v4, standards-architecture@v5, standards-flags@v1]
+        devNote: docs/dev-notes/RM-9-feature-flag-checks.md
