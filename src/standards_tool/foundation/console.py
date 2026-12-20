@@ -1,0 +1,82 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 projectious.work
+"""Usage texts, findings, and exit codes."""
+import sys
+
+USAGE_SOURCE = """\
+usage (standards repository):
+  standards.py install <consumer-repo> [--allow-unreleased]
+  standards.py sync [--check [--release] [--base <ref>]]
+  standards.py check-specs [--base <ref>]
+  standards.py new-standard --file <name> --prefix <PFX> --kind <kind> --title <text>
+                            [--skill <name> | --on-demand <skill>]
+  standards.py new-bundle <dir> --name <slug> --owner <text>
+options: -h, --help   show this help; --version   print the bundle version"""
+
+USAGE_CONSUMER = """\
+usage (consumer repository, as .standards/standards.py):
+  standards.py check | sync | check-specs [--base <ref>]
+options: -h, --help   show this help; --version   print the bundle version"""
+
+EXAMPLES_SOURCE = """\
+examples:
+  python3 scripts/standards.py install ../my-app        # from a release tag
+  python3 scripts/standards.py sync --check             # in the standards repository
+  python3 scripts/standards.py new-standard --file release-notes.md --prefix RLN \\
+      --kind process --title "Release notes" --skill s-git-and-releases
+"""
+
+EXAMPLES_CONSUMER = """\
+examples:
+  python3 .standards/standards.py check                 # in a consumer repository
+  python3 .standards/standards.py check-specs --base main
+"""
+
+CONSUMER_MODE = False   # set by main(): lock.json beside the script
+
+
+def set_consumer_mode(consumer):
+    global CONSUMER_MODE
+    CONSUMER_MODE = consumer
+
+
+def usage_text():
+    return USAGE_CONSUMER if CONSUMER_MODE else USAGE_SOURCE
+
+
+def fail(msg):
+    """Operational error: exit 1 with cause, location, and fix in msg."""
+    sys.exit(f"error: {msg}")
+
+
+def finding_exit(findings):
+    """Print findings on stdout, one `error:` line each; exit 1."""
+    for f in findings:
+        print(f"error: {f}")
+    sys.exit(1)
+
+
+def usage_error(msg):
+    """Usage error: print the usage, then the error last; exit 2."""
+    print(f"{usage_text()}\nerror: {msg}", file=sys.stderr)
+    sys.exit(2)
+
+
+def qualify(problems, prefix):
+    """Prefix bundle-relative findings with the bundle root (repository
+    relative paths, SAU-006); findings without a file are left as they are."""
+    return [p if p.startswith(("always-on context", "--")) else prefix + p
+            for p in problems]
+
+
+def report(problems, warnings=()):
+    for w in warnings:
+        print(f"warning: {w}", file=sys.stderr)
+    for p in problems:
+        print(f"error: {p}")
+    return not problems
+
+
+def shown(value):
+    """A value as printed in a finding: one line, ASCII."""
+    return value.encode("unicode_escape").decode("ascii")

@@ -1,0 +1,107 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 projectious.work
+"""Install, regenerate, check, and scaffold a bundle of standards.
+
+A bundle is the `standards/` directory of a standards repository. Its manifest
+`standards/bundle.toml` names the bundle, its always-on standards, its skill
+groups, its procedure skills, its limits, and the pinned anchor catalog; this
+script holds none of those values. A consumer repository vendors the bundle as
+`.standards/` (including this script and, when present, `git-graph.py`) and
+gets two generated views:
+
+- one skill per standard group, plus procedure skills, in
+  `.agents/skills/s-*/SKILL.md`, with `.claude/skills/s-*` symlinks to them
+  (skills from older versions named `standard-*` are removed on sync);
+- an always-on block in the repository's `AGENTS.md` between the manifest's
+  marker lines.
+
+Usage (from a checkout of the standards repository at a release tag):
+
+    python3 scripts/standards.py install <consumer-repo> [--allow-unreleased]
+    python3 scripts/standards.py sync           # regenerate this repo's views
+    python3 scripts/standards.py sync --check [--release] [--base <ref>]
+                                                # lint bundle and settings,
+                                                # report stale views; --release
+                                                # fails on open placeholders;
+                                                # --base adds checks against a ref
+    python3 scripts/standards.py check-specs [--base <ref>]
+
+Usage inside a consumer repository:
+
+    python3 .standards/standards.py check   # local edits, drift, bundle lint,
+                                            # and standards.toml settings
+    python3 .standards/standards.py sync    # regenerate skills and AGENTS.md
+    python3 .standards/standards.py check-specs [--base <ref>]
+
+Every command accepts -h/--help; --version prints the bundle version; `--`
+ends option parsing. Exit codes: 0 success, 1 check failures or operational
+errors, 2 usage errors. Requires Python 3.11 or later (tomllib) and git.
+
+The tool opens no network connection and starts no program but git; it never
+runs repository content. Mode: consumer mode when `lock.json` lies beside this
+script, else source mode.
+
+`sync`, `sync --check`, and `check` lint the bundle: the manifest, rule IDs
+(definition, prefix, uniqueness, references, retired IDs), agent briefings,
+skill descriptions and always-on size, listed standards, purpose and anchor
+lines, and relative links between standards. Placeholders of the form
+`{{decide: <question>}}`, in a standard or in a string of `bundle.toml`, are
+reported as open items. `check` and
+`sync --check` validate the repository's `standards.toml` against
+`schemas/repository-settings-v1.schema.json` and run the repository checks:
+no `.github/workflows/`, `roadmap.yaml` against
+`schemas/roadmap-v1.schema.json` (PyYAML when installed, else a stdlib YAML
+subset), harness pointer files that link AGENTS.md, the product design file
+(`DESIGN.md`: sections and brand version) for the `ui` profile or a
+`[design]` table, and warnings for a missing `[agents]` table, color
+literals in the design file, and TODO/FIXME markers without a ticket.
+`check-specs` validates `docs/specs/<slug>/v<N>/` as the specification layout
+standard defines, ADR names and SPEC.toml decision references, development
+note names and dated headings, and that `.agents/handover.md` never reaches
+main.
+
+Never edit `.standards/` or the generated views by hand: change the standard
+upstream, release it, and install the new version.
+"""
+import sys
+from pathlib import Path
+
+from .commands import consumer_context, consumer_main, source_main
+from .foundation import (
+    EXAMPLES_CONSUMER, EXAMPLES_SOURCE, LOCK, git, set_consumer_mode, usage_error,
+    usage_text,
+)
+
+
+def main(argv):
+    script_dir = Path(__file__).resolve().parent
+    consumer = (script_dir / LOCK).is_file()
+    set_consumer_mode(consumer)
+    if not argv:
+        usage_error("a command is required; run with --help for details")
+    options = argv[:argv.index("--")] if "--" in argv else argv
+    if "-h" in options or "--help" in options:
+        print((EXAMPLES_CONSUMER if consumer else EXAMPLES_SOURCE)
+              + "\n" + usage_text() + "\n\n" + __doc__.strip())
+        sys.exit(0)
+    if argv == ["--version"]:
+        if consumer:
+            print(consumer_context()[2]["version"])
+        else:
+            print(git(script_dir.parent, "describe", "--tags", "--always")
+                  or "unreleased")
+        return
+    if argv[0] == "--":  # everything after `--` is an operand
+        if len(argv) == 1:
+            usage_error("a command is required; run with --help for details")
+        cmd, rest = argv[1], ["--", *argv[2:]]
+    else:
+        cmd, rest = argv[0], argv[1:]
+    if cmd != "install" and "--" in rest:
+        i = rest.index("--")
+        if rest[i + 1:]:
+            usage_error(f"{cmd}: unexpected operands {' '.join(rest[i + 1:])}")
+        rest = rest[:i]
+    if consumer:
+        return consumer_main(cmd, rest)
+    return source_main(script_dir.parent, cmd, rest)

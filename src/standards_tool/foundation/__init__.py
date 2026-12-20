@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 projectious.work
+"""Shared helpers without knowledge of standards. Any module may use it.
+
+Public API: the names imported below. Everything else is private.
+"""
+from .console import (
+    EXAMPLES_CONSUMER, EXAMPLES_SOURCE, fail, finding_exit, qualify, report,
+    set_consumer_mode, shown, usage_error, usage_text,
+)
+from .files import (
+    NOT_UTF8, OUTSIDE, SYMLINK_CAUSE, SYMLINK_FIX, digest, inside, read,
+    symlink_finding, unsafe_target, write,
+)
+from .git import git
+from .markdown import (
+    anchors, line_of, section_lines, section_ranges, split_code, strip_fences,
+)
+from .names import (
+    ADRS, DEV_NOTES, HANDOVER, INDEX_FILES, LEGACY_SKILL_PREFIXES, LOCK, MANIFEST,
+    MANIFEST_SCHEMA, ROADMAP, SETTINGS, SETTINGS_SCHEMA, SKILL_PREFIX, SOURCE_PREFIX,
+    SPEC_REF, SPEC_ROOT, TEMPLATES, VENDOR_DIR,
+)
