@@ -12,6 +12,9 @@ language = "en"
 [approval]
 mode = "owner"
 
+[architecture]
+modularization = "advanced"
+
 [tickets]
 system = "github-issues"
 

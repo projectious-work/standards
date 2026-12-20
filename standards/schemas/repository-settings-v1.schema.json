@@ -240,6 +240,22 @@
         }
       }
     },
+    "architecture": {
+      "description": "How the code is modularized (software-architecture-and-code-design.md, ARC-072). Without this table the level is minimal.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "modularization": {
+          "description": "none: no modularization rules. minimal: Hexagonal Architecture and Domain-Driven Design. advanced: minimal plus the module tree declared in modules.toml.",
+          "enum": [
+            "none",
+            "minimal",
+            "advanced"
+          ],
+          "default": "minimal"
+        }
+      }
+    },
     "design": {
       "description": "Product design file (user-interface-design.md, UID-010, UID-011). Optional; without it the file is DESIGN.md in the repository root.",
       "type": "object",
@@ -292,6 +308,77 @@
     "lang": {
       "type": "string",
       "pattern": "^[a-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}|[0-9]{3}))?$"
+    },
+    "module_map": {
+      "description": "Content of modules.toml, the module map of a repository with architecture.modularization = advanced (ARC-077).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "boundary_check",
+        "module"
+      ],
+      "properties": {
+        "schema": {
+          "const": 1
+        },
+        "boundary_check": {
+          "description": "Command of the repository's own check that the code keeps to the tree. Run in the local fast gate, never by standards.py.",
+          "type": "string",
+          "minLength": 1
+        },
+        "module": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "path",
+              "owns",
+              "api"
+            ],
+            "properties": {
+              "id": {
+                "description": "Position in the tree: the parent's id, a slash, and a name.",
+                "type": "string",
+                "pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$"
+              },
+              "path": {
+                "$ref": "#/$defs/relative_path"
+              },
+              "owns": {
+                "description": "The one decision the module hides.",
+                "type": "string",
+                "minLength": 1
+              },
+              "api": {
+                "description": "Files that define the public API.",
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "#/$defs/relative_path"
+                }
+              },
+              "uses": {
+                "description": "Modules whose public API it uses.",
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "relative_path": {
+      "type": "string",
+      "pattern": "^(?!/)(?![A-Za-z]:)(?!(.*/)?\\.\\.(/|$))[^\\\\]+$"
     }
   }
 }

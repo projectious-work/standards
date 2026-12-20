@@ -1,0 +1,72 @@
+# Module map of this repository (ARC-077): the source of scripts/standards.py.
+schema = 1
+boundary_check = "python3 scripts/build-standards.py --check"
+
+[[module]]
+id = "main"
+path = "src/standards_tool/main.py"
+owns = "Entry point: which mode runs, help, and version"
+api = ["src/standards_tool/main.py"]
+uses = ["commands", "foundation"]
+
+[[module]]
+id = "commands"
+path = "src/standards_tool/commands"
+owns = "Arguments and flow of install, sync, and check"
+api = ["src/standards_tool/commands/__init__.py"]
+uses = ["bundle", "foundation", "lint", "repository", "scaffold", "specs", "views"]
+
+[[module]]
+id = "scaffold"
+path = "src/standards_tool/scaffold"
+owns = "How a new standard or a new bundle is created"
+api = ["src/standards_tool/scaffold/__init__.py"]
+uses = ["bundle", "foundation", "lint", "views"]
+
+[[module]]
+id = "lint"
+path = "src/standards_tool/lint"
+owns = "Which rules the text of a bundle must keep"
+api = ["src/standards_tool/lint/__init__.py"]
+uses = ["bundle", "foundation"]
+
+[[module]]
+id = "views"
+path = "src/standards_tool/views"
+owns = "How skills and the AGENTS.md block are generated"
+api = ["src/standards_tool/views/__init__.py"]
+uses = ["bundle", "foundation"]
+
+[[module]]
+id = "repository"
+path = "src/standards_tool/repository"
+owns = "What is checked in a repository that uses the standards"
+api = ["src/standards_tool/repository/__init__.py"]
+uses = ["formats", "foundation"]
+
+[[module]]
+id = "specs"
+path = "src/standards_tool/specs"
+owns = "How specifications and their records are validated"
+api = ["src/standards_tool/specs/__init__.py"]
+uses = ["formats", "foundation"]
+
+[[module]]
+id = "bundle"
+path = "src/standards_tool/bundle"
+owns = "What a bundle consists of: files, manifest, briefings, lock"
+api = ["src/standards_tool/bundle/__init__.py"]
+uses = ["formats", "foundation"]
+
+[[module]]
+id = "formats"
+path = "src/standards_tool/formats"
+owns = "How TOML, JSON Schema, and YAML are read"
+api = ["src/standards_tool/formats/__init__.py"]
+uses = ["foundation"]
+
+[[module]]
+id = "foundation"
+path = "src/standards_tool/foundation"
+owns = "How the tool prints, fails, and reaches files and git"
+api = ["src/standards_tool/foundation/__init__.py"]

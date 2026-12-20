@@ -14,19 +14,21 @@ between them. It first checks the rules of the tree:
 - a top-level name exists once in the whole tree, because all modules share
   one namespace in the built file;
 - a module imports every name it uses, and uses every name it imports;
-- every module is reachable from main.py.
+- every module is reachable from main.py;
+- modules.toml declares each package with exactly the packages it uses.
 
 Usage: python3 scripts/build-standards.py [--check]
 
 --check writes nothing and exits 1 when scripts/standards.py is out of date.
 Exit codes: 0 success, 1 findings, 2 usage error. Needs Python 3.11 or later.
 """
-import ast, builtins, graphlib, symtable, sys
+import ast, builtins, graphlib, symtable, sys, tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TREE = "src/standards_tool"
 OUTPUT = "scripts/standards.py"
+MAP = "modules.toml"
 HEADER = """\
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
@@ -103,7 +105,24 @@ def global_names(module):
     return found
 
 
-def check_tree(modules, errors):
+def check_map(root, packages, errors):
+    """Compare the uses of each package with the module map."""
+    data = tomllib.loads((root / MAP).read_text(encoding="utf-8"))
+    declared = {m["id"]: set(m.get("uses", [])) for m in data["module"]
+                if "/" not in m["id"]}
+    for name in sorted(set(declared) | set(packages)):
+        if name not in declared or name not in packages:
+            errors.append(f"{MAP}: {name} is only in "
+                          f"{TREE if name in packages else 'the map'}; fix: "
+                          "declare the packages that exist")
+        elif declared[name] != packages[name]:
+            errors.append(f"{MAP}: {name} declares uses "
+                          f"{sorted(declared[name])} but imports "
+                          f"{sorted(packages[name])}; fix: correct the map, or "
+                          "the import if it is not wanted")
+
+
+def check_tree(root, modules, errors):
     """Check the rules of the tree; return the modules in build order."""
     by_key = {m.key: m for m in modules}
     owner = {}
@@ -163,6 +182,7 @@ def check_tree(modules, errors):
         for name in sorted((imported | std) - read):
             errors.append(f"{m.path}: {name} is imported but not used; fix: "
                           "remove the import")
+    check_map(root, packages, errors)
     for graph, what in ((packages, "packages"), (uses, "modules")):
         try:
             list(graphlib.TopologicalSorter(graph).static_order())
@@ -190,7 +210,7 @@ def build(root, errors):
     """The text of the built file; findings go to errors."""
     paths = sorted((root / TREE).rglob("*.py"))
     modules = [Module(root, p, errors) for p in paths]
-    order = check_tree(modules, errors)
+    order = check_tree(root, modules, errors)
     if errors:
         return None
     std = {s for m in order for s in m.std}

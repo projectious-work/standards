@@ -82,8 +82,8 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
   | Simulation core | technical (systems) | one process, optionally an authoritative server | 5 | 3 | 4 | 2 | 4 | 3 | 5 | 2 | 1 | 2 | 2 |
 
   *Hexagonal Architecture* and *Clean Architecture* are not styles here:
-  they shape the inside of every unit and always apply (`ARC-006` to
-  `ARC-010`).
+  they shape the inside of every unit and apply at every
+  modularization level except `none` (`ARC-006` to `ARC-010`, `ARC-072`).
 
 - **ASD-008** Patterns that combine with any style are priced on top of it:
 

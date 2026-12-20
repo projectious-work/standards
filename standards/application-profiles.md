@@ -37,6 +37,10 @@ The tables of `standards.toml` and the standards that own their meaning:
   `SDC-010`).
 - `[writing]`: [writing language](repository-documentation.md#writing-language).
 - `[approval]`: [approval modes](git-branching-and-releases.md#approval-modes).
+- `[architecture]` (optional): `modularization`, one of `none`, `minimal`
+  (default), or `advanced`
+  ([modularization levels](software-architecture-and-code-design.md#modularization-levels),
+  `ARC-072`).
 - `[tickets]`: [ticket system](product-roadmap-and-development-evidence.md#tickets).
 - `[design]` (optional): `file`, the path of the product design file
   (default `DESIGN.md`), and `brand`, the brand release it follows
@@ -236,7 +240,7 @@ apply it (`PRF-035`).
 ## Agent briefing
 
 > Read `standards.toml` (schema-validated): profiles, overlays, languages,
-> writing, approval, tickets, design, agents. Select standards by product behavior,
+> writing, approval, architecture, tickets, design, agents. Select standards by product behavior,
 > not language; combine every declared profile. Deviations are exceptions
 > with rule ID, reason, approving person, and expiry. Security, secrets, and
 > supply chain apply to every profile; services, remote MCP servers, and

@@ -473,7 +473,7 @@ class ManifestTest(Base):
         changed = {"s-roadmap", "s-public-docs", "s-standard-design", "s-release-engineering",
                    "s-git-branching", "s-architecture", "s-architecture-diagram",
                    "s-host-gated-release", "s-application-engineering", "s-pause",
-                   "s-resume", "s-architecture-decision"}
+                   "s-resume", "s-architecture-decision", "s-repository-settings"}
         for d in sorted((REPO / ".agents/skills").iterdir()):
             if d.name in changed:
                 continue

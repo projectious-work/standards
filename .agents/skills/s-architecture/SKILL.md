@@ -12,11 +12,11 @@ Binding company standard. The rules below are the summary; the linked file is au
 ## Software architecture and code design standard
 
 Ports in the core, adapters at the edge, dependencies inward and explicit
-(*Hexagonal Architecture*, *Clean Architecture*); *Deep Modules* per bounded
-context; *KISS Principle*, *YAGNI*. Never swallow errors; fix root causes.
-Linter enforces style and function length; nuance-heavy constructs banned.
-Explicit state machines, bounded queues; optimize only against measurements.
-Comments say why; public elements documented; flags registered; ADRs in `docs/adrs/`.
+(*Hexagonal Architecture*); *Deep Modules* per bounded context; *KISS
+Principle*. Level in `standards.toml`; `advanced`: read `modules.toml` first,
+use only public APIs. Never swallow errors; fix root causes. Explicit state
+machines, bounded queues; optimize only against measurements. Comments say
+why; public elements documented; flags registered; ADRs in `docs/adrs/`.
 
 Full standard: `standards/software-architecture-and-code-design.md`. Sections:
 
@@ -24,6 +24,7 @@ Full standard: `standards/software-architecture-and-code-design.md`. Sections:
 - Boundaries: Hexagonal Architecture
 - Inside the core: Clean Architecture
 - Modules
+- Modularization levels
 - Code conventions
 - Code as agent input
 - Comments and documentation in code

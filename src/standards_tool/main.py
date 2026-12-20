@@ -53,7 +53,8 @@ no `.github/workflows/`, `roadmap.yaml` against
 `schemas/roadmap-v1.schema.json` (PyYAML when installed, else a stdlib YAML
 subset), harness pointer files that link AGENTS.md, the product design file
 (`DESIGN.md`: sections and brand version) for the `ui` profile or a
-`[design]` table, and warnings for a missing `[agents]` table, color
+`[design]` table, the module map `modules.toml` when
+`architecture.modularization` is `advanced`, and warnings for a missing `[agents]` table, color
 literals in the design file, and TODO/FIXME markers without a ticket.
 `check-specs` validates `docs/specs/<slug>/v<N>/` as the specification layout
 standard defines, ADR names and SPEC.toml decision references, development
