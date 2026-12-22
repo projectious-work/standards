@@ -30,7 +30,7 @@ models a project can use and proposes which model takes which task.
   prices, so that a new version needs no release of the standards. It starts
   with the current models, including the small and cheap ones, of Anthropic,
   DeepSeek, Google, Meta, MiniMax, Mistral, Moonshot, OpenAI, Qwen, Thinking
-  Machines, and Z.ai.
+  Machines, xAI, and Z.ai.
 - **Project list**, set by the project on top: any further model it wants
   considered, whatever the reason. A name is enough; the skill researches
   versions, prices, scores, and limits like for the base list.
@@ -123,12 +123,12 @@ The owner adopted the idea on 2026-12-22 with these conditions:
    records of `BUD-020`. The goal is the cost per accepted task.
 
 Projects add their own models to the base list and can exclude models, and the
-skill draws the charts. The base list comes from the briefing. The task types
+skill draws the charts. The base list comes from the briefing, plus xAI. The task types
 follow the briefing and the owner's additions (2D, 3D, physics,
 presentations), and a project weighs them by its focus.
 
-The grouping into twelve types, the four focus names, and their contents are a
-proposal, to be settled in the specification.
+The owner confirmed the twelve task types and the four focus names on
+2026-12-22.
 
 Not part of it: a separate recommendation for each of the briefing's 44
 activities, automatic splitting of tasks, and running the recommended models.
