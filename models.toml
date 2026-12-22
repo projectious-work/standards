@@ -1,0 +1,456 @@
+# Which AI model does which task type here (model routing standard).
+# Refresh with the skill s-model-routing, then run: standards.py model-charts
+schema = 1
+refreshed = "2026-12-22"
+
+[selection]
+focus = "software"
+
+[[access]]
+name = "Claude Code (Ultra plan)"
+service = "Anthropic API (Claude Code)"
+offers = ["Anthropic"]
+
+[[access]]
+name = "Codex CLI (for testing)"
+service = "OpenAI API (Codex CLI)"
+offers = ["GPT-6.3 Astra", "GPT-6.2 Sol"]
+
+[[model]]
+id = "claude-fable-5-2"
+name = "Claude Fable 5.2"
+provider = "Anthropic"
+family = "Fable"
+levels = ["low", "medium", "high", "xhigh", "max"]
+status = "active"
+weights = "closed"
+source = "https://platform.claude.com/docs/en/models/overview"
+checked = "2026-12-22"
+
+[[model]]
+id = "claude-opus-5-6"
+name = "Claude Opus 5.6"
+provider = "Anthropic"
+family = "Opus"
+levels = ["low", "medium", "high", "xhigh", "max"]
+status = "active"
+weights = "closed"
+source = "https://platform.claude.com/docs/en/models/overview"
+checked = "2026-12-22"
+
+[[model]]
+id = "claude-sonnet-5-6"
+name = "Claude Sonnet 5.6"
+provider = "Anthropic"
+family = "Sonnet"
+levels = ["low", "medium", "high", "xhigh", "max"]
+status = "active"
+weights = "closed"
+source = "https://platform.claude.com/docs/en/models/overview"
+checked = "2026-12-22"
+
+[[model]]
+id = "claude-haiku-5-5"
+name = "Claude Haiku 5.5"
+provider = "Anthropic"
+family = "Haiku"
+levels = ["low", "medium", "high", "xhigh", "max"]
+status = "active"
+weights = "closed"
+source = "https://platform.claude.com/docs/en/models/overview"
+checked = "2026-12-22"
+
+[[model]]
+id = "gpt-6.3-astra"
+name = "GPT-6.3 Astra"
+provider = "OpenAI"
+family = "GPT Astra"
+levels = ["low", "medium", "high", "xhigh", "max"]
+status = "active"
+weights = "closed"
+source = "https://developers.openai.com/api/docs/models/gpt-6.3-astra"
+checked = "2026-12-22"
+
+[[model]]
+id = "gpt-6.2-sol"
+name = "GPT-6.2 Sol"
+provider = "OpenAI"
+family = "GPT Sol"
+levels = ["low", "medium", "high", "xhigh", "max"]
+status = "active"
+weights = "closed"
+source = "https://developers.openai.com/api/docs/models/gpt-6.2-sol"
+checked = "2026-12-22"
+
+[[price]]
+model = "claude-fable-5-2"
+input = 8
+output = 40
+basis = "list"
+source = "https://platform.claude.com/docs/en/about-claude/pricing"
+checked = "2026-12-22"
+
+[[price]]
+model = "claude-opus-5-6"
+input = 4
+output = 20
+basis = "list"
+source = "https://platform.claude.com/docs/en/about-claude/pricing"
+checked = "2026-12-22"
+
+[[price]]
+model = "claude-sonnet-5-6"
+input = 2
+output = 10
+basis = "list"
+source = "https://platform.claude.com/docs/en/about-claude/pricing"
+checked = "2026-12-22"
+
+# Prompts of up to 100,000 tokens; longer ones cost 0.5 and 2.5.
+
+[[price]]
+model = "claude-haiku-5-5"
+input = 0.1
+output = 0.5
+basis = "list"
+source = "https://platform.claude.com/docs/en/about-claude/pricing"
+checked = "2026-12-22"
+
+# Short context; long context costs 16 and 60, for GPT-6.2 Sol 4 and 15.
+
+[[price]]
+model = "gpt-6.3-astra"
+input = 8
+output = 40
+basis = "list"
+source = "https://developers.openai.com/api/docs/pricing"
+checked = "2026-12-22"
+
+[[price]]
+model = "gpt-6.2-sol"
+input = 2
+output = 10
+basis = "list"
+source = "https://developers.openai.com/api/docs/pricing"
+checked = "2026-12-22"
+
+[[benchmark]]
+id = "frontiercode"
+name = "FrontierCode"
+version = "2.0"
+tasks = ["coding", "debugging"]
+min = 0
+max = 100
+better = "higher"
+source = "https://cognition.com/frontiercode"
+
+[[benchmark]]
+id = "cve-rediscovery"
+name = "CVE Rediscovery"
+version = "November 2026, cyber safeguards off"
+tasks = ["review"]
+min = 0
+max = 100
+better = "higher"
+source = "https://www.anthropic.com/claude-opus-5-6-sonnet-5-6-system-card"
+
+[[benchmark]]
+id = "hle-diamond-tools"
+name = "Humanity's Last Exam Diamond"
+version = "with web search and tools"
+tasks = ["research"]
+min = 0
+max = 100
+better = "higher"
+source = "https://www.anthropic.com/claude-opus-5-6-sonnet-5-6-system-card"
+
+[[benchmark]]
+id = "automationbench"
+name = "AutomationBench"
+version = "1.5"
+tasks = ["operations"]
+min = 0
+max = 100
+better = "higher"
+source = "https://zapier.com/benchmarks"
+
+[[benchmark]]
+id = "benchcad-tools"
+name = "BenchCAD Core"
+version = "2.1, with tools"
+tasks = ["design-3d"]
+min = 0
+max = 100
+better = "higher"
+source = "https://benchcad.com/leaderboard"
+
+[[benchmark]]
+id = "terminal-bench"
+name = "Terminal-Bench"
+version = "4.1"
+tasks = ["physics"]
+min = 0
+max = 100
+better = "higher"
+source = "https://www.tbench.ai/?version=4.1"
+
+[[score]]
+model = "claude-opus-5-6"
+level = "xhigh"
+benchmark = "frontiercode"
+value = 57.6
+source = "https://www.anthropic.com/claude-opus-5-6-sonnet-5-6-system-card"
+checked = "2026-12-22"
+
+[[score]]
+model = "claude-sonnet-5-6"
+level = "low"
+benchmark = "frontiercode"
+value = 42.1
+source = "https://www.anthropic.com/claude-opus-5-6-sonnet-5-6-system-card"
+checked = "2026-12-22"
+
+[[score]]
+model = "claude-sonnet-5-6"
+level = "xhigh"
+benchmark = "frontiercode"
+value = 52.1
+source = "https://www.anthropic.com/claude-opus-5-6-sonnet-5-6-system-card"
+checked = "2026-12-22"
+
+[[score]]
+model = "claude-fable-5-2"
+level = "xhigh"
+benchmark = "frontiercode"
+value = 50.2
+source = "https://www.anthropic.com/claude-opus-5-6-sonnet-5-6-system-card"
+checked = "2026-12-22"
+
+[[score]]
+model = "gpt-6.3-astra"
+level = "max"
+benchmark = "frontiercode"
+value = 44.1
+source = "https://www.anthropic.com/claude-opus-5-6-sonnet-5-6-system-card"
+checked = "2026-12-22"
+
+[[score]]
+model = "gpt-6.2-sol"
+level = "max"
+benchmark = "frontiercode"
+value = 43.8
+source = "https://www.anthropic.com/claude-opus-5-6-sonnet-5-6-system-card"
+checked = "2026-12-22"
+
+[[score]]
+model = "claude-opus-5-6"
+level = "medium"
+benchmark = "frontiercode"
+value = 56
+source = "https://www.anthropic.com/news/claude-opus-5-6"
+checked = "2026-12-22"
+
+[[score]]
+model = "claude-sonnet-5-6"
+level = "medium"
+benchmark = "frontiercode"
+value = 47
+source = "https://www.anthropic.com/news/claude-opus-5-6"
+checked = "2026-12-22"
+
+[[score]]
+model = "claude-opus-5-6"
+level = "max"
+benchmark = "cve-rediscovery"
+value = 91.2
+source = "https://www.anthropic.com/claude-opus-5-6-sonnet-5-6-system-card"
+checked = "2026-12-22"
+
+[[score]]
+model = "claude-sonnet-5-6"
+level = "max"
+benchmark = "cve-rediscovery"
+value = 85.6
+source = "https://www.anthropic.com/claude-opus-5-6-sonnet-5-6-system-card"
+checked = "2026-12-22"
+
+[[score]]
+model = "claude-opus-5-6"
+level = "max"
+benchmark = "hle-diamond-tools"
+value = 90.2
+source = "https://www.anthropic.com/claude-opus-5-6-sonnet-5-6-system-card"
+checked = "2026-12-22"
+
+[[score]]
+model = "claude-sonnet-5-6"
+level = "max"
+benchmark = "hle-diamond-tools"
+value = 84.3
+source = "https://www.anthropic.com/claude-opus-5-6-sonnet-5-6-system-card"
+checked = "2026-12-22"
+
+[[score]]
+model = "claude-opus-5-6"
+level = "max"
+benchmark = "automationbench"
+value = 63
+source = "https://zapier.com/benchmarks"
+checked = "2026-12-22"
+
+[[score]]
+model = "claude-opus-5-6"
+level = "high"
+benchmark = "automationbench"
+value = 59
+source = "https://zapier.com/benchmarks"
+checked = "2026-12-22"
+
+[[score]]
+model = "claude-sonnet-5-6"
+level = "max"
+benchmark = "automationbench"
+value = 50
+source = "https://zapier.com/benchmarks"
+checked = "2026-12-22"
+
+[[score]]
+model = "claude-haiku-5-5"
+level = "xhigh"
+benchmark = "automationbench"
+value = 6
+source = "https://zapier.com/benchmarks"
+checked = "2026-12-22"
+
+[[score]]
+model = "claude-opus-5-6"
+level = "max"
+benchmark = "benchcad-tools"
+value = 91.4
+source = "https://www.anthropic.com/claude-opus-5-6-sonnet-5-6-system-card"
+checked = "2026-12-22"
+
+[[score]]
+model = "claude-sonnet-5-6"
+level = "max"
+benchmark = "benchcad-tools"
+value = 82
+source = "https://www.anthropic.com/claude-opus-5-6-sonnet-5-6-system-card"
+checked = "2026-12-22"
+
+[[score]]
+model = "claude-fable-5-2"
+level = "max"
+benchmark = "benchcad-tools"
+value = 83.5
+source = "https://www.anthropic.com/claude-opus-5-6-sonnet-5-6-system-card"
+checked = "2026-12-22"
+
+[[score]]
+model = "claude-opus-5-6"
+level = "max"
+benchmark = "terminal-bench"
+value = 70.3
+source = "https://www.tbench.ai/?version=4.1"
+checked = "2026-12-22"
+
+[[score]]
+model = "claude-sonnet-5-6"
+level = "max"
+benchmark = "terminal-bench"
+value = 69.39
+source = "https://www.tbench.ai/?version=4.1"
+checked = "2026-12-22"
+
+[[score]]
+model = "gpt-6.3-astra"
+level = "max"
+benchmark = "terminal-bench"
+value = 68.18
+source = "https://www.tbench.ai/?version=4.1"
+checked = "2026-12-22"
+
+[[score]]
+model = "claude-fable-5-2"
+level = "max"
+benchmark = "terminal-bench"
+value = 65.76
+source = "https://www.tbench.ai/?version=4.1"
+checked = "2026-12-22"
+
+[[score]]
+model = "gpt-6.2-sol"
+level = "max"
+benchmark = "terminal-bench"
+value = 61.52
+source = "https://www.tbench.ai/?version=4.1"
+checked = "2026-12-22"
+
+[[score]]
+model = "claude-haiku-5-5"
+level = "max"
+benchmark = "terminal-bench"
+value = 40
+source = "https://www.tbench.ai/?version=4.1"
+checked = "2026-12-22"
+
+[[route]]
+task = "coding"
+model = "claude-sonnet-5-6"
+level = "xhigh"
+fallback-model = "claude-opus-5-6"
+fallback-level = "xhigh"
+basis = "benchmark"
+reason = "90% of the best score at half its token price."
+
+[[route]]
+task = "debugging"
+model = "claude-sonnet-5-6"
+level = "xhigh"
+fallback-model = "claude-opus-5-6"
+fallback-level = "xhigh"
+basis = "benchmark"
+reason = "90% of the best score at half its token price."
+
+[[route]]
+task = "review"
+model = "claude-sonnet-5-6"
+level = "max"
+fallback-model = "claude-opus-5-6"
+fallback-level = "max"
+basis = "benchmark"
+reason = "94% of the best score at half its token price. Measured with safeguards off; a refusal goes to the fallback or a person."
+
+[[route]]
+task = "research"
+model = "claude-sonnet-5-6"
+level = "max"
+fallback-model = "claude-opus-5-6"
+fallback-level = "max"
+basis = "benchmark"
+reason = "93% of the best score at half its token price."
+
+[[route]]
+task = "operations"
+model = "claude-opus-5-6"
+level = "high"
+fallback-model = "claude-opus-5-6"
+fallback-level = "max"
+basis = "benchmark"
+reason = "94% of the best score at the same token price; no cheaper model reaches 90%."
+
+[[route]]
+task = "design-3d"
+model = "claude-opus-5-6"
+level = "max"
+basis = "benchmark"
+reason = "The best score; the next cheaper model stays just below 90% of it."
+
+[[route]]
+task = "physics"
+model = "claude-sonnet-5-6"
+level = "max"
+fallback-model = "claude-opus-5-6"
+fallback-level = "max"
+basis = "benchmark"
+reason = "99% of the best score at half its token price."
