@@ -2,6 +2,7 @@
 # Refresh with the skill s-model-routing, then run: standards.py model-charts
 schema = 1
 refreshed = "2026-12-22"
+max-age-days = 14
 
 [selection]
 focus = "software"
