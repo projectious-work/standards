@@ -23,26 +23,72 @@ to find out which model that is:
 An on-demand skill (working name `s-model-routing`) that researches the
 models a project can use and proposes which model takes which task.
 
-### Two lists, merged per project
+### Three lists, merged per project
 
 - **Base list**, shipped with the standards: the most important public
   models, frontier and open source. It names model families, not versions or
-  prices, so that a new version needs no release of the standards.
+  prices, so that a new version needs no release of the standards. It starts
+  with the current models, including the small and cheap ones, of Anthropic,
+  DeepSeek, Google, Meta, MiniMax, Mistral, Moonshot, OpenAI, Qwen, Thinking
+  Machines, and Z.ai.
 - **Project list**, set by the project on top: any further model it wants
   considered, whatever the reason. A name is enough; the skill researches
   versions, prices, scores, and limits like for the base list.
+- **Exclusion list**, set by the project: models, families, or providers it
+  does not want, each with a reason. It wins over the other two lists. An
+  excluded model is neither researched nor recommended.
 - The project also states which models it can really use, including the limits
   of its agent harness. A model it cannot use is never recommended.
 
+### Task types
+
+Twelve types, so that the table stays readable. They group the 44 activities
+of the briefing and add three types it lacks: 2D design, physics and
+simulation, and presentations and office documents.
+
+| Task type | Examples |
+|---|---|
+| Planning and architecture | plan a feature, an architecture decision, a migration |
+| Coding | implement a specification, write tests, refactor |
+| Debugging | find an unknown cause, fix a bug, repair a failing pipeline |
+| Review and security | review a change, verify findings, a security review |
+| Front end | build a web interface, check accessibility |
+| Documentation | write a guide, release notes, a changelog |
+| Research | search, compare and check sources, recommend |
+| Coordination and operations | direct other agents, triage, release, incidents |
+| 2D design | graphics, diagrams, illustrations |
+| 3D design | models from reference views |
+| Physics and simulation | simulate and check physical behavior |
+| Presentations and office documents | slides, reports, spreadsheets |
+
+### Focus of a project
+
+A project names its focus, and changes it when the project moves on. The focus
+decides which task types come first in the table and the charts and are
+researched first, and how much each counts in the overall ranking. It does not
+change which model is best for a single task type.
+
+| Focus | Task types in front |
+|---|---|
+| `software` | planning, coding, debugging, review, front end |
+| `research` | research, documentation, planning |
+| `content` | documentation, presentations, research, 2D design |
+| `design` | 2D design, 3D design, front end, physics and simulation |
+
+A project can move single task types up or down, or switch them off. The word
+is *focus*, because `repository.profiles` already means something else
+(`PRF-008`).
+
 ### What a refresh does
 
-1. Merge both lists and resolve each entry to its current version.
+1. Merge the lists and resolve each entry to its current version.
 2. Fetch releases, retirements, prices, and scores, from official sources
    first. Each value carries its source and date. A value that is not found
    stays empty and is reported; it is never invented or taken from another
    version or reasoning level.
-3. Update a table of about eight frequent task types, each with a default
-   model, its reasoning level, and a stronger fallback.
+3. Update the table of task types, those of the focus first, each with a
+   default model, its reasoning level, and a stronger fallback. A type without
+   usable evidence says so and gets no recommendation.
 4. Redraw the charts, and open a pull request that says what changed and why.
 
 ### Charts
@@ -76,17 +122,23 @@ The owner adopted the idea on 2026-12-22 with these conditions:
    on public benchmarks or on the project's own results, which grow from the
    records of `BUD-020`. The goal is the cost per accepted task.
 
-Projects add their own models to the base list, and the skill draws the
-charts.
+Projects add their own models to the base list and can exclude models, and the
+skill draws the charts. The base list comes from the briefing. The task types
+follow the briefing and the owner's additions (2D, 3D, physics,
+presentations), and a project weighs them by its focus.
 
-Not part of it: the briefing's catalog of 44 activities, automatic splitting
-of tasks, and running the recommended models.
+The grouping into twelve types, the four focus names, and their contents are a
+proposal, to be settled in the specification.
+
+Not part of it: a separate recommendation for each of the briefing's 44
+activities, automatic splitting of tasks, and running the recommended models.
 
 ## Open questions
 
-- Which model families are on the base list, and who reviews it how often?
-- Can a project remove entries of the base list, or only add to it?
-- Which eight task types come first?
+- Who reviews the base list, and how often?
+- Can a project name more than one focus, and what are the starting weights? The
+  briefing proposes 60% coding, 30% research, and 10% documentation.
+- Which public benchmarks fit 2D and 3D design, physics, and presentations?
 - How does `models.toml` relate to `agents.models` in `standards.toml`, so that
   no model is declared twice (`STD-013`)?
 - Which sources may a refresh use, and do their terms allow storing the values
