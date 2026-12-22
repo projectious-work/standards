@@ -17,6 +17,14 @@ groups:
         release: v3.3.0
         devNote: docs/dev-notes/RM-6-manifest-placeholders.md
         specs: [standards-architecture@v3, standards-authoring@v3]
+  - id: agent-work
+    title: How agents work
+    items:
+      - id: RM-10
+        title: Evidence-led work when a result must match something that exists
+        summary: Readers of a migration, a rebuilt interface, or an analysis see which parts are measured, estimated, or guessed, and how the result differs from its reference. It is released only if a trial shows fewer wrong or hidden claims at an acceptable cost.
+        status: planned
+        specs: []
   - id: architecture
     title: Architecture decisions and runtime structure
     items:

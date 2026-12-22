@@ -1,8 +1,9 @@
 ---
 title: Evidence-led work when a result must match something that exists
-status: open
+status: adopted
 recorded: 2026-12-20
 source: owner, standards session; review of the public plugin blender-anything
+roadmap: RM-10
 ---
 
 ## Problem or opportunity
@@ -86,6 +87,12 @@ claims presented as fact, differences from the reference that were not
 reported, correctness against hidden answers, and tokens. Release the standard
 only if it reduces wrong or hidden claims at an acceptable cost, because every
 skill description adds words to each session.
+
+## Decision
+
+The owner adopted the idea on 2026-12-22, on the condition that its release
+depends on the trial above: without a shown reduction of wrong or hidden
+claims at an acceptable cost, the standard is not released.
 
 ## Open questions
 
