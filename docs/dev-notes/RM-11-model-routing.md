@@ -51,3 +51,9 @@
 - **Checks on the release commit:** 362 tests, 360 passed, 2 skipped; sample
   repositories upgraded from v3.3.0, v3.4.0, and v4.0.0. The published tag was
   cloned, installed in an empty repository, and checked.
+
+## 2026-12-22 Refresh every two weeks in this repository
+
+- **Decision of the owner:** 30 days are too long here. `models.toml` sets
+  `max-age-days = 14`, so the next refresh is due after 2027-01-05.
+- **Unchanged:** the default of 30 days for other projects (`MRT-015`).
