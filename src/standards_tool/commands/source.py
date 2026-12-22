@@ -10,11 +10,12 @@ from ..lint import (
     lint_changelog, lint_duplicates, lint_vanished_ids, report_placeholders,
     resolve_ref,
 )
+from ..models import cmd_model_charts
 from ..repository import check_repository
 from ..scaffold import cmd_new_bundle, cmd_new_standard
 from ..specs import cmd_check_specs
 from ..views import apply
-from .arguments import parse_base, parse_sync, split_operands
+from .arguments import parse_base, parse_charts, parse_sync, split_operands
 from .gates import gate_manifest, lint_and_settings
 from .install import cmd_install
 
@@ -54,6 +55,8 @@ def source_main(root, cmd, rest):
                            "--allow-unreleased" in opts)
     if cmd == "check-specs":
         return cmd_check_specs(root, parse_base(rest))
+    if cmd == "model-charts":
+        return cmd_model_charts(root, root / "standards", parse_charts(rest))
     if cmd == "sync":
         return cmd_sync(root, *parse_sync(rest))
     if cmd == "new-standard":

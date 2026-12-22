@@ -383,6 +383,10 @@ class ManifestTest(Base):
     def test_sau_011_company_manifest_equals_the_v3_constants(self):
         """SAU-011: the manifest holds the v3.0.0 constants in order, plus the new procedure."""
         old, new = manifest_data(GOLDEN / "bundle.toml"), manifest_data()
+        # Added after v3.0.0 (RM-11).
+        routing = [s for s in new["skill"] if s["name"] == "s-model-routing"]
+        self.assertEqual([s["files"] for s in routing], [["model-routing.md"]])
+        new["skill"] = [s for s in new["skill"] if s not in routing]
         self.assertEqual((len(new["always_on"]), len(new["skill"]), len(new["procedure"])),
                          (3, 16, 9))
         self.assertEqual(new["always_on"], old["always_on"])
@@ -473,7 +477,8 @@ class ManifestTest(Base):
         changed = {"s-roadmap", "s-public-docs", "s-standard-design", "s-release-engineering",
                    "s-git-branching", "s-architecture", "s-architecture-diagram",
                    "s-host-gated-release", "s-application-engineering", "s-pause",
-                   "s-resume", "s-architecture-decision", "s-repository-settings"}
+                   "s-resume", "s-architecture-decision", "s-repository-settings",
+                   "s-model-routing"}
         for d in sorted((REPO / ".agents/skills").iterdir()):
             if d.name in changed:
                 continue
@@ -1491,6 +1496,39 @@ class ConsumerTest(Base):
                 self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
                 self.assertIn("error: flags.toml: old-flag: release flag without remove-by; "
                               "fix: ", r.stdout)
+
+    def test_model_commands(self):
+        """standards-model-routing@v1 (STR-001, STR-017, STR-030, STR-032): the checks and
+        model-charts in a consumer and in the standards repository."""
+        target, r = self.install()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        text = 'schema = 1\nrefreshed = "2020-01-01"\n[selection]\nfocus = "software"\n'
+        for root, script, args in (
+                (target, ".standards/standards.py", ["check"]),
+                (self.repo, "scripts/standards.py", ["sync", "--check", "--release"])):
+            with self.subTest(args=args):
+                r = run(root / script, *args, cwd=root)
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                self.assertNotIn("models.toml", r.stdout + r.stderr)
+                (root / "models.toml").write_text(text)
+                r = run(root / script, *args, cwd=root)
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                self.assertRegex(r.stderr, r"(?m)^warning: models\.toml: last refreshed \d+ "
+                                 r"day\(s\) ago, limit 30; fix: ")
+                r = run(root / script, "model-charts", "--check", cwd=root)
+                self.assertEqual((r.returncode, r.stdout.count("does not match")), (1, 3))
+                r = run(root / script, "model-charts", cwd=root)
+                self.assertEqual((r.returncode, r.stdout.count("write: docs/models/")), (0, 3))
+                r = run(root / script, "model-charts", "--check", cwd=root)
+                self.assertEqual((r.returncode, r.stdout), (0, ""))
+                r = run(root / script, "model-charts", "--force", cwd=root)
+                self.assertEqual(r.returncode, 2)
+                self.assertIn("model-charts: unexpected arguments --force", r.stderr)
+                (root / "models.toml").write_text(text.replace("software", "games"))
+                r = run(root / script, *args, cwd=root)
+                self.assertEqual(r.returncode, 1)
+                self.assertIn("error: models.toml: selection.focus: unknown focus games; fix: ",
+                              r.stdout)
 
     def test_sau_066_refusals(self):
         """SAU-066: untagged HEAD, a dirty tree, and a foreign source exit 1; the target is unchanged."""

@@ -20,7 +20,7 @@ them to AI coding agents (Claude Code, Codex, and any harness that reads
 | `standards.toml` | This repository's own settings (see below). |
 
 The standards cover agent communication, execution budget, working
-agreement, building, and use; Git branching (*GitHub Flow*), approval modes,
+agreement, building, use, and the choice of models per task; Git branching (*GitHub Flow*), approval modes,
 and releases; specification kinds, layout, and spec-driven development;
 architecture, code design, refactoring, and language guides; application
 engineering (*Twelve-Factor App* alignment, CLI design); agent interfaces;

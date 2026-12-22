@@ -32,6 +32,8 @@ Usage inside a consumer repository:
                                             # and standards.toml settings
     python3 .standards/standards.py sync    # regenerate skills and AGENTS.md
     python3 .standards/standards.py check-specs [--base <ref>]
+    python3 .standards/standards.py model-charts [--check]
+                                            # draw docs/models/ from models.toml
 
 Every command accepts -h/--help; --version prints the bundle version; `--`
 ends option parsing. Exit codes: 0 success, 1 check failures or operational
@@ -55,13 +57,17 @@ subset), harness pointer files that link AGENTS.md, the product design file
 (`DESIGN.md`: sections and brand version) for the `ui` profile or a
 `[design]` table, the module map `modules.toml` when
 `architecture.modularization` is `advanced`, the flag registry `flags.toml`
-when it exists, and warnings for overdue feature flags, a missing `[agents]`
+when it exists, the choice of models `models.toml` when it exists, and
+warnings for overdue feature flags, an old choice of models, a missing `[agents]`
 table, color literals in the design file, and TODO/FIXME markers without a
 ticket.
 `check-specs` validates `docs/specs/<slug>/v<N>/` as the specification layout
 standard defines, ADR names and SPEC.toml decision references, development
 note names and dated headings, and that `.agents/handover.md` never reaches
 main.
+
+`model-charts`, here and in a consumer repository, draws the Pareto charts and
+the matrix of `models.toml` to `docs/models/`; `--check` only compares.
 
 Never edit `.standards/` or the generated views by hand: change the standard
 upstream, release it, and install the new version.

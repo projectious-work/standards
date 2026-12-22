@@ -8,6 +8,7 @@ usage (standards repository):
   standards.py install <consumer-repo> [--allow-unreleased]
   standards.py sync [--check [--release] [--base <ref>]]
   standards.py check-specs [--base <ref>]
+  standards.py model-charts [--check]
   standards.py new-standard --file <name> --prefix <PFX> --kind <kind> --title <text>
                             [--skill <name> | --on-demand <skill>]
   standards.py new-bundle <dir> --name <slug> --owner <text>
@@ -15,7 +16,8 @@ options: -h, --help   show this help; --version   print the bundle version"""
 
 USAGE_CONSUMER = """\
 usage (consumer repository, as .standards/standards.py):
-  standards.py check | sync | check-specs [--base <ref>]
+  standards.py check | sync | check-specs [--base <ref>] |
+               model-charts [--check]
 options: -h, --help   show this help; --version   print the bundle version"""
 
 EXAMPLES_SOURCE = """\

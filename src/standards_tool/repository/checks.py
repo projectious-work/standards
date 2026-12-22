@@ -2,6 +2,7 @@
 # Copyright (c) 2026 projectious.work
 """All repository checks, in order."""
 
+from ..models import check_models
 from .agents import check_agents_table, check_harness_pointers
 from .design import check_design
 from .flags import check_flags
@@ -36,5 +37,6 @@ def check_repository(repo, bundle, exclude, m):
     check_design(repo, problems, warnings)
     check_modules(repo, bundle, problems)
     check_flags(repo, bundle, problems, warnings)
+    check_models(repo, bundle, problems, warnings)
     check_todos(repo, list(exclude) + generated_paths(repo, m), warnings)
     return problems, warnings
