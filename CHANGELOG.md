@@ -6,6 +6,12 @@ All notable changes to the standards are listed here. The format follows
 
 ## [Unreleased]
 
+## [4.1.0] - 2026-12-22
+
+Minor release: a project can keep a current choice of AI models per task type,
+and three recommendations show what checks, evaluations, and security models
+really cover. Everything is optional; there is nothing to migrate.
+
 ### Added
 
 - [Model routing standard](standards/model-routing.md) (`MRT-001` to
