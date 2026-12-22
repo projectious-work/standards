@@ -31,6 +31,13 @@ groups:
         status: done
         specs: [standards@v5, standards-architecture@v6, standards-model-routing@v1]
         devNote: docs/dev-notes/RM-11-model-routing.md
+      - id: RM-12
+        title: Checks and evaluations that show what they really covered
+        summary: Reviewers see how many items a gate checked, that an agent under evaluation could not reach the answers, and which protections of a security model exist today.
+        status: in_progress
+        specs: []
+        issues: [66]
+        devNote: docs/dev-notes/RM-12-coverage-rules.md
   - id: architecture
     title: Architecture decisions and runtime structure
     items:

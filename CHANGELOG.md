@@ -20,6 +20,15 @@ All notable changes to the standards are listed here. The format follows
   repository without the file sees no change.
 - `standards.py model-charts [--check]` draws `docs/models/`: Pareto charts of
   quality against cost and a matrix of task types and models.
+- `VER-045`: a required gate reports how many items it selected, and zero items
+  is a failure unless the reason is recorded. Roadmap: RM-12.
+- `ABL-044`: an agent under evaluation cannot reach the answers or graders, each
+  attempt starts fresh, and the grader checks the resulting state. Roadmap:
+  RM-12.
+- `SEC-037`: the security model marks each protection as met, partly met,
+  planned, or out of scope, with evidence for "met". Roadmap: RM-12.
+
+  All three are recommendations (SHOULD); a product has nothing it must do.
 
 ### Changed
 
