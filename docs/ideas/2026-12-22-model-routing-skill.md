@@ -77,7 +77,7 @@ change which model is best for a single task type.
 
 A project can move single task types up or down, or switch them off. The word
 is *focus*, because `repository.profiles` already means something else
-(`PRF-008`).
+(`PRF-002`).
 
 ### What a refresh does
 
