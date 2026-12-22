@@ -44,3 +44,10 @@
 - **Finding 2, the chart of all task types is empty:** it needs one model and
   level with a score in every covered task type. Real sources publish
   different levels per benchmark. The charts per task type are filled.
+
+## 2026-12-22 Released in v4.1.0
+
+- **Roadmap item:** RM-11, released in v4.1.0 (release commit dcfd05a).
+- **Checks on the release commit:** 362 tests, 360 passed, 2 skipped; sample
+  repositories upgraded from v3.3.0, v3.4.0, and v4.0.0. The published tag was
+  cloned, installed in an empty repository, and checked.
