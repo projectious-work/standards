@@ -15,3 +15,16 @@
 - **Open for the release:** `ARC-079` may require products to act where a
   release flag is on by default today, so the release chooses between a minor
   and a major version under `STD-020`.
+
+## 2026-12-22 Released in v4.0.0
+
+- **Roadmap item:** RM-9, released in v4.0.0 (release commit 77d6a5a).
+- **Decision (owner, 2026-12-22):** a major version, because `ARC-079` is a
+  rule products must newly act on (`STD-020`).
+- **Tests:** at the release commit, `sync --check --release --base v3.4.0`
+  exits 0. On the identical release branch, `build-standards.py --check`
+  exits 0, `check-specs` ok, 317 unit tests OK (2 skipped). Trial upgrades of
+  a small sample repository from v2.3.0, v3.3.0, and v3.4.0 passed `check`; no
+  real product was upgraded.
+- **Consequences:** a repository with feature flags follows *Migration* in the
+  changelog; one without flags has nothing to do.
