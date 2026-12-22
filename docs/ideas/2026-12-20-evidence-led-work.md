@@ -88,6 +88,20 @@ reported, correctness against hidden answers, and tokens. Release the standard
 only if it reduces wrong or hidden claims at an acceptable cost, because every
 skill description adds words to each session.
 
+### Input from a review of agent sources
+
+Issue 66 (2026-12-22) adds three points for the draft:
+
+- **Two more labels for research:** `cited` (a source says so, not checked) and
+  `inferred` (follows from other statements).
+- **A correct source does not prove the claim.** The method asks whether the
+  cited passage supports the statement.
+- **State what was examined:** "not found" differs from "absent", and "read"
+  differs from "run".
+
+For the trial, `ABL-044` applies: the answers and graders stay out of reach of
+the agent under test.
+
 ## Decision
 
 The owner adopted the idea on 2026-12-22, on the condition that its release
