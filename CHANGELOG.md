@@ -6,6 +6,26 @@ All notable changes to the standards are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- [Model routing standard](standards/model-routing.md) (`MRT-001` to
+  `MRT-020`) and its skill `s-model-routing`: a project keeps in `models.toml`
+  which AI model does which type of task, with prices, scores, and own results,
+  each with source and date. The skill researches the values and proposes a
+  change; a person approves it. Roadmap: RM-11.
+  Spec: standards@v5, standards-architecture@v6, standards-model-routing@v1.
+- `check` and `sync --check` read `models.toml` when it exists. Contradictions,
+  models that the project cannot use or did not declare, and routes without
+  evidence are errors. An old file is a warning, also with `--release`. A
+  repository without the file sees no change.
+- `standards.py model-charts [--check]` draws `docs/models/`: Pareto charts of
+  quality against cost and a matrix of task types and models.
+
+### Changed
+
+- `BUD-015` takes the model from `models.toml` where it has a route; `BUD-020`
+  and `ABL-015` link to the model routing standard.
+
 ## [4.0.0] - 2026-12-22
 
 Major release: feature flags are checked and off by default. A product with

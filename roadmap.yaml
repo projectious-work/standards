@@ -28,8 +28,9 @@ groups:
       - id: RM-11
         title: A current choice of models per task in each project
         summary: Each project sees in a table and charts which of the models it can use does which task best for its cost, from a base list plus its own models and without those it excludes, and is reminded when that choice is out of date.
-        status: planned
-        specs: []
+        status: done
+        specs: [standards@v5, standards-architecture@v6, standards-model-routing@v1]
+        devNote: docs/dev-notes/RM-11-model-routing.md
   - id: architecture
     title: Architecture decisions and runtime structure
     items:

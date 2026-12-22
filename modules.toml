@@ -14,7 +14,7 @@ id = "commands"
 path = "src/standards_tool/commands"
 owns = "Arguments and flow of install, sync, and check"
 api = ["src/standards_tool/commands/__init__.py"]
-uses = ["bundle", "foundation", "lint", "repository", "scaffold", "specs", "views"]
+uses = ["bundle", "foundation", "lint", "models", "repository", "scaffold", "specs", "views"]
 
 [[module]]
 id = "scaffold"
@@ -42,6 +42,13 @@ id = "repository"
 path = "src/standards_tool/repository"
 owns = "What is checked in a repository that uses the standards"
 api = ["src/standards_tool/repository/__init__.py"]
+uses = ["formats", "foundation", "models"]
+
+[[module]]
+id = "models"
+path = "src/standards_tool/models"
+owns = "How the choice of models is checked, calculated, and drawn"
+api = ["src/standards_tool/models/__init__.py"]
 uses = ["formats", "foundation"]
 
 [[module]]

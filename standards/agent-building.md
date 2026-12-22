@@ -72,7 +72,9 @@ one reviewable place. A skill states only the skill fields (`ABL-030` to
   independent review gates (`BUD-008`), and further role names as the
   repository needs them. `agents.ai_services`
   lists every external AI service that receives repository content,
-  including the one behind the agent harness. A model or service not
+  including the one behind the agent harness. Which declared model does which
+  task type is the subject of [model routing](model-routing.md). A model or
+  service not
   declared there is not used. Where `[agents]` is absent, the agent reports
   it to the owner as an open item and sends repository content to no
   service other than its own harness.

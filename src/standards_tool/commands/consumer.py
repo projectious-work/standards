@@ -9,10 +9,11 @@ from ..foundation import (
     LOCK, SETTINGS, VENDOR_DIR, fail, qualify, read, report, usage_error,
 )
 from ..lint import report_placeholders
+from ..models import cmd_model_charts
 from ..repository import check_repository
 from ..specs import cmd_check_specs
 from ..views import apply
-from .arguments import parse_base
+from .arguments import parse_base, parse_charts
 from .gates import gate_manifest, lint_and_settings
 
 
@@ -67,6 +68,8 @@ def consumer_main(cmd, rest):
         apply(target, bundle, prefix, m, lock["version"], True, check=False)
         sys.exit(0 if all(lint_and_settings(target, bundle, m, prefix,
                                             settings=False)) else 1)
+    if cmd == "model-charts":
+        return cmd_model_charts(target, bundle, parse_charts(rest))
     if cmd == "check-specs":
         return cmd_check_specs(target, parse_base(rest))
     usage_error(f"unknown command or arguments: {' '.join([cmd, *rest]).strip()}")

@@ -6,6 +6,7 @@ import sys
 from ..bundle import lint_manifest
 from ..foundation import qualify, report
 from ..lint import lint_bundle
+from ..models import lint_model_data
 from ..repository import check_settings
 
 
@@ -14,6 +15,7 @@ def lint_and_settings(repo, bundle, m, prefix, settings):
     Return (lint ok, settings ok)."""
     warnings = []
     problems, defined, retired = lint_bundle(bundle, warnings, m)
+    problems += lint_model_data(bundle)
     lint_ok = report(qualify(problems, prefix), qualify(warnings, prefix))
     settings_ok = True
     if settings:

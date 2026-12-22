@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 projectious.work
-"""Arguments of sync, check-specs, and install."""
+"""Arguments of sync, check-specs, model-charts, and install."""
 
 from ..foundation import usage_error
 
@@ -48,6 +48,14 @@ def parse_sync(rest):
     if base is not None and not check:
         usage_error("sync: --base needs --check")
     return check, release, base
+
+
+def parse_charts(rest):
+    """True for `--check` of model-charts."""
+    if rest not in ([], ["--check"]):
+        usage_error(f"model-charts: unexpected arguments {' '.join(rest)}; "
+                    "expected --check or nothing")
+    return bool(rest)
 
 
 def split_operands(rest):
