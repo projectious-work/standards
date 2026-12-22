@@ -15,3 +15,10 @@
   `docs/ideas/2026-12-22-limits-for-running-agents.md` and need a decision by
   the owner.
 - **No tool check:** `standards.py` does not verify the three rules.
+
+## 2026-12-22 Released in v4.1.0
+
+- **Roadmap item:** RM-12, released in v4.1.0 (release commit dcfd05a).
+- **Checks on the release commit:** 362 tests, 360 passed, 2 skipped; sample
+  repositories upgraded from v3.3.0, v3.4.0, and v4.0.0. The published tag was
+  cloned, installed in an empty repository, and checked.
