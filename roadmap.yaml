@@ -40,6 +40,13 @@ groups:
         specs: []
         issues: [66]
         devNote: docs/dev-notes/RM-12-coverage-rules.md
+      - id: RM-13
+        title: Limits for running agents that read untrusted content or check actions
+        summary: Untrusted content that misleads an agent cannot expose its credentials or reach unknown destinations, and a model-based check can stop an action but not approve it.
+        status: done
+        specs: []
+        issues: [66]
+        devNote: docs/dev-notes/RM-13-agent-limits.md
   - id: architecture
     title: Architecture decisions and runtime structure
     items:

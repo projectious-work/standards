@@ -6,6 +6,16 @@ All notable changes to the standards are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `SDC-024` and `SDC-025`: an agent that reads untrusted content cannot read its
+  own credentials and reaches only named network destinations. Roadmap: RM-13.
+- `ANI-072`: a model-based check may refuse or escalate an operation, but not
+  approve it. Approval modes built into agent harnesses are exempt. Roadmap:
+  RM-13.
+
+  All three are recommendations (SHOULD); a product has nothing it must do.
+
 ## [4.1.0] - 2026-12-22
 
 Minor release: a project can keep a current choice of AI models per task type,
