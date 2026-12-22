@@ -1502,6 +1502,9 @@ class ConsumerTest(Base):
         model-charts in a consumer and in the standards repository."""
         target, r = self.install()
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        # This repository has its own choice of models; the test starts without one.
+        (self.repo / "models.toml").unlink(missing_ok=True)
+        shutil.rmtree(self.repo / "docs/models", ignore_errors=True)
         text = 'schema = 1\nrefreshed = "2020-01-01"\n[selection]\nfocus = "software"\n'
         for root, script, args in (
                 (target, ".standards/standards.py", ["check"]),
