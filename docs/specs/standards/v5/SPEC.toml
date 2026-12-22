@@ -1,0 +1,8 @@
+slug = "standards"
+kind = "concept"
+version = 5
+status = "frozen"
+supersedes = "standards@v4"
+basis = []
+roadmap = ["RM-11"]
+decisions = []
