@@ -25,6 +25,11 @@ groups:
         summary: Readers of a migration, a rebuilt interface, or an analysis see which parts are measured, estimated, or guessed, and how the result differs from its reference. It is released only if a trial shows fewer wrong or hidden claims at an acceptable cost.
         status: planned
         specs: []
+      - id: RM-11
+        title: A current choice of models per task in each project
+        summary: Each project sees in a table and charts which of the models it can use does which task best for its cost, from a base list plus its own models, and is reminded when that choice is out of date.
+        status: planned
+        specs: []
   - id: architecture
     title: Architecture decisions and runtime structure
     items:
