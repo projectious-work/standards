@@ -1,8 +1,9 @@
 ---
 title: Limits for running agents that read untrusted content or approve actions
-status: open
+status: adopted
 recorded: 2026-12-22
 source: portfolio coordination, issue 66 (proposals S3 and S4)
+roadmap: RM-13
 ---
 
 ## Problem or opportunity
@@ -25,10 +26,13 @@ source: portfolio coordination, issue 66 (proposals S3 and S4)
   access. Owner of the topic: agent-native product interfaces, next to
   `ANI-038`.
 
+## Decisions of the owner, 2026-12-22
+
+- **S3:** adopted as SHOULD, also for agents on a developer's machine
+  (`SDC-024`, `SDC-025`).
+- **S4:** a model-based check may refuse or escalate, but never approve
+  (`ANI-072`). Approval modes built into agent harnesses are exempt.
+
 ## Open questions
 
-- Agent harnesses with model-based approval modes are in use. Do they need an
-  exception from S4, and under which conditions?
-- Does S3 apply to agents on a developer's machine, or only to agents that run
-  unattended?
-- Do both start as SHOULD, or does S4 need MUST and so a major release?
+- Should the three rules become MUST in the next major release?
