@@ -75,6 +75,5 @@ standard it links to.
 > hand fixes in running containers (`VER-028`), hardcoded stand-ins for live
 > values (`VER-027`), placeholders or test data in production (`VER-026`).
 > Merge per `approval.mode`; deletions and releases go to a person (`GIT-074`);
-> repair failing checks, never merge them (`GIT-075`). Fix the code, not the
-> prompt (`ABL-025`). Unasked (`WRK-003`): no scope, dependency,
-> interface, weakened check, delete, release, or outward change.
+> repair failing checks, never merge them (`GIT-075`). Fix code, not prompts (`ABL-025`).
+> Unasked (`WRK-003`): no scope, dependency, interface, weakened check, delete, release, or outward change.
