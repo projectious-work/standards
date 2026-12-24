@@ -8,6 +8,7 @@ from ..bundle import lint_manifest, load_manifest, require_manifest, verify_lock
 from ..foundation import (
     LOCK, SETTINGS, VENDOR_DIR, fail, qualify, read, report, usage_error,
 )
+from ..impact import cmd_impact
 from ..lint import report_placeholders
 from ..models import cmd_model_charts
 from ..repository import check_repository, cmd_config, setting_notes
@@ -71,6 +72,8 @@ def consumer_main(cmd, rest):
                                             settings=False)) else 1)
     if cmd == "config":
         return cmd_config(target, bundle, rest)
+    if cmd == "impact":
+        return cmd_impact(target, bundle, prefix, rest)
     if cmd == "model-charts":
         return cmd_model_charts(target, bundle, parse_charts(rest))
     if cmd == "check-specs":

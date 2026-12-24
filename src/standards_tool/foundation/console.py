@@ -9,6 +9,7 @@ usage (standards repository):
   standards.py sync [--check [--release] [--base <ref>]]
   standards.py check-specs [--base <ref>]
   standards.py config [<key>] [--explain] [--json]
+  standards.py impact <rule ID> [--json]
   standards.py model-charts [--check]
   standards.py new-standard --file <name> --prefix <PFX> --kind <kind> --title <text>
                             [--skill <name> | --on-demand <skill>]
@@ -18,7 +19,8 @@ options: -h, --help   show this help; --version   print the bundle version"""
 USAGE_CONSUMER = """\
 usage (consumer repository, as .standards/standards.py):
   standards.py check | sync | check-specs [--base <ref>] |
-               config [<key>] [--explain] [--json] | model-charts [--check]
+               config [<key>] [--explain] [--json] |
+               impact <rule ID> [--json] | model-charts [--check]
 options: -h, --help   show this help; --version   print the bundle version"""
 
 EXAMPLES_SOURCE = """\

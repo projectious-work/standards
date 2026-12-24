@@ -34,6 +34,8 @@ Usage inside a consumer repository:
     python3 .standards/standards.py check-specs [--base <ref>]
     python3 .standards/standards.py config [<key>] [--explain] [--json]
                                             # settings in force
+    python3 .standards/standards.py impact <rule ID> [--json]
+                                            # what cites a rule
     python3 .standards/standards.py model-charts [--check]
                                             # draw docs/models/ from models.toml
 
@@ -73,6 +75,11 @@ setting of `settings.toml`: from `standards.toml`, else the default of a declare
 profile, else the company default. `--explain` adds the origin, the rule, and the
 policy. A value that is weaker than its policy allows does not apply; `config`
 warns, and `check` fails.
+
+`impact`, here and in a consumer repository, lists what depends on a rule: the
+skills that carry its standard, the rules that cite it, and each other place in
+the standards, the specifications, and the files of the repository. It writes
+nothing.
 
 `model-charts`, here and in a consumer repository, draws the Pareto charts and
 the matrix of `models.toml` to `docs/models/`; `--check` only compares.
