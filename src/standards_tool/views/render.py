@@ -10,7 +10,7 @@ from ..foundation import fail, read
 LEGACY_BLOCK = re.compile(r"<!-- BEGIN ALWAYS_ON\b.*?<!-- END ALWAYS_ON -->\n?", re.S)
 
 
-def skill_text(src, prefix, m, skill, desc, files):
+def skill_text(src, prefix, m, skill, desc, files, notes=()):
     parts = [f"---\nname: {skill}\ndescription: {desc}\n---\n",
              f"# {skill}\n", m.generated + "\n",
              "Binding company standard. The rules below are the summary; the "
@@ -22,6 +22,8 @@ def skill_text(src, prefix, m, skill, desc, files):
         text = src.read(f)
         parts.append(f"## {title(f, text)}\n")
         parts.append(briefing(src, f).strip() + "\n")
+        if f in notes:
+            parts.append(notes[f] + "\n")
         parts.append(f"Full standard: `{prefix}{f}`. Sections:\n")
         parts.append("\n".join(f"- {s}" for s in sections(text)) + "\n")
     extra = sorted({p for g in m.on_demand.get(skill, []) for p in src.glob(g)})
@@ -33,7 +35,7 @@ def skill_text(src, prefix, m, skill, desc, files):
     return "\n".join(parts)
 
 
-def block_text(src, prefix, m, version, consumer):
+def block_text(src, prefix, m, version, consumer, notes):
     if consumer:
         intro = (f"{m.title} {version} from <{m.source}>, vendored in "
                  f"`{prefix}` (license: `{prefix}README.md`). `s-*` "
@@ -50,7 +52,8 @@ def block_text(src, prefix, m, version, consumer):
     lines = [m.begin, "", intro, ""]
     for heading, f in m.always_on:
         lines += [f"### Always on: {heading}", "",
-                  briefing(src, f).strip(), f"Details: `{prefix}{f}`.", ""]
+                  briefing(src, f).strip(), *([notes[f]] if f in notes else []),
+                  f"Details: `{prefix}{f}`.", ""]
     lines.append(m.end)
     return "\n".join(lines) + "\n"
 
@@ -113,16 +116,18 @@ def procedure_text(src, prefix, m, skill, desc, f, section, sub):
     return "\n".join(head + [f"## {sub}\n", unlink(t.group(1).strip(), prefix) + "\n"])
 
 
-def expected_outputs(target, src, prefix, m, version, consumer):
-    out = {}
+def expected_outputs(target, src, prefix, m, version, consumer, notes=None):
+    """{path: text} of the views. `notes` maps a standard to a sentence that
+    follows its briefing."""
+    out, notes = {}, notes or {}
     for skill, desc, files in m.skills:
         out[target / ".agents/skills" / skill / "SKILL.md"] = \
-            skill_text(src, prefix, m, skill, desc, files)
+            skill_text(src, prefix, m, skill, desc, files, notes)
     for skill, desc, f, section, sub in m.procedures:
         out[target / ".agents/skills" / skill / "SKILL.md"] = \
             procedure_text(src, prefix, m, skill, desc, f, section, sub)
     out[target / "AGENTS.md"] = agents_text(
-        target / "AGENTS.md", block_text(src, prefix, m, version, consumer), m)
+        target / "AGENTS.md", block_text(src, prefix, m, version, consumer, notes), m)
     return out
 
 

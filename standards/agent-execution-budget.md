@@ -9,7 +9,9 @@ harness that dispatches sub-agents or drives verification loops.
 The
 [spec-driven development cycle](spec-driven-development-cycle.md) decides
 which work may run in parallel; this standard caps how much runs at once
-and how long loops may continue.
+and how long loops may continue. The numbers marked as a setting are company
+defaults; the [layered settings](application-profiles.md#layered-settings)
+say how a repository changes them.
 
 ## Principles
 
@@ -25,7 +27,7 @@ and how long loops may continue.
 ## Concurrency
 
 - **BUD-005** At most **3 sub-agents** run concurrently, including short
-  tasks.
+  tasks (setting `agents.parallel_agents`).
 - **BUD-006** Work exceeding that capacity runs in waves: a new sub-agent
   starts only after a running one has finished. Bundle related tasks instead
   of splitting them.
@@ -64,8 +66,8 @@ and how long loops may continue.
 ## Review and verification loops
 
 - **BUD-008** An external or independent review gate runs at most **2
-  rounds**, or fewer where `agents.review_rounds` in `standards.toml` sets
-  it. After that, the primary agent decides open points against the
+  rounds**, or fewer where the setting `agents.review_rounds` says so.
+  After that, the primary agent decides open points against the
   baseline, records the decisions with rationale, and does not renegotiate
   rejected findings. Decisions that another standard reserves for a person
   (an `accepted` disposition under `SEC-023`, a deletion or release under
@@ -84,8 +86,8 @@ and how long loops may continue.
 - **BUD-012** A failed verification run or required check gets at most **1
   rerun**. A second failure is a defect to analyse.
 - **BUD-021** For a failing required check, the agent finds the cause, fixes
-  it, and runs the check again. After **2 failed repair attempts** it parks
-  the change: it leaves the change unmerged, records the cause and the
+  it, and runs the check again. After **2 failed repair attempts**
+  (setting `agents.repair_attempts`) it parks the change: it leaves the change unmerged, records the cause and the
   attempts in a ticket (`RMP-035`), and continues with other work.
 - **BUD-022** A check that also fails on the target branch or in unrelated
   changes was not broken by the change; infrastructure and settings are common
