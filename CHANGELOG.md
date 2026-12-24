@@ -6,6 +6,12 @@ All notable changes to the standards are listed here. The format follows
 
 ## [Unreleased]
 
+## [4.2.0] - 2026-12-24
+
+Minor release: the licence rules say what they cover, the licence Unicode-3.0
+is allowed, and three recommendations limit agents that read untrusted content
+or check actions. There is nothing to migrate.
+
 ### Added
 
 - `SDC-024` and `SDC-025`: an agent that reads untrusted content cannot read its
@@ -14,7 +20,8 @@ All notable changes to the standards are listed here. The format follows
   approve it. Approval modes built into agent harnesses are exempt. Roadmap:
   RM-13.
 
-  All three are recommendations (SHOULD); a product has nothing it must do.
+  `SDC-024`, `SDC-025`, and `ANI-072` are recommendations (SHOULD); a product
+  has nothing it must do.
 - `SSC-030`: the licence rules cover what a repository distributes and what its
   software depends on, including development dependencies. They do not cover a
   separate program that the user obtains directly from its producer. Roadmap:
