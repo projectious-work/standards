@@ -55,6 +55,20 @@ groups:
         specs: []
         issues: [66]
         devNote: docs/dev-notes/RM-15-failing-checks.md
+      - id: RM-16
+        title: Mandatory rules for coverage, evaluations, and model-based checks
+        summary: Reviewers can rely on it that a gate which checked nothing fails, an evaluated agent cannot reach the answers, a security model shows what exists today, and a model never approves an operation.
+        status: done
+        specs: []
+        issues: [66]
+        devNote: docs/dev-notes/RM-16-mandatory-coverage-rules.md
+        dependencies: [RM-12, RM-13]
+      - id: RM-22
+        title: Remove the completed migrations to v3.0.0
+        summary: Readers and agents no longer load one-time migration rules, while specifications frozen before v3.0.0 stay valid.
+        status: done
+        specs: []
+        devNote: docs/dev-notes/RM-22-remove-migrations.md
   - id: architecture
     title: Architecture decisions and runtime structure
     items:

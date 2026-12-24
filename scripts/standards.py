@@ -4042,8 +4042,7 @@ def cmd_check_specs(root, base):
     if legacy:
         errors.append(f"{LEGACY_SPEC_ROOT}/: specifications {legacy} live outside "
                       f"{SPEC_ROOT}/; fix: on a chore/ branch run "
-                      f"`mkdir -p docs && git mv {LEGACY_SPEC_ROOT} {SPEC_ROOT}` "
-                      "(MIG-002)")
+                      f"`mkdir -p docs && git mv {LEGACY_SPEC_ROOT} {SPEC_ROOT}`")
     at_base = base_versions(root, base) if base else {}
     versions = {}
     for slug, numbers in scan_specs(root, errors).items():
