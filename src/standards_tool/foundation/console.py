@@ -8,6 +8,7 @@ usage (standards repository):
   standards.py install <consumer-repo> [--allow-unreleased]
   standards.py sync [--check [--release] [--base <ref>]]
   standards.py check-specs [--base <ref>]
+  standards.py config [<key>] [--explain] [--json]
   standards.py model-charts [--check]
   standards.py new-standard --file <name> --prefix <PFX> --kind <kind> --title <text>
                             [--skill <name> | --on-demand <skill>]
@@ -17,7 +18,7 @@ options: -h, --help   show this help; --version   print the bundle version"""
 USAGE_CONSUMER = """\
 usage (consumer repository, as .standards/standards.py):
   standards.py check | sync | check-specs [--base <ref>] |
-               model-charts [--check]
+               config [<key>] [--explain] [--json] | model-charts [--check]
 options: -h, --help   show this help; --version   print the bundle version"""
 
 EXAMPLES_SOURCE = """\
@@ -32,6 +33,7 @@ EXAMPLES_CONSUMER = """\
 examples:
   python3 .standards/standards.py check                 # in a consumer repository
   python3 .standards/standards.py check-specs --base main
+  python3 .standards/standards.py config agents.review_rounds
 """
 
 CONSUMER_MODE = False   # set by main(): lock.json beside the script

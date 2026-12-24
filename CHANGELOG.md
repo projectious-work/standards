@@ -12,6 +12,19 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
 
 ### Added
 
+- `PRF-039` to `PRF-042`: layered settings. The new file `settings.toml` of the
+  bundle lists values that a repository may tune in `standards.toml`, each with
+  its owning rule, default, and policy. Nine numbers are new or now listed
+  there: `agents.parallel_agents`, `agents.review_rounds`,
+  `agents.repair_attempts`, `security.fix_days` (four severities),
+  `operations.restore_test_months`, and `design.touch_target`. A stricter value
+  needs no exception; a weaker one needs an exception to the owning rule, except
+  for `design.touch_target`. All defaults stay as they were. Roadmap: RM-7.
+- `standards.py config [<key>] [--explain] [--json]` prints the value in force
+  and where it comes from. Generated skills and the `AGENTS.md` block name each
+  number that differs from the default; run `sync` after a change.
+  Specifications: `standards@v6`, `standards-architecture@v7`,
+  `standards-settings@v1`. Roadmap: RM-7.
 - `BUD-021`: an agent repairs a failing required check. After two failed repair
   attempts it leaves the change unmerged, records the cause in a ticket, and
   continues with other work. **Breaking.** Roadmap: RM-15.
@@ -21,6 +34,22 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
 - `SPL-046`: a frozen version stays valid under the rules it was frozen with. It
   keeps what `MIG-003` and `MIG-004` said about old versions and tags. Roadmap:
   RM-22.
+- `SSC-031`: a new version of a dependency waits seven days before it is used;
+  security fixes do not wait. **Breaking.** Roadmap: RM-17.
+- `SSC-032`: a new package is looked up in its registry before it is installed.
+  **Breaking.** Roadmap: RM-17.
+- `ABL-046` to `ABL-048`: external skills, plugins, hooks, and MCP servers are
+  pinned, reviewed before use and before each update, and listed in the agent
+  inventory. **Breaking.** Roadmap: RM-18.
+- `ABL-049` and `ABL-050`: an unattended agent writes only in its workspace and
+  cannot change its own configuration. **Breaking.** `ABL-051` recommends further
+  isolation. Roadmap: RM-19.
+- [EU obligations checklist](standards/eu-obligations.md) (`EUO-001` to
+  `EUO-007`): duties of the Cyber Resilience Act and of Article 50 of the AI Act,
+  with dates and the company rules that contribute. A recommendation, not legal
+  advice. Roadmap: RM-20.
+- `VER-047`: mutation testing is recommended for changed critical code.
+  Roadmap: RM-21.
 - `SDC-026` to `SDC-028`: each declared AI service names the highest data class it
   may receive, in the new setting `agents.service_data_class`. Confidential data needs
   an approval or masking by a program, and restricted data is never sent.
@@ -42,6 +71,8 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
 
 ### Changed
 
+- `SSC-029` and `agents.review_rounds`: an approved exception to the owning rule
+  can now allow a weaker value. Without one, `check` still fails. Roadmap: RM-7.
 - **Breaking:** four recommendations (SHOULD) become mandatory (MUST). Roadmap:
   RM-16.
   - `VER-045`: a required gate reports how many items it selected, and zero items
@@ -86,11 +117,17 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
 7. Mark each protection in your security model as `met`, `partly met`,
    `planned`, or `out of scope`, and link the evidence for `met`.
 8. Where a model-based check approves operations, let it only refuse or escalate.
-9. Add `agents.service_data_class` to `standards.toml`. Without it, each declared AI
-   service may receive at most internal data.
-10. Give every unattended run a cost limit and a maximum number of tool calls that
+9. Set a waiting time of seven days in the package manager and in the update
+   service of the repository host, where they support it (`SSC-031`).
+10. Review and pin the external skills, plugins, hooks, and MCP servers in use, and
+    add them to the agent inventory. Remove those that nobody needs.
+11. Check where agents run unattended. Limit their writes to the workspace and
+    protect their configuration, or let them run attended.
+12. Add `agents.service_data_class` to `standards.toml`. Without it, each declared AI
+    service may receive at most internal data.
+13. Give every unattended run a cost limit and a maximum number of tool calls that
     the harness enforces, or let it run attended.
-11. Add source, date, and author to shared notes of agents when you next change them,
+14. Add source, date, and author to shared notes of agents when you next change them,
     and remove instructions that came from outside.
 
 ## [4.2.0] - 2026-12-24
