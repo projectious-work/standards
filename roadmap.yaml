@@ -43,7 +43,8 @@ groups:
       - id: RM-13
         title: Limits for running agents that read untrusted content or check actions
         summary: Untrusted content that misleads an agent cannot expose its credentials or reach unknown destinations, and a model-based check can stop an action but not approve it.
-        status: done
+        status: released
+        release: v4.2.0
         specs: []
         issues: [66]
         devNote: docs/dev-notes/RM-13-agent-limits.md
@@ -108,7 +109,8 @@ groups:
       - id: RM-14
         title: Licence rules that fit what a repository passes on
         summary: A release is not blocked by the licence of a program that users obtain directly from its producer, and the Unicode-3.0 licence is allowed as permissive.
-        status: done
+        status: released
+        release: v4.2.0
         specs: []
         issues: [74, 75]
         devNote: docs/dev-notes/RM-14-licence-scope.md

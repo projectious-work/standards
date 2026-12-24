@@ -14,3 +14,10 @@
   that automatic approval by a model is allowed. The owner's later answer says
   never. The rule follows the later answer; the exception covers harnesses.
 - **No tool check:** `standards.py` does not verify the three rules.
+
+## 2026-12-24 Released in v4.2.0
+
+- **Roadmap item:** RM-13, released in v4.2.0 (release commit 9c54661).
+- **Checks on the release commit:** 362 tests, all passed; sample repositories
+  upgraded from v3.4.0, v4.0.0, and v4.1.0. The published tag was cloned,
+  installed in an empty repository, and checked.
