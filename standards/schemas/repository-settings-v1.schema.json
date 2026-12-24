@@ -147,7 +147,7 @@
       }
     },
     "approval": {
-      "description": "Who approves merges (git-branching-and-releases.md). Without this table the mode is owner. Risky changes and failing checks always need a person.",
+      "description": "Who approves merges (git-branching-and-releases.md). Without this table the mode is owner. Deletions and releases always need a person; a change with a failing required check is not merged.",
       "type": "object",
       "additionalProperties": false,
       "properties": {

@@ -48,6 +48,13 @@ groups:
         specs: []
         issues: [66]
         devNote: docs/dev-notes/RM-13-agent-limits.md
+      - id: RM-15
+        title: Failing checks are repaired instead of approved
+        summary: The owner is no longer asked about every failing check. Agents repair it or park the change with a ticket, and only deletions and releases always need a person.
+        status: done
+        specs: []
+        issues: [66]
+        devNote: docs/dev-notes/RM-15-failing-checks.md
   - id: architecture
     title: Architecture decisions and runtime structure
     items:

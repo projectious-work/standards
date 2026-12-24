@@ -180,9 +180,9 @@ decisions = ["ADR-0007"]
    `FREEZE.sha256`. The branch is squash-merged into `main` with the title
    `docs(spec): freeze <slug>@v<N>`, and the squash commit is tagged
    `spec/<slug>/v<N>` by the agent or person who merged it. The frozen
-   version is the contract. A freeze is a risky change under the
+   version is the contract. A freeze counts as a release under the
    [Git standard](git-branching-and-releases.md#approval-and-merge-authority):
-   its merge always needs a person's approval (`GIT-058`).
+   its merge always needs a person's approval (`GIT-074`).
 4. **SPL-038** **Change.** A frozen version is never edited or deleted, and
    moved only by the migration of `MIG-002`.
    Every change, including a typo, creates `v<N+1>` as a full copy with its

@@ -157,7 +157,7 @@ All 14 physical controls are ISMS.
 | 8.29 | Security testing in development and acceptance | `SEC-003`, `SEC-025`, `SSC-026`, `ANI-050`, `ANI-052`, `SCT-007` to `SCT-014` | mapped |
 | 8.30 | Outsourced development | `GIT-050`, `VER-015` | partial |
 | 8.31 | Separation of development, test and production environments | `OPS-017`, `OPS-018`, `SSC-016`, `GIT-043` | mapped |
-| 8.32 | Change management | `GIT-050`, `GIT-058`, `VER-014`, `VER-015`, `OPS-020`; [change classification](compatibility-and-machine-interfaces.md#change-classification) | mapped |
+| 8.32 | Change management | `GIT-050`, `GIT-074`, `GIT-075`, `VER-014`, `VER-015`, `OPS-020`; [change classification](compatibility-and-machine-interfaces.md#change-classification) | mapped |
 | 8.33 | Test information | `SDC-007`, `OPS-017`, `VER-026`, `SCT-019` | mapped |
 | 8.34 | Protection of information systems during audit testing | `SCT-001`, `SCT-002`, `SCT-003`, `SCT-004` | partial |
 
