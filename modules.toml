@@ -40,7 +40,7 @@ uses = ["bundle", "foundation"]
 [[module]]
 id = "repository"
 path = "src/standards_tool/repository"
-owns = "What is checked in a repository that uses the standards"
+owns = "What is checked in a repository that uses the standards, and which settings apply there"
 api = ["src/standards_tool/repository/__init__.py"]
 uses = ["formats", "foundation", "models"]
 

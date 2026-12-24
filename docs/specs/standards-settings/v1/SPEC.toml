@@ -1,0 +1,7 @@
+slug = "standards-settings"
+kind = "feature"
+version = 1
+status = "frozen"
+basis = ["standards-architecture@v7"]
+roadmap = ["RM-7"]
+decisions = []

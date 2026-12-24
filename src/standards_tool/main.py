@@ -32,6 +32,8 @@ Usage inside a consumer repository:
                                             # and standards.toml settings
     python3 .standards/standards.py sync    # regenerate skills and AGENTS.md
     python3 .standards/standards.py check-specs [--base <ref>]
+    python3 .standards/standards.py config [<key>] [--explain] [--json]
+                                            # settings in force
     python3 .standards/standards.py model-charts [--check]
                                             # draw docs/models/ from models.toml
 
@@ -65,6 +67,12 @@ ticket.
 standard defines, ADR names and SPEC.toml decision references, development
 note names and dated headings, and that `.agents/handover.md` never reaches
 main.
+
+`config`, here and in a consumer repository, prints the value in force of each
+setting of `settings.toml`: from `standards.toml`, else the default of a declared
+profile, else the company default. `--explain` adds the origin, the rule, and the
+policy. A value that is weaker than its policy allows does not apply; `config`
+warns, and `check` fails.
 
 `model-charts`, here and in a consumer repository, draws the Pareto charts and
 the matrix of `models.toml` to `docs/models/`; `--check` only compares.

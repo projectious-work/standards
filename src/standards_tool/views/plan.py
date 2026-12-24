@@ -23,10 +23,10 @@ def is_generated_link(l):
     return l.is_symlink() and Path(os.readlink(l)) == link_dest(l.name)
 
 
-def plan_views(target, src, prefix, m, version, consumer):
+def plan_views(target, src, prefix, m, version, consumer, notes=None):
     """Actions that bring the generated views of `target` up to date:
     [(kind, path, argument)]; kind is write, link, rmdir, or unlink."""
-    outputs = expected_outputs(target, src, prefix, m, version, consumer)
+    outputs = expected_outputs(target, src, prefix, m, version, consumer, notes)
     known = set(m.skill_names())
     actions = []
     for p, text in outputs.items():
@@ -77,10 +77,11 @@ def run_actions(target, actions):
         print(f"{kind}: {p.relative_to(target)}")
 
 
-def apply(target, bundle, prefix, m, version, consumer, check):
+def apply(target, bundle, prefix, m, version, consumer, check, notes=None):
     """Write the views (or, with check, report the stale ones); True when
     nothing is stale."""
-    actions = plan_views(target, DiskSrc(bundle), prefix, m, version, consumer)
+    actions = plan_views(target, DiskSrc(bundle), prefix, m, version, consumer,
+                         notes)
     if check:
         for _, p, _ in actions:
             print(f"stale: {p.relative_to(target)}; fix: run sync")

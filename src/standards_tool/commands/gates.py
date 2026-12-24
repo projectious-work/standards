@@ -7,7 +7,7 @@ from ..bundle import lint_manifest, rel, standard_files
 from ..foundation import qualify, report
 from ..lint import lint_bundle
 from ..models import lint_model_data
-from ..repository import check_settings
+from ..repository import check_settings, lint_setting_data
 
 
 def lint_and_settings(repo, bundle, m, prefix, settings):
@@ -17,8 +17,10 @@ def lint_and_settings(repo, bundle, m, prefix, settings):
     warnings = []
     problems, defined, retired = lint_bundle(bundle, warnings, m)
     problems += lint_model_data(bundle)
+    problems += lint_setting_data(bundle, defined, {f for _, f in m.always_on}
+                                  | {f for _, _, files in m.skills for f in files})
     standards = [f for f in standard_files(bundle) if rel(bundle, f) != "README.md"]
-    skills = m.skill_names() if m is not None else []
+    skills = m.skill_names()
     if settings:
         problems += [f": no {what} was checked; fix: restore the files of the bundle"
                      for what, found in (("standard", standards), ("rule", defined))

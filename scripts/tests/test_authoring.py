@@ -1496,6 +1496,11 @@ class ConsumerTest(Base):
         self.assertEqual(c.returncode, 1)
         self.assertEqual(lines(c)[-1], "Company standards v3.1.0-test: FAILED "
                                        f"(standards.toml missing; {want})")
+        (target / ".standards/bundle.toml").write_text("schema = 1\n")
+        c = run(target / ".standards/standards.py", "check", cwd=target)
+        self.assertEqual(c.returncode, 1, c.stdout + c.stderr)
+        self.assertRegex(lines(c)[-1], r"manifest invalid.*; 0 standards, 0 rules, "
+                                       r"0 skills checked\)$")
         self.edit("standards/refactoring.md",
                   lambda t: t.replace("## Purpose and scope", "## Purpose", 1))
         r = self.check()
