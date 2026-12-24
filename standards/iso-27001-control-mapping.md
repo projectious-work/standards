@@ -90,15 +90,15 @@ These controls are ISMS and are omitted from the tables below: 5.4, 5.5, 5.6,
 | 5.3 | Segregation of duties | `GIT-052`, `ANI-038`, `VER-007`, `PRF-006` | partial |
 | 5.7 | Threat intelligence | `SSC-027`, `SEC-002` | partial |
 | 5.8 | Information security in project management | `SPL-029`, `SDC-015`, `SEC-019` | mapped |
-| 5.9 | Inventory of information and other associated assets | `SEC-001`, `SDC-012`, `SSC-001`, `SSC-014`, `SSC-023`, `ABL-013` | partial |
+| 5.9 | Inventory of information and other associated assets | `SEC-001`, `SDC-012`, `SSC-001`, `SSC-014`, `SSC-023`, `ABL-013`, `ABL-048` | partial |
 | 5.12 | Classification of information | `SDC-010`, `SDC-011` | mapped |
 | 5.14 | Information transfer | `SDC-017`, `OPS-012`, `ABL-015` | partial |
 | 5.15 | Access control | `SEC-014`, `SEC-016`, `SEC-018`, `ANI-036`, `ANI-037` | mapped |
 | 5.16 | Identity management | `ANI-032`, `ANI-033` | partial |
 | 5.17 | Authentication information | `SDC-001`, `SDC-002`, `SDC-003`, `SDC-004`, `SDC-005` | mapped |
 | 5.18 | Access rights | `SDC-004`, `OPS-009`, `GIT-070` | partial |
-| 5.19 | Information security in supplier relationships | `SSC-001`, `SSC-002`, `ABL-015` | partial |
-| 5.21 | Managing information security in the ICT supply chain | `SSC-003`, `SSC-013`, `SSC-014`, `SSC-015`, `SSC-025` | mapped |
+| 5.19 | Information security in supplier relationships | `SSC-001`, `SSC-002`, `ABL-015`, `SSC-032`, `ABL-047` | partial |
+| 5.21 | Managing information security in the ICT supply chain | `SSC-003`, `SSC-013`, `SSC-014`, `SSC-015`, `SSC-025`, `SSC-031`, `SSC-032`, `ABL-046` | mapped |
 | 5.22 | Monitoring, review and change management of supplier services | `SSC-004`, `SSC-027` | partial |
 | 5.23 | Information security for use of cloud services | `OPS-010`, `OPS-011`; [operations and deployment](operations-and-deployment.md) | partial |
 | 5.24 | Information security incident management planning and preparation | `OPS-016`, `SEC-001`, `DOC-047` | partial |
@@ -108,7 +108,7 @@ These controls are ISMS and are omitted from the tables below: 5.4, 5.5, 5.6,
 | 5.28 | Collection of evidence | `VER-040`, `SSC-018`; [evidence integrity](application-output-logging-and-evidence.md#evidence-integrity) | partial |
 | 5.29 | Information security during disruption | `OPS-016` | partial |
 | 5.30 | ICT readiness for business continuity | `OPS-016` | partial |
-| 5.31 | Legal, statutory, regulatory and contractual requirements | `SSC-007`, `SDC-013` | partial |
+| 5.31 | Legal, statutory, regulatory and contractual requirements | `SSC-007`, `SDC-013`, `EUO-003` | partial |
 | 5.32 | Intellectual property rights | `SSC-006`, `SSC-007`, `SSC-012`, `DOC-048` | mapped |
 | 5.33 | Protection of records | `VER-040`, `VER-041`, `GIT-039`, `SPL-038` | partial |
 | 5.34 | Privacy and protection of PII | `SDC-007`, `SDC-010`, `SDC-013`, `SDC-014`, `SEC-005` | partial |
@@ -134,7 +134,7 @@ All 14 physical controls are ISMS.
 | 8.4 | Access to source code | `GIT-067`, `GIT-068`, `GIT-070`, `GIT-073` | partial |
 | 8.5 | Secure authentication | `SEC-015`, `SEC-034`, `SDC-004`, `ANI-036` | partial |
 | 8.6 | Capacity management | `OPS-008`, `OPS-016` | mapped |
-| 8.7 | Protection against malware | `SSC-013`, `OPS-007` | partial |
+| 8.7 | Protection against malware | `SSC-013`, `OPS-007`, `SSC-031`, `ABL-047` | partial |
 | 8.8 | Management of technical vulnerabilities | `SSC-025`, `SSC-026`, `SSC-027`, `SSC-028`, `SSC-029`, `SEC-025` | mapped |
 | 8.9 | Configuration management | `OPS-007`, `SDC-003`, `LNG-011`; [application configuration](application-configuration.md) | mapped |
 | 8.10 | Information deletion | `SDC-012`, `SDC-014` | mapped |
@@ -144,7 +144,7 @@ All 14 physical controls are ISMS.
 | 8.14 | Redundancy of information processing facilities | `OPS-016` | partial |
 | 8.15 | Logging | [output, logging, and evidence](application-output-logging-and-evidence.md) | mapped |
 | 8.16 | Monitoring activities | `OPS-001`, `OPS-016` | partial |
-| 8.18 | Use of privileged utility programs | `SEC-028`, `OPS-013` | partial |
+| 8.18 | Use of privileged utility programs | `SEC-028`, `OPS-013`, `ABL-050` | partial |
 | 8.19 | Installation of software on operational systems | `OPS-007`, `VER-021`, `VER-028`; [host-phase execution](human-controlled-host-phase-execution.md) | mapped |
 | 8.20 | Networks security | `OPS-010`, `OPS-011` | mapped |
 | 8.21 | Security of network services | `OPS-012`, `SDC-017`, `SEC-012`, `SEC-013` | mapped |
