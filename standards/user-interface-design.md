@@ -173,6 +173,46 @@ accessibility; other standards point here.
   out: it shows what is happening and offers cancel or recovery, or it ends
   in an error state with a next step.
 
+## Generic AI look
+
+Generated interfaces tend to look alike, because a model falls back on its most
+frequent patterns. The patterns below are not wrong in themselves. They become a
+defect when nobody chose them. The brand release wins over this list (`UID-009`).
+
+- **UID-037** Before an interface is designed or generated, the work names what
+  its look comes from: the brand release, the design file, and the real content,
+  not filler text. A new kind of view also names at least one existing view or
+  real product as its reference.
+- **UID-038** A graphical or web interface MUST NOT contain a pattern of this
+  table, unless the brand defines it or the design file gives a reason under
+  `Do and don't`:
+
+  | Area | Pattern |
+  |---|---|
+  | Color | purple, indigo, or blue gradients; gradient text; glows and blurred color blobs; a cream background with terracotta accents as the replacement |
+  | Type | a default font nobody chose; uppercase monospace labels above headings; one italic or colored word in a headline |
+  | Layout | a badge, a centered headline, and two buttons as the opening; three equal cards with an icon each; every piece of content in a card; everything centered |
+  | Components | a colored stripe on one side of a card; pills and numbering without meaning; the same large radius and shadow everywhere; glass effects |
+  | Icons and images | emoji or sparkles as icons; abstract 3D shapes in place of the product |
+  | Motion | fade-in of every section on scroll; elements that lift, pulse, or glow without a reason |
+
+- **UID-039** Interface text MUST NOT claim what is not true or say what any
+  product could say: invented figures, customers, ratings, or testimonials; status
+  dots and "verified" marks without a real state behind them; advertising verbs
+  such as "elevate" or "unleash"; and instructions of the developer that ended up
+  in the interface.
+- **UID-040** A change that adds a view or alters the visual language MUST pass a
+  look review before merge, by a person or an agent that did not design it. The
+  reviewer works on the screenshots of `UID-029`:
+  1. Compare each view with `UID-038` and `UID-039`. Each hit is a finding with
+     view, place, and rule.
+  2. Cover the name and logo. If the view could belong to any other product, name
+     what is missing from the brand, the content, or the task.
+  3. Check each repair again. Replacing one default look by the next one is not a
+     repair.
+
+  The result, also "no findings", is part of the evidence of `UID-029`.
+
 ## User-interface evidence
 
 **UID-029** The evidence of a user-interface change (`VER-014`, `VER-016`)
@@ -191,4 +231,4 @@ the evidence format.
 > literals. Design every state and empty/loading/error view; support every
 > appearance. *WCAG 2.2 AA* plus reduced motion; terminals: 80 columns,
 > `NO_COLOR`. Review with *Nielsen's 10 Usability Heuristics*; no deceptive
-> patterns; evidence per appearance.
+> patterns, no generic AI look (`UID-038`); evidence per appearance.

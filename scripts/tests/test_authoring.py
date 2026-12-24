@@ -404,7 +404,8 @@ class ManifestTest(Base):
                          [(s["name"], s["files"]) for s in old["skill"]])
         # Descriptions changed after v3.0.0 (ideas, diagrams, word budget).
         reworded = {"s-roadmap", "s-architecture", "s-host-gated-release",
-                    "s-application-engineering", "s-pause", "s-resume"}
+                    "s-application-engineering", "s-pause", "s-resume",
+                    "s-security-test", "s-ui-design"}
         for a, b in zip(new["skill"] + new["procedure"], old["skill"] + old["procedure"]):
             if a["name"] not in reworded:
                 self.assertEqual(a["description"], b["description"], a["name"])
@@ -478,7 +479,8 @@ class ManifestTest(Base):
                    "s-git-branching", "s-architecture", "s-architecture-diagram",
                    "s-host-gated-release", "s-application-engineering", "s-pause",
                    "s-resume", "s-architecture-decision", "s-repository-settings",
-                   "s-model-routing", "s-security", "s-spec-driven-development"}
+                   "s-model-routing", "s-security", "s-spec-driven-development",
+                   "s-security-test", "s-ui-design"}
         for d in sorted((REPO / ".agents/skills").iterdir()):
             if d.name in changed:
                 continue

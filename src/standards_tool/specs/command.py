@@ -9,6 +9,7 @@ from .freeze import (
     base_versions, check_against_base, check_changes, check_frozen_state,
     frozen_before_architecture,
 )
+from .landscape import check_landscape
 from .records import (
     adr_numbers, check_decisions, check_dev_notes, check_handover, roadmap_ids,
 )
@@ -69,6 +70,7 @@ def cmd_check_specs(root, base):
     if base:
         check_against_base(root, base, at_base, errors)
     warnings = []
+    check_landscape(root, versions, errors, warnings)
     check_dev_notes(root, roadmap_ids(root), errors)
     check_handover(root, base, errors, warnings)
     for w in warnings:
