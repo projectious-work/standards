@@ -478,7 +478,7 @@ class ManifestTest(Base):
                    "s-git-branching", "s-architecture", "s-architecture-diagram",
                    "s-host-gated-release", "s-application-engineering", "s-pause",
                    "s-resume", "s-architecture-decision", "s-repository-settings",
-                   "s-model-routing"}
+                   "s-model-routing", "s-security"}
         for d in sorted((REPO / ".agents/skills").iterdir()):
             if d.name in changed:
                 continue

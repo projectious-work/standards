@@ -102,3 +102,13 @@ groups:
         release: v4.0.0
         specs: [standards@v4, standards-architecture@v5, standards-flags@v1]
         devNote: docs/dev-notes/RM-9-feature-flag-checks.md
+  - id: supply-chain
+    title: Dependencies and licences
+    items:
+      - id: RM-14
+        title: Licence rules that fit what a repository passes on
+        summary: A release is not blocked by the licence of a program that users obtain directly from its producer, and the Unicode-3.0 licence is allowed as permissive.
+        status: done
+        specs: []
+        issues: [74, 75]
+        devNote: docs/dev-notes/RM-14-licence-scope.md
