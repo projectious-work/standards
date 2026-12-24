@@ -12,6 +12,12 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
 
 ### Added
 
+- [Evidence-led work](standards/evidence-led-work.md) (`EVD-001` to `EVD-017`)
+  and its skill `s-evidence`: a result that must match or describe something
+  existing, such as a migration, a rebuilt interface, or research, names its
+  reference in a fixed version, labels each part `measured`, `cited`,
+  `estimated`, `inferred`, or `guessed`, and lists the remaining differences.
+  **Breaking.** Roadmap: RM-10.
 - `BUD-021`: an agent repairs a failing required check. After two failed repair
   attempts it leaves the change unmerged, records the cause in a ticket, and
   continues with other work. **Breaking.** Roadmap: RM-15.
@@ -67,6 +73,8 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
 6. Move expected answers and graders out of the environment of evaluated agents.
 7. Mark each protection in your security model as `met`, `partly met`,
    `planned`, or `out of scope`, and link the evidence for `met`.
+8. For work that must match or describe something existing, have agents follow
+   `EVD-001` to `EVD-017`. Results finished earlier need no labels.
 8. Where a model-based check approves operations, let it only refuse or escalate.
 
 ## [4.2.0] - 2026-12-24
