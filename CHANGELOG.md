@@ -24,6 +24,11 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
 
 ### Changed
 
+- `sync --check`, `check`, and `check-specs` state on their last line how many
+  standards, rules, skills, or specification versions they checked, and a check
+  that found nothing fails. A script that compares the whole line, such as
+  `Company standards v4.2.0: ok`, must be adapted; exit codes are unchanged.
+  Roadmap: RM-23. Spec: standards-authoring@v4.
 - **Breaking:** four recommendations (SHOULD) become mandatory (MUST). Roadmap:
   RM-16.
   - `VER-045`: a required gate reports how many items it selected, and zero items

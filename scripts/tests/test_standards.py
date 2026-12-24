@@ -480,6 +480,24 @@ class SpecsTest(TempDir):
         commit_all(self.repo)
         self.assertFails("kind None must be one of", base="main~1")
 
+    def test_checked_counts(self):
+        """format.checked-counts, message.no-versions (SAU-078, SAU-079)."""
+        last = lambda out: out.strip().splitlines()[-1]
+        code, out = self.run_check()
+        self.assertEqual((code, last(out)), (0, "specifications: ok (0 versions checked: "
+                                                "no docs/specs/ directory)"))
+        (self.repo / "docs/specs").mkdir(parents=True)
+        code, out = self.run_check()
+        self.assertEqual((code, last(out)), (1, "specifications: 1 error(s) (0 versions checked)"))
+        self.assertIn("error: docs/specs/: no version was checked; fix: ", out)
+        self.version("shop-concept", 1, "concept")
+        self.version("shop-architecture", 1, "architecture", ["shop-concept@v1"])
+        code, out = self.run_check()
+        self.assertEqual((code, last(out)), (0, "specifications: ok (2 versions checked)"))
+        (self.repo / "docs/specs/shop-concept/v1/overview.md").unlink()
+        code, out = self.run_check()
+        self.assertEqual((code, last(out)), (1, "specifications: 1 error(s) (2 versions checked)"))
+
     def test_legacy_spec_root(self):
         self.version("payments", 1, "concept", root="spec")
         self.assertFails("spec/: specifications ['payments'] live outside "
@@ -1433,7 +1451,7 @@ class InstallTest(TempDir):
         dest = self.install(self.make_source(with_graph=False))
         r = subprocess.run([sys.executable, str(dest / "standards.py"), "check"],
                            capture_output=True, text=True)
-        self.assertIn("FAILED (standards.toml missing)", r.stdout)
+        self.assertIn("FAILED (standards.toml missing; ", r.stdout)
 
     def test_install_without_git_graph(self):
         dest = self.install(self.make_source(with_graph=False))

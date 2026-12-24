@@ -1481,15 +1481,24 @@ def check_settings(repo, bundle, defined, retired, today=None):
 
 def lint_and_settings(repo, bundle, m, prefix, settings):
     """Bundle lint, plus standards.toml when settings is true; print all.
-    Return (lint ok, settings ok)."""
+    Return (lint ok, settings ok, counts of what was checked). A check, that
+    is, a run with settings, fails when it finds no standard or no rule."""
     warnings = []
     problems, defined, retired = lint_bundle(bundle, warnings, m)
     problems += lint_model_data(bundle)
+    standards = [f for f in standard_files(bundle) if rel(bundle, f) != "README.md"]
+    skills = m.skill_names() if m is not None else []
+    if settings:
+        problems += [f": no {what} was checked; fix: restore the files of the bundle"
+                     for what, found in (("standard", standards), ("rule", defined))
+                     if not found]
     lint_ok = report(qualify(problems, prefix), qualify(warnings, prefix))
     settings_ok = True
     if settings:
         settings_ok = report(check_settings(repo, bundle, defined, retired))
-    return lint_ok, settings_ok
+    counts = (f"{len(standards)} standards, {len(defined)} rules, "
+              f"{len(skills)} skills checked")
+    return lint_ok, settings_ok, counts
 
 
 def gate_manifest(bundle, m, prefix):
@@ -3790,9 +3799,10 @@ def cmd_check_specs(root, base):
                       f"{SPEC_ROOT}/; fix: on a chore/ branch run "
                       f"`mkdir -p docs && git mv {LEGACY_SPEC_ROOT} {SPEC_ROOT}`")
     at_base = base_versions(root, base) if base else {}
-    versions = {}
+    versions, checked = {}, 0
     for slug, numbers in scan_specs(root, errors).items():
         for n in numbers:
+            checked += 1
             where = f"{SPEC_ROOT}/{slug}/v{n}"
             vdir = root / where
             meta = load_version(vdir, where, errors)
@@ -3835,6 +3845,12 @@ def cmd_check_specs(root, base):
         check_changes(v, errors)
     if base:
         check_against_base(root, base, at_base, errors)
+    counts = f"{checked} versions checked"
+    if not (root / SPEC_ROOT).exists():
+        counts += f": no {SPEC_ROOT}/ directory"
+    elif not checked:
+        errors.append(f"{SPEC_ROOT}/: no version was checked; fix: add a version "
+                      "or remove the empty directory")
     warnings = []
     check_dev_notes(root, roadmap_ids(root), errors)
     check_handover(root, base, errors, warnings)
@@ -3842,7 +3858,7 @@ def cmd_check_specs(root, base):
         print(f"warning: {w}", file=sys.stderr)
     for e in errors:
         print(f"error: {e}")
-    print(f"specifications: {'ok' if not errors else f'{len(errors)} error(s)'}")
+    print(f"specifications: {'ok' if not errors else f'{len(errors)} error(s)'} ({counts})")
     sys.exit(1 if errors else 0)
 
 
@@ -4081,8 +4097,8 @@ def consumer_main(cmd, rest):
             elif not apply(target, bundle, prefix, m, lock["version"], True,
                            check=True):
                 failed.append("generated views stale")
-            lint_ok, settings_ok = lint_and_settings(target, bundle, m, prefix,
-                                                     settings=True)
+            lint_ok, settings_ok, counts = lint_and_settings(
+                target, bundle, m, prefix, settings=True)
             if not lint_ok:
                 failed.append("bundle lint")
             if not settings_ok:
@@ -4092,7 +4108,8 @@ def consumer_main(cmd, rest):
             report_placeholders(bundle, prefix, release=False)
             if not report(*check_repository(target, bundle, [VENDOR_DIR], m)):
                 failed.append("repository checks")
-        status = "ok" if not failed else "FAILED (" + ", ".join(failed) + ")"
+        status = (f"ok ({counts})" if not failed else
+                  f"FAILED ({', '.join(failed)}; {counts})")
         print(f"{label} {lock['version']}: {status}")
         sys.exit(0 if not failed else 1)
     if cmd == "sync" and not rest:
@@ -4101,8 +4118,9 @@ def consumer_main(cmd, rest):
         m = require_manifest(bundle, prefix)
         gate_manifest(bundle, m, prefix)
         apply(target, bundle, prefix, m, lock["version"], True, check=False)
-        sys.exit(0 if all(lint_and_settings(target, bundle, m, prefix,
-                                            settings=False)) else 1)
+        lint_ok, settings_ok, _ = lint_and_settings(target, bundle, m, prefix,
+                                                    settings=False)
+        sys.exit(0 if lint_ok and settings_ok else 1)
     if cmd == "model-charts":
         return cmd_model_charts(target, bundle, parse_charts(rest))
     if cmd == "check-specs":
@@ -4879,7 +4897,9 @@ def cmd_sync(root, check, release, base):
             finding_exit([f"--base {shown(base)}: ref does not resolve; fix: "
                           "use an existing branch, tag, or commit"])
     ok = apply(root, bundle, SOURCE_PREFIX, m, "", False, check=check)
-    ok = all(lint_and_settings(root, bundle, m, SOURCE_PREFIX, settings=check)) and ok
+    lint_ok, settings_ok, counts = lint_and_settings(root, bundle, m, SOURCE_PREFIX,
+                                                     settings=check)
+    ok = ok and lint_ok and settings_ok
     if check:
         problems, warnings = check_repository(root, bundle, ["standards"], m)
         lint_duplicates(bundle, warnings)
@@ -4890,6 +4910,7 @@ def cmd_sync(root, check, release, base):
             lint_vanished_ids(root, bundle, sha, base, found)
             lint_changelog(root, sha, base, found)
             ok = report(found) and ok
+        print(f"standards: {'ok' if ok else 'FAILED'} ({counts})")
     sys.exit(0 if ok else 1)
 
 

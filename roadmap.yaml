@@ -72,8 +72,9 @@ groups:
       - id: RM-23
         title: Checks that report how much they checked
         summary: A person who runs the checks of the standards sees how many standards, rules, skills, and specification versions were checked, and a check that checked nothing fails.
-        status: planned
+        status: done
         specs: [standards-authoring@v4]
+        devNote: docs/dev-notes/RM-23-checked-counts.md
         dependencies: [RM-16]
   - id: architecture
     title: Architecture decisions and runtime structure

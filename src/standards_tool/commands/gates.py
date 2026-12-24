@@ -3,7 +3,7 @@
 """Lints that sync and check share."""
 import sys
 
-from ..bundle import lint_manifest
+from ..bundle import lint_manifest, rel, standard_files
 from ..foundation import qualify, report
 from ..lint import lint_bundle
 from ..models import lint_model_data
@@ -12,15 +12,24 @@ from ..repository import check_settings
 
 def lint_and_settings(repo, bundle, m, prefix, settings):
     """Bundle lint, plus standards.toml when settings is true; print all.
-    Return (lint ok, settings ok)."""
+    Return (lint ok, settings ok, counts of what was checked). A check, that
+    is, a run with settings, fails when it finds no standard or no rule."""
     warnings = []
     problems, defined, retired = lint_bundle(bundle, warnings, m)
     problems += lint_model_data(bundle)
+    standards = [f for f in standard_files(bundle) if rel(bundle, f) != "README.md"]
+    skills = m.skill_names() if m is not None else []
+    if settings:
+        problems += [f": no {what} was checked; fix: restore the files of the bundle"
+                     for what, found in (("standard", standards), ("rule", defined))
+                     if not found]
     lint_ok = report(qualify(problems, prefix), qualify(warnings, prefix))
     settings_ok = True
     if settings:
         settings_ok = report(check_settings(repo, bundle, defined, retired))
-    return lint_ok, settings_ok
+    counts = (f"{len(standards)} standards, {len(defined)} rules, "
+              f"{len(skills)} skills checked")
+    return lint_ok, settings_ok, counts
 
 
 def gate_manifest(bundle, m, prefix):

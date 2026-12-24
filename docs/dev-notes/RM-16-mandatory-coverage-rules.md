@@ -15,7 +15,5 @@
 - **Version:** major (`STD-020`), because products must newly act on the rules.
 - **Little experience:** the rules are a few days old and have not been tried in
   other repositories.
-- **Open gap:** `sync --check`, `check-specs`, and the consumer `check` do not
-  report how many items they checked, so they do not meet `VER-045` yet. The
-  summary line of `check` is fixed by the frozen specification
-  `standards-authoring@v3`; changing it needs a new version.
+- **Own checks:** `sync --check`, `check-specs`, and the consumer `check` did not
+  report how many items they checked. RM-23 closes this gap.
