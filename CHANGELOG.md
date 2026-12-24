@@ -15,6 +15,15 @@ All notable changes to the standards are listed here. The format follows
   RM-13.
 
   All three are recommendations (SHOULD); a product has nothing it must do.
+- `SSC-030`: the licence rules cover what a repository distributes and what its
+  software depends on, including development dependencies. They do not cover a
+  separate program that the user obtains directly from its producer. Roadmap:
+  RM-14.
+
+### Changed
+
+- `SSC-008` lists `Unicode-3.0` as a permissive licence. An exception to
+  `SSC-011` that a repository recorded for it can be removed. Roadmap: RM-14.
 
 ## [4.1.0] - 2026-12-22
 
