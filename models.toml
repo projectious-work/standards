@@ -83,6 +83,43 @@ weights = "closed"
 source = "https://developers.openai.com/api/docs/models/gpt-6.2-sol"
 checked = "2026-12-22"
 
+# Open weights, researched for the charts only: no access here offers them.
+
+[[model]]
+id = "kimi-k3.1-pro"
+name = "Kimi K3.1 Pro"
+provider = "Moonshot"
+family = "Kimi"
+levels = ["low", "high", "max"]
+status = "active"
+weights = "open"
+source = "https://huggingface.co/moonshotai/Kimi-K3.1-Pro"
+checked = "2026-12-24"
+
+[[model]]
+id = "deepseek-flash"
+name = "DeepSeek V4.1 Flash 1214"
+provider = "DeepSeek"
+family = "DeepSeek Flash"
+levels = ["low", "high", "max"]
+status = "active"
+weights = "open"
+source = "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214"
+checked = "2026-12-24"
+
+# The level of the benchmark run; the provider's guide names no levels.
+
+[[model]]
+id = "glm-5.4"
+name = "GLM 5.4"
+provider = "Z.ai"
+family = "GLM"
+levels = ["max"]
+status = "active"
+weights = "open"
+source = "https://huggingface.co/zai-org/GLM-5.4"
+checked = "2026-12-24"
+
 [[price]]
 model = "claude-fable-5-2"
 input = 8
@@ -135,11 +172,39 @@ basis = "list"
 source = "https://developers.openai.com/api/docs/pricing"
 checked = "2026-12-22"
 
+# Read from a report on the provider's price page, whose tables could not be read.
+
+[[price]]
+model = "kimi-k3.1-pro"
+input = 2
+output = 10
+basis = "list"
+source = "https://www.lindy.ai/blog/kimi-k3-1-pro"
+checked = "2026-12-24"
+
+# Peak hours; outside them half of it.
+
+[[price]]
+model = "deepseek-flash"
+input = 0.3
+output = 1.2
+basis = "list"
+source = "https://api-docs.deepseek.com/quick_start/pricing"
+checked = "2026-12-24"
+
+[[price]]
+model = "glm-5.4"
+input = 1.4
+output = 4.4
+basis = "list"
+source = "https://docs.z.ai/guides/overview/pricing"
+checked = "2026-12-24"
+
 [[benchmark]]
 id = "frontiercode"
 name = "FrontierCode"
 version = "2.0"
-tasks = ["coding", "debugging"]
+tasks = ["coding"]
 min = 0
 max = 100
 better = "higher"
@@ -189,7 +254,7 @@ source = "https://benchcad.com/leaderboard"
 id = "terminal-bench"
 name = "Terminal-Bench"
 version = "4.1"
-tasks = ["physics"]
+tasks = ["debugging", "physics"]
 min = 0
 max = 100
 better = "higher"
@@ -395,6 +460,30 @@ value = 40
 source = "https://www.tbench.ai/?version=4.1"
 checked = "2026-12-22"
 
+[[score]]
+model = "kimi-k3.1-pro"
+level = "max"
+benchmark = "terminal-bench"
+value = 59.7
+source = "https://hub.harborframework.com/orgs/terminal-bench/datasets/terminal-bench/latest/leaderboard?leaderboard=4-1-0"
+checked = "2026-12-24"
+
+[[score]]
+model = "deepseek-flash"
+level = "max"
+benchmark = "terminal-bench"
+value = 57.0
+source = "https://hub.harborframework.com/orgs/terminal-bench/datasets/terminal-bench/latest/leaderboard?leaderboard=4-1-0"
+checked = "2026-12-24"
+
+[[score]]
+model = "glm-5.4"
+level = "max"
+benchmark = "terminal-bench"
+value = 44.2
+source = "https://hub.harborframework.com/orgs/terminal-bench/datasets/terminal-bench/latest/leaderboard?leaderboard=4-1-0"
+checked = "2026-12-24"
+
 [[route]]
 task = "coding"
 model = "claude-sonnet-5-6"
@@ -407,11 +496,11 @@ reason = "90% of the best score at half its token price."
 [[route]]
 task = "debugging"
 model = "claude-sonnet-5-6"
-level = "xhigh"
+level = "max"
 fallback-model = "claude-opus-5-6"
-fallback-level = "xhigh"
+fallback-level = "max"
 basis = "benchmark"
-reason = "90% of the best score at half its token price."
+reason = "99% of the best score at half its token price."
 
 [[route]]
 task = "review"

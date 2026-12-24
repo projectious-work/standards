@@ -5,8 +5,8 @@
 .mc .title { font-size: 16px; font-weight: 600; }
 .mc .grid { stroke-width: 1; }
 .mc .front { stroke-width: 2; fill: none; opacity: .45; }
-.mc .efficient, .mc .dominated, .mc .not-compared, .mc .not-usable,
-.mc .default { stroke-width: 2; }
+.mc .front.open { stroke-dasharray: 7 5; }
+.mc .efficient, .mc .dominated, .mc .not-compared, .mc .default { stroke-width: 2; }
 .mc .ring { stroke-width: 2.5; }
 .mc .fallback { stroke-width: 1.5; }
 .mc .bg { fill: #ffffff; }
@@ -14,9 +14,12 @@
 .mc .soft { fill: #5c5c5c; }
 .mc .grid { stroke: #dedede; }
 .mc .front { stroke: #257de0; }
-.mc .efficient { fill: #257de0; stroke: #ffffff; }
-.mc .dominated, .mc .not-compared { fill: #ffffff; stroke: #6f6f6f; }
-.mc .not-usable, .mc .fallback { fill: none; stroke: #6f6f6f; }
+.mc .front.open { stroke: #1b7f4d; }
+.mc .efficient { fill: #257de0; stroke: #257de0; }
+.mc .efficient.open { fill: #1b7f4d; stroke: #1b7f4d; }
+.mc .dominated, .mc .not-compared { fill: #6f6f6f; stroke: #6f6f6f; }
+.mc .hollow, .mc .efficient.hollow { fill: #ffffff; }
+.mc .fallback { fill: none; stroke: #6f6f6f; }
 .mc .ring { fill: none; stroke: #c2500f; }
 .mc .default { fill: #257de0; fill-opacity: .16; stroke: #257de0; }
 @media (prefers-color-scheme: dark) {
@@ -25,9 +28,12 @@
 .mc .soft { fill: #b4b4b4; }
 .mc .grid { stroke: #3a3a3a; }
 .mc .front { stroke: #338ced; }
-.mc .efficient { fill: #338ced; stroke: #191919; }
-.mc .dominated, .mc .not-compared { fill: #191919; stroke: #a0a0a0; }
-.mc .not-usable, .mc .fallback { fill: none; stroke: #a0a0a0; }
+.mc .front.open { stroke: #4fbf86; }
+.mc .efficient { fill: #338ced; stroke: #338ced; }
+.mc .efficient.open { fill: #4fbf86; stroke: #4fbf86; }
+.mc .dominated, .mc .not-compared { fill: #a0a0a0; stroke: #a0a0a0; }
+.mc .hollow, .mc .efficient.hollow { fill: #191919; }
+.mc .fallback { fill: none; stroke: #a0a0a0; }
 .mc .ring { fill: none; stroke: #f08a4b; }
 .mc .default { fill: #338ced; fill-opacity: .16; stroke: #338ced; }
 }

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 projectious.work
 """Tests of models.toml and model-charts (feature specification
-standards-model-routing@v1), in a temporary repository."""
+standards-model-routing@v2), in a temporary repository."""
 import contextlib, datetime, html.parser, io, re, shutil, sys, tempfile, tomllib, unittest
 import xml.etree.ElementTree
 from pathlib import Path
@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from support import REPO, standards
 
 BUNDLE = REPO / "standards"
-SPEC = tomllib.loads((REPO / "docs/specs/standards-model-routing/v1/interfaces.toml").read_text())
+SPEC = tomllib.loads((REPO / "docs/specs/standards-model-routing/v2/interfaces.toml").read_text())
 FILE_FORMAT, DATA_FORMAT = SPEC["format"]
 EXAMPLE = FILE_FORMAT["example"]
 SETTINGS = "schema = 1\n[agents]\n" + "\n".join(
@@ -333,10 +333,47 @@ class ChartTest(ModelCase):
                'source = "a.md"\nchecked = "2026-12-22"\n')
         beta = ("beta-mini", "default")
         self.assertEqual(self.drawn(extra=own).values("price", "coding")[beta],
+                         ("1.8", "60", "efficient"))
+        closed = ('weights = "open"', 'weights = "closed"')
+        self.assertEqual(self.drawn(closed, extra=own).values("price", "coding")[beta],
                          ("1.8", "60", "dominated"))
         access = EXAMPLE[EXAMPLE.rindex("[[access]]"):EXAMPLE.index("[[exclude]]")]
-        self.assertEqual(self.drawn((access, ""), extra=own).values("price", "coding")[beta],
-                         ("1.8", "60", "not-usable"))
+        page = self.drawn((access, ""), extra=own)
+        self.assertEqual(page.values("price", "coding")[beta], ("1.8", "60", "efficient"))
+        point = page.points("price", "coding")[beta]
+        self.assertEqual((point["data-weights"], point["data-usable"]), ("open", "no"))
+        point = page.points("price", "coding")[LARGE, "high"]
+        self.assertEqual((point["data-weights"], point["data-usable"]), ("closed", "yes"))
+        self.assertIn("efficient, open weights, not usable here",
+                      (self.repo / FILES[0]).read_text())
+
+    def test_m4_11_two_fronts(self):
+        """STR-057, STR-058: closed and open weights have a line each."""
+        price = ('[[price]]\nmodel = "{}"\ninput = {}\noutput = {}\nbasis = "own"\n'
+                 'source = "a.md"\nchecked = "2026-12-22"\n')
+        model = EXAMPLE[EXAMPLE.index('[[model]]\nid = "beta-mini"'):EXAMPLE.index("[[price]]")]
+        score = EXAMPLE[EXAMPLE.index('[[score]]\nmodel = "beta-mini"'):
+                        EXAMPLE.index("[[result]]")]
+        new = lambda t: t.replace("beta-mini", "beta-large").replace("Beta Mini", "Beta Large")
+        extra = (price.format("beta-mini", 1.8, 1.8) + price.format("beta-large", 5, 5)
+                 + new(model) + new(score).replace("value = 60", "value = 70"))
+        page = self.drawn(extra=extra)
+        lines = [a["data-front"] for _, a, c in page.found
+                 if "data-front" in a and c == ("price", "coding")]
+        self.assertEqual(lines, ["closed", "open"])
+        states = {k[0]: v[2] for k, v in page.values("price", "coding").items()
+                  if k[0].startswith("beta")}
+        self.assertEqual(states, {"beta-mini": "efficient", "beta-large": "efficient"})
+        self.assertEqual(self.run_check(), ([], []))
+        self.assertIn(".front.open { stroke-dasharray", (self.repo / FILES[1]).read_text())
+
+    def test_m4_12_retired_models_are_not_compared(self):
+        at = EXAMPLE.index('id = "alpha-small-2"')
+        text = EXAMPLE[:at] + EXAMPLE[at:].replace('"active"', '"retired"', 1)
+        self.file.write_text(text[:text.index("[[route]]")])
+        code, out, page = self.charts()
+        self.assertEqual(code, 0, out)
+        self.assertEqual(page.values("price", "coding")[SMALL, "medium"][2], "not-compared")
 
     def test_m4_7_overall(self):
         page = self.drawn(extra=RESULT.format(LARGE, "high", "debugging", 10, 10, 20)
@@ -375,11 +412,12 @@ class ChartTest(ModelCase):
         self.assertEqual(page.values("price", "coding")[LARGE, "high"],
                          ("9", "80", "not-compared"))
 
-    def test_m4_11_few_results(self):
+    def test_m4_13_few_results(self):
         page = self.drawn(('basis = "own"', 'basis = "benchmark"'),
                           ("started = 20\naccepted = 17", "started = 8\naccepted = 7"))
         text = (self.repo / FILES[0]).read_text()
-        self.assertEqual(text.count("dominated, few results"), 2)  # the tables of 2 charts
+        self.assertEqual(text.count("dominated, closed weights, few results"), 6)
+        # table, legend, and tooltip of 2 charts
         self.assertEqual(page.values("task-cost", "coding")[SMALL, "medium"][1], "87.5")
 
     def test_equal_points_share_their_state(self):
@@ -465,6 +503,7 @@ class PageTest(ModelCase):
         svg = (self.repo / FILES[1]).read_text()
         self.assertEqual(Elements(svg).charts(), [("price", "overall")])
         self.assertIn(note, svg)
+        self.assertIn("Subscription: the token price only hints", svg)
         for name in FILES[1:]:
             root = xml.etree.ElementTree.parse(self.repo / name).getroot()
             self.assertTrue(root.tag.endswith("svg"))
