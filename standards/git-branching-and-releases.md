@@ -352,7 +352,6 @@ require approval under the repository's approval mode (`GIT-050`).
   the deletion of `main` and `lts/*` except at end of support or through an
   explicitly approved recovery procedure.
 - **GIT-069** Squash merge is the only merge method into `main` and `lts/*`.
-  The single exception is the one-time migration of `MIG-001`.
 - **GIT-070** Restrict tagging rights to the release role or its explicitly
   authorized automation.
 - **GIT-071** Record every release as the
@@ -385,6 +384,8 @@ versions, and freeze tags).
 - GIT-024: retired in v3.0.0; see `GIT-066`
 - GIT-040: retired in v3.0.0; see `VER-038`, `VER-039`, `VER-040`
 - GIT-058: retired in v5.0.0; see `GIT-074`, `GIT-075`, `GIT-076`
+- GIT-072: retired in v5.0.0; it was `MIG-001` since v3.0.0
+- MIG-001: retired in v5.0.0; the migration from version lines is complete
 
 ## Agent briefing
 

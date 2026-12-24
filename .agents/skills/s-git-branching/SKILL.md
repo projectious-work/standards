@@ -29,9 +29,3 @@ Full standard: `standards/git-branching-and-releases.md`. Sections:
 - Approval and merge authority
 - Protection and audit requirements
 - History view
-
-## Read on demand
-
-Read only the file the task needs:
-
-- Migrations standard: `standards/migrations.md`

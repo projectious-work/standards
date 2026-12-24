@@ -183,15 +183,13 @@ decisions = ["ADR-0007"]
    version is the contract. A freeze counts as a release under the
    [Git standard](git-branching-and-releases.md#approval-and-merge-authority):
    its merge always needs a person's approval (`GIT-074`).
-4. **SPL-038** **Change.** A frozen version is never edited or deleted, and
-   moved only by the migration of `MIG-002`.
+4. **SPL-038** **Change.** A frozen version is never edited, moved, or deleted.
    Every change, including a typo, creates `v<N+1>` as a full copy with its
    `CHANGES.md`, through its own `spec/` branch and the same review and
    freeze. All versions stay in the tree.
 5. **SPL-039** **Implement.** Implementation pull requests (`feat/`, `fix/`,
    `chore/`) carry one `Spec: <slug>@v<N>` line per specification, naming a
-   frozen version. They never change files under `docs/specs/`, except the
-   one-time migration of `MIG-002`.
+   frozen version. They never change files under `docs/specs/`.
 
 ### Work in flight when a new version freezes
 
@@ -216,8 +214,8 @@ standards repository: `python3 scripts/standards.py check-specs --base main`)
 runs locally before every merge, and without `--base` on `main` after tagging.
 It fails on:
 
-- a `spec/` directory with specifications at the repository root (migrate it,
-  `MIG-002`);
+- a `spec/` directory with specifications at the repository root (move them
+  to `docs/specs/`);
 - directory, slug, or version-number violations, entries other than version
   directories in a slug directory, missing required files, or an invalid
   `SPEC.toml`, including `kind` and `basis` violations;
@@ -233,7 +231,20 @@ It fails on:
 - with `--base <ref>`: any change to a frozen version, or any deletion of a
   version directory, compared with `<ref>`.
 
-Legacy layouts and the move from `spec/` follow `MIG-002` to `MIG-004`.
+**SPL-046** A frozen version stays valid under the rules it was frozen with. A
+version without `kind`, frozen before v3.0.0 of these standards, reads as a
+`feature` with an empty `basis` and needs no security and data section. A tag
+that stored a version under `spec/<slug>/v<N>/` is compared by content. Every
+new version meets all rules of this standard.
+
+## Retired rules
+
+- SPL-043: retired in v5.0.0; see `SPL-046`
+- SPL-044: retired in v5.0.0; see `SPL-046`
+- SPL-045: retired in v5.0.0; it was `MIG-002` since v3.0.0
+- MIG-002: retired in v5.0.0; the migration from `spec/` is complete
+- MIG-003: retired in v5.0.0; see `SPL-046`
+- MIG-004: retired in v5.0.0; see `SPL-046`
 
 ## Agent briefing
 
