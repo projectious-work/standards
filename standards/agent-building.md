@@ -195,7 +195,7 @@ The codebase is also the main input of the agents that change it
   manual process exists, its measured result is the baseline the targets are
   compared with. Underperformance of
   an unchanged job is handled under the evaluation rules below.
-- **ABL-044** An agent under evaluation SHOULD NOT be able to reach the
+- **ABL-044** An agent under evaluation MUST NOT be able to reach the
   expected answers or the graders: they lie outside its environment. Each
   attempt starts from a fresh state, and the grader checks the resulting state,
   not the success the agent reports.

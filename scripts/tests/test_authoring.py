@@ -367,9 +367,9 @@ class ManifestTest(Base):
         problems, _ = lint(lambda d: d["skill"][0]["files"].append("refactoring.md"))
         self.assertEqual(len(problems), 1, problems)
         self.assertIn("file refactoring.md is in more than one skill", problems[0])
-        problems, _ = lint(lambda d: d["on_demand"].update({"s-roadmap": ["migrations.md"]}))
+        problems, _ = lint(lambda d: d["on_demand"].update({"s-roadmap": ["realtime-simulation.md"]}))
         self.assertEqual(len(problems), 1, problems)
-        self.assertIn("file migrations.md is in more than one on-demand list", problems[0])
+        self.assertIn("file realtime-simulation.md is in more than one on-demand list", problems[0])
         problems, _ = lint(lambda d: d["skill"][0]["files"].extend(["agent-use.md"] * 2))
         self.assertIn("is in more than one skill", problems[0])
         self.assertEqual(lint(lambda d: None), ([], lint(lambda d: None)[1]))
@@ -392,14 +392,13 @@ class ManifestTest(Base):
         self.assertEqual(new["always_on"], old["always_on"])
         self.assertEqual(new["bundle"], old["bundle"])
         self.assertEqual(new["anchors"], old["anchors"])
-        # After v3.0.0, migrations.md has one owner skill and is read on
-        # demand from s-git-branching (SAU-010).
+        # migrations.md was removed in v5.0.0 (RM-22).
         for sk in old["skill"]:
-            if sk["name"] in ("s-git-branching", "s-roadmap"):
+            if sk["name"] in ("s-git-branching", "s-roadmap", "s-spec-driven-development"):
                 sk["files"].remove("migrations.md")
         old["on_demand"] = {"s-architecture": ["architecture-style-decisions.md",
                                                "realtime-simulation.md"],
-                            "s-git-branching": ["migrations.md"], **old["on_demand"]}
+                            **old["on_demand"]}
         self.assertEqual(new["on_demand"], old["on_demand"])
         self.assertEqual([(s["name"], s["files"]) for s in new["skill"]],
                          [(s["name"], s["files"]) for s in old["skill"]])
@@ -474,11 +473,12 @@ class ManifestTest(Base):
     def test_sau_014_current_skills_equal_the_v3_files_when_unchanged(self):
         """SAU-014: skills whose standards did not change since v3.0.0 are byte-identical."""
         # s-release-engineering: its standard renamed a heading to Purpose and scope (SAU-070).
+        # s-spec-driven-development: migrations.md was removed (RM-22).
         changed = {"s-roadmap", "s-public-docs", "s-standard-design", "s-release-engineering",
                    "s-git-branching", "s-architecture", "s-architecture-diagram",
                    "s-host-gated-release", "s-application-engineering", "s-pause",
                    "s-resume", "s-architecture-decision", "s-repository-settings",
-                   "s-model-routing", "s-security"}
+                   "s-model-routing", "s-security", "s-spec-driven-development"}
         for d in sorted((REPO / ".agents/skills").iterdir()):
             if d.name in changed:
                 continue
@@ -1322,13 +1322,13 @@ class LintTest(Base):
     def test_lint_anchor_line(self):
         """lint.anchor-line (SAU-059): italic in prose needs the line; code, fence, other URL do not count."""
         link = f"[Semantic Anchors]({support.catalog(self.std)})"
-        orig = (self.std / "migrations.md").read_text()
+        orig = (self.std / "model-routing.md").read_text()
         orig = re.sub(r"\n[^\n]*Semantic Anchors[^\n]*\n", "\n", orig)
         def with_text(body):
-            (self.std / "migrations.md").write_text(
+            (self.std / "model-routing.md").write_text(
                 orig.replace("\n## Agent briefing", f"\n{body}\n\n## Agent briefing", 1))
         with_text("A *term* in prose.")
-        self.assertFinding(self.check(), "standards/migrations.md: uses italic terms but has no "
+        self.assertFinding(self.check(), "standards/model-routing.md: uses italic terms but has no "
                                           "Semantic Anchors line")
         with_text("A `*term*` in a span.\n\n```text\n*term*\n```")
         self.assertOk(self.check())
@@ -1408,6 +1408,7 @@ class LintTest(Base):
         (repo / "CHANGELOG.md").write_text("# Changelog\n")
         commit_all(repo, "v3.0.0")
         git(repo, "tag", "v3.0.0")
+        shutil.rmtree(repo / "standards")  # removed standards stay removed
         for item in self.repo.iterdir():
             if item.name == ".git":
                 continue

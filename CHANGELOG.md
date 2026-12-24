@@ -7,7 +7,8 @@ All notable changes to the standards are listed here. The format follows
 ## [Unreleased]
 
 The next release is a major version: agents repair failing checks instead of
-asking for approval, and only deletions and releases always need a person.
+asking for approval, and only deletions and releases always need a person. Four
+recommendations become mandatory, and the migrations to v3.0.0 are removed.
 
 ### Added
 
@@ -17,9 +18,23 @@ asking for approval, and only deletions and releases always need a person.
 - `GIT-076`: a change that removes, skips, or weakens a check needs the approval
   of a second model that did not write it, or of a person, in addition to the
   approval of the declared mode. **Breaking.** Roadmap: RM-15.
+- `SPL-046`: a frozen version stays valid under the rules it was frozen with. It
+  keeps what `MIG-003` and `MIG-004` said about old versions and tags. Roadmap:
+  RM-22.
 
 ### Changed
 
+- **Breaking:** four recommendations (SHOULD) become mandatory (MUST). Roadmap:
+  RM-16.
+  - `VER-045`: a required gate reports how many items it selected, and zero items
+    is a failure unless the reason is recorded.
+  - `ABL-044`: an agent under evaluation cannot reach the answers or graders.
+  - `SEC-037`: the security model marks each protection as met, partly met,
+    planned, or out of scope, with evidence for "met".
+  - `ANI-072`: a model-based check never approves an operation. Approval modes
+    built into agent harnesses stay exempt.
+- `STD-005`: when a whole standard is removed, the standards it served list its
+  retired IDs. Roadmap: RM-22.
 - **Breaking:** `GIT-058` is replaced by `GIT-074` and `GIT-075`. Only deletions
   and releases need a person in every mode; all other changes follow
   `approval.mode`. An agent never merges a change with a failing or unexpectedly
@@ -29,12 +44,30 @@ asking for approval, and only deletions and releases always need a person.
   fail for the same outside cause share one repair ticket, and the owner gets one
   summary of parked changes instead of one report each. Roadmap: RM-15.
 
+### Removed
+
+- **Breaking:** `migrations.md` with `MIG-001` to `MIG-007`, the one-time
+  migrations to v3.0.0. `GIT-069` and `SPL-038` lose their exceptions for them:
+  squash merge is the only merge method, and frozen versions are never moved.
+  `check-specs` still accepts frozen versions without `kind` and still reports a
+  `spec/` directory. Roadmap: RM-22.
+
 ### Migration
 
 1. Replace references to `GIT-058` and `BUD-013` in your own documents.
 2. With `approval.mode = "pre-approved"`, check the declared classes: a
    security-relevant change inside a class, such as a patch update of a
    cryptography library, no longer needs a person.
+3. If a repository still has version-line branches (`vX.x-dev`), a root `spec/`
+   or `dev-notes/`, or the roadmap status `shipped`, finish the migrations of
+   `migrations.md` with v4.2.0 before you install v5.0.0.
+4. Replace references to `MIG-001` to `MIG-007` in your own documents.
+5. Make every required gate print the number of items it selected and fail on
+   zero, or record why zero is right.
+6. Move expected answers and graders out of the environment of evaluated agents.
+7. Mark each protection in your security model as `met`, `partly met`,
+   `planned`, or `out of scope`, and link the evidence for `met`.
+8. Where a model-based check approves operations, let it only refuse or escalate.
 
 ## [4.2.0] - 2026-12-24
 

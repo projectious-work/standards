@@ -39,7 +39,8 @@ exactly.
 - **STD-005** A removed rule is listed under `## Retired rules` in the
   standard that owns its prefix, as
   `- <ID>: retired in vX.Y.Z; <reason or successor ID>`. A retired ID is never
-  defined again.
+  defined again. When a whole standard is removed, the standards it served list
+  its retired IDs.
 - **STD-006** A rule whose ID changes for a reason other than retirement
   lists the old IDs in a `## Former rule IDs` table with the columns
   `Former ID` and `Rule ID`. References to former IDs stay resolvable.
