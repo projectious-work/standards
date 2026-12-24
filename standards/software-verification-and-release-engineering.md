@@ -12,9 +12,9 @@ proven about the exact commit and artifacts at each gate.
 skipped non-applicable check is explicit (`PRF-036`); an unexpected skip in a required
 gate is a failure.
 
-**VER-045** A gate that checked nothing has not passed. A required gate SHOULD
+**VER-045** A gate that checked nothing has not passed. A required gate MUST
 report how many items it selected, for example tests, files, or records. Zero
-items, such as after a wrong test filter, SHOULD count as a failure unless the
+items, such as after a wrong test filter, MUST count as a failure unless the
 reason is recorded.
 
 **VER-002** The company has no CI: every gate in this standard runs locally
@@ -266,7 +266,7 @@ product, or implementation language is required.
 
 > Review the proof, not the diff: every change carries its evidence (commands
 > and results, screenshots or recordings for UI); for UI, drive the running
-> app. All gates run locally (no CI). Property-based tests for large input
+> app. All gates run locally (no CI); a gate that checked nothing fails. Property-based tests for large input
 > spaces; feature flags tested in both states. Select checks by application profile
 > and change risk, verify exact candidate artifacts, and independently verify
 > what was published.

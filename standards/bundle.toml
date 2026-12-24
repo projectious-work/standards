@@ -58,7 +58,7 @@ files = ["human-controlled-host-phase-execution.md", "host-gated-release-conform
 [[skill]]
 name = "s-spec-driven-development"
 description = "Spec-driven cycle and specification layout. Use for concept, architecture, and feature specs, basis, requirements, work packages, freezing, tags, docs/specs/<slug>/vN/, SPEC.toml, Spec: references, phase evidence. Not for ADRs (s-architecture) or roadmap status (s-roadmap)."
-files = ["spec-driven-development-cycle.md", "specification-layout-and-lifecycle.md", "migrations.md"]
+files = ["spec-driven-development-cycle.md", "specification-layout-and-lifecycle.md"]
 
 [[skill]]
 name = "s-architecture"
@@ -193,6 +193,5 @@ subsection = "Procedure"
 # Reference files a skill lists by title and path, not inlined (bundle globs).
 [on_demand]
 "s-architecture" = ["architecture-style-decisions.md", "realtime-simulation.md"]
-"s-git-branching" = ["migrations.md"]
 "s-language-guides" = ["languages/*.md"]
 "s-security" = ["iso-27001-control-mapping.md", "eu-obligations.md"]
