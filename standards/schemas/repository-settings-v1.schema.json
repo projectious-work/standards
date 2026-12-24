@@ -293,6 +293,17 @@
           },
           "description": "Every external AI service that receives repository content, including the one behind the agent harness."
         },
+        "service_data_class": {
+          "description": "Service of ai_services to the highest data class it may receive (secrets-data-and-cryptography.md, SDC-026). restricted is never allowed.",
+          "type": "object",
+          "additionalProperties": {
+            "enum": [
+              "public",
+              "internal",
+              "confidential"
+            ]
+          }
+        },
         "review_rounds": {
           "type": "integer",
           "minimum": 1,

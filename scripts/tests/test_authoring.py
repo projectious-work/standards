@@ -388,7 +388,7 @@ class ManifestTest(Base):
         self.assertEqual([s["files"] for s in routing], [["model-routing.md"]])
         new["skill"] = [s for s in new["skill"] if s not in routing]
         self.assertEqual((len(new["always_on"]), len(new["skill"]), len(new["procedure"])),
-                         (3, 16, 9))
+                         (3, 16, 10))
         self.assertEqual(new["always_on"], old["always_on"])
         self.assertEqual(new["bundle"], old["bundle"])
         self.assertEqual(new["anchors"], old["anchors"])
@@ -412,7 +412,7 @@ class ManifestTest(Base):
         self.assertEqual(strip(new["procedure"][:6]), strip(old["procedure"]))
         added = {p["name"]: p for p in new["procedure"][6:]}
         self.assertEqual(sorted(added), ["s-architecture-decision", "s-architecture-diagram",
-                                         "s-standard-design"])
+                                         "s-learn", "s-standard-design"])
         self.assertEqual(added["s-standard-design"]["file"], "standard-design.md")
         for p in added.values():
             self.assertLessEqual(len(p["description"].split()), 40)
@@ -478,7 +478,8 @@ class ManifestTest(Base):
                    "s-git-branching", "s-architecture", "s-architecture-diagram",
                    "s-host-gated-release", "s-application-engineering", "s-pause",
                    "s-resume", "s-architecture-decision", "s-repository-settings",
-                   "s-model-routing", "s-security", "s-spec-driven-development"}
+                   "s-model-routing", "s-security", "s-spec-driven-development",
+                   "s-agent-use", "s-learn"}
         for d in sorted((REPO / ".agents/skills").iterdir()):
             if d.name in changed:
                 continue

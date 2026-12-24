@@ -47,7 +47,9 @@ The tables of `standards.toml` and the standards that own their meaning:
   ([product design file](user-interface-design.md#product-design-file),
   `UID-010`, `UID-011`).
 - `[agents]`: models and AI services
-  ([agent inventory](agent-building.md#agent-inventory)); `review_rounds`
+  ([agent inventory](agent-building.md#agent-inventory)); `service_data_class`,
+  the highest data class of each AI service
+  ([data sent to AI services](secrets-data-and-cryptography.md#data-sent-to-ai-services)); `review_rounds`
   MAY lower the review-round limit of `BUD-008` to 1.
 
 Example (informative):

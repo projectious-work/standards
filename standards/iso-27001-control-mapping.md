@@ -91,8 +91,8 @@ These controls are ISMS and are omitted from the tables below: 5.4, 5.5, 5.6,
 | 5.7 | Threat intelligence | `SSC-027`, `SEC-002` | partial |
 | 5.8 | Information security in project management | `SPL-029`, `SDC-015`, `SEC-019` | mapped |
 | 5.9 | Inventory of information and other associated assets | `SEC-001`, `SDC-012`, `SSC-001`, `SSC-014`, `SSC-023`, `ABL-013` | partial |
-| 5.12 | Classification of information | `SDC-010`, `SDC-011` | mapped |
-| 5.14 | Information transfer | `SDC-017`, `OPS-012`, `ABL-015` | partial |
+| 5.12 | Classification of information | `SDC-010`, `SDC-011`, `SDC-026` | mapped |
+| 5.14 | Information transfer | `SDC-017`, `OPS-012`, `ABL-015`, `SDC-027` | partial |
 | 5.15 | Access control | `SEC-014`, `SEC-016`, `SEC-018`, `ANI-036`, `ANI-037` | mapped |
 | 5.16 | Identity management | `ANI-032`, `ANI-033` | partial |
 | 5.17 | Authentication information | `SDC-001`, `SDC-002`, `SDC-003`, `SDC-004`, `SDC-005` | mapped |
@@ -138,8 +138,8 @@ All 14 physical controls are ISMS.
 | 8.8 | Management of technical vulnerabilities | `SSC-025`, `SSC-026`, `SSC-027`, `SSC-028`, `SSC-029`, `SEC-025` | mapped |
 | 8.9 | Configuration management | `OPS-007`, `SDC-003`, `LNG-011`; [application configuration](application-configuration.md) | mapped |
 | 8.10 | Information deletion | `SDC-012`, `SDC-014` | mapped |
-| 8.11 | Data masking | `SDC-023`, `LOG-010`, `LOG-011` | mapped |
-| 8.12 | Data leakage prevention | `SEC-005`, `SDC-009`, `ANI-039`, `AIA-023` | mapped |
+| 8.11 | Data masking | `SDC-023`, `SDC-028`, `LOG-010`, `LOG-011` | mapped |
+| 8.12 | Data leakage prevention | `SEC-005`, `SDC-009`, `SDC-026`, `SDC-027`, `ANI-039`, `AIA-023` | mapped |
 | 8.13 | Information backup | `OPS-016` | mapped |
 | 8.14 | Redundancy of information processing facilities | `OPS-016` | partial |
 | 8.15 | Logging | [output, logging, and evidence](application-output-logging-and-evidence.md) | mapped |
