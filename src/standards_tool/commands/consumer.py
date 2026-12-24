@@ -10,7 +10,7 @@ from ..foundation import (
 )
 from ..lint import report_placeholders
 from ..models import cmd_model_charts
-from ..repository import check_repository
+from ..repository import check_repository, cmd_config, setting_notes
 from ..specs import cmd_check_specs
 from ..views import apply
 from .arguments import parse_base, parse_charts
@@ -44,7 +44,7 @@ def consumer_main(cmd, rest):
                 report(qualify(missing, prefix))
                 failed.append("manifest invalid")
             elif not apply(target, bundle, prefix, m, lock["version"], True,
-                           check=True):
+                           check=True, notes=setting_notes(target, bundle)):
                 failed.append("generated views stale")
             lint_ok, settings_ok = lint_and_settings(target, bundle, m, prefix,
                                                      settings=True)
@@ -65,9 +65,12 @@ def consumer_main(cmd, rest):
             fail(f"{VENDOR_DIR}/ was edited; reinstall a release instead")
         m = require_manifest(bundle, prefix)
         gate_manifest(bundle, m, prefix)
-        apply(target, bundle, prefix, m, lock["version"], True, check=False)
+        apply(target, bundle, prefix, m, lock["version"], True, check=False,
+              notes=setting_notes(target, bundle))
         sys.exit(0 if all(lint_and_settings(target, bundle, m, prefix,
                                             settings=False)) else 1)
+    if cmd == "config":
+        return cmd_config(target, bundle, rest)
     if cmd == "model-charts":
         return cmd_model_charts(target, bundle, parse_charts(rest))
     if cmd == "check-specs":

@@ -35,6 +35,8 @@ Usage inside a consumer repository:
                                             # and standards.toml settings
     python3 .standards/standards.py sync    # regenerate skills and AGENTS.md
     python3 .standards/standards.py check-specs [--base <ref>]
+    python3 .standards/standards.py config [<key>] [--explain] [--json]
+                                            # settings in force
     python3 .standards/standards.py model-charts [--check]
                                             # draw docs/models/ from models.toml
 
@@ -68,6 +70,12 @@ ticket.
 standard defines, ADR names and SPEC.toml decision references, development
 note names and dated headings, and that `.agents/handover.md` never reaches
 main.
+
+`config`, here and in a consumer repository, prints the value in force of each
+setting of `settings.toml`: from `standards.toml`, else the default of a declared
+profile, else the company default. `--explain` adds the origin, the rule, and the
+policy. A value that is weaker than its policy allows does not apply; `config`
+warns, and `check` fails.
 
 `model-charts`, here and in a consumer repository, draws the Pareto charts and
 the matrix of `models.toml` to `docs/models/`; `--check` only compares.
@@ -135,6 +143,7 @@ usage (standards repository):
   standards.py install <consumer-repo> [--allow-unreleased]
   standards.py sync [--check [--release] [--base <ref>]]
   standards.py check-specs [--base <ref>]
+  standards.py config [<key>] [--explain] [--json]
   standards.py model-charts [--check]
   standards.py new-standard --file <name> --prefix <PFX> --kind <kind> --title <text>
                             [--skill <name> | --on-demand <skill>]
@@ -144,7 +153,7 @@ options: -h, --help   show this help; --version   print the bundle version"""
 USAGE_CONSUMER = """\
 usage (consumer repository, as .standards/standards.py):
   standards.py check | sync | check-specs [--base <ref>] |
-               model-charts [--check]
+               config [<key>] [--explain] [--json] | model-charts [--check]
 options: -h, --help   show this help; --version   print the bundle version"""
 
 EXAMPLES_SOURCE = """\
@@ -159,6 +168,7 @@ EXAMPLES_CONSUMER = """\
 examples:
   python3 .standards/standards.py check                 # in a consumer repository
   python3 .standards/standards.py check-specs --base main
+  python3 .standards/standards.py config agents.review_rounds
 """
 
 CONSUMER_MODE = False   # set by main(): lock.json beside the script
@@ -1420,6 +1430,174 @@ class Choice:
                 if found[t] > 0}
 
 
+# ---------- repository/tunable: Settings with a default in the bundle: their list, layers, and policy ----------
+
+SETTING_DATA = "settings.toml"
+COMPANY = "company default"
+
+
+def load_setting_list(bundle):
+    """The entries of the bundle's list; none when the bundle has no file, or
+    one that lint_setting_data rejects."""
+    data, errors = read_setting_list(bundle)
+    return [] if errors else data["setting"]
+
+
+def read_setting_list(bundle):
+    """(data, schema errors) of the bundle's list."""
+    path = bundle / SETTING_DATA
+    if not path.is_file():
+        return {"setting": []}, []
+    try:
+        data = load_toml(read(path))
+    except ValueError as e:
+        return None, [("(top level)", f"not valid TOML ({e})", "correct the syntax")]
+    errors, schema = [], json.loads(read(bundle / SETTINGS_SCHEMA))
+    validate(data, schema["$defs"]["setting_list"], schema, [], errors)
+    return data, errors
+
+
+def lookup(data, key):
+    """The value at a dotted key, or None."""
+    for part in key.split("."):
+        if not isinstance(data, dict) or part not in data:
+            return None
+        data = data[part]
+    return data
+
+
+def weaker(entry, value, limit):
+    return value > limit if entry["stricter"] == "lower" else value < limit
+
+
+def exception_expiry(entry, data, today):
+    """The last expiry date of an exception to the rule of the setting, or
+    None. Without a date for today an expired one counts too, so that generated
+    text does not depend on the clock."""
+    dates = [e["expires"] for e in data.get("repository", {}).get("exceptions", [])
+             if e["rule"] == entry["rule"]]
+    last = max(dates, default=None)
+    expired = last and today and datetime.date.fromisoformat(last) < today
+    return None if expired else last
+
+
+def default_of(entry, data):
+    """(default, origin): the strictest default of the declared profiles and
+    overlays, else the company default."""
+    repository, own = data.get("repository", {}), entry.get("profiles", {})
+    found = [(own[p], f"profile {p}") for p in
+             repository.get("profiles", []) + repository.get("overlays", []) if p in own]
+    if not found:
+        return entry["default"], COMPANY
+    best = found[0]
+    for other in found[1:]:
+        if "stricter" in entry and weaker(entry, best[0], other[0]):
+            best = other
+    return best
+
+
+def resolve(entry, data, today):
+    """(value in force, origin, finding or None) of one setting. `data` is a
+    standards.toml that fits the schema."""
+    default, origin = default_of(entry, data)
+    value = lookup(data, entry["key"])
+    if value is None:
+        return default, origin, None
+    if entry["policy"] == "stricter-only" and weaker(entry, value, default):
+        if not exception_expiry(entry, data, today):
+            bound = "most" if entry["stricter"] == "lower" else "least"
+            return default, origin, (
+                entry["key"], f"{value} is weaker than the {origin} {default}",
+                f"use at {bound} {default}, or add a reviewed exception to "
+                f"{entry['rule']} (PRF-040)")
+        return value, f"{SETTINGS}, exception to {entry['rule']}", None
+    return value, SETTINGS, None
+
+
+def policy_findings(bundle, data, today):
+    """(key path, cause, fix) of each value that is weaker than allowed."""
+    found = [resolve(e, data, today)[2] for e in load_setting_list(bundle)]
+    return [f for f in found if f]
+
+
+def setting_notes(repo, bundle):
+    """{standard: sentence} for the generated views: the numbers in force that
+    differ from the company default. None for a file that breaks the schema."""
+    path = repo / SETTINGS
+    try:
+        data = load_toml(read(path)) if path.is_file() else {}
+    except ValueError:
+        return {}
+    if settings_schema_errors(bundle, data):
+        return {}
+    notes = {}
+    for entry in load_setting_list(bundle):
+        value, origin, _ = resolve(entry, data, None)
+        if isinstance(value, int) and value != entry["default"]:
+            until = ""
+            if "exception" in origin:
+                until = (f", exception until {exception_expiry(entry, data, None)}, "
+                         f"then {default_of(entry, data)[0]}")
+            notes.setdefault(entry["standard"], []).append(
+                f"`{entry['key']}` = {value} (`{entry['rule']}`{until})")
+    return {f: "Values in force in this repository: " + ", ".join(n) + "."
+            for f, n in notes.items()}
+
+
+def settings_schema_errors(bundle, data):
+    """(key path, cause, fix) of each violation of the settings schema."""
+    errors, schema = [], json.loads(read(bundle / SETTINGS_SCHEMA))
+    validate(data, schema, schema, [], errors)
+    return errors
+
+
+def lint_setting_data(bundle, defined, shown_standards):
+    """Findings in the bundle's list of settings."""
+    data, errors = read_setting_list(bundle)
+    if not errors:
+        schema = json.loads(read(bundle / SETTINGS_SCHEMA))
+        keys = [e["key"] for e in data["setting"]]
+        for i, entry in enumerate(data["setting"]):
+            lint_setting(bundle, schema, defined, shown_standards, entry, errors)
+            if entry["key"] in keys[:i]:
+                errors.append((entry["key"], "listed twice", "keep one entry"))
+    return list_findings(errors)
+
+
+def list_findings(errors):
+    return [f"{SETTING_DATA}: {a}: {c}; fix: {f}" for a, c, f in errors]
+
+
+def lint_setting(bundle, schema, defined, shown_standards, entry, errors):
+    key, found = entry["key"], schema
+    for part in key.split("."):
+        found = found.get("properties", {}).get(part, {})
+    if not found:
+        errors.append((key, f"not a key of {SETTINGS_SCHEMA}", "add it there"))
+        return
+    own = entry.get("profiles", {})
+    for value in (entry["default"], *own.values()):
+        validate(value, found, schema, [key], errors)
+    if "default" in found and found["default"] != entry["default"]:
+        errors.append((key, f"default {entry['default']!r} differs from "
+                       f"{found['default']!r} in {SETTINGS_SCHEMA}", "use one default"))
+    standard = entry["standard"]
+    if entry["rule"] not in defined or standard not in shown_standards \
+            or f"**{entry['rule']}**" not in read(bundle / standard):
+        errors.append((key, f"{entry['rule']} is not a rule of {standard} in a skill "
+                       "or the always-on block", "name the standard that owns the rule"))
+    repository = schema["properties"]["repository"]["properties"]
+    known = [n for k in ("profiles", "overlays") for n in repository[k]["items"]["enum"]]
+    errors += [(key, f"unknown profile {p}", "use a profile or overlay of the schema")
+               for p in own if p not in known]
+    if "stricter" in entry:
+        if not all(isinstance(v, int) for v in (entry["default"], *own.values())):
+            errors.append((key, "stricter needs whole numbers", "remove stricter"))
+    elif entry["policy"] == "stricter-only" or len(set(own.values())) > 1:
+        errors.append((key, "no order for a stricter-only setting or for profiles "
+                       "that differ", "add stricter"))
+
+
 # ---------- repository/settings: The repository's standards.toml ----------
 
 SETTINGS_EXAMPLE = """\
@@ -1450,6 +1628,8 @@ def check_settings(repo, bundle, defined, retired, today=None):
     check_schema_keywords(schema)
     validate(data, schema, schema, [], errors)
     today = today or datetime.date.today()
+    if not errors:
+        errors += policy_findings(bundle, data, today)
     repository = data.get("repository")
     exceptions = (repository.get("exceptions", [])
                   if isinstance(repository, dict) else [])
@@ -1485,6 +1665,8 @@ def lint_and_settings(repo, bundle, m, prefix, settings):
     warnings = []
     problems, defined, retired = lint_bundle(bundle, warnings, m)
     problems += lint_model_data(bundle)
+    problems += lint_setting_data(bundle, defined, {f for _, f in m.always_on}
+                                  | {f for _, _, files in m.skills for f in files})
     lint_ok = report(qualify(problems, prefix), qualify(warnings, prefix))
     settings_ok = True
     if settings:
@@ -3234,6 +3416,78 @@ def check_repository(repo, bundle, exclude, m):
     return problems, warnings
 
 
+# ---------- repository/config: The command config ----------
+
+def parse_config(rest):
+    """(key or None, explain, json) of the arguments."""
+    options = [a for a in rest if a.startswith("-")]
+    keys = [a for a in rest if not a.startswith("-")]
+    if not set(options) <= {"--explain", "--json"} or len(set(options)) < len(options) \
+            or len(keys) > 1:
+        usage_error(f"config: unexpected arguments {' '.join(rest)}; expected "
+                    "[<key>] [--explain] [--json]")
+    return keys[0] if keys else None, "--explain" in options, "--json" in options
+
+
+def settings_data(repo, bundle):
+    """The repository's standards.toml; exit 1 when it is not valid."""
+    path = repo / SETTINGS
+    if not path.is_file():
+        print(f"warning: {SETTINGS}: missing, the defaults apply; fix: create it "
+              "(PRF-001)", file=sys.stderr)
+        return {}
+    try:
+        data = load_toml(read(path))
+    except ValueError as e:
+        finding_exit([f"{SETTINGS}: not valid TOML ({e}); fix: correct the syntax"])
+    errors = settings_schema_errors(bundle, data)
+    if errors:
+        finding_exit([f"{SETTINGS}: {a}: {c}; fix: {f}" for a, c, f in errors])
+    return data
+
+
+def cmd_config(repo, bundle, rest, today=None):
+    """Print the values in force, one setting or all of them."""
+    key, explain, as_json = parse_config(rest)
+    listed, errors = read_setting_list(bundle)
+    if errors:
+        finding_exit(list_findings(errors))
+    entries = listed["setting"]
+    if not entries:
+        finding_exit(["config: this bundle has no settings.toml; fix: read "
+                      f"{SETTINGS}"])
+    if key is not None:
+        entries = [e for e in entries if e["key"] == key]
+        if not entries:
+            finding_exit([f"config: unknown setting {shown(key)}; fix: run config "
+                          "without a key to list all"])
+    data, rows = settings_data(repo, bundle), []
+    for entry in entries:
+        value, origin, finding = resolve(entry, data, today or datetime.date.today())
+        if finding:
+            print("warning: {}: {}: {}; fix: {}".format(SETTINGS, *finding),
+                  file=sys.stderr)
+        rows.append({"key": entry["key"], "value": value, "origin": origin,
+                     "company_default": entry["default"], "rule": entry["rule"],
+                     "policy": entry["policy"], "stricter": entry.get("stricter"),
+                     "title": entry["title"]})
+    if as_json:
+        print(json.dumps(rows if key is None else rows[0], indent=2))
+        return
+    for row in rows:
+        value = json.dumps(row["value"])
+        if explain:
+            policy = row["policy"] + (f", {row['stricter']} is stricter"
+                                      if row["stricter"] else "")
+            print(f"{row['key']} = {value}\n  {row['title']}\n  from: {row['origin']}; "
+                  f"company default: {json.dumps(row['company_default'])}\n  rule: "
+                  f"{row['rule']}; policy: {policy}")
+        elif key is None:
+            print(f"{row['key']} = {value}")
+        else:
+            print(shown(row["value"]) if isinstance(row["value"], str) else value)
+
+
 # ---------- specs/content: SPEC.toml fields, basis, and required sections ----------
 
 KINDS = ("concept", "architecture", "feature")
@@ -3984,7 +4238,7 @@ def cmd_check_specs(root, base):
 LEGACY_BLOCK = re.compile(r"<!-- BEGIN ALWAYS_ON\b.*?<!-- END ALWAYS_ON -->\n?", re.S)
 
 
-def skill_text(src, prefix, m, skill, desc, files):
+def skill_text(src, prefix, m, skill, desc, files, notes=()):
     parts = [f"---\nname: {skill}\ndescription: {desc}\n---\n",
              f"# {skill}\n", m.generated + "\n",
              "Binding company standard. The rules below are the summary; the "
@@ -3996,6 +4250,8 @@ def skill_text(src, prefix, m, skill, desc, files):
         text = src.read(f)
         parts.append(f"## {title(f, text)}\n")
         parts.append(briefing(src, f).strip() + "\n")
+        if f in notes:
+            parts.append(notes[f] + "\n")
         parts.append(f"Full standard: `{prefix}{f}`. Sections:\n")
         parts.append("\n".join(f"- {s}" for s in sections(text)) + "\n")
     extra = sorted({p for g in m.on_demand.get(skill, []) for p in src.glob(g)})
@@ -4007,7 +4263,7 @@ def skill_text(src, prefix, m, skill, desc, files):
     return "\n".join(parts)
 
 
-def block_text(src, prefix, m, version, consumer):
+def block_text(src, prefix, m, version, consumer, notes):
     if consumer:
         intro = (f"{m.title} {version} from <{m.source}>, vendored in "
                  f"`{prefix}` (license: `{prefix}README.md`). `s-*` "
@@ -4024,7 +4280,8 @@ def block_text(src, prefix, m, version, consumer):
     lines = [m.begin, "", intro, ""]
     for heading, f in m.always_on:
         lines += [f"### Always on: {heading}", "",
-                  briefing(src, f).strip(), f"Details: `{prefix}{f}`.", ""]
+                  briefing(src, f).strip(), *([notes[f]] if f in notes else []),
+                  f"Details: `{prefix}{f}`.", ""]
     lines.append(m.end)
     return "\n".join(lines) + "\n"
 
@@ -4087,16 +4344,18 @@ def procedure_text(src, prefix, m, skill, desc, f, section, sub):
     return "\n".join(head + [f"## {sub}\n", unlink(t.group(1).strip(), prefix) + "\n"])
 
 
-def expected_outputs(target, src, prefix, m, version, consumer):
-    out = {}
+def expected_outputs(target, src, prefix, m, version, consumer, notes=None):
+    """{path: text} of the views. `notes` maps a standard to a sentence that
+    follows its briefing."""
+    out, notes = {}, notes or {}
     for skill, desc, files in m.skills:
         out[target / ".agents/skills" / skill / "SKILL.md"] = \
-            skill_text(src, prefix, m, skill, desc, files)
+            skill_text(src, prefix, m, skill, desc, files, notes)
     for skill, desc, f, section, sub in m.procedures:
         out[target / ".agents/skills" / skill / "SKILL.md"] = \
             procedure_text(src, prefix, m, skill, desc, f, section, sub)
     out[target / "AGENTS.md"] = agents_text(
-        target / "AGENTS.md", block_text(src, prefix, m, version, consumer), m)
+        target / "AGENTS.md", block_text(src, prefix, m, version, consumer, notes), m)
     return out
 
 
@@ -4117,10 +4376,10 @@ def is_generated_link(l):
     return l.is_symlink() and Path(os.readlink(l)) == link_dest(l.name)
 
 
-def plan_views(target, src, prefix, m, version, consumer):
+def plan_views(target, src, prefix, m, version, consumer, notes=None):
     """Actions that bring the generated views of `target` up to date:
     [(kind, path, argument)]; kind is write, link, rmdir, or unlink."""
-    outputs = expected_outputs(target, src, prefix, m, version, consumer)
+    outputs = expected_outputs(target, src, prefix, m, version, consumer, notes)
     known = set(m.skill_names())
     actions = []
     for p, text in outputs.items():
@@ -4171,10 +4430,11 @@ def run_actions(target, actions):
         print(f"{kind}: {p.relative_to(target)}")
 
 
-def apply(target, bundle, prefix, m, version, consumer, check):
+def apply(target, bundle, prefix, m, version, consumer, check, notes=None):
     """Write the views (or, with check, report the stale ones); True when
     nothing is stale."""
-    actions = plan_views(target, DiskSrc(bundle), prefix, m, version, consumer)
+    actions = plan_views(target, DiskSrc(bundle), prefix, m, version, consumer,
+                         notes)
     if check:
         for _, p, _ in actions:
             print(f"stale: {p.relative_to(target)}; fix: run sync")
@@ -4212,7 +4472,7 @@ def consumer_main(cmd, rest):
                 report(qualify(missing, prefix))
                 failed.append("manifest invalid")
             elif not apply(target, bundle, prefix, m, lock["version"], True,
-                           check=True):
+                           check=True, notes=setting_notes(target, bundle)):
                 failed.append("generated views stale")
             lint_ok, settings_ok = lint_and_settings(target, bundle, m, prefix,
                                                      settings=True)
@@ -4233,9 +4493,12 @@ def consumer_main(cmd, rest):
             fail(f"{VENDOR_DIR}/ was edited; reinstall a release instead")
         m = require_manifest(bundle, prefix)
         gate_manifest(bundle, m, prefix)
-        apply(target, bundle, prefix, m, lock["version"], True, check=False)
+        apply(target, bundle, prefix, m, lock["version"], True, check=False,
+              notes=setting_notes(target, bundle))
         sys.exit(0 if all(lint_and_settings(target, bundle, m, prefix,
                                             settings=False)) else 1)
+    if cmd == "config":
+        return cmd_config(target, bundle, rest)
     if cmd == "model-charts":
         return cmd_model_charts(target, bundle, parse_charts(rest))
     if cmd == "check-specs":
@@ -4331,7 +4594,8 @@ def cmd_install(source_root, target, allow_unreleased):
     shutil.copy2(source_root / "LICENSE-CODE", dest / "LICENSE-CODE")
     write(dest / LOCK, json.dumps(lock_data(dest, version, commit, m.source),
                                   indent=2) + "\n")
-    apply(target, dest, f"{VENDOR_DIR}/", m, version, True, check=False)
+    apply(target, dest, f"{VENDOR_DIR}/", m, version, True, check=False,
+          notes=setting_notes(target, dest))
     print(f"installed {m.title.lower()} {version} ({commit[:12]}) "
           f"into {target / VENDOR_DIR}")
 
@@ -5011,7 +5275,8 @@ def cmd_sync(root, check, release, base):
         if sha is None:
             finding_exit([f"--base {shown(base)}: ref does not resolve; fix: "
                           "use an existing branch, tag, or commit"])
-    ok = apply(root, bundle, SOURCE_PREFIX, m, "", False, check=check)
+    ok = apply(root, bundle, SOURCE_PREFIX, m, "", False, check=check,
+               notes=setting_notes(root, bundle))
     ok = all(lint_and_settings(root, bundle, m, SOURCE_PREFIX, settings=check)) and ok
     if check:
         problems, warnings = check_repository(root, bundle, ["standards"], m)
@@ -5038,6 +5303,8 @@ def source_main(root, cmd, rest):
         return cmd_check_specs(root, parse_base(rest))
     if cmd == "model-charts":
         return cmd_model_charts(root, root / "standards", parse_charts(rest))
+    if cmd == "config":
+        return cmd_config(root, root / "standards", rest)
     if cmd == "sync":
         return cmd_sync(root, *parse_sync(rest))
     if cmd == "new-standard":

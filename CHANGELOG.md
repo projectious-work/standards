@@ -12,6 +12,19 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
 
 ### Added
 
+- `PRF-039` to `PRF-042`: layered settings. The new file `settings.toml` of the
+  bundle lists values that a repository may tune in `standards.toml`, each with
+  its owning rule, default, and policy. Nine numbers are new or now listed
+  there: `agents.parallel_agents`, `agents.review_rounds`,
+  `agents.repair_attempts`, `security.fix_days` (four severities),
+  `operations.restore_test_months`, and `design.touch_target`. A stricter value
+  needs no exception; a weaker one needs an exception to the owning rule, except
+  for `design.touch_target`. All defaults stay as they were. Roadmap: RM-7.
+- `standards.py config [<key>] [--explain] [--json]` prints the value in force
+  and where it comes from. Generated skills and the `AGENTS.md` block name each
+  number that differs from the default; run `sync` after a change.
+  Specifications: `standards@v6`, `standards-architecture@v7`,
+  `standards-settings@v1`. Roadmap: RM-7.
 - `BUD-021`: an agent repairs a failing required check. After two failed repair
   attempts it leaves the change unmerged, records the cause in a ticket, and
   continues with other work. **Breaking.** Roadmap: RM-15.
@@ -40,6 +53,8 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
 
 ### Changed
 
+- `SSC-029` and `agents.review_rounds`: an approved exception to the owning rule
+  can now allow a weaker value. Without one, `check` still fails. Roadmap: RM-7.
 - **Breaking:** four recommendations (SHOULD) become mandatory (MUST). Roadmap:
   RM-16.
   - `VER-045`: a required gate reports how many items it selected, and zero items

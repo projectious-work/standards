@@ -128,7 +128,7 @@ Supported dependency versions are tested in the release test matrix
   languages, frameworks, runtimes, and base images in their stack.
 - **SSC-028** A known vulnerability in released or deployed code MUST be
   fixed or mitigated within these deadlines, counted from the day it
-  becomes known:
+  becomes known (settings `security.fix_days.<severity>`):
 
   | Severity | Deadline |
   |---|---|
@@ -141,8 +141,9 @@ Supported dependency versions are tested in the release test matrix
   (`SEC-023`) before the deadline; at its expiry the finding is fixed,
   mitigated, or re-accepted.
 
-- **SSC-029** Repositories MAY tighten these deadlines and MUST NOT loosen
-  them.
+- **SSC-029** Repositories MAY tighten these deadlines in `standards.toml`
+  and MUST NOT loosen them without an exception to `SSC-028`
+  ([layered settings](application-profiles.md#layered-settings), `PRF-040`).
 
 ## Retired rules
 

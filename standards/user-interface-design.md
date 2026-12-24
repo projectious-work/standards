@@ -118,7 +118,8 @@ To create or update the design file:
   breakpoints.
 - **UID-021** Spacing from the brand scale groups related elements and
   separates unrelated ones (*Gestalt Principles*). Touch targets for primary
-  actions SHOULD be at least 44 by 44 CSS pixels.
+  actions SHOULD be at least 44 by 44 CSS pixels (setting `design.touch_target`,
+  [layered settings](application-profiles.md#layered-settings)).
 
 ## Typography
 

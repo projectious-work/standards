@@ -6,6 +6,7 @@ from pathlib import Path
 
 from ..bundle import lock_data, require_manifest
 from ..foundation import LOCK, SOURCE_PREFIX, VENDOR_DIR, fail, git, read, write
+from ..repository import setting_notes
 from ..views import apply
 from .release import bundle_sources, release_tag
 
@@ -52,6 +53,7 @@ def cmd_install(source_root, target, allow_unreleased):
     shutil.copy2(source_root / "LICENSE-CODE", dest / "LICENSE-CODE")
     write(dest / LOCK, json.dumps(lock_data(dest, version, commit, m.source),
                                   indent=2) + "\n")
-    apply(target, dest, f"{VENDOR_DIR}/", m, version, True, check=False)
+    apply(target, dest, f"{VENDOR_DIR}/", m, version, True, check=False,
+          notes=setting_notes(target, dest))
     print(f"installed {m.title.lower()} {version} ({commit[:12]}) "
           f"into {target / VENDOR_DIR}")
