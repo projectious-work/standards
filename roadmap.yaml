@@ -69,6 +69,12 @@ groups:
         status: done
         specs: []
         devNote: docs/dev-notes/RM-22-remove-migrations.md
+      - id: RM-23
+        title: Checks that report how much they checked
+        summary: A person who runs the checks of the standards sees how many standards, rules, skills, and specification versions were checked, and a check that checked nothing fails.
+        status: planned
+        specs: [standards-authoring@v4]
+        dependencies: [RM-16]
   - id: architecture
     title: Architecture decisions and runtime structure
     items:
