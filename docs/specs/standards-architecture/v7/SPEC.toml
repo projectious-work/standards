@@ -1,0 +1,8 @@
+slug = "standards-architecture"
+kind = "architecture"
+version = 7
+status = "frozen"
+supersedes = "standards-architecture@v6"
+basis = ["standards@v6"]
+roadmap = ["RM-7"]
+decisions = []
