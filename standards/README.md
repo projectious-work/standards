@@ -61,6 +61,7 @@ standard is listed here.
 | `architecture-style-decisions.md` | `ASD` |
 | `command-line-interface-design.md` | `CLI` |
 | `compatibility-and-machine-interfaces.md` | `CMP` |
+| `eu-obligations.md` | `EUO` |
 | `git-branching-and-releases.md` | `GIT` |
 | `host-gated-release-conformance.md` | `HGC` |
 | `human-controlled-host-phase-execution.md` | `HCP` |

@@ -195,4 +195,4 @@ subsection = "Procedure"
 "s-architecture" = ["architecture-style-decisions.md", "realtime-simulation.md"]
 "s-git-branching" = ["migrations.md"]
 "s-language-guides" = ["languages/*.md"]
-"s-security" = ["iso-27001-control-mapping.md"]
+"s-security" = ["iso-27001-control-mapping.md", "eu-obligations.md"]

@@ -278,7 +278,7 @@ M_CASES = {
     "m11": (lambda t: t.replace('files = ["git-branching-and-releases.md"]',
                                 "files = []", 1),
             "skill[0].files", "at least one"),
-    "m12": (lambda t: t.replace('"s-security" = ["iso-27001-control-mapping.md"]',
+    "m12": (lambda t: t.replace('"s-security" = ["iso-27001-control-mapping.md", "eu-obligations.md"]',
                                 '"s-security" = ["/etc/passwd"]', 1),
             "on_demand.s-security[0]", "relative path without .."),
     "m13": (lambda t: re.sub(r"\[anchors\]\ncatalog = [^\n]*\n", "", t, count=1),
@@ -400,6 +400,7 @@ class ManifestTest(Base):
         old["on_demand"] = {"s-architecture": ["architecture-style-decisions.md",
                                                "realtime-simulation.md"],
                             "s-git-branching": ["migrations.md"], **old["on_demand"]}
+        old["on_demand"]["s-security"] = ["iso-27001-control-mapping.md", "eu-obligations.md"]
         self.assertEqual(new["on_demand"], old["on_demand"])
         self.assertEqual([(s["name"], s["files"]) for s in new["skill"]],
                          [(s["name"], s["files"]) for s in old["skill"]])
@@ -478,7 +479,7 @@ class ManifestTest(Base):
                    "s-git-branching", "s-architecture", "s-architecture-diagram",
                    "s-host-gated-release", "s-application-engineering", "s-pause",
                    "s-resume", "s-architecture-decision", "s-repository-settings",
-                   "s-model-routing", "s-security"}
+                   "s-model-routing", "s-security", "s-agent-building"}
         for d in sorted((REPO / ".agents/skills").iterdir()):
             if d.name in changed:
                 continue
@@ -838,8 +839,9 @@ next steps:
         """SAU-032 (placement on-demand-existing-key): the list gains the file."""
         self._placement(["--file", "cheatsheet.md", "--prefix", "CHT", "--kind", "policy",
                          "--title", "Cheat sheet", "--on-demand", "s-security"],
-                        ['-"s-security" = ["iso-27001-control-mapping.md"]',
-                         '+"s-security" = ["iso-27001-control-mapping.md", "cheatsheet.md"]'])
+                        ['-"s-security" = ["iso-27001-control-mapping.md", "eu-obligations.md"]',
+                         '+"s-security" = ["iso-27001-control-mapping.md", '
+                         '"eu-obligations.md", "cheatsheet.md"]'])
 
     def test_sau_032_placement_always_on(self):
         """SAU-032 (placement always-on): a new [[always_on]] after the last one."""

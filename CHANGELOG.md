@@ -17,6 +17,22 @@ asking for approval, and only deletions and releases always need a person.
 - `GIT-076`: a change that removes, skips, or weakens a check needs the approval
   of a second model that did not write it, or of a person, in addition to the
   approval of the declared mode. **Breaking.** Roadmap: RM-15.
+- `SSC-031`: a new version of a dependency waits seven days before it is used;
+  security fixes do not wait. **Breaking.** Roadmap: RM-17.
+- `SSC-032`: a new package is looked up in its registry before it is installed.
+  **Breaking.** Roadmap: RM-17.
+- `ABL-046` to `ABL-048`: external skills, plugins, hooks, and MCP servers are
+  pinned, reviewed before use and before each update, and listed in the agent
+  inventory. **Breaking.** Roadmap: RM-18.
+- `ABL-049` and `ABL-050`: an unattended agent writes only in its workspace and
+  cannot change its own configuration. **Breaking.** `ABL-051` recommends further
+  isolation. Roadmap: RM-19.
+- [EU obligations checklist](standards/eu-obligations.md) (`EUO-001` to
+  `EUO-007`): duties of the Cyber Resilience Act and of Article 50 of the AI Act,
+  with dates and the company rules that contribute. A recommendation, not legal
+  advice. Roadmap: RM-20.
+- `VER-047`: mutation testing is recommended for changed critical code.
+  Roadmap: RM-21.
 
 ### Changed
 
@@ -35,6 +51,12 @@ asking for approval, and only deletions and releases always need a person.
 2. With `approval.mode = "pre-approved"`, check the declared classes: a
    security-relevant change inside a class, such as a patch update of a
    cryptography library, no longer needs a person.
+3. Set a waiting time of seven days in the package manager and in the update
+   service of the repository host, where they support it (`SSC-031`).
+4. Review and pin the external skills, plugins, hooks, and MCP servers in use, and
+   add them to the agent inventory. Remove those that nobody needs.
+5. Check where agents run unattended. Limit their writes to the workspace and
+   protect their configuration, or let them run attended.
 
 ## [4.2.0] - 2026-12-24
 

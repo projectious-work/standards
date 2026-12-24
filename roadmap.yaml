@@ -55,6 +55,18 @@ groups:
         specs: []
         issues: [66]
         devNote: docs/dev-notes/RM-15-failing-checks.md
+      - id: RM-18
+        title: External skills, plugins, and MCP servers are treated as dependencies
+        summary: An external extension cannot reach an agent unreviewed or change unnoticed, because it is pinned, reviewed, and listed before use.
+        status: done
+        specs: []
+        devNote: docs/dev-notes/RM-18-external-agent-extensions.md
+      - id: RM-19
+        title: Unattended agents run in a limited environment
+        summary: An agent that nobody watches can write only in its workspace and cannot loosen its own limits.
+        status: done
+        specs: []
+        devNote: docs/dev-notes/RM-19-isolation-of-unattended-agents.md
   - id: architecture
     title: Architecture decisions and runtime structure
     items:
@@ -121,3 +133,24 @@ groups:
         specs: []
         issues: [74, 75]
         devNote: docs/dev-notes/RM-14-licence-scope.md
+      - id: RM-17
+        title: New package versions wait and new packages are looked up
+        summary: A malicious release or an invented package name does not reach a product, because new versions wait seven days and new packages are checked in the registry.
+        status: done
+        specs: []
+        devNote: docs/dev-notes/RM-17-package-waiting-time.md
+  - id: assurance
+    title: Evidence for tests and legal duties
+    items:
+      - id: RM-20
+        title: Checklist for EU duties of products
+        summary: A product finds out before its release which duties of the Cyber Resilience Act and the AI Act it touches, and what is still open.
+        status: done
+        specs: []
+        devNote: docs/dev-notes/RM-20-eu-obligations.md
+      - id: RM-21
+        title: Mutation testing shows whether tests find faults
+        summary: Reviewers of critical code see whether its tests would notice a fault, not only that they pass.
+        status: done
+        specs: []
+        devNote: docs/dev-notes/RM-21-mutation-testing.md
