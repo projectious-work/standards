@@ -6,6 +6,36 @@ All notable changes to the standards are listed here. The format follows
 
 ## [Unreleased]
 
+The next release is a major version: agents repair failing checks instead of
+asking for approval, and only deletions and releases always need a person.
+
+### Added
+
+- `BUD-021`: an agent repairs a failing required check. After two failed repair
+  attempts it leaves the change unmerged, records the cause in a ticket, and
+  continues with other work. **Breaking.** Roadmap: RM-15.
+- `GIT-076`: a change that removes, skips, or weakens a check needs the approval
+  of a second model that did not write it, or of a person, in addition to the
+  approval of the declared mode. **Breaking.** Roadmap: RM-15.
+
+### Changed
+
+- **Breaking:** `GIT-058` is replaced by `GIT-074` and `GIT-075`. Only deletions
+  and releases need a person in every mode; all other changes follow
+  `approval.mode`. An agent never merges a change with a failing or unexpectedly
+  skipped required check; only a person can decide to do so, as a recorded
+  exception. Roadmap: RM-15.
+- **Breaking:** `BUD-013` is replaced by `BUD-022` and `BUD-023`. Changes that
+  fail for the same outside cause share one repair ticket, and the owner gets one
+  summary of parked changes instead of one report each. Roadmap: RM-15.
+
+### Migration
+
+1. Replace references to `GIT-058` and `BUD-013` in your own documents.
+2. With `approval.mode = "pre-approved"`, check the declared classes: a
+   security-relevant change inside a class, such as a patch update of a
+   cryptography library, no longer needs a person.
+
 ## [4.2.0] - 2026-12-24
 
 Minor release: the licence rules say what they cover, the licence Unicode-3.0

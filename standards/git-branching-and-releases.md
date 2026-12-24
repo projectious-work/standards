@@ -259,7 +259,7 @@ the repository.
 |---|---|---|
 | **GIT-051** | `owner` (default) | The owner, for every merge. |
 | **GIT-052** | `second-person` | A person listed in `approval.approvers` who is not the author. The author is the person who wrote the change or directed the agent that wrote it. |
-| **GIT-053** | `pre-approved` | The owner, as in `owner`; except that an agent MAY merge without per-change approval a change that lies entirely in the classes listed in `approval.pre_approved`, is not risky, and has every required check green. |
+| **GIT-053** | `pre-approved` | The owner, as in `owner`; except that an agent MAY merge without per-change approval a change that lies entirely in the classes listed in `approval.pre_approved`, is neither a deletion nor a release (`GIT-074`), and has every required check green. |
 
 | ID | Pre-approvable class | The change contains only |
 |---|---|---|
@@ -268,26 +268,30 @@ the repository.
 | **GIT-056** | `test-only` | added or corrected tests and test data; no test removed, skipped, or weakened. |
 | **GIT-057** | `formatting` | output of the repository's configured formatter, without behavior change. |
 
-**GIT-058** A risky change always needs a person's approval (the owner, or a
-listed approver in `second-person` mode), in every mode (*Meaningful Human
-Control*). Risky changes are
-the one-way doors of *One-Way Door / Two-Way Door Decisions* and changes with
-a wide *Blast Radius*. They include at least:
+**GIT-074** Two kinds of change always need a person's approval (the owner,
+or a listed approver in `second-person` mode), in every mode (*Meaningful
+Human Control*). They are the one-way doors of *One-Way Door / Two-Way Door
+Decisions*:
 
-- security-relevant code or configuration: authentication, authorization,
-  secrets, cryptography, trust-boundary validation, sandbox and permission
-  settings;
-- releases and tags, including `release/*` branches and specification
-  freezes;
-- migrations of persisted data, schemas, or repository layout;
-- breaking changes to a public contract;
-- deletion of history or data, including force-pushes and branch deletion
-  of `main` or `lts/*`;
-- changes that remove, skip, or weaken a test or check;
-- any change with a failing or skipped required check: a person decides
-  whether it is fixed first or merged under a recorded exception
-  (`VER-042`); an agent never merges it on its own; and
-- a change an agent cannot classify with certainty.
+- **deletions** of history or data that the repository cannot restore:
+  force-pushes, deletion of `main`, `lts/*`, or a tag, and deletion of
+  persisted data, also as part of a migration. Removing a file in a commit, a
+  merged work branch, or a temporary file is not such a deletion; and
+- **releases**, including `release/*` branches, release tags, and
+  specification freezes.
+
+Every other change follows `approval.mode`. A change that an agent cannot
+assign with certainty to a pre-approved class is outside that class.
+
+**GIT-075** A failing required check is a repair job, not an approval request
+(`BUD-021`). An agent MUST NOT merge a change while a required check fails or
+is unexpectedly skipped (`VER-001`). Only a person MAY decide to merge it
+anyway, and that decision is recorded as an exception (`VER-042`).
+
+**GIT-076** Removing, skipping, or weakening a test or check is not a repair.
+A change that does so MUST be approved by a second model that did not write
+it, or by a person. This approval comes in addition to the one that
+`approval.mode` requires.
 
 **GIT-059** Changes to the approval settings themselves (`approval` in
 `standards.toml`, branch protection, rulesets) need the owner's approval in
@@ -380,12 +384,13 @@ versions, and freeze tags).
 - GIT-033: retired in v3.0.0; see `SPL-039`
 - GIT-024: retired in v3.0.0; see `GIT-066`
 - GIT-040: retired in v3.0.0; see `VER-038`, `VER-039`, `VER-040`
+- GIT-058: retired in v5.0.0; see `GIT-074`, `GIT-075`, `GIT-076`
 
 ## Agent briefing
 
 > *GitHub Flow*, *Conventional Commits*, *50/72 Rule*: `feat/`, `fix/`,
 > `chore/`, `spec/` from `main`; unclear target: stop. Squash-merge only with
 > approval per `approval.mode` (owner, second-person, pre-approved classes);
-> risky changes and failing checks always need a person. Feature: specs first;
-> fix and hotfix cite `Spec:`. `release/vX.Y.Z` holds only `chore(release):
+> deletions and releases need a person; repair failing checks, never merge them.
+> Specs first; fixes cite `Spec:`. `release/vX.Y.Z` holds only `chore(release):
 > vX.Y.Z`; tag the squash commit. `lts/vN`: `main` first, `cherry-pick -x`.

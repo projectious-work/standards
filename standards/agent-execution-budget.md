@@ -68,8 +68,8 @@ and how long loops may continue.
   it. After that, the primary agent decides open points against the
   baseline, records the decisions with rationale, and does not renegotiate
   rejected findings. Decisions that another standard reserves for a person
-  (an `accepted` disposition under `SEC-023`, a risky change under
-  `GIT-058`) go to that person.
+  (an `accepted` disposition under `SEC-023`, a deletion or release under
+  `GIT-074`) go to that person.
 - **BUD-009** Low-severity findings become owned follow-up work, not merge
   blockers.
 - **BUD-010** Fixes from one review round are applied and pushed as one
@@ -83,10 +83,17 @@ and how long loops may continue.
 
 - **BUD-012** A failed verification run or required check gets at most **1
   rerun**. A second failure is a defect to analyse.
-- **BUD-013** A verification run or required check that fails only because
-  of infrastructure or settings (also failing on the base branch or in
-  unrelated changes) is reported once to the owner, with evidence, instead of
-  waiting or retrying.
+- **BUD-021** For a failing required check, the agent finds the cause, fixes
+  it, and runs the check again. After **2 failed repair attempts** it parks
+  the change: it leaves the change unmerged, records the cause and the
+  attempts in a ticket (`RMP-035`), and continues with other work.
+- **BUD-022** A check that also fails on the target branch or in unrelated
+  changes was not broken by the change; infrastructure and settings are common
+  causes. All affected changes share one repair ticket with the evidence. They
+  wait without repair attempts of their own and continue once the shared cause
+  is fixed.
+- **BUD-023** The owner receives one summary of all parked changes with their
+  tickets, not one request per change.
 - **BUD-014** Do not poll. End the turn and resume on a completion or failure
   signal, or after a single long delay of at least 30 minutes.
 
@@ -96,6 +103,7 @@ and how long loops may continue.
 - BUD-018: retired in v3.0.0; see `COM-024`, `COM-025`
 - BUD-001: retired in v3.0.0; see `BUD-005`
 - BUD-004: retired in v3.0.0; see `BUD-014`
+- BUD-013: retired in v5.0.0; see `BUD-022`, `BUD-023`
 
 ## Agent briefing
 
@@ -103,5 +111,5 @@ and how long loops may continue.
 > model that does the task reliably (`models.toml`, if present), default
 > effort; small or known work yourself, follow-ups to the agent holding the context. Narrow, self-sufficient
 > briefs. Review gates get at most 2 rounds (`agents.review_rounds`), failed
-> verifications 1 rerun, infrastructure failures one evidenced report to the
-> owner. Push batches, not findings. Never poll.
+> verifications 1 rerun. After 2 failed repairs, park the change with a ticket;
+> one summary to the owner. Push batches, not findings. Never poll.
