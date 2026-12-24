@@ -73,9 +73,9 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
 6. Move expected answers and graders out of the environment of evaluated agents.
 7. Mark each protection in your security model as `met`, `partly met`,
    `planned`, or `out of scope`, and link the evidence for `met`.
-8. For work that must match or describe something existing, have agents follow
-   `EVD-001` to `EVD-017`. Results finished earlier need no labels.
 8. Where a model-based check approves operations, let it only refuse or escalate.
+9. For work that must match or describe something existing, have agents follow
+   `EVD-001` to `EVD-017`. Results finished earlier need no labels.
 
 ## [4.2.0] - 2026-12-24
 
