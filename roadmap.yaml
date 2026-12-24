@@ -115,8 +115,9 @@ groups:
       - id: RM-7
         title: Layered settings with a query command
         summary: Repositories tune selected values in standards.toml over company and profile defaults, and agents read the value in force and its origin with standards.py config.
-        status: planned
-        specs: []
+        status: in_progress
+        specs: [standards@v6, standards-architecture@v7, standards-settings@v1]
+        devNote: docs/dev-notes/RM-7-layered-settings.md
       - id: RM-8
         title: Modularization levels with a module tree
         summary: Repositories choose none, minimal (the default, Hexagonal Architecture and Domain-Driven Design), or advanced (a checked module tree), so that people and agents change one module without reading the rest.

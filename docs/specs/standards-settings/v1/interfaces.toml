@@ -1,0 +1,186 @@
+# Interface catalog of standards-settings@v1: the list, the settings, the output, and the messages.
+
+[[format]]
+id = "setting-list"
+path = "settings.toml of the bundle (standards/settings.toml, .standards/settings.toml)"
+schema = "standards/schemas/repository-settings-v1.schema.json#/$defs/setting_list"
+keys = [
+  "schema: 1 (required)",
+  "[[setting]]: at least one",
+  "setting.key: dotted path in standards.toml (required)",
+  "setting.title: what the value limits, one line (required)",
+  "setting.standard: file of the owning standard in the bundle (required)",
+  "setting.rule: rule ID that owns the value (required)",
+  "setting.default: company default, whole number or string (required)",
+  "setting.policy: free or stricter-only (required)",
+  "setting.stricter: lower or higher, for whole numbers (required for stricter-only)",
+  "setting.profiles: table, profile or overlay = its default (optional)",
+]
+requirements = ["STT-001", "STT-002", "STT-003"]
+
+[[command]]
+id = "config"
+usage = "standards.py config [<key>] [--explain] [--json]"
+exit_codes = { success = 0, finding = 1, usage_error = 2 }
+requirements = ["STT-009", "STT-010", "STT-011", "STT-012", "STT-013", "STT-014", "STT-015"]
+
+# The settings. Lowest values by the settings schema: 1, and 24 for design.touch_target.
+[[setting]]
+id = "agents.parallel_agents"
+rule = "BUD-005"
+standard = "agent-execution-budget.md"
+default = 3
+policy = "stricter-only"
+stricter = "lower"
+requirements = ["STT-001"]
+[[setting]]
+id = "agents.review_rounds"
+rule = "BUD-008"
+standard = "agent-execution-budget.md"
+default = 2
+policy = "stricter-only"
+stricter = "lower"
+requirements = ["STT-001"]
+[[setting]]
+id = "agents.repair_attempts"
+rule = "BUD-021"
+standard = "agent-execution-budget.md"
+default = 2
+policy = "stricter-only"
+stricter = "lower"
+requirements = ["STT-001"]
+[[setting]]
+id = "security.fix_days.critical"
+rule = "SSC-028"
+standard = "software-supply-chain.md"
+default = 7
+policy = "stricter-only"
+stricter = "lower"
+requirements = ["STT-001"]
+[[setting]]
+id = "security.fix_days.high"
+rule = "SSC-028"
+standard = "software-supply-chain.md"
+default = 30
+policy = "stricter-only"
+stricter = "lower"
+requirements = ["STT-001"]
+[[setting]]
+id = "security.fix_days.medium"
+rule = "SSC-028"
+standard = "software-supply-chain.md"
+default = 90
+policy = "stricter-only"
+stricter = "lower"
+requirements = ["STT-001"]
+[[setting]]
+id = "security.fix_days.low"
+rule = "SSC-028"
+standard = "software-supply-chain.md"
+default = 180
+policy = "stricter-only"
+stricter = "lower"
+requirements = ["STT-001"]
+[[setting]]
+id = "operations.restore_test_months"
+rule = "OPS-016"
+standard = "operations-and-deployment.md"
+default = 12
+policy = "stricter-only"
+stricter = "lower"
+requirements = ["STT-001"]
+[[setting]]
+id = "design.touch_target"
+rule = "UID-021"
+standard = "user-interface-design.md"
+default = 44
+policy = "free"
+stricter = "higher"
+requirements = ["STT-001"]
+[[setting]]
+id = "architecture.modularization"
+rule = "ARC-072"
+standard = "software-architecture-and-code-design.md"
+default = "minimal"
+policy = "free"
+requirements = ["STT-001"]
+[[setting]]
+id = "approval.mode"
+rule = "GIT-050"
+standard = "git-branching-and-releases.md"
+default = "owner"
+policy = "free"
+requirements = ["STT-001"]
+[[setting]]
+id = "writing.language"
+rule = "RDO-006"
+standard = "repository-documentation.md"
+default = "en"
+policy = "free"
+requirements = ["STT-001"]
+[[setting]]
+id = "tickets.system"
+rule = "RMP-034"
+standard = "product-roadmap-and-development-evidence.md"
+default = "github-issues"
+policy = "free"
+requirements = ["STT-001"]
+[[setting]]
+id = "design.file"
+rule = "UID-010"
+standard = "user-interface-design.md"
+default = "DESIGN.md"
+policy = "free"
+requirements = ["STT-001"]
+
+[[output]]
+id = "all"
+text = "<key> = <value as JSON>, one line per setting"
+[[output]]
+id = "one"
+text = "<value>; a string without quotes"
+[[output]]
+id = "explain"
+text = """
+<key> = <value as JSON>
+  <title>
+  from: <origin>; company default: <default as JSON>
+  rule: <rule>; policy: <policy>[, <stricter> is stricter]"""
+[[output]]
+id = "json"
+text = "an object per setting, in an array when no key is given; keys: key, value, origin, company_default, rule, policy, stricter (or null), title"
+[[output]]
+id = "origin"
+values = ["company default", "profile <name>", "standards.toml", "standards.toml, exception to <rule>"]
+[[output]]
+id = "note"
+text = "Values in force in this repository: `<key>` = <value> (`<rule>`[, exception until <date>, then <default>])[, ...]."
+
+[[message]]
+id = "value.weaker"
+severity = "error in check, warning in config"
+text = "standards.toml: <key>: <value> is weaker than the <origin> <default>; fix: use at <most|least> <default>, or add a reviewed exception to <rule> (PRF-040)"
+[[message]]
+id = "settings.missing"
+severity = "warning"
+text = "standards.toml: missing, the defaults apply; fix: create it (PRF-001)"
+[[message]]
+id = "key.unknown"
+severity = "error"
+text = "config: unknown setting <key>; fix: run config without a key to list all"
+[[message]]
+id = "list.none"
+severity = "error"
+text = "config: this bundle has no settings.toml; fix: read standards.toml"
+[[message]]
+id = "list.syntax"
+severity = "error"
+text = "settings.toml: (top level): not valid TOML (<reason>); fix: correct the syntax"
+[[message]]
+id = "list.schema"
+severity = "error"
+text = "settings.toml: <key path>: <cause>; fix: <action>"
+[[message]]
+id = "list.setting"
+severity = "error"
+text = "settings.toml: <key>: <cause>; fix: <action>"
