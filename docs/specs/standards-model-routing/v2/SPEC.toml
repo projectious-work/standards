@@ -1,0 +1,8 @@
+slug = "standards-model-routing"
+kind = "feature"
+version = 2
+status = "frozen"
+supersedes = "standards-model-routing@v1"
+basis = ["standards-architecture@v8"]
+roadmap = ["RM-34"]
+decisions = []
