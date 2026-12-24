@@ -1,0 +1,49 @@
+# Interface catalog of standards-rule-impact@v1: the command, the output, and the messages.
+
+[[command]]
+id = "impact"
+usage = "standards.py impact <rule ID> [--json]"
+requirements = ["STI-001", "STI-003", "STI-004"]
+
+[[output]]
+id = "text"
+format = """
+<rule>: [retired, ]<file>:<line>
+skills with this standard: <name>, <name> | none
+in the AGENTS.md block: yes | no
+rules that cite it: <count>
+  <rule>  <file>:<line>
+other text and data of the standards: <count>
+  <file>:<line>
+newest version of each specification: <count>
+  <file>:<line>
+other files of the repository: <count>
+  <file>:<line>
+older specification versions, not listed: <count>      # only when above 0
+files searched: <count>
+"""
+requirements = ["STI-005", "STI-006", "STI-007", "STI-008", "STI-009", "STI-010"]
+
+[[output]]
+id = "json"
+format = "one object, indented by 2"
+keys = [
+  "rule: string", "retired: boolean", "file: string", "line: integer",
+  "skills: list of strings", "always_on: boolean",
+  "rules: list of {rule, file, line}", "standards: list of {file, line}",
+  "specifications: list of {file, line}", "files: list of {file, line}",
+  "older_specifications: integer", "searched: integer",
+]
+requirements = ["STI-001"]
+
+[[message]]
+id = "rule.unknown"
+text = "error: impact: unknown rule ID <id>; fix: use an ID that a standard defines or lists as retired"
+exit = 1
+requirements = ["STI-002"]
+
+[[message]]
+id = "repo.git"
+text = "error: impact: <directory> is not a git repository; fix: run the command in one"
+exit = 1
+requirements = ["STI-012"]
