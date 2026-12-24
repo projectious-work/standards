@@ -43,6 +43,11 @@ per-platform binaries, signing, and an SBOM, and consumers need Python for
 
 ## Open questions
 
-- Which five to ten values come first?
+Both are answered in `standards-settings@v1`:
+
+- Which five to ten values come first? Nine numbers: three limits for agents,
+  four deadlines for vulnerabilities, the interval of restore tests, and the
+  size of touch targets. The function length stays in the linter configuration
+  (`ARC-024`).
 - Does the vendored bundle need a second, organisation-level layer for
-  bundles made with `new-bundle`?
+  bundles made with `new-bundle`? No; such a bundle has its own list.

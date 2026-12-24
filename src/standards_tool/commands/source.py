@@ -11,7 +11,7 @@ from ..lint import (
     resolve_ref,
 )
 from ..models import cmd_model_charts
-from ..repository import check_repository
+from ..repository import check_repository, cmd_config, setting_notes
 from ..scaffold import cmd_new_bundle, cmd_new_standard
 from ..specs import cmd_check_specs
 from ..views import apply
@@ -30,7 +30,8 @@ def cmd_sync(root, check, release, base):
         if sha is None:
             finding_exit([f"--base {shown(base)}: ref does not resolve; fix: "
                           "use an existing branch, tag, or commit"])
-    ok = apply(root, bundle, SOURCE_PREFIX, m, "", False, check=check)
+    ok = apply(root, bundle, SOURCE_PREFIX, m, "", False, check=check,
+               notes=setting_notes(root, bundle))
     ok = all(lint_and_settings(root, bundle, m, SOURCE_PREFIX, settings=check)) and ok
     if check:
         problems, warnings = check_repository(root, bundle, ["standards"], m)
@@ -57,6 +58,8 @@ def source_main(root, cmd, rest):
         return cmd_check_specs(root, parse_base(rest))
     if cmd == "model-charts":
         return cmd_model_charts(root, root / "standards", parse_charts(rest))
+    if cmd == "config":
+        return cmd_config(root, root / "standards", rest)
     if cmd == "sync":
         return cmd_sync(root, *parse_sync(rest))
     if cmd == "new-standard":

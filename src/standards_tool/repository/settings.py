@@ -5,6 +5,7 @@ import datetime, json, re
 
 from ..formats import check_schema_keywords, load_toml, validate
 from ..foundation import SETTINGS, SETTINGS_SCHEMA, read
+from .tunable import policy_findings
 
 SETTINGS_EXAMPLE = """\
 schema = 1
@@ -34,6 +35,8 @@ def check_settings(repo, bundle, defined, retired, today=None):
     check_schema_keywords(schema)
     validate(data, schema, schema, [], errors)
     today = today or datetime.date.today()
+    if not errors:
+        errors += policy_findings(bundle, data, today)
     repository = data.get("repository")
     exceptions = (repository.get("exceptions", [])
                   if isinstance(repository, dict) else [])

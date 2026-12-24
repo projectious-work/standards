@@ -5,4 +5,6 @@
 Public API: the names imported below. Everything else is private.
 """
 from .checks import check_repository
+from .config import cmd_config
 from .settings import check_settings
+from .tunable import lint_setting_data, setting_notes
