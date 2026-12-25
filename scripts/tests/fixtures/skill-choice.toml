@@ -236,6 +236,14 @@ task = "Prüfe, welche Nachweise für die Zertifizierung unserer Informationssic
 expect = "s-iso-audit"
 
 [[case]]
+task = "I have to choose between three offers. Put them next to each other on something I can open in the browser and send to my boss."
+expect = "s-html-pages"
+
+[[case]]
+task = "Mach aus deiner Auswertung einen übersichtlichen Bericht zum Anklicken statt langer Textwüste."
+expect = "s-html-pages"
+
+[[case]]
 task = "What is the capital of Portugal?"
 expect = "none"
 

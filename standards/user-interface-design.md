@@ -4,7 +4,9 @@
 
 This standard defines how projectious.work products look and behave for the
 people who use them. It applies to graphical user interfaces, terminal user
-interfaces, human-readable CLI output, documentation sites, and websites.
+interfaces, human-readable CLI output, documentation sites, and websites. For a page
+that presents a result of work and is not a product, `HTM-001` names the rules that
+apply.
 
 **UID-009** Brand identity (logo, colors, typefaces, voice, imagery) comes
 from the [brand repository](https://github.com/projectious-work/brand), which
