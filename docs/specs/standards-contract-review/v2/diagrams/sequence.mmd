@@ -1,0 +1,16 @@
+sequenceDiagram
+  accTitle: Who does what in a review
+  actor P as Person
+  participant A as Agent
+  participant T as standards.py
+  participant R as Reviewer
+  A->>T: check-specs (STV-031)
+  T-->>A: no errors
+  A->>R: draft with summary (STV-012)
+  R-->>A: findings, resolved or none
+  A->>T: spec-page slug@vN (STV-017)
+  T->>T: read vN and vN-1, compare
+  T-->>A: HTML page with fingerprint
+  A->>P: page and short message (STV-013, STV-014)
+  P-->>A: approval in own words
+  A->>A: freeze commit, compare fingerprint (STV-015)

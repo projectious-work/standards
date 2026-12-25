@@ -1,0 +1,48 @@
+slug = "standards-architecture"
+kind = "architecture"
+version = 10
+status = "draft"
+supersedes = "standards-architecture@v9"
+basis = ["standards@v8"]
+roadmap = ["RM-47"]
+decisions = []
+
+[[view]]
+kind = "context"
+title = "Context of the standards product"
+file = "diagrams/context.mmd"
+image = "diagrams/context.svg"
+source_sha256 = "aa3f3aa9233ea99177913510f6f9cd736f77116c6dac1b0103a9552c73bb4ad0"
+alt = "The owner, consumer maintainers, AI agents, and other organisations use the standards product. The product calls git on the same computer. The git host is not contacted."
+
+[[view]]
+kind = "container"
+title = "Building blocks of the standards product"
+file = "diagrams/container.mmd"
+image = "diagrams/container.svg"
+source_sha256 = "99efd51a2962958bf5e08020ce2fa73b7972f5e756b31873234e7d70ac55c583"
+alt = "In the standards repository, the tool standards.py reads the bundle and the templates. In a consumer repository it writes the installed copy and the generated views. The maintainer there runs the installed copy."
+
+[[view]]
+kind = "sequence"
+title = "How the page for an approval is made"
+file = "diagrams/approval.mmd"
+image = "diagrams/approval.svg"
+source_sha256 = "40c935532b257215702ab6cf7c9a02e140e17fa5abd811c9b62016abd50ee47a"
+alt = "An agent calls spec-page. The module commands calls review. Review gets the checked version, its predecessor, and the digest from specs, renders the page, and prints it. If a check fails, only the finding is printed. A person opens the page in a browser, which loads nothing."
+
+[[view]]
+kind = "deployment"
+title = "Where the parts are"
+file = "diagrams/deployment.mmd"
+image = "diagrams/deployment.svg"
+source_sha256 = "0d43e49210f4609a12d405ffb54591226ddf609770ef99b5330dbbd03853eb98"
+alt = "On one computer there are the standards repository in source mode and a consumer repository in consumer mode. Install copies a release from the first to the second. Both need only Python and git."
+
+[[view]]
+kind = "network"
+none = "The tool opens no connection and has no listener (STA-002)."
+
+[[view]]
+kind = "data"
+none = "There is no data store besides the files of the repository; interfaces.toml lists their formats."

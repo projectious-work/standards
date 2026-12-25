@@ -1,0 +1,57 @@
+slug = "standards-contract-review"
+kind = "feature"
+version = 2
+status = "draft"
+supersedes = "standards-contract-review@v1"
+basis = ["standards-architecture@v10"]
+roadmap = ["RM-47"]
+decisions = []
+
+[[view]]
+kind = "screen"
+title = "The new page with a company theme"
+file = "design/page-company.jpg"
+alt = "The top of the new page: a logo, a title, one paragraph, and four boxes with key figures on a light background. Below, the first part with a table that compares before and after, and the table of contents at the side in groups with their own headings."
+
+[[view]]
+kind = "screen"
+title = "The same page with the neutral theme"
+file = "design/page-neutral.jpg"
+alt = "The same content in the same order as with the company theme, with other typefaces and colors and without a logo."
+
+[[view]]
+kind = "screen"
+title = "Before: the page of version 1"
+file = "design/page-before.jpg"
+alt = "An earlier draft of the page: a dark header with five short answers and the links to the parts on the left."
+alternative = true
+
+[[view]]
+kind = "screen"
+title = "Messages of check-specs and spec-page"
+file = "design/check-specs.txt"
+alt = "One example of each new message: a warning for a long section, and errors for a missing answer, a no without a reason, a missing section, a missing view, a line through a box, an open point without a step, and a theme with too little contrast."
+
+[[view]]
+kind = "flow"
+title = "From draft to approval"
+file = "diagrams/flow.mmd"
+image = "diagrams/flow.svg"
+source_sha256 = "06997c5d8378c17480474a357a7b1c7262330c6bd312aa66520f8e6093b8997a"
+alt = "The author writes a draft with summary and views and commits it. If check-specs reports errors, the author repairs them. A reviewer who is not the author compares summary and contract; findings lead back to the author. Then the agent makes the page and asks a person. If the person wants changes, the draft changes and a new page follows. If the person approves, the version is frozen."
+
+[[view]]
+kind = "sequence"
+title = "Who does what in a review"
+file = "diagrams/sequence.mmd"
+image = "diagrams/sequence.svg"
+source_sha256 = "25b387b0a0ed59c58b511cfc4cc04b70d90aca21a62de8d697c5ff155f5dd9d5"
+alt = "The agent runs check-specs, then sends the draft to the reviewer and gets findings. The agent runs spec-page, which reads the version and its predecessor and prints HTML. The agent gives the page and a short message to the person, who approves in their own words. The agent records the fingerprint, freezes the version, and compares it."
+
+[[view]]
+kind = "network"
+none = "Neither the command nor the page opens a connection (STV-029, STV-036)."
+
+[[view]]
+kind = "data"
+none = "The feature stores nothing; it reads files of the repository and prints a page (STV-018)."
