@@ -6260,7 +6260,7 @@ def options_html(page, v, body):
     if v["translation"]:
         return page.writer(v).markdown(body, 2)
     writer, cards = page.writer(v), []
-    intro = re.split(r"(?m)^ {0,3}### ", body, maxsplit=1)[0]
+    intro = level3_sections(body)[0]
     for o in options_in(body):
         def points(title, css, texts):
             items = "".join(f"<li>{writer.inline(t)}</li>" for t in texts)

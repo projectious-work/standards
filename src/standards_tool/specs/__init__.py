@@ -13,5 +13,6 @@ from .rulebook import (
     KNOWN_PARTS, PART_COLUMNS, PART_KINDS, answers_of, load_rulebook, present_parts,
 )
 from .summary import (
-    APPROVE, FIRST, PROMISES, PROSE, SUMMARY, images_in, options_in, summary_title,
+    APPROVE, FIRST, PROMISES, PROSE, SUMMARY, images_in, level3_sections, options_in,
+    summary_title,
 )

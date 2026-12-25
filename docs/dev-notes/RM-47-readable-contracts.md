@@ -68,6 +68,7 @@
   can show other letters than the text has. Changed words now use pairs of colors that the check
   of a theme covers. For typefaces, a named residual risk of the contract, the page
   shows a warning in a typeface of the system.
+  The retest found one more case of F10, a code block before the first option, also fixed.
 
 ## 2026-12-25 Open: trial with two people
 

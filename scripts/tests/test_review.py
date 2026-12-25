@@ -754,7 +754,7 @@ class WholeTextTest(ReviewTest):
                       self.part(self.page("shop@v1"), "contract"))
 
     def test_images_of_options(self):
-        body = "### A (recommended)\n\nGood.\n\n![Not safe](design/other.svg)\n\n" \
+        body = "```text\n### no option\n```\n\nRead this first.\n\n### A (recommended)\n\nGood.\n\n![Not safe](design/other.svg)\n\n" \
             "![Costs more](design/orders.svg)\n\n- For: cheap\n- Against: slow\n"
         v = {"translation": None}
         page = standards.Page.__new__(standards.Page)
@@ -764,6 +764,8 @@ class WholeTextTest(ReviewTest):
                        "title": "T", "caption": "C", "drawing": None, "earlier": None,
                        "source": None, "picture": ("design/orders.svg", b"<svg/>")}]
         html = standards.options_html(page, v, body)
+        self.assertIn("### no option", html)
+        self.assertIn("Read this first.", html)
         self.assertIn("Not safe", html)
         self.assertIn('<p class="alt" lang="en">Costs more</p>', html)
 
