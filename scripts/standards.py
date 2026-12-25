@@ -44,6 +44,9 @@ Usage inside a consumer repository:
     python3 .standards/standards.py spec-page <slug>@v<N>... [--findings <file>]
             [--translation <slug>@v<N>:<language>=<file>]... > review.html
                                             # HTML page for an approval
+    python3 .standards/standards.py release-tag <version> --approved <commit>
+        --approver <name> --channel <text> [--metadata <file>]... [--sign] [--check]
+                                            # check a merged release and tag it
 
 Every command accepts -h/--help; --version prints the bundle version; `--`
 ends option parsing. Exit codes: 0 success, 1 check failures or operational
@@ -98,6 +101,16 @@ nothing.
 
 `model-charts`, here and in a consumer repository, draws the Pareto charts and
 the matrix of `models.toml` to `docs/models/`; `--check` only compares.
+
+`release-tag`, here and in a consumer repository, finds the merged commit
+`chore(release): <version>` on `main` or an `lts/*` line, checks it, and sets the
+annotated tag in this clone. `--approved` is the commit the person approved, that
+is, the head of the release branch; its tree must equal the release. `--approver`
+and `--channel` say who approved and where; both stand in the tag, which becomes
+public with the repository. `--metadata` names a further file that holds the
+version. `--sign` signs the tag with the key of git, and `--check` sets no tag. The
+command contacts no server: run `git fetch origin --tags` before, and push the tag
+after.
 
 Never edit `.standards/` or the generated views by hand: change the standard
 upstream, release it, and install the new version.
@@ -178,6 +191,8 @@ usage (standards repository):
   standards.py spec-page <slug>@v<N>... [--findings <file>]
                          [--translation <slug>@v<N>:<language>=<file>]...
   standards.py model-charts [--check]
+  standards.py release-tag <version> --approved <commit> --approver <name>
+                           --channel <text> [--metadata <file>]... [--sign] [--check]
   standards.py new-standard --file <name> --prefix <PFX> --kind <kind> --title <text>
                             [--skill <name> | --on-demand <skill>]
   standards.py new-bundle <dir> --name <slug> --owner <text>
@@ -189,7 +204,9 @@ usage (consumer repository, as .standards/standards.py):
                config [<key>] [--explain] [--json] |
                impact <rule ID> [--json] | model-charts [--check] |
                spec-page <slug>@v<N>... [--findings <file>]
-                         [--translation <slug>@v<N>:<language>=<file>]...
+                         [--translation <slug>@v<N>:<language>=<file>]... |
+               release-tag <version> --approved <commit> --approver <name>
+                           --channel <text> [--metadata <file>]... [--sign] [--check]
 options: -h, --help   show this help; --version   print the bundle version"""
 
 EXAMPLES_SOURCE = """\
@@ -3396,6 +3413,524 @@ def cmd_model_charts(repo, bundle, check):
             print(f"write: {name}")
     except OSError as e:
         fail(f"{name}: cannot be written ({e.strerror}); fix: free the path and rerun")
+
+
+# ---------- foundation/options: Options with values, for the commands that take several ----------
+
+def parse_options(cmd, rest, valued, flags=(), repeated=()):
+    """Split arguments into ({--option: value}, operands). A value is the
+    next argument, whatever it looks like, or follows `=`. A flag has the
+    value True; a repeated option has the list of its values."""
+    opts, operands, i = {}, [], 0
+    while i < len(rest):
+        a = rest[i]
+        if a.startswith("-") and a != "-":
+            name, eq, value = a.partition("=")
+            if name in flags and not eq and name not in opts:
+                opts[name] = True
+                i += 1
+                continue
+            if name not in (*valued, *repeated, *flags) or (name in flags and eq):
+                usage_error(f"{cmd}: unknown option {shown(name)}")
+            if name in opts and name not in repeated:
+                usage_error(f"{cmd}: {name} given twice")
+            if not eq:
+                i += 1
+                if i >= len(rest):
+                    usage_error(f"{cmd}: {name} needs a value")
+                value = rest[i]
+            if name in repeated:
+                opts.setdefault(name, []).append(value)
+            else:
+                opts[name] = value
+        else:
+            operands.append(a)
+        i += 1
+    return opts, operands
+
+
+# ---------- lint/history: Checks of the bundle against a base ref ----------
+
+def resolve_ref(root, ref):
+    """Commit id of `ref`, or None. The ref follows --end-of-options, so it
+    can never be read as a git option."""
+    sha = git(root, "rev-parse", "-q", "--verify", "--end-of-options",
+              f"{ref}^{{commit}}")
+    return sha if sha and re.fullmatch(r"[0-9a-f]{40,64}", sha) else None
+
+
+def ids_at(root, sha):
+    """{rule ID: bundle-relative file} defined in the standards at a commit."""
+    out = git(root, "ls-tree", "-r", "-z", "--name-only", sha, "--",
+              "standards", strip=False)
+    found = {}
+    for path in sorted(f for f in (out or "").split("\0") if f.endswith(".md")):
+        parts = Path(path).parts
+        if "sources" in parts or "schemas" in parts:
+            continue
+        text = git(root, "show", f"{sha}:{path}", strip=False)
+        if text is None:
+            continue
+        prose, _ = split_code(strip_fences(text))
+        for hit in BOLD_ID.finditer(prose):
+            if RULE_ID.fullmatch(hit.group(1)):
+                found.setdefault(hit.group(1), path)
+    return found
+
+
+def lint_vanished_ids(root, bundle, sha, ref, problems):
+    """lint.vanished-id (SAU-061)."""
+    now, retired = set(), set()
+    for path in standard_files(bundle):
+        text = strip_fences(read(path))
+        prose, _ = split_code(text)
+        now |= {h.group(1) for h in BOLD_ID.finditer(prose)}
+        r, f = retired_and_former(bundle, path, text, [])
+        retired |= set(r) | f
+    for rid, path in sorted(ids_at(root, sha).items()):
+        if rid not in now and rid not in retired:
+            problems.append(f"{path}: rule {rid} existed at {ref} and is "
+                            "neither defined nor retired; fix: restore it or "
+                            "list it under '## Retired rules'")
+
+
+def lint_changelog(root, sha, ref, problems):
+    """lint.changelog (SAU-062)."""
+    diff = git(root, "diff", "--name-only", "--no-renames", "-z", sha, "--",
+               "standards", "CHANGELOG.md", strip=False) or ""
+    new = git(root, "ls-files", "-z", "--others", "--exclude-standard", "--",
+              "standards", "CHANGELOG.md", strip=False) or ""
+    changed = {f for f in (diff + new).split("\0") if f}
+    if any(f.startswith("standards/") for f in changed) \
+            and "CHANGELOG.md" not in changed:
+        problems.append(f"CHANGELOG.md: standards/ changed against {ref} but "
+                        "CHANGELOG.md did not; fix: add an entry under "
+                        "[Unreleased]")
+
+
+# ---------- releases/history: The merged release as git holds it: its commit, its line, and its files ----------
+
+REMOTE_LINES = "refs/remotes/origin/"
+LOCAL_LINES = "refs/heads/"
+RELEASE_TITLE = re.compile(r"chore\(release\): (v\S+)(?: \(#[0-9]+\))?")
+
+
+def release_lines(repo):
+    """[(name, commit)] of main and the lts/* lines, main first. The branches
+    of the remote `origin` count when they exist, because only they show what
+    was merged there; else the local ones."""
+    for root in (REMOTE_LINES, LOCAL_LINES):
+        out = git(repo, "for-each-ref", "--format=%(refname) %(objectname)",
+                  f"{root}main", f"{root}lts/") or ""
+        lines = [line.split(" ") for line in out.splitlines()]
+        if lines:
+            shown_root = root.removeprefix("refs/remotes/").removeprefix("refs/heads/")
+            return sorted(((shown_root + shown(ref.removeprefix(root)), sha)
+                           for ref, sha in lines),
+                          key=lambda x: (not x[0].endswith("main"), x[0]))
+    return []
+
+
+def merged_releases(repo, tip):
+    """[(version, commit, parents)] of the commits titled as a release on the
+    first-parent history of a commit, newest first."""
+    out = git(repo, "rev-list", "--first-parent", "--format=tformat:%H%x09%P%x09%s",
+              tip) or ""
+    releases = []
+    for entry in out.split("\n"):
+        sha, tab, rest = entry.partition("\t")
+        parents, _, subject = rest.partition("\t")
+        m = RELEASE_TITLE.fullmatch(subject) if tab else None
+        if m:
+            releases.append((m.group(1), sha, parents.split()))
+    return releases
+
+
+def release_commits(repo, version, lines):
+    """{commit: (line, parents)}: the newest commit of each line that is titled
+    as the release. A commit on several lines counts for the first."""
+    found = {}
+    for name, tip in lines:
+        for title, sha, parents in merged_releases(repo, tip):
+            if title == version:
+                found.setdefault(sha, (name, parents))
+                break
+    return found
+
+
+def files_between(repo, old, new):
+    """Paths that differ between the trees of two commits."""
+    out = git(repo, "diff-tree", "-r", "-z", "--name-only", "--no-renames", old, new,
+              strip=False)
+    return None if out is None else sorted(set(out.split("\0")) - {""})
+
+
+def file_at(repo, commit, path):
+    """Text of a file at a commit, or None."""
+    return git(repo, "cat-file", "blob", f"{commit}:{path}", strip=False)
+
+
+# ---------- releases/tags: Release tags: their form and their order ----------
+
+NUM = r"(?:0|[1-9][0-9]*)"
+PRE_ID = r"(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)"
+RELEASE_TAG = re.compile(rf"v({NUM})\.({NUM})\.({NUM})(?:-({PRE_ID}(?:\.{PRE_ID})*))?")
+
+
+def release_key(tag):
+    """SemVer 2.0.0 precedence of a release tag (use with RELEASE_TAG)."""
+    m = RELEASE_TAG.fullmatch(tag)
+    pre = m.group(4)
+    ids = tuple((0, int(x), "") if x.isdigit() else (1, 0, x)
+                for x in pre.split(".")) if pre else ()
+    return (int(m.group(1)), int(m.group(2)), int(m.group(3)),
+            0 if pre else 1, ids)
+
+
+def release_tag(source_root):
+    """The highest SemVer release tag (vX.Y.Z[-pre]) on HEAD, or None."""
+    out = git(source_root, "tag", "--points-at", "HEAD", "--list", "v[0-9]*") or ""
+    tags = [t for t in out.splitlines() if RELEASE_TAG.fullmatch(t)]
+    return max(tags, key=release_key) if tags else None
+
+
+# ---------- releases/evidence: The checks of a release before its tag is set. Each returns a list of ----------
+
+CHANGELOG = "CHANGELOG.md"
+# Files that may hold the version, and where; the lock files repeat it.
+VERSION_KEYS = {"pyproject.toml": ("project", "version"),
+                "Cargo.toml": ("package", "version"),
+                "package.json": ("version",)}
+LOCK_FILES = {"package-lock.json", "npm-shrinkwrap.json", "Cargo.lock", "uv.lock",
+              "poetry.lock"}
+VERSION_HEADING = re.compile(r"##\s+\[?v?([0-9]+\.[0-9]+\.[0-9]+[^\]\s]*)\]?(.*)")
+HEADING_DATE = re.compile(r"\s+-\s+([0-9]{4}-[0-9]{2}-[0-9]{2})\s*")
+LTS_LINE = re.compile(r"(?:origin/)?lts/v([0-9]+)(?:\.([0-9]+))?")
+MODES = ("owner", "second-person", "pre-approved")
+LISTED = 5   # changed files named in a finding
+
+
+def listed(files):
+    more = f" and {len(files) - LISTED} more" if len(files) > LISTED else ""
+    return ", ".join(shown(f) for f in files[:LISTED]) + more
+
+
+def check_squash(commit, parents):
+    if len(parents) > 1:
+        return [f"{commit[:12]} is a merge commit; fix: squash-merge the release branch "
+                "(GIT-069)"]
+    return []
+
+
+def check_line(version, line):
+    """A release on lts/vN or lts/vN.M belongs to that version line."""
+    m = LTS_LINE.fullmatch(line)
+    if not m:
+        return None
+    major, minor = RELEASE_TAG.fullmatch(version).group(1, 2)
+    if major != m.group(1) or m.group(2) not in (None, minor):
+        return [f"{version} does not belong on {line}; fix: release it on the line of "
+                "its version (GIT-046)"]
+    return []
+
+
+def check_tree(repo, commit, approved):
+    changed = files_between(repo, approved, commit)
+    if changed is None:
+        return [f"cannot compare {commit[:12]} with {approved[:12]}; fix: fetch the "
+                "full history"]
+    if changed:
+        return [f"the release commit {commit[:12]} differs from the approved commit "
+                f"{approved[:12]} in {listed(changed)}; fix: prepare a new release branch "
+                "from the current line and have it approved (VER-038)"]
+    return []
+
+
+def check_order(repo, version, commit):
+    out = git(repo, "tag", "--merged", commit, "--list", "v[0-9]*") or ""
+    tags = [t for t in out.splitlines() if RELEASE_TAG.fullmatch(t)]
+    if not tags:
+        return None
+    last = max(tags, key=release_key)
+    if release_key(version) <= release_key(last):
+        return [f"{version} is not higher than {last}, which the release contains; fix: "
+                "release a higher version (GIT-041, GIT-042)"]
+    return []
+
+
+def changelog_versions(text):
+    """[(version, rest of the heading, body)] of the version sections."""
+    sections = []
+    for line in text.splitlines():
+        if line.startswith("## "):
+            m = VERSION_HEADING.fullmatch(line.rstrip())
+            sections.append([m.group(1), m.group(2), ""] if m else [None, "", ""])
+        elif sections and not line.startswith("#"):
+            sections[-1][2] += line.strip()
+    return [tuple(s) for s in sections if s[0]]
+
+
+def is_date(text):
+    try:
+        return bool(datetime.date.fromisoformat(text))
+    except ValueError:
+        return False
+
+
+def check_changelog(repo, version, commit):
+    text = file_at(repo, commit, CHANGELOG)
+    fix = f"fix: release with a dated entry for {version} (GIT-035, RDO-012)"
+    if text is None:
+        return [f"{CHANGELOG} is missing at {commit[:12]}; {fix}"]
+    sections = changelog_versions(text)
+    entry = next((s for s in sections if s[0] == version[1:]), None)
+    if entry is None:
+        return [f"{CHANGELOG} has no section for {version}; {fix}"]
+    problems = []
+    older = sections[sections.index(entry) + 1:][:1]
+    if older and RELEASE_TAG.fullmatch(f"v{older[0][0]}") and \
+            release_key(f"v{older[0][0]}") >= release_key(version):
+        problems.append(f"{CHANGELOG}: {shown(older[0][0])} stands below {version}; fix: release "
+                        "a higher version (GIT-041)")
+    if entry is not sections[0]:
+        problems.append(f"{CHANGELOG}: {shown(sections[0][0])} stands above {version}; fix: put "
+                        "the newest version first (RDO-012)")
+    date = HEADING_DATE.fullmatch(entry[1])
+    if not date or not is_date(date.group(1)):
+        problems.append(f"{CHANGELOG}: the heading of {version} has no valid date "
+                        f"YYYY-MM-DD; {fix}")
+    if not entry[2]:
+        problems.append(f"{CHANGELOG}: the section of {version} is empty; {fix}")
+    return problems
+
+
+def same_version(name, value, version):
+    """Whether a version of a metadata file means the release. Python writes
+    v1.0.0-rc.1 as 1.0.0rc1 (PEP 440)."""
+    plain = version[1:]
+    if name == "pyproject.toml":
+        short = re.sub(r"-(alpha|beta|rc)\.", lambda m: {"alpha": "a", "beta": "b"}.get(
+            m.group(1), m.group(1)), plain)
+        return value in (plain, short)
+    return value == plain
+
+
+def check_metadata(repo, version, commit):
+    """The version in pyproject.toml, Cargo.toml, and package.json at the root,
+    where the file states one. A private npm package needs none."""
+    problems, compared = [], 0
+    for name, keys in VERSION_KEYS.items():
+        text = file_at(repo, commit, name)
+        if text is None:
+            continue
+        try:
+            data = json.loads(text) if name.endswith(".json") else load_toml(text)
+        except ValueError:
+            problems.append(f"{name} cannot be read; fix: correct its syntax")
+            continue
+        value = data if isinstance(data, dict) else {}
+        if value.get("private") is True:
+            continue
+        for key in keys:
+            value = value.get(key) if isinstance(value, dict) else None
+        if not isinstance(value, str):
+            continue
+        compared += 1
+        if not same_version(name, value, version):
+            problems.append(f"{name} states version {shown(value)}, not {version[1:]}; fix: "
+                            "release with matching version metadata (GIT-035)")
+    return problems if problems or compared else None
+
+
+def foreign_files(files, metadata):
+    """The files that are neither the changelog nor version metadata."""
+    known = {CHANGELOG, *VERSION_KEYS, *LOCK_FILES, *metadata}
+    return [f for f in files if f not in known]
+
+
+def check_content(repo, commit, parents, metadata):
+    """The release commit holds only the changelog and version metadata."""
+    if not parents:
+        return None
+    changed = files_between(repo, parents[0], commit)
+    if changed is None:
+        return [f"cannot read the parent of {commit[:12]}; fix: fetch the full history"]
+    foreign = foreign_files(changed, metadata)
+    if foreign:
+        return [f"the release commit changes {listed(foreign)}; fix: move the change to a "
+                "branch of its own, or name a file that holds the version with --metadata "
+                "(GIT-035)"]
+    return []
+
+
+def check_candidate(repo, version, commit, metadata):
+    """A final release equals its last release candidate."""
+    if "-" in version:
+        return None
+    tags = (git(repo, "tag", "--list", f"{version}-rc.*") or "").splitlines()
+    merged = [v for v, _, _ in merged_releases(repo, commit)
+              if v.startswith(f"{version}-rc.")]
+    candidates = [v for v in {*tags, *merged} if RELEASE_TAG.fullmatch(v)]
+    if not candidates:
+        return None
+    last = max(candidates, key=release_key)
+    if last not in tags:
+        return [f"the candidate {last} was merged but has no tag here; fix: run git fetch "
+                "origin --tags, or tag the candidate first (GIT-036)"]
+    changed = files_between(repo, f"refs/tags/{last}^{{commit}}", commit)
+    if changed is None:
+        return [f"cannot compare with {last}; fix: fetch the full history and all tags"]
+    foreign = foreign_files(changed, metadata)
+    if foreign:
+        return [f"{version} differs from {last} in {listed(foreign)}; fix: release and test "
+                "a new candidate, or name a file that holds the version with --metadata "
+                "(GIT-044)"]
+    return []
+
+
+def approval_mode(repo, commit):
+    """(mode, approvers, findings) of standards.toml at the commit."""
+    text = file_at(repo, commit, SETTINGS)
+    try:
+        table = load_toml(text or "").get("approval", {})
+    except ValueError:
+        return "owner", [], [f"{SETTINGS} at {commit[:12]} is not valid TOML; fix: "
+                             "correct the syntax"]
+    table = table if isinstance(table, dict) else {}
+    mode, approvers = table.get("mode", "owner"), table.get("approvers")
+    if mode not in MODES:
+        return "owner", [], [f"approval.mode of {SETTINGS} at {commit[:12]} is none of "
+                             f"{', '.join(MODES)}; fix: correct the value (GIT-050)"]
+    return mode, approvers if isinstance(approvers, list) else [], []
+
+
+def check_approver(mode, approvers, findings, approver):
+    if not findings and mode == "second-person" and approver not in approvers:
+        return [f"{shown(approver)} is not in approval.approvers of {SETTINGS}; fix: get "
+                "the approval of a listed person (GIT-052)"]
+    return findings
+
+
+# ---------- releases/command: The command release-tag ----------
+
+STAGE = re.compile(r"(?:alpha|beta|rc)\.[1-9][0-9]*")
+REQUIRED = ("--approved", "--approver", "--channel")
+RECORD_MAX = 200
+NO_HOOKS = ("-c", f"core.hooksPath={os.devnull}")   # a hook may be repository content
+
+
+def parse_release_tag(rest):
+    """(version, options) of the arguments."""
+    opts, operands = parse_options("release-tag", rest, REQUIRED,
+                                   flags=("--check", "--sign"), repeated=("--metadata",))
+    if len(operands) != 1:
+        usage_error("release-tag: expected one version, for example v1.4.0")
+    m = RELEASE_TAG.fullmatch(operands[0])
+    if not m or not (m.group(4) is None or STAGE.fullmatch(m.group(4))):
+        usage_error(f"release-tag: {shown(operands[0])} is not a version of the form "
+                    "vX.Y.Z or vX.Y.Z-<alpha|beta|rc>.N")
+    for name in REQUIRED:
+        value = opts.get(name)
+        if value is None:
+            usage_error(f"release-tag: {name} is missing")
+        if not value.strip() or not value.isprintable() or len(value) > RECORD_MAX:
+            usage_error(f"release-tag: {name} needs one line of 1 to {RECORD_MAX} "
+                        "printable characters")
+    return operands[0], opts
+
+
+def tag_object(repo, version):
+    return git(repo, "rev-parse", "-q", "--verify", f"refs/tags/{version}")
+
+
+def find_release(repo, version):
+    """(commit, line, parents) of the merged release; exit 1 without exactly one."""
+    lines = release_lines(repo)
+    if not lines:
+        finding_exit([f"release-tag: no branch main or lts/* in {repo}; fix: run the "
+                      "command in a clone of the repository"])
+    found = release_commits(repo, version, lines)
+    names = ", ".join(name for name, _ in lines)
+    if not found:
+        finding_exit([f"release-tag: no commit 'chore(release): {version}' on {names}; "
+                      "fix: merge the release branch, then run git fetch origin --tags"])
+    if len(found) > 1:
+        places = ", ".join(f"{sha[:12]} on {line}" for sha, (line, _) in found.items())
+        finding_exit([f"release-tag: {version} was released more than once: {places}; "
+                      "fix: release one of them under another version (GIT-038)"])
+    (commit, (line, parents)), = found.items()
+    return commit, line, parents
+
+
+def tag_message(version, line, approved, tree, mode, opts):
+    return (f"{version}\n\n"
+            f"Release-line: {line.removeprefix('origin/')}\n"
+            f"Approved-commit: {approved}\n"
+            f"Approved-tree: {tree}\n"
+            f"Approved-by: {opts['--approver']}\n"
+            f"Approval-mode: {mode}\n"
+            f"Approval-channel: {opts['--channel']}\n")
+
+
+def create_tag(repo, version, commit, message, sign):
+    if git(repo, "var", "GIT_COMMITTER_IDENT") is None:
+        fail("release-tag: git knows no name and email for the tag; fix: set user.name "
+             "and user.email")
+    if git(repo, *NO_HOOKS, "tag", "-s" if sign else "-a", "-F", "-", version, commit,
+           stdin=message) is None:
+        fail(f"release-tag: git did not create the tag {version}; fix: check the signing "
+             "key and the write access to the repository, then rerun")
+    if (git(repo, "cat-file", "-t", f"refs/tags/{version}") != "tag"
+            or resolve_ref(repo, f"refs/tags/{version}") != commit):
+        fail(f"release-tag: the tag {version} does not point to {commit}; fix: do not "
+             "push it, delete the local tag, and rerun")
+
+
+def cmd_release_tag(repo, rest):
+    """Check a merged release and set its annotated tag."""
+    version, opts = parse_release_tag(rest)
+    if git(repo, "rev-parse", "--git-dir") is None:
+        fail(f"release-tag: {repo} is not a git repository; fix: run the command in one")
+    if tag_object(repo, version):
+        finding_exit([f"release-tag: the tag {version} exists; fix: never move a tag, "
+                      "release a new version (GIT-039)"])
+    commit, line, parents = find_release(repo, version)
+    approved = resolve_ref(repo, opts["--approved"])
+    if approved is None:
+        finding_exit([f"release-tag: --approved {shown(opts['--approved'])} names no "
+                      "commit here; fix: fetch the head of the release branch or of its "
+                      "pull request"])
+    if approved == commit:
+        finding_exit([f"release-tag: --approved names the release commit {commit[:12]} "
+                      "itself; fix: name the approved head of the release branch, for "
+                      "example refs/pull/<number>/head after fetching it"])
+    metadata = opts.get("--metadata", [])
+    mode, approvers, findings = approval_mode(repo, commit)
+    results = {
+        "squash commit": check_squash(commit, parents),
+        "version line": check_line(version, line),
+        "approved tree": check_tree(repo, commit, approved),
+        "version order": check_order(repo, version, commit),
+        "changelog": check_changelog(repo, version, commit),
+        "version metadata": check_metadata(repo, version, commit),
+        "release content": check_content(repo, commit, parents, metadata),
+        "release candidate": check_candidate(repo, version, commit, metadata),
+        "approver": check_approver(mode, approvers, findings, opts["--approver"]),
+    }
+    print(f"release: {version}, commit {commit} on {line}")
+    for name, problems in results.items():
+        state = "does not apply" if problems is None else "FAILED" if problems else "ok"
+        print(f"  {name}: {state}")
+    problems = [p for found in results.values() for p in found or []]
+    if problems:
+        finding_exit([f"release-tag: {p}" for p in problems])
+    if "--check" in opts:
+        print(f"{version}: ready, no tag set (--check)")
+        return
+    tree = git(repo, "rev-parse", f"{commit}^{{tree}}")
+    create_tag(repo, version, commit,
+               tag_message(version, line, approved, tree, mode, opts), "--sign" in opts)
+    print(f"{version}: tag set in this clone\nnext: git push origin refs/tags/{version}")
 
 
 # ---------- repository/agents: Harness pointer files and the [agents] table ----------
@@ -8389,34 +8924,14 @@ def consumer_main(cmd, rest):
         return cmd_impact(target, bundle, prefix, rest)
     if cmd == "model-charts":
         return cmd_model_charts(target, bundle, parse_charts(rest))
+    if cmd == "release-tag":
+        return cmd_release_tag(target, rest)
     if cmd == "check-specs":
         return cmd_check_specs(target, bundle, parse_base(rest))
     usage_error(f"unknown command or arguments: {' '.join([cmd, *rest]).strip()}")
 
 
-# ---------- commands/release: Release tags and the files a release ships ----------
-
-NUM = r"(?:0|[1-9][0-9]*)"
-PRE_ID = r"(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)"
-RELEASE_TAG = re.compile(rf"v({NUM})\.({NUM})\.({NUM})(?:-({PRE_ID}(?:\.{PRE_ID})*))?")
-
-
-def release_key(tag):
-    """SemVer 2.0.0 precedence of a release tag (use with RELEASE_TAG)."""
-    m = RELEASE_TAG.fullmatch(tag)
-    pre = m.group(4)
-    ids = tuple((0, int(x), "") if x.isdigit() else (1, 0, x)
-                for x in pre.split(".")) if pre else ()
-    return (int(m.group(1)), int(m.group(2)), int(m.group(3)),
-            0 if pre else 1, ids)
-
-
-def release_tag(source_root):
-    """The highest SemVer release tag (vX.Y.Z[-pre]) on HEAD, or None."""
-    out = git(source_root, "tag", "--points-at", "HEAD", "--list", "v[0-9]*") or ""
-    tags = [t for t in out.splitlines() if RELEASE_TAG.fullmatch(t)]
-    return max(tags, key=release_key) if tags else None
-
+# ---------- commands/release: The files a release ships ----------
 
 def bundle_sources(source_root):
     """Bundle-relative paths of the files Git tracks under standards/.
@@ -8531,65 +9046,6 @@ def lint_duplicates(bundle, warnings):
                                 "keep one owner and reference it by ID")
 
 
-# ---------- lint/history: Checks of the bundle against a base ref ----------
-
-def resolve_ref(root, ref):
-    """Commit id of `ref`, or None. The ref follows --end-of-options, so it
-    can never be read as a git option."""
-    sha = git(root, "rev-parse", "-q", "--verify", "--end-of-options",
-              f"{ref}^{{commit}}")
-    return sha if sha and re.fullmatch(r"[0-9a-f]{40,64}", sha) else None
-
-
-def ids_at(root, sha):
-    """{rule ID: bundle-relative file} defined in the standards at a commit."""
-    out = git(root, "ls-tree", "-r", "-z", "--name-only", sha, "--",
-              "standards", strip=False)
-    found = {}
-    for path in sorted(f for f in (out or "").split("\0") if f.endswith(".md")):
-        parts = Path(path).parts
-        if "sources" in parts or "schemas" in parts:
-            continue
-        text = git(root, "show", f"{sha}:{path}", strip=False)
-        if text is None:
-            continue
-        prose, _ = split_code(strip_fences(text))
-        for hit in BOLD_ID.finditer(prose):
-            if RULE_ID.fullmatch(hit.group(1)):
-                found.setdefault(hit.group(1), path)
-    return found
-
-
-def lint_vanished_ids(root, bundle, sha, ref, problems):
-    """lint.vanished-id (SAU-061)."""
-    now, retired = set(), set()
-    for path in standard_files(bundle):
-        text = strip_fences(read(path))
-        prose, _ = split_code(text)
-        now |= {h.group(1) for h in BOLD_ID.finditer(prose)}
-        r, f = retired_and_former(bundle, path, text, [])
-        retired |= set(r) | f
-    for rid, path in sorted(ids_at(root, sha).items()):
-        if rid not in now and rid not in retired:
-            problems.append(f"{path}: rule {rid} existed at {ref} and is "
-                            "neither defined nor retired; fix: restore it or "
-                            "list it under '## Retired rules'")
-
-
-def lint_changelog(root, sha, ref, problems):
-    """lint.changelog (SAU-062)."""
-    diff = git(root, "diff", "--name-only", "--no-renames", "-z", sha, "--",
-               "standards", "CHANGELOG.md", strip=False) or ""
-    new = git(root, "ls-files", "-z", "--others", "--exclude-standard", "--",
-              "standards", "CHANGELOG.md", strip=False) or ""
-    changed = {f for f in (diff + new).split("\0") if f}
-    if any(f.startswith("standards/") for f in changed) \
-            and "CHANGELOG.md" not in changed:
-        problems.append(f"CHANGELOG.md: standards/ changed against {ref} but "
-                        "CHANGELOG.md did not; fix: add an entry under "
-                        "[Unreleased]")
-
-
 # ---------- scaffold/journal: Writing files so that a failure changes nothing ----------
 
 class Journal:
@@ -8647,32 +9103,6 @@ def read_template(root, *parts):
         fail(f"{TEMPLATES}/{'/'.join(parts)}: file not found; fix: run from a "
              "checkout of the standards repository")
     return read(path)
-
-
-# ---------- scaffold/options: Options of the scaffolding commands ----------
-
-def parse_options(cmd, rest, valued):
-    """Split arguments into ({--option: value}, operands). A value is the
-    next argument, whatever it looks like, or follows `=`."""
-    opts, operands, i = {}, [], 0
-    while i < len(rest):
-        a = rest[i]
-        if a.startswith("-") and a != "-":
-            name, eq, value = a.partition("=")
-            if name not in valued:
-                usage_error(f"{cmd}: unknown option {shown(name)}")
-            if name in opts:
-                usage_error(f"{cmd}: {name} given twice")
-            if not eq:
-                i += 1
-                if i >= len(rest):
-                    usage_error(f"{cmd}: {name} needs a value")
-                value = rest[i]
-            opts[name] = value
-        else:
-            operands.append(a)
-        i += 1
-    return opts, operands
 
 
 # ---------- scaffold/texts: Names, escaping, and templates' text ----------
@@ -9202,6 +9632,8 @@ def source_main(root, cmd, rest):
         return cmd_model_charts(root, root / "standards", parse_charts(rest))
     if cmd == "config":
         return cmd_config(root, root / "standards", rest)
+    if cmd == "release-tag":
+        return cmd_release_tag(root, rest)
     if cmd == "sync":
         return cmd_sync(root, *parse_sync(rest))
     if cmd == "new-standard":

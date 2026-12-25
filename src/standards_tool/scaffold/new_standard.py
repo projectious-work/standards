@@ -5,13 +5,12 @@ import contextlib, io, os, sys
 
 from ..bundle import DiskSrc, MemSrc, lint_manifest, parse_manifest, require_manifest
 from ..foundation import (
-    MANIFEST, MANIFEST_SCHEMA, SKILL_PREFIX, SOURCE_PREFIX, finding_exit, qualify, read,
-    shown, symlink_finding, unsafe_target, usage_error,
+    MANIFEST, MANIFEST_SCHEMA, SKILL_PREFIX, SOURCE_PREFIX, finding_exit, parse_options,
+    qualify, read, shown, symlink_finding, unsafe_target, usage_error,
 )
 from ..views import plan_views, run_actions
 from .edits import edit_manifest, insert_readme_row, prefix_owner
 from .journal import Journal, read_template
-from .options import parse_options
 from .texts import (
     FILE_RE, KINDS_WITH_PLACEMENT, KIND_NAMES, LANG_FILE_RE, LANG_PREFIX_RE, PREFIX_RE,
     TEXT_MAX, md_escape, one_line, render,

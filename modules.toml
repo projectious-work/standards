@@ -14,7 +14,7 @@ id = "commands"
 path = "src/standards_tool/commands"
 owns = "Arguments and flow of install, sync, and check"
 api = ["src/standards_tool/commands/__init__.py"]
-uses = ["bundle", "foundation", "impact", "lint", "models", "repository", "review", "scaffold", "specs", "theme", "views"]
+uses = ["bundle", "foundation", "impact", "lint", "models", "releases", "repository", "review", "scaffold", "specs", "theme", "views"]
 
 [[module]]
 id = "scaffold"
@@ -36,6 +36,13 @@ path = "src/standards_tool/impact"
 owns = "What depends on a rule"
 api = ["src/standards_tool/impact/__init__.py"]
 uses = ["bundle", "foundation", "lint"]
+
+[[module]]
+id = "releases"
+path = "src/standards_tool/releases"
+owns = "Which merged release gets a tag, and the form of release tags"
+api = ["src/standards_tool/releases/__init__.py"]
+uses = ["formats", "foundation", "lint"]
 
 [[module]]
 id = "review"

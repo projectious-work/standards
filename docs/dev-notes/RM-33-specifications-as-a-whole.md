@@ -50,3 +50,10 @@
   - `SAU-069` allows only a new last line for `check-specs`; `STA-067` adds checks.
   - `SAU-001`, `SAU-070`, `SAU-071`, and `SAU-073` to `SAU-075` describe the finished
     delivery of v3.1.0.
+
+## 2026-12-25 Released in v5.0.0
+
+- **Roadmap item:** RM-33, released in v5.0.0 (release commit 1b430b6).
+- **Checks on the release content:** 568 tests under Python 3.11, 3.12, and 3.13, all
+  passed; sample repositories upgraded from v3.4.0, v4.0.0, and v4.2.0. The published
+  tag was cloned, installed in an empty repository, and checked.

@@ -11,3 +11,10 @@
 - **Ranges:** `ABC-001` to `ABC-009` counts as a citation of the rules in between.
 - **Limit:** a text that repeats a rule without its ID is not found.
 - **Tests:** `scripts/tests/test_impact.py`.
+
+## 2026-12-25 Released in v5.0.0
+
+- **Roadmap item:** RM-45, released in v5.0.0 (release commit 1b430b6).
+- **Checks on the release content:** 568 tests under Python 3.11, 3.12, and 3.13, all
+  passed; sample repositories upgraded from v3.4.0, v4.0.0, and v4.2.0. The published
+  tag was cloned, installed in an empty repository, and checked.

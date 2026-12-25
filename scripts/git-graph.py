@@ -8,6 +8,9 @@ network requests) with three tabs: History (commit graph with filters and
 multi-select), Releases (SemVer tags with CHANGELOG sections), and
 Specifications (docs/specs/<slug>/vN/ with freeze tags). Python 3.11+
 standard library only; git is called with argument lists, never a shell.
+
+A squash merge is linked to the commits of its pull request when these were
+fetched before (refs/pull/<n>/head); the tool itself never fetches.
 """
 from __future__ import annotations  # parses on Python < 3.10 to report the version
 
@@ -15,13 +18,16 @@ import argparse, base64, hashlib, html, json, os, re, subprocess, sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 EXAMPLES = """\
 examples:
   git-graph.py                          write ./git-graph.html for the current repo
   git-graph.py --repo ~/src/app -o app.html
   git-graph.py --branch main --branch lts/v1 --max-commits 2000
   git-graph.py --output - > graph.html  write the page to stdout
+
+to show the commits behind squash merges, fetch them once before:
+  git fetch origin '+refs/pull/*/head:refs/pull/*/head'
 """
 NUM = r"(?:0|[1-9][0-9]*)"
 PRE_ID = r"(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)"
@@ -30,6 +36,9 @@ SPEC_TAG = re.compile(r"^spec/([^/]+)/v(\d+)$")
 SPEC_DIR = re.compile(r"^(docs/specs|spec)/([^/]+)/v(\d+)/")
 CHERRY = re.compile(r"\(cherry picked from commit ([0-9a-f]{40})\)")
 LTS = re.compile(r"(?:^|/)(lts/v\d+)$")
+PULL_REF = re.compile(r"refs/pull/([1-9][0-9]{0,8})/head")  # fullmatch
+PULL_TITLE = re.compile(r"\(#([1-9][0-9]{0,8})\)$")
+DASHED = 8  # added to a lane color (0-7) for the line from a squash merge to its branch
 SPEC_FIELDS = ("slug", "version", "status", "kind", "basis", "supersedes")
 
 
@@ -41,13 +50,14 @@ class ToolError(Exception):
         self.cause, self.location, self.fix = cause, location, fix
 
 
-def git(repo: str, *args: str, check: bool = True) -> str:
-    """Run git with an argument list and return decoded stdout ('' on failure if not check)."""
+def git(repo: str, *args: str, check: bool = True, lines: list[str] | None = None) -> str:
+    """Run git with an argument list, lines as its input, and return decoded stdout
+    ('' on failure if not check)."""
     cmd = ["git", "-C", repo, "--no-pager", "-c", "core.quotepath=off",
            "-c", "log.showSignature=false", *args]
     try:
         p = subprocess.run(cmd, capture_output=True, timeout=600, check=False,
-                           stdin=subprocess.DEVNULL,
+                           input="".join(f"{x}\n" for x in lines or []).encode(),
                            env={**os.environ, "GIT_OPTIONAL_LOCKS": "0",
                                 "GIT_TERMINAL_PROMPT": "0"})
     except FileNotFoundError as err:
@@ -73,25 +83,26 @@ def repo_name(repo: str) -> str:
     return Path(top).name or top
 
 
-FIELDS = 6  # hash, parents, author, date, subject, body
+FIELDS = 7  # hash, parents, author, date, commit time, subject, body
 
 
-def load_commits(repo: str, branches: list[str], limit: int) -> list[dict]:
-    """Read commits newest first in topological order.
+def load_commits(repo: str, branches: list[str], limit: int,
+                 extra: list[str] | None = None) -> list[dict]:
+    """Read commits newest first in topological order, from branches and extra hashes.
 
     Every field ends in NUL, which git never prints inside a field, so free
     text such as commit bodies can never act as a delimiter.
     """
-    fmt = "%H%x00%P%x00%an%x00%aI%x00%s%x00%B%x00"
+    fmt = "%H%x00%P%x00%an%x00%aI%x00%ct%x00%s%x00%B%x00"
     args = ["log", "--topo-order", "--parents", f"--format={fmt}", "-n", str(limit)]
     if branches:
-        args += branches
+        args += [*branches, "--stdin"] if extra else branches
     else:
         args.append("--all")
         if git(repo, "rev-parse", "--verify", "-q", "HEAD", check=False).strip():
             args.append("HEAD")
     try:
-        out = git(repo, *args, "--")
+        out = git(repo, *args, "--", lines=extra)
     except ToolError as err:
         if not branches:
             raise
@@ -99,25 +110,128 @@ def load_commits(repo: str, branches: list[str], limit: int) -> list[dict]:
                         "check the --branch REF names, for example with "
                         "'git rev-parse --verify REF'") from err
     parts = out.split("\x00")
-    commits = []
+    commits: list[dict] = []
     for i in range(0, len(parts) - FIELDS + 1, FIELDS):
         f = parts[i:i + FIELDS]
         f[0] = f[0].lstrip("\n")
-        found = CHERRY.findall(f[5])
-        commits.append({"h": f[0], "p": f[1].split(), "a": f[2], "d": f[3], "s": f[4],
-                        "m": f[5].strip(), "r": [], "cp": found[-1] if found else None})
+        found = CHERRY.findall(f[6])
+        commits.append({"h": f[0], "p": f[1].split(), "a": f[2], "d": f[3], "s": f[5],
+                        "m": f[6].strip(), "r": [], "cp": found[-1] if found else None,
+                        "ct": int(f[4] or 0)})
     return commits
 
 
+def pull_number(commit: dict) -> int | None:
+    """Return n if the commit has one parent and a title that ends in '(#n)'."""
+    m = PULL_TITLE.search(commit["s"]) if len(commit["p"]) == 1 else None
+    return int(m.group(1)) if m else None
+
+
+def link_squashes(commits: list[dict], pulls: dict[int, str], own: set[str]) -> list[dict]:
+    """Mark squash merges and return the commits in an order that fits the links.
+
+    A commit c gets c["pr"], the number in its title, and c["sq"], the last
+    commit of that pull request, if c is its squash merge. Only commits in own
+    are candidates: those on a branch or tag, not those that exist only in a
+    pull request, because anyone can write these. Of several candidates, one
+    that is not a marked cherry-pick and is not older than the pull request is
+    preferred, then the oldest.
+    """
+    by = {c["h"]: c for c in commits}
+    pairs = []
+    for c in commits:
+        c["pr"], c["sq"] = pull_number(c), None
+        if c["h"] in own and pulls.get(c["pr"]) in by:
+            pairs.append((c["h"], pulls[c["pr"]]))
+    if not pairs:
+        return commits
+    chosen: dict[int, tuple[tuple, dict]] = {}
+    apart = unrelated(commits, pairs)
+    for c in reversed(commits):  # the lower one wins a tie
+        head = pulls.get(c["pr"])
+        if (c["h"], head) in apart:
+            rank = (bool(c["cp"]), c["ct"] < by[head]["ct"], c["ct"])
+            if c["pr"] not in chosen or rank < chosen[c["pr"]][0]:
+                chosen[c["pr"]] = (rank, c)
+    for n, (_, c) in chosen.items():
+        c["sq"] = pulls[n]
+    ordered, rest = topo_order(commits)
+    if rest:  # links form a cycle: drop those on it
+        stuck = {commits[i]["h"] for i in rest}
+        for i in rest:
+            if commits[i]["sq"] in stuck:
+                commits[i]["sq"] = None
+        ordered, _ = topo_order(commits)
+    return ordered
+
+
+def unrelated(commits: list[dict], pairs: list[tuple[str, str]]) -> set[tuple[str, str]]:
+    """Return the pairs in which neither commit is reachable from the other.
+
+    Every commit gets a bit mask of the marked commits it can reach; parents
+    come after children in commits. Pairs are taken in groups to limit memory.
+    """
+    apart, size = set(), 2000
+    for start in range(0, len(pairs), size):
+        group = pairs[start:start + size]
+        bit = {h: 1 << i for i, h in enumerate(dict.fromkeys(h for pair in group for h in pair))}
+        mask: dict[str, int] = {}
+        for c in reversed(commits):
+            m = bit.get(c["h"], 0)
+            for p in c["p"]:
+                m |= mask.get(p, 0)
+            mask[c["h"]] = m
+        apart.update((a, b) for a, b in group if not (mask[a] & bit[b] or mask[b] & bit[a]))
+    return apart
+
+
+def topo_order(commits: list[dict]) -> tuple[list[dict], list[int]]:
+    """Order children before parents, a squash merge before its branch, lines together.
+
+    If that is impossible, also return the indices of the commits on a cycle or
+    between two cycles.
+    """
+    pos = {c["h"]: i for i, c in enumerate(commits)}
+    below = [[pos[h] for h in dict.fromkeys([*c["p"], c["sq"]]) if h in pos] for c in commits]
+    above: list[list[int]] = [[] for _ in commits]
+    for i, targets in enumerate(below):
+        for j in targets:
+            above[j].append(i)
+    order = peel(below, above)
+    left = set(range(len(commits))) - set(order)
+    if left:  # peel from the other side too: what stays lies on or between cycles
+        left -= set(peel(above, below))
+    return [commits[i] for i in order], sorted(left)
+
+
+def peel(after: list[list[int]], before: list[list[int]]) -> list[int]:
+    """Take away nodes with nothing left before them, the last one freed first."""
+    waiting = [len(x) for x in before]
+    stack = [i for i in range(len(before) - 1, -1, -1) if not waiting[i]]
+    order = []
+    while stack:
+        i = stack.pop()
+        order.append(i)
+        for j in after[i]:
+            waiting[j] -= 1
+            if not waiting[j]:
+                stack.append(j)
+    return order
+
+
 def load_refs(repo: str) -> list[dict]:
-    """Return branches, remote branches, and tags with the commit they name."""
+    """Return branches, remote branches, tags, and pull requests with their commit."""
     fmt = "%(refname)%00%(objectname)%00%(*objectname)%00%(objecttype)%00%(creatordate:iso-strict)"
     refs = []
     for line in git(repo, "for-each-ref", f"--format={fmt}",
-                    "refs/heads", "refs/remotes", "refs/tags").splitlines():
+                    "refs/heads", "refs/remotes", "refs/tags", "refs/pull").splitlines():
         name, obj, peeled, otype, date = (line.split("\x00") + [""] * 5)[:5]
         if name.endswith("/HEAD"):
             continue
+        pull = PULL_REF.fullmatch(name)
+        if pull:
+            refs.append({"n": f"pull/{pull.group(1)}", "k": "pull", "h": peeled or obj,
+                         "ann": False, "d": date})
         for prefix, kind in (("refs/heads/", "branch"), ("refs/remotes/", "remote"),
                              ("refs/tags/", "tag")):
             if name.startswith(prefix):
@@ -131,7 +245,9 @@ def layout(commits: list[dict]) -> int:
 
     Each commit gets g = [lane, color, ins, passes, outs]: ins are edges from
     the row top into the commit, passes are lanes running straight through, and
-    outs are edges from the commit to the row bottom (toward its parents).
+    outs are edges from the commit to the row bottom (toward its parents). The
+    line from a squash merge to its branch is an edge whose color is raised by
+    DASHED.
     """
     known = {c["h"] for c in commits}
     lanes: list[tuple[str, int] | None] = []
@@ -147,7 +263,7 @@ def layout(commits: list[dict]) -> int:
     for c in commits:
         mine = [i for i, v in enumerate(lanes) if v and v[0] == c["h"]]
         if mine:
-            lane, color = mine[0], lanes[mine[0]][1]
+            lane, color = mine[0], lanes[mine[0]][1] % DASHED
         else:
             lane, color = free(), ncolor % 8
             ncolor += 1
@@ -156,17 +272,20 @@ def layout(commits: list[dict]) -> int:
         for i in mine:
             lanes[i] = None
         outs = []
-        for k, p in enumerate(x for x in c["p"] if x in known):
+        targets = [(p, 0) for p in c["p"] if p in known]
+        if c.get("sq"):
+            targets.append((c["sq"], DASHED))
+        for k, (p, dash) in enumerate(targets):
             ex = next((i for i, v in enumerate(lanes) if v and v[0] == p), None)
-            if ex is not None:
+            if ex is not None and dash == lanes[ex][1] // DASHED * DASHED:
                 outs.append([lane, ex, lanes[ex][1]])
-            elif k == 0:
+            elif k == 0 and not dash:
                 lanes[lane] = (p, color)
                 outs.append([lane, lane, color])
             else:
                 j = free()
-                lanes[j] = (p, ncolor % 8)
-                outs.append([lane, j, ncolor % 8])
+                lanes[j] = (p, ncolor % 8 + dash)
+                outs.append([lane, j, ncolor % 8 + dash])
                 ncolor += 1
         while lanes and lanes[-1] is None:
             lanes.pop()
@@ -176,10 +295,10 @@ def layout(commits: list[dict]) -> int:
     return widest
 
 
-def reachable(start: str, parents: dict[str, list[str]]) -> set[str]:
+def reachable(start: list[str], parents: dict[str, list[str]]) -> set[str]:
     """Return all commits reachable from start (inclusive) within the loaded set."""
     seen: set[str] = set()
-    stack = [start] if start in parents else []
+    stack = [h for h in start if h in parents]
     while stack:
         h = stack.pop()
         if h not in seen:
@@ -201,8 +320,8 @@ def build_releases(repo: str, refs: list[dict], commits: list[dict]) -> list[dic
     tips = {r["n"]: r["h"] for r in refs if r["k"] != "tag"}
     base = next((tips[n] for n in ("main", "master", "origin/main", "origin/master")
                  if n in tips), None)
-    main_set = reachable(base, parents) if base else set()
-    lts_sets = sorted((m.group(1), reachable(h, parents)) for n, h in tips.items()
+    main_set = reachable([base], parents) if base else set()
+    lts_sets = sorted((m.group(1), reachable([h], parents)) for n, h in tips.items()
                       if (m := LTS.search(n)))
     out = []
     for r in refs:
@@ -291,10 +410,21 @@ def collect(repo: str, branches: list[str], limit: int) -> dict:
     if not commits:
         raise ToolError("repository has no commits to show", f"repository {repo}",
                         "make a commit, or choose refs that exist with --branch")
-    width = layout(commits)
-    idx = {c["h"]: c for c in commits}
     refs = load_refs(repo)
     head = git(repo, "rev-parse", "HEAD", check=False).strip()
+    if branches:
+        own = {c["h"] for c in commits}
+    else:
+        own = reachable([head, *(r["h"] for r in refs if r["k"] != "pull")],
+                        {c["h"]: c["p"] for c in commits})
+    pulls = {int(r["n"][5:]): r["h"] for r in refs if r["k"] == "pull"}
+    if branches:  # a squash merge brings its branch along, as a merge commit does
+        used = sorted({n for c in commits if (n := pull_number(c)) in pulls})
+        if used:
+            commits = load_commits(repo, branches, limit, [pulls[n] for n in used])
+    commits = link_squashes(commits, pulls, own)
+    width = layout(commits)
+    idx = {c["h"]: c for c in commits}
     branch = git(repo, "symbolic-ref", "-q", "--short", "HEAD", check=False).strip()
     for r in refs:
         if r["h"] in idx:
@@ -306,6 +436,8 @@ def collect(repo: str, branches: list[str], limit: int) -> dict:
         "generated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "commits": commits, "refs": [r for r in refs if r["h"] in idx],
         "releases": build_releases(repo, refs, commits), "specs": build_specs(repo, refs),
+        "pullHeads": pulls,
+        "shallow": git(repo, "rev-parse", "--is-shallow-repository", check=False).strip() == "true",
         "authors": len({c["a"] for c in commits}),
     }
 
@@ -365,7 +497,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("-o", "--output", default="git-graph.html", metavar="FILE",
                     help="output file, or - for stdout (default: git-graph.html)")
     ap.add_argument("-n", "--max-commits", type=positive, default=50000, metavar="N",
-                    help="newest commits to include (default: 50000)")
+                    help="newest commits to include, those of pull requests counted "
+                         "(default: 50000)")
     sel = ap.add_mutually_exclusive_group()
     sel.add_argument("-a", "--all", action="store_true", help="include every ref (default)")
     sel.add_argument("-b", "--branch", action="append", default=[], metavar="REF",
@@ -425,17 +558,20 @@ button{cursor:pointer}
 .head{font-weight:700;color:var(--mut);cursor:default;border-bottom:1px solid var(--bd)}
 .head:hover{background:none}
 .row>div{padding:0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.row>.g{padding:0}
+.row>.g{padding:0}.g svg{display:block}
 .hash{font-family:ui-monospace,monospace}
 .badge{border:1px solid var(--fg);border-radius:3px;padding:0 4px;margin-right:4px;font-size:12px}
-.badge.tag{border-radius:9px}.badge.remote{border-style:dashed}.badge.head{font-weight:700;border-width:2px}
+.badge.tag{border-radius:9px}.badge.pull{border-style:dotted}.badge.remote{border-style:dashed}.badge.head{font-weight:700;border-width:2px}
 .detail{display:block;padding:6px 12px 10px calc(var(--gw) + 6px);border-bottom:1px solid var(--bd);background:var(--hov);cursor:default}
+.detail>div{white-space:normal}
 .detail dl{display:grid;grid-template-columns:8rem 1fr;gap:2px 8px;margin:0}
+.detail ul{list-style:none;margin:4px 0;padding:0;max-height:16rem;overflow:auto}.detail li{margin:2px 0}.detail li button{text-align:left;overflow-wrap:anywhere}
+@media (max-width:760px){.detail{padding-left:12px}.detail dl{grid-template-columns:1fr}}
 .detail dt{color:var(--mut)}.detail dd{margin:0;overflow-wrap:anywhere}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0;font-family:ui-monospace,monospace}
 table{border-collapse:collapse;width:100%}
 th,td{border-bottom:1px solid var(--bd);padding:4px 8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
-.e{fill:none;stroke-width:2}.n{stroke:var(--fg);stroke-width:1}
+.e{fill:none;stroke-width:2}.e.sq{stroke-dasharray:3 3}.n{stroke:var(--fg);stroke-width:1}
 .e.c0{stroke:var(--l0)}.e.c1{stroke:var(--l1)}.e.c2{stroke:var(--l2)}.e.c3{stroke:var(--l3)}
 .e.c4{stroke:var(--l4)}.e.c5{stroke:var(--l5)}.e.c6{stroke:var(--l6)}.e.c7{stroke:var(--l7)}
 .n.c0{fill:var(--l0)}.n.c1{fill:var(--l1)}.n.c2{fill:var(--l2)}.n.c3{fill:var(--l3)}
@@ -450,7 +586,7 @@ th,td{border-bottom:1px solid var(--bd);padding:4px 8px;text-align:left;vertical
 JS = r"""
 "use strict";
 const D = JSON.parse(document.getElementById("data").textContent);
-const NS = "http://www.w3.org/2000/svg", BATCH = 400, RH = 24, LW = 14;
+const NS = "http://www.w3.org/2000/svg", BATCH = 400, LIST = 100, RH = 24, LW = 14;
 const $ = (id) => document.getElementById(id);
 function h(tag, attrs, ...kids) {
   const e = document.createElement(tag);
@@ -466,8 +602,12 @@ function sv(tag, attrs) {
   return e;
 }
 const C = D.commits, byHash = new Map(C.map((c, i) => [c.h, i]));
+const squashOf = new Map();
+C.forEach((c, i) => { if (c.sq) squashOf.set(c.sq, [...(squashOf.get(c.sq) || []), i]); });
 C.forEach((c) => {
   c.pi = c.p.map((x) => byHash.get(x)).filter((x) => x !== undefined);
+  if (c.sq) c.kind = "squash merge";
+  else c.kind = c.p.length === 0 ? "root commit" : c.p.length > 1 ? "merge commit" : c.cp ? "cherry-picked commit" : "commit";
   const m = /^([A-Za-z]+)(\([^)]*\))?!?:/.exec(c.s);
   c.t = m ? m[1].toLowerCase() : "";
   c.q = (c.s + "\n" + c.m + "\n" + c.h + "\n" + c.a).toLowerCase();
@@ -502,17 +642,28 @@ tabs.forEach((t, i) => {
   });
 });
 
+const unfetched = C.filter((c) => c.pr && !D.pullHeads[c.pr]).length;
+if (unfetched) {
+  $("pullnote").hidden = false;
+  $("pullnote").prepend(`Commit titles that end in a number without a pull request in this repository: ${unfetched}. If these are pull requests, this command fetches their commits; then create the page again: `);
+}
+
 /* history state */
 const f = { q: "", author: "", ref: "", from: "", to: "", type: "" };
 let vis = [], shown = BATCH, anchor = null, focusI = null;
 const sel = new Set(), open = new Set(), rowEls = new Map(), body = $("rows");
 const filtered = () => Object.values(f).some((v) => v);
 
-function reachOf(name) {
-  const seen = new Set(), st = D.refs.filter((r) => r.n === name).map((r) => byHash.get(r.h)).filter((x) => x !== undefined);
-  while (st.length) { const i = st.pop(); if (!seen.has(i)) { seen.add(i); st.push(...C[i].pi); } }
+/* commits reachable from the start indices, without those in the set "not" */
+function reach(commits, start, not) {
+  const seen = new Set(), st = [...start];
+  while (st.length) { const i = st.pop(); if (!seen.has(i) && !(not && not.has(i))) { seen.add(i); st.push(...commits[i].pi); } }
   return seen;
 }
+const reachOf = (name) => reach(C, D.refs.filter((r) => r.n === name).map((r) => byHash.get(r.h)).filter((x) => x !== undefined));
+const squashed = (c) => [...reach(C, [byHash.get(c.sq)], reach(C, c.pi))].sort((a, b) => C[b].ct - C[a].ct || a - b);
+/* history that ends early (--max-commits, shallow clone) hides where a branch began */
+const cutOff = (c, all) => [c, ...all.map((i) => C[i])].some((x) => x.pi.length < x.p.length || (D.shallow && !x.p.length));
 function applyFilters() {
   const q = f.q.toLowerCase(), reach = f.ref ? reachOf(f.ref) : null;
   vis = [];
@@ -535,6 +686,7 @@ function applyFilters() {
 
 function node(c) {
   const cls = "n c" + c.g[1], y = RH / 2, cx = 7 + c.g[0] * LW;
+  if (c.sq) return sv("rect", { class: cls, x: cx - 4, y: y - 4, width: 8, height: 8 });
   if (c.p.length === 0) return sv("polygon", { class: cls, points: `${cx},${y - 5} ${cx + 5},${y + 4} ${cx - 5},${y + 4}` });
   if (c.p.length > 1) return sv("polygon", { class: cls, points: `${cx},${y - 5} ${cx + 5},${y} ${cx},${y + 5} ${cx - 5},${y}` });
   return sv("circle", { class: c.cp ? cls + " ring" : cls, cx, cy: y, r: 4 });
@@ -542,12 +694,11 @@ function node(c) {
 function graphSvg(c) {
   const w = Math.min(D.width, 30) * LW + 6, [lane, , ins, passes, outs] = c.g, X = (l) => 7 + l * LW, y = RH / 2;
   const s = sv("svg", { width: w, height: RH, viewBox: `0 0 ${w} ${RH}`, role: "img" });
-  const kind = c.p.length === 0 ? "root commit" : c.p.length > 1 ? "merge commit" : c.cp ? "cherry-picked commit" : "commit";
   const title = sv("title", {});
-  title.textContent = `${kind}, lane ${lane + 1}`;
+  title.textContent = `${c.kind}, lane ${lane + 1}`;
   s.append(title);
   if (!filtered()) {
-    const line = (x1, y1, x2, y2, col) => sv("path", { class: "e c" + col, d: x1 === x2 ? `M${x1} ${y1}V${y2}` : `M${x1} ${y1}C${x1} ${(y1 + y2) / 2} ${x2} ${(y1 + y2) / 2} ${x2} ${y2}` });
+    const line = (x1, y1, x2, y2, col) => sv("path", { class: "e c" + (col % 8) + (col > 7 ? " sq" : ""), d: x1 === x2 ? `M${x1} ${y1}V${y2}` : `M${x1} ${y1}C${x1} ${(y1 + y2) / 2} ${x2} ${(y1 + y2) / 2} ${x2} ${y2}` });
     passes.forEach(([l, col]) => s.append(line(X(l), 0, X(l), RH, col)));
     ins.forEach(([a, b, col]) => s.append(line(X(a), 0, X(b), y, col)));
     outs.forEach(([a, b, col]) => s.append(line(X(a), y, X(b), RH, col)));
@@ -563,10 +714,19 @@ function detailEl(i) {
   add("Author", c.a);
   add("Date", c.d);
   if (c.r.length) add("Refs", c.r.map((r) => r[1]).join(", "));
+  const jump = (j) => h("button", { type: "button", onclick: () => goTo(j) }, C[j].h.slice(0, 7) + " " + C[j].s);
+  if (c.sq) {
+    const all = squashed(c);
+    add("Pull request", String(c.pr));
+    add("Squashed commits", h("div", {}, `${all.length}, newest first${cutOff(c, all) ? " (the history here is incomplete, so commits from before the branch may be listed)" : ""}`, h("ul", {}, ...all.slice(0, LIST).map((j) => h("li", {}, jump(j), ` ${C[j].a}, ${fmtDate(C[j].d)}`))),
+      all.length > LIST ? `${all.length - LIST} more; follow the dashed line in the graph.` : null));
+  } else if (c.pr && !D.pullHeads[c.pr]) add("Number in title", `${c.pr}; no commits of a pull request ${c.pr} in this repository`);
+  else if (c.pr && !byHash.has(D.pullHeads[c.pr])) add("Pull request", `${c.pr}; its commits are not in this view`);
+  (squashOf.get(c.h) || []).forEach((j) => add("Squash-merged as", jump(j)));
   if (c.cp) {
     const j = byHash.get(c.cp);
     add("Cherry-picked from", j === undefined ? c.cp + " (not in this view)" :
-      h("button", { type: "button", onclick: () => goTo(j) }, c.cp.slice(0, 7) + " " + C[j].s));
+      jump(j));
   }
   add("Message", h("pre", {}, c.m));
   return h("div", { class: "row detail", role: "row", "data-d": i }, h("div", { role: "gridcell" }, dl));
@@ -755,8 +915,9 @@ TEMPLATE = """<!doctype html>
 <noscript><p>This page needs JavaScript to show the repository data.</p></noscript>
 <section role="tabpanel" id="p-hist" aria-labelledby="t-hist">
 <div class="filters" id="filters" role="search" aria-label="Filter commits"></div>
-<p class="legend">Newest commits at the top. Node shapes: circle = commit, diamond = merge, triangle = root commit, ring = cherry-pick. Click selects and expands; Ctrl/Cmd-click toggles; Shift-click selects a range; arrow keys move, Shift+arrows extend, Space toggles, Enter expands, Ctrl/Cmd+C copies.</p>
+<p class="legend">Newest commits at the top. Node shapes: circle = commit, diamond = merge, triangle = root commit, ring = cherry-pick, square = squash merge. A dashed line leads from a squash merge to the commits of its pull request. Click selects and expands; Ctrl/Cmd-click toggles; Shift-click selects a range; arrow keys move, Shift+arrows extend, Space toggles, Enter expands, Ctrl/Cmd+C copies.</p>
 <p class="legend" id="graphnote" hidden>Filters are active: graph lines are hidden, only nodes are shown.</p>
+<p class="legend" id="pullnote" hidden><code>git fetch origin '+refs/pull/*/head:refs/pull/*/head'</code></p>
 <p class="legend" id="count"></p>
 <p class="legend" id="status" role="status"></p>
 <div id="grid" role="grid" aria-label="Commit history" aria-multiselectable="true">

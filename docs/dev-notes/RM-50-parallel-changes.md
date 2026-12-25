@@ -20,3 +20,10 @@
 - **Limits:** GitHub does not apply the setting, so a pull request can still show a conflict
   until `main` is merged into its branch with git. After a release, check that the entry stands
   under `[Unreleased]` and not in the released section.
+
+## 2026-12-25 Released in v5.0.0
+
+- **Roadmap item:** RM-50, released in v5.0.0 (release commit 1b430b6).
+- **Checks on the release content:** 568 tests under Python 3.11, 3.12, and 3.13, all
+  passed; sample repositories upgraded from v3.4.0, v4.0.0, and v4.2.0. The published
+  tag was cloned, installed in an empty repository, and checked.

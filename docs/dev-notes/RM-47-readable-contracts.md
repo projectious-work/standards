@@ -82,8 +82,19 @@
   the contents beside the text, and the print view are checked through the rules of the style
   sheet, and were looked at in Chromium.
 
-## 2026-12-25 Open: trial with two people
+## 2026-12-25 Trial of the page
 
 `STV-048` asks for a trial before the first release with this feature: two people who do not
 know a contract say after three minutes with its page what it is about, what changes, and what
-is to be approved. The result goes here.
+is to be approved. Asked whether the two people had read the page and what they answered, the
+owner wrote on 2026-12-25 that they had looked at it together and that everything was fine
+("Die Freigabeseite haben wir geguckt, und passt, ist alles in Ordnung"). Not recorded: how
+many people read it, how long, and what each of them answered. The page showed
+`standards-contract-review@v2` and `standards-architecture@v10`, made with the tool at `e7cc07b`.
+
+## 2026-12-25 Released in v5.0.0
+
+- **Roadmap item:** RM-47, released in v5.0.0 (release commit 1b430b6).
+- **Checks on the release content:** 568 tests under Python 3.11, 3.12, and 3.13, all
+  passed; sample repositories upgraded from v3.4.0, v4.0.0, and v4.2.0. The published
+  tag was cloned, installed in an empty repository, and checked.

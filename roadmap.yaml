@@ -20,7 +20,8 @@ groups:
       - id: RM-47
         title: Contracts that a person can read and approve quickly
         summary: Whoever approves a specification sees in plain words what it is about, what changes, and what to approve, with the important screens and diagrams on one HTML page.
-        status: in_progress
+        status: released
+        release: v5.0.0
         specs: [standards@v8, standards-architecture@v10, standards-contract-review@v2]
         devNote: docs/dev-notes/RM-47-readable-contracts.md
   - id: agent-work
@@ -29,7 +30,8 @@ groups:
       - id: RM-10
         title: Evidence-led work when a result must match something that exists
         summary: Readers of a migration, a rebuilt interface, or an analysis see which parts are measured, estimated, or guessed, and how the result differs from its reference. It is released only if a trial shows fewer wrong or hidden claims at an acceptable cost.
-        status: done
+        status: released
+        release: v5.0.0
         specs: []
         devNote: docs/dev-notes/RM-10-evidence-led-work.md
       - id: RM-11
@@ -58,14 +60,16 @@ groups:
       - id: RM-15
         title: Failing checks are repaired instead of approved
         summary: The owner is no longer asked about every failing check. Agents repair it or park the change with a ticket, and only deletions and releases always need a person.
-        status: done
+        status: released
+        release: v5.0.0
         specs: []
         issues: [66]
         devNote: docs/dev-notes/RM-15-failing-checks.md
       - id: RM-16
         title: Mandatory rules for coverage, evaluations, and model-based checks
         summary: Reviewers can rely on it that a gate which checked nothing fails, an evaluated agent cannot reach the answers, a security model shows what exists today, and a model never approves an operation.
-        status: done
+        status: released
+        release: v5.0.0
         specs: []
         issues: [66]
         devNote: docs/dev-notes/RM-16-mandatory-coverage-rules.md
@@ -73,25 +77,29 @@ groups:
       - id: RM-22
         title: Remove the completed migrations to v3.0.0
         summary: Readers and agents no longer load one-time migration rules, while specifications frozen before v3.0.0 stay valid.
-        status: done
+        status: released
+        release: v5.0.0
         specs: []
         devNote: docs/dev-notes/RM-22-remove-migrations.md
       - id: RM-18
         title: External skills, plugins, and MCP servers are treated as dependencies
         summary: An external extension cannot reach an agent unreviewed or change unnoticed, because it is pinned, reviewed, and listed before use.
-        status: done
+        status: released
+        release: v5.0.0
         specs: []
         devNote: docs/dev-notes/RM-18-external-agent-extensions.md
       - id: RM-19
         title: Unattended agents run in a limited environment
         summary: An agent that nobody watches can write only in its workspace and cannot loosen its own limits.
-        status: done
+        status: released
+        release: v5.0.0
         specs: []
         devNote: docs/dev-notes/RM-19-isolation-of-unattended-agents.md
       - id: RM-23
         title: Checks that report how much they checked
         summary: A person who runs the checks of the standards sees how many standards, rules, skills, and specification versions were checked, and a check that checked nothing fails.
-        status: done
+        status: released
+        release: v5.0.0
         specs: [standards-authoring@v4]
         devNote: docs/dev-notes/RM-23-checked-counts.md
         dependencies: [RM-16]
@@ -134,7 +142,8 @@ groups:
       - id: RM-7
         title: Layered settings with a query command
         summary: Repositories tune selected values in standards.toml over company and profile defaults, and agents read the value in force and its origin with standards.py config.
-        status: done
+        status: released
+        release: v5.0.0
         specs: [standards@v6, standards-architecture@v7, standards-settings@v1]
         devNote: docs/dev-notes/RM-7-layered-settings.md
       - id: RM-8
@@ -165,7 +174,8 @@ groups:
       - id: RM-17
         title: New package versions wait and new packages are looked up
         summary: A malicious release or an invented package name does not reach a product, because new versions wait seven days and new packages are checked in the registry.
-        status: done
+        status: released
+        release: v5.0.0
         specs: []
         devNote: docs/dev-notes/RM-17-package-waiting-time.md
   - id: assurance
@@ -174,13 +184,15 @@ groups:
       - id: RM-20
         title: Checklist for EU duties of products
         summary: A product finds out before its release which duties of the Cyber Resilience Act and the AI Act it touches, and what is still open.
-        status: done
+        status: released
+        release: v5.0.0
         specs: []
         devNote: docs/dev-notes/RM-20-eu-obligations.md
       - id: RM-21
         title: Mutation testing shows whether tests find faults
         summary: Reviewers of critical code see whether its tests would notice a fault, not only that they pass.
-        status: done
+        status: released
+        release: v5.0.0
         specs: []
         devNote: docs/dev-notes/RM-21-mutation-testing.md
   - id: agent-operation
@@ -189,55 +201,63 @@ groups:
       - id: RM-40
         title: AI services receive only data they may see
         summary: Confidential data does not reach an AI service that nobody approved for it, because each declared service names the highest data class it may receive.
-        status: done
+        status: released
+        release: v5.0.0
         specs: []
         devNote: docs/dev-notes/RM-40-ai-service-data-classes.md
       - id: RM-41
         title: Agent memory with source, date, and expiry
         summary: Agents do not act on outdated or planted notes, because each note says where it comes from, how long it holds, and never carries instructions from outside.
-        status: done
+        status: released
+        release: v5.0.0
         specs: []
         devNote: docs/dev-notes/RM-41-agent-memory-rules.md
       - id: RM-42
         title: Hard limits for unattended agents
         summary: An agent that nobody watches cannot run up costs or repeat the same step without end, because the environment stops it.
-        status: done
+        status: released
+        release: v5.0.0
         specs: []
         devNote: docs/dev-notes/RM-42-limits-for-unattended-runs.md
       - id: RM-43
         title: Economical use of context
         summary: Agents cost less and stay accurate in long work, because they load only what they need and record their state before a cut.
-        status: done
+        status: released
+        release: v5.0.0
         specs: []
         devNote: docs/dev-notes/RM-43-economical-context.md
       - id: RM-44
         title: Learning run over finished work
         summary: The same mistake does not come back in every session, because a regular run finds recurring causes and a person decides how to prevent them.
-        status: done
+        status: released
+        release: v5.0.0
         specs: []
         devNote: docs/dev-notes/RM-44-learning-run.md
       - id: RM-45
         title: Command that shows what depends on a rule
         summary: Whoever changes a rule sees every rule, skill, and specification that cites it before the change.
-        status: done
+        status: released
+        release: v5.0.0
         specs: [standards@v7, standards-architecture@v8, standards-rule-impact@v1]
         devNote: docs/dev-notes/RM-45-rule-impact-command.md
       - id: RM-46
         title: Tasks are sorted before agents get them
         summary: Teams decide on purpose which work agents only prepare, which they do alone, and which stays with people.
-        status: done
+        status: released
+        release: v5.0.0
         specs: []
         devNote: docs/dev-notes/RM-46-tasks-without-ai.md
       - id: RM-50
         title: Parallel changes do not stop each other
         summary: Several people and agents change a repository at the same time without waiting for tags, repeated approvals, or changelog conflicts.
-        status: in_progress
+        status: released
+        release: v5.0.0
         specs: []
         devNote: docs/dev-notes/RM-50-parallel-changes.md
       - id: RM-52
         title: Agents find the right skill, and graders are tested first
         summary: Whoever changes a skill description sees whether agents still find the right skill, and no evaluation counts whose grader cannot tell good from bad.
-        status: in_progress
+        status: done
         specs: []
         devNote: docs/dev-notes/RM-52-tested-skill-choice.md
   - id: product-assurance
@@ -246,31 +266,36 @@ groups:
       - id: RM-30
         title: Security rules and red-team runs for products with AI models
         summary: A product with an AI model is protected against misled models, data leaks, and unlimited cost, and a red-team run shows it before a release.
-        status: done
+        status: released
+        release: v5.0.0
         specs: []
         devNote: docs/dev-notes/RM-30-ai-product-security.md
       - id: RM-31
         title: Penetration test and security gate before a release
         summary: A release with open security findings is not published, because a tester with the view of an attacker checked it first.
-        status: done
+        status: released
+        release: v5.0.0
         specs: []
         devNote: docs/dev-notes/RM-31-penetration-test.md
       - id: RM-32
         title: Interfaces without the generic AI look
         summary: Users see an interface that fits the product, because typical default patterns of generated designs need a reason and are looked for in a review.
-        status: done
+        status: released
+        release: v5.0.0
         specs: []
         devNote: docs/dev-notes/RM-32-generic-ai-look.md
       - id: RM-33
         title: Checks and reviews of all specifications together
         summary: Specifications stay small and connected, because broken references, repeated requirements, and size are reported and all are reviewed before a major release.
-        status: done
+        status: released
+        release: v5.0.0
         specs: []
         devNote: docs/dev-notes/RM-33-specifications-as-a-whole.md
       - id: RM-34
         title: Separate Pareto lines for frontier and open models
         summary: A project sees the best frontier models and the best open models for each cost in one chart, including models it does not use yet.
-        status: done
+        status: released
+        release: v5.0.0
         specs: [standards-model-routing@v2]
         devNote: docs/dev-notes/RM-34-two-model-fronts.md
       - id: RM-35
@@ -288,18 +313,21 @@ groups:
       - id: RM-37
         title: Design procedure from brief to review
         summary: People and agents get from a task to a reviewed design in fixed steps.
-        status: planned
+        status: done
         specs: []
+        devNote: docs/dev-notes/RM-37-design-procedure.md
       - id: RM-38
         title: Command that sets release tags
         summary: Release and candidate tags are set by a checked command instead of by hand.
-        status: planned
-        specs: []
+        status: done
+        specs: [standards@v9, standards-architecture@v11, standards-release-tag@v1]
+        devNote: docs/dev-notes/RM-38-release-tag-command.md
       - id: RM-39
         title: Git graph that shows the branches behind squash merges
         summary: The git graph shows which branch and commits a squash merge came from.
-        status: planned
-        specs: []
+        status: done
+        specs: [standards-git-graph@v1]
+        devNote: docs/dev-notes/RM-39-squash-merges-in-git-graph.md
       - id: RM-48
         title: Specifications say only what holds today
         summary: Readers of the specifications find each promise once and no outdated statement, because the findings of the first review are corrected.
@@ -308,19 +336,19 @@ groups:
       - id: RM-53
         title: Forms that keep input and explain errors
         summary: Users of a form lose no input, see what to correct, and can undo what they did.
-        status: in_progress
+        status: done
         specs: []
         devNote: docs/dev-notes/RM-53-form-behavior.md
       - id: RM-54
         title: Visual results are laid over their reference
         summary: Small differences between a rebuilt interface and its reference are found, because both are laid over each other.
-        status: in_progress
+        status: done
         specs: []
         devNote: docs/dev-notes/RM-54-overlay-comparison.md
       - id: RM-49
         title: Skill for good HTML pages
         summary: People understand and decide faster, because agents show comparisons, plans, and reports as one clear page instead of long text.
-        status: in_progress
+        status: done
         specs: []
         devNote: docs/dev-notes/RM-49-html-result-pages.md
       - id: RM-51
@@ -331,18 +359,30 @@ groups:
       - id: RM-57
         title: Acceptance tests are tested before they count
         summary: Users get what the contract promises, because a test that checks too little is found before the implementation is measured by it.
-        status: in_progress
+        status: done
         specs: []
         devNote: docs/dev-notes/RM-57-reviewed-acceptance-tests.md
       - id: RM-58
         title: The contract says how users get to know a feature
         summary: Users understand a new feature when they first meet it, because its introduction is planned and delivered with it.
-        status: in_progress
+        status: done
         specs: []
         devNote: docs/dev-notes/RM-58-feature-introduction.md
       - id: RM-59
         title: Small changes during a phase share one approval
         summary: The owner gets small wishes built at once and approves them together, instead of one version and one approval per wish.
-        status: in_progress
+        status: done
         specs: []
         devNote: docs/dev-notes/RM-59-collected-small-changes.md
+      - id: RM-55
+        title: Parts of the approval page that the reader operates
+        summary: Whoever approves a specification can click through a prototype, sort the order of work, and try switches and values on the page.
+        status: planned
+        target: v5.1.0
+        specs: []
+      - id: RM-56
+        title: Aleph Alpha in the list of compared model providers
+        summary: The model comparison of a project also covers Aleph Alpha, where comparable values exist.
+        status: planned
+        target: v5.1.0
+        specs: []
