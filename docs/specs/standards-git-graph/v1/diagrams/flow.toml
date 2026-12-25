@@ -10,8 +10,8 @@ source = "STG-001"
 [[node]]
 id = "fetched"
 name = "Commits fetched?"
-column = 1
-row = 0
+column = 0
+row = 1
 role = "decision"
 text = "with one git command"
 source = "STG-002"
@@ -19,8 +19,8 @@ source = "STG-002"
 [[node]]
 id = "fits"
 name = "Does it fit?"
-column = 2
-row = 0
+column = 0
+row = 2
 role = "decision"
 text = "one commit per pull request"
 source = "STG-003, STG-004, STG-005"
@@ -28,8 +28,8 @@ source = "STG-003, STG-004, STG-005"
 [[node]]
 id = "square"
 name = "Square and dashed line"
-column = 3
-row = 0
+column = 0
+row = 3
 new = true
 text = "the branch stands beside it"
 source = "STG-007, STG-011"
@@ -37,8 +37,8 @@ source = "STG-007, STG-011"
 [[node]]
 id = "dot"
 name = "Ordinary dot"
-column = 0
-row = 1
+column = 1
+row = 0
 text = "as before"
 source = "STG-001"
 
@@ -54,8 +54,8 @@ source = "STG-015"
 [[node]]
 id = "other"
 name = "Ordinary dot"
-column = 2
-row = 1
+column = 1
+row = 2
 text = "the number means something else"
 source = "STG-003, STG-004"
 
