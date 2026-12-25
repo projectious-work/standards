@@ -1,6 +1,6 @@
 ---
 name: s-ui-design
-description: User-interface design for GUIs, TUIs, CLI output, and sites: tokens, states, appearances, layout, motion, icons, charts, WCAG 2.2 AA, prohibited patterns, generic AI look, evidence. Not for writing DESIGN.md (s-design-system).
+description: User-interface design for GUIs, TUIs, CLI output, and sites: tokens, states, forms, appearances, layout, motion, icons, charts, WCAG 2.2 AA, prohibited patterns, generic AI look, evidence. Not for writing DESIGN.md (s-design-system).
 ---
 
 # s-ui-design
