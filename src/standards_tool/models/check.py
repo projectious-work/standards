@@ -4,7 +4,7 @@
 import datetime
 
 from ..formats import load_toml
-from ..foundation import SETTINGS, read
+from ..foundation import SETTINGS, read, read_inside
 from .data import (
     MODEL_DATA, MODEL_FILE, Choice, lint_model_data, load_model_file, printable,
     refresh_skill, same_text,
@@ -44,7 +44,7 @@ def declared_agents(repo):
     """(model identifiers, services) of the [agents] table, or None when
     standards.toml cannot be read; that is reported by the settings check."""
     try:
-        agents = load_toml(read(repo / SETTINGS)).get("agents", {})
+        agents = load_toml(read_inside(repo, repo / SETTINGS)).get("agents", {})
         return list(agents.get("models", {}).values()), list(agents.get("ai_services", []))
     except (OSError, ValueError, AttributeError, TypeError):
         return None

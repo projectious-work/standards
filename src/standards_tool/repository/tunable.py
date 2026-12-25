@@ -4,7 +4,7 @@
 import datetime, json
 
 from ..formats import load_toml, validate
-from ..foundation import SETTINGS, SETTINGS_SCHEMA, read
+from ..foundation import SETTINGS, SETTINGS_SCHEMA, read, read_inside
 
 SETTING_DATA = "settings.toml"
 COMPANY = "company default"
@@ -88,6 +88,18 @@ def resolve(entry, data, today):
     return value, SETTINGS, None
 
 
+def writing_language(repo):
+    """The language of the texts for people: writing.language of standards.toml,
+    else the company default."""
+    path = repo / SETTINGS
+    try:
+        value = lookup(load_toml(read_inside(repo, path)), "writing.language") \
+            if path.is_file() else None
+    except ValueError:
+        value = None
+    return value if isinstance(value, str) and value else "en"
+
+
 def policy_findings(bundle, data, today):
     """(key path, cause, fix) of each value that is weaker than allowed."""
     found = [resolve(e, data, today)[2] for e in load_setting_list(bundle)]
@@ -99,7 +111,7 @@ def setting_notes(repo, bundle):
     differ from the company default. None for a file that breaks the schema."""
     path = repo / SETTINGS
     try:
-        data = load_toml(read(path)) if path.is_file() else {}
+        data = load_toml(read_inside(repo, path)) if path.is_file() else {}
     except ValueError:
         return {}
     if settings_schema_errors(bundle, data):

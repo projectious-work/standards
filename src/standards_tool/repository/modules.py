@@ -4,7 +4,7 @@
 import graphlib, json
 
 from ..formats import load_toml, validate
-from ..foundation import NOT_UTF8, SETTINGS, SETTINGS_SCHEMA, inside, read
+from ..foundation import NOT_UTF8, SETTINGS, SETTINGS_SCHEMA, inside, read, read_inside
 
 MODULE_MAP = "modules.toml"
 
@@ -14,7 +14,7 @@ def modularization_level(repo):
     check_settings and counts as the default here."""
     path = repo / SETTINGS
     try:
-        data = load_toml(read(path)) if path.is_file() else {}
+        data = load_toml(read_inside(repo, path)) if path.is_file() else {}
     except ValueError:
         return "minimal"
     table = data.get("architecture")

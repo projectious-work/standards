@@ -66,6 +66,7 @@ In the repository afterwards:
 python3 .standards/standards.py check   # exit 1 on local edits or drift
 python3 .standards/standards.py sync    # regenerate skills and AGENTS.md block
 python3 .standards/standards.py check-specs --base main   # docs/specs/ rules
+python3 .standards/standards.py spec-page payments-api@v2 > review.html   # page for an approval
 python3 .standards/git-graph.py --output git-graph.html   # history view
 ```
 
