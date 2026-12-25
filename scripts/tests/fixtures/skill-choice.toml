@@ -228,6 +228,14 @@ task = "What can we take from the closed pull requests so that the same correcti
 expect = "s-learn"
 
 [[case]]
+task = "An auditor comes in May. Which proof for ISO 27001 does this repository already have, and what is missing?"
+expect = "s-iso-audit"
+
+[[case]]
+task = "Prüfe, welche Nachweise für die Zertifizierung unserer Informationssicherheit im Repository liegen."
+expect = "s-iso-audit"
+
+[[case]]
 task = "What is the capital of Portugal?"
 expect = "none"
 
