@@ -6,10 +6,19 @@ from pathlib import Path
 
 from ..bundle import DiskSrc
 from ..foundation import (
-    LEGACY_SKILL_PREFIXES, SKILL_PREFIX, fail, finding_exit, read, symlink_finding,
-    write,
+    LEGACY_SKILL_PREFIXES, SKILL_PREFIX, fail, finding_exit, inside, read,
+    symlink_finding, write,
 )
 from .render import expected_outputs, link_dest
+
+
+def require_view_roots(target):
+    """Refuse a directory of the views that a symlink moves out of `target`,
+    so that nothing is written or removed there (SEC-007)."""
+    outside = [d for d in (".agents/skills", ".claude/skills")
+               if not inside(target, target / d)]
+    if outside:
+        finding_exit([symlink_finding(d) for d in outside])
 
 
 def is_generated_skill_dir(d, m):
@@ -26,6 +35,7 @@ def is_generated_link(l):
 def plan_views(target, src, prefix, m, version, consumer, notes=None):
     """Actions that bring the generated views of `target` up to date:
     [(kind, path, argument)]; kind is write, link, rmdir, or unlink."""
+    require_view_roots(target)
     outputs = expected_outputs(target, src, prefix, m, version, consumer, notes)
     known = set(m.skill_names())
     actions = []

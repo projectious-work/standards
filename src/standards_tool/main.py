@@ -38,6 +38,9 @@ Usage inside a consumer repository:
                                             # what cites a rule
     python3 .standards/standards.py model-charts [--check]
                                             # draw docs/models/ from models.toml
+    python3 .standards/standards.py spec-page <slug>@v<N>... [--findings <file>]
+            [--translation <slug>@v<N>:<language>=<file>]... > review.html
+                                            # HTML page for an approval
     python3 .standards/standards.py release-tag <version> --approved <commit>
         --approver <name> --channel <text> [--metadata <file>]... [--sign] [--check]
                                             # check a merged release and tag it
@@ -69,7 +72,8 @@ warnings for overdue feature flags, an old choice of models, a missing `[agents]
 table, color literals in the design file, and TODO/FIXME markers without a
 ticket.
 `check-specs` validates `docs/specs/<slug>/v<N>/` as the specification layout
-standard defines, ADR names and SPEC.toml decision references, development
+standard defines, in each version that is new against `--base` or a draft also its
+summary, required sections, proofs, and views; ADR names and SPEC.toml decision references, development
 note names and dated headings, and that `.agents/handover.md` never reaches
 main.
 
@@ -78,6 +82,13 @@ setting of `settings.toml`: from `standards.toml`, else the default of a declare
 profile, else the company default. `--explain` adds the origin, the rule, and the
 policy. A value that is weaker than its policy allows does not apply; `config`
 warns, and `check` fails.
+
+`spec-page`, here and in a consumer repository, prints one HTML page of the named
+versions for the person who approves them: one summary first, then risks and open
+points, the findings of the review, prose, diagrams and screens, the differences
+from the version before, tests, and the full contract. The page loads nothing and
+contains no script. The command writes no file; an error goes to stdout too, with
+exit code 1.
 
 `impact`, here and in a consumer repository, lists what depends on a rule: the
 skills that carry its standard, the rules that cite it, and each other place in

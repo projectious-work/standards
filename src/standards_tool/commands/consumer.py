@@ -13,6 +13,7 @@ from ..lint import report_placeholders
 from ..models import cmd_model_charts
 from ..releases import cmd_release_tag
 from ..repository import check_repository, cmd_config, setting_notes
+from ..review import cmd_spec_page
 from ..specs import cmd_check_specs
 from ..views import apply
 from .arguments import parse_base, parse_charts
@@ -75,6 +76,8 @@ def consumer_main(cmd, rest):
         sys.exit(0 if lint_ok and settings_ok else 1)
     if cmd == "config":
         return cmd_config(target, bundle, rest)
+    if cmd == "spec-page":
+        return cmd_spec_page(target, rest)
     if cmd == "impact":
         return cmd_impact(target, bundle, prefix, rest)
     if cmd == "model-charts":

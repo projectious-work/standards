@@ -53,7 +53,7 @@ def release_commits(repo, version, lines):
     return found
 
 
-def changed_files(repo, old, new):
+def files_between(repo, old, new):
     """Paths that differ between the trees of two commits."""
     out = git(repo, "diff-tree", "-r", "-z", "--name-only", "--no-renames", old, new,
               strip=False)

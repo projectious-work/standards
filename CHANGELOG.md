@@ -7,7 +7,8 @@ All notable changes to the standards are listed here. The format follows
 ## [Unreleased]
 
 The next release is a major version: agents repair failing checks instead of
-asking for approval, and only deletions and releases always need a person. Four
+asking for approval, and only deletions and releases always need a person. New
+specifications start with a summary, and each approval comes with one page. Four
 recommendations become mandatory, and the migrations to v3.0.0 are removed.
 
 ### Added
@@ -68,7 +69,7 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
   the limits. **Breaking.** Roadmap: RM-42.
 - `BUD-028` to `BUD-030` and `ABL-052`: recommendations for the economical use of
   context and for prompts that providers can cache. Roadmap: RM-43.
-- Skill `s-learn` with `AUS-033` to `AUS-040`: a learning run finds recurring mistakes
+- Skill `s-learn` with `AUS-033` to `AUS-042`: a learning run finds recurring mistakes
   in finished sessions and pull requests and proposes how to prevent them; a person
   decides. `ABL-053` recommends a section for known pitfalls in skills. Roadmap:
   RM-44.
@@ -98,6 +99,19 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
   weights, also compare models the project cannot use, and say what a token price
   means for a subscription. Run `model-charts` once after the upgrade. Roadmap:
   RM-34.
+- `SPL-052` to `SPL-064`: each new specification version starts with a summary in plain
+  words (`summary.md`), names its risks, open points, and a proof for each requirement,
+  and lists the diagrams and screen designs of its kind, or why one does not apply.
+  `check-specs` reports what is missing. Versions that are already frozen stay valid.
+  **Breaking.** Roadmap: RM-47. Spec: standards-contract-review@v1.
+- `standards.py spec-page <slug>@v<N>...` prints one HTML page for the person who
+  approves specifications: summary first, then risks, diagrams, and screens, what
+  changed, tests, and the full contract. It shows a fingerprint of the content.
+  `SDD-051` to `SDD-055` require the page with each request for approval.
+  **Breaking.** Specifications: `standards@v8`, `standards-architecture@v9`,
+  `standards-contract-review@v1`. Roadmap: RM-47.
+- `ARC-052`: the diagram rules name two more views, `flow` and `network`. Roadmap:
+  RM-47.
 - `standards.py release-tag <version>` checks a merged release or release candidate
   against the approved commit, the changelog, the version, and its last candidate,
   and sets the annotated tag with a record of the approval. It never pushes.
@@ -141,6 +155,30 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
   `check-specs` still accepts frozen versions without `kind` and still reports a
   `spec/` directory. Roadmap: RM-22.
 
+### Fixed
+
+- Without PyYAML, `standards.py` misread some YAML in `roadmap.yaml` instead of
+  rejecting it: `[it's, b]` became one entry, a blank line inside a multi-line
+  text was lost, and a comment after an apostrophe became part of the text. The
+  reader now returns what PyYAML returns or reports the line it cannot read.
+- A very deeply nested `roadmap.yaml` is reported as an error; it ended the
+  check with a traceback.
+- `install` and `sync` refuse an `.agents` or `.claude` directory that a symlink
+  moves out of the repository. Before, they wrote the skills there.
+- `git-graph.py` no longer writes its default output through a symlink.
+- `check` and `config` no longer read `standards.toml` and `roadmap.yaml` through a
+  symlink to a file outside the repository.
+- Messages show control characters from file names and values escaped.
+- Deeply nested TOML and texts with very many broken links no longer crash a check
+  or make it run very long.
+- `check-specs` ends a requirement with its list item and no longer reports the text
+  after it as repeated.
+
+### Security
+
+- The fixes above for symlinks and control characters matter where you run the tool
+  in a repository that you do not trust.
+
 ### Migration
 
 1. Replace references to `GIT-058` and `BUD-013` in your own documents.
@@ -177,6 +215,9 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
 18. Run `check-specs` and hold the first specification review (`SPL-050`).
 19. For work that must match or describe something existing, have agents follow
     `EVD-001` to `EVD-017`. Results finished earlier need no labels.
+20. Add `summary.md`, the required sections, and the views to each specification version
+    that is not frozen yet, until `check-specs --base main` finds nothing. Frozen versions
+    need no change.
 
 ## [4.2.0] - 2026-12-24
 

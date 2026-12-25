@@ -6,7 +6,7 @@ import datetime, json, re
 
 from ..formats import load_toml
 from ..foundation import SETTINGS, git, shown
-from .history import changed_files, file_at, merged_releases
+from .history import files_between, file_at, merged_releases
 from .tags import RELEASE_TAG, release_key
 
 CHANGELOG = "CHANGELOG.md"
@@ -48,7 +48,7 @@ def check_line(version, line):
 
 
 def check_tree(repo, commit, approved):
-    changed = changed_files(repo, approved, commit)
+    changed = files_between(repo, approved, commit)
     if changed is None:
         return [f"cannot compare {commit[:12]} with {approved[:12]}; fix: fetch the "
                 "full history"]
@@ -165,7 +165,7 @@ def check_content(repo, commit, parents, metadata):
     """The release commit holds only the changelog and version metadata."""
     if not parents:
         return None
-    changed = changed_files(repo, parents[0], commit)
+    changed = files_between(repo, parents[0], commit)
     if changed is None:
         return [f"cannot read the parent of {commit[:12]}; fix: fetch the full history"]
     foreign = foreign_files(changed, metadata)
@@ -190,7 +190,7 @@ def check_candidate(repo, version, commit, metadata):
     if last not in tags:
         return [f"the candidate {last} was merged but has no tag here; fix: run git fetch "
                 "origin --tags, or tag the candidate first (GIT-036)"]
-    changed = changed_files(repo, f"refs/tags/{last}^{{commit}}", commit)
+    changed = files_between(repo, f"refs/tags/{last}^{{commit}}", commit)
     if changed is None:
         return [f"cannot compare with {last}; fix: fetch the full history and all tags"]
     foreign = foreign_files(changed, metadata)

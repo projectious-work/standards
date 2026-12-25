@@ -9,21 +9,27 @@ from .versions import spec_files
 REQUIREMENT = re.compile(r"[A-Z]{2,4}-[0-9]{3}")
 DEFINITION = re.compile(rf"\*\*({REQUIREMENT.pattern})\*\*")
 REFERENCE = re.compile(rf"(?<![\w-])({REQUIREMENT.pattern})(?![\w-])")
-SPEC_LINK = re.compile(r"\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)")
+# The limits keep the search linear in a hostile text.
+SPEC_LINK = re.compile(r"\]\(\s{0,9}<?([^)\s>]{1,1000}+)>?(?:\s{1,9}\"[^\"]{0,1000}+\")?\s{0,9}\)")
+ITEM = re.compile(r"(\s*)(?:[-*+]|[0-9]{1,9}[.)])\s")
 OVERLAP = 0.6           # shared word trigrams / trigrams of the shorter requirement
 MIN_TRIGRAMS = 8        # shorter requirements are too similar by chance
 MAX_REQUIREMENTS, MAX_WORDS, MAX_BASIS = 80, 8000, 3
 
 
 def requirement_texts(text):
-    """{ID: text} of the requirements defined in requirements.md."""
-    found, current = {}, None
+    """{ID: text} of the requirements defined in requirements.md. A requirement
+    in a list ends with its item."""
+    found, current, indent = {}, None, 0
     for line in strip_fences(text).splitlines():
         m = DEFINITION.search(line)
         if m:
             current = m.group(1)
             found.setdefault(current, line)
-        elif line.startswith("#"):
+            item = ITEM.match(line)
+            indent = len(item.group(1)) if item else -1
+        elif line.startswith("#") or (
+                (item := ITEM.match(line)) and len(item.group(1)) <= indent):
             current = None
         elif current:
             found[current] += " " + line

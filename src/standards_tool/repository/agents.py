@@ -3,7 +3,7 @@
 """Harness pointer files and the [agents] table."""
 
 from ..formats import load_toml
-from ..foundation import NOT_UTF8, OUTSIDE, SETTINGS, inside, read
+from ..foundation import NOT_UTF8, OUTSIDE, SETTINGS, inside, read, read_inside
 
 HARNESS_POINTERS = ("CLAUDE.md", "GEMINI.md", ".github/copilot-instructions.md",
                     ".cursorrules", ".windsurfrules", ".clinerules")
@@ -36,7 +36,7 @@ def check_agents_table(repo, warnings):
     if not path.is_file():
         return  # reported by check_settings
     try:
-        data = load_toml(read(path))
+        data = load_toml(read_inside(repo, path))
     except ValueError:
         return
     if "agents" not in data:

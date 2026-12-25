@@ -14,7 +14,7 @@ id = "commands"
 path = "src/standards_tool/commands"
 owns = "Arguments and flow of install, sync, and check"
 api = ["src/standards_tool/commands/__init__.py"]
-uses = ["bundle", "foundation", "impact", "lint", "models", "releases", "repository", "scaffold", "specs", "views"]
+uses = ["bundle", "foundation", "impact", "lint", "models", "releases", "repository", "review", "scaffold", "specs", "views"]
 
 [[module]]
 id = "scaffold"
@@ -43,6 +43,13 @@ path = "src/standards_tool/releases"
 owns = "Which merged release gets a tag, and the form of release tags"
 api = ["src/standards_tool/releases/__init__.py"]
 uses = ["formats", "foundation", "lint"]
+
+[[module]]
+id = "review"
+path = "src/standards_tool/review"
+owns = "How the page for the approval of specification versions looks"
+api = ["src/standards_tool/review/__init__.py"]
+uses = ["foundation", "formats", "repository", "specs"]
 
 [[module]]
 id = "views"
