@@ -97,7 +97,7 @@ files = ["agent-use.md"]
 
 [[skill]]
 name = "s-model-routing"
-description = "Which AI model does which task type. Use when creating or refreshing models.toml, researching model prices and benchmark scores, or drawing docs/models/. Not for declaring models in standards.toml (s-agent-building) or delegating work (s-agent-use)."
+description = "Which AI model does which task type: models.toml, model prices, benchmark scores, charts in docs/models/. Not for declaring models in standards.toml (s-agent-building) or delegating work (s-agent-use)."
 files = ["model-routing.md"]
 
 [[skill]]
@@ -107,7 +107,7 @@ files = ["user-interface-design.md"]
 
 [[skill]]
 name = "s-security"
-description = "Security rules: untrusted input, paths, subprocesses, sessions, authorization, secrets, classified data, cryptography, dependencies, licences, signing, vulnerabilities, ISO 27001. Not for reviews (s-security-review), tests (s-security-test), or MCP tools (s-agent-interfaces)."
+description = "Security rules: untrusted input, paths, subprocesses, sessions, authorization, secrets, classified data, cryptography, dependencies, licences, signing, vulnerabilities. Not for reviews (s-security-review), tests (s-security-test), or MCP tools (s-agent-interfaces)."
 files = ["application-security.md", "secrets-data-and-cryptography.md", "software-supply-chain.md", "security-testing.md"]
 
 [[skill]]
@@ -177,7 +177,7 @@ subsection = "Procedure"
 
 [[procedure]]
 name = "s-standard-design"
-description = "Writing or changing a standard. Use when adding a standard, choosing its kind, prefix, rule IDs, briefing, or skill group, starting from the idea behind it. Not for editing specifications or roadmap items."
+description = "Writing or changing a standard, starting from its idea: kind, prefix, rule IDs, briefing, skill group. Not for editing specifications or roadmap items."
 file = "standard-design.md"
 section = "Authoring a standard"
 subsection = "Procedure"
@@ -197,9 +197,16 @@ subsection = "Procedure"
 
 [[procedure]]
 name = "s-learn"
-description = "Learning run over finished sessions and pull requests: finds recurring mistakes and proposes checks, skill pitfalls, or notes with evidence. Not for one failing check, one retrospective, or evaluating an agent (s-agent-building)."
+description = "Learning run over finished sessions and pull requests: proposes checks, skill pitfalls, or notes against recurring mistakes. Not for one failing check, one retrospective, or evaluating an agent (s-agent-building)."
 file = "agent-use.md"
 section = "Learning run"
+subsection = "Procedure"
+
+[[procedure]]
+name = "s-iso-audit"
+description = "ISO 27001 audit of a repository: evidence, gaps, controls left to the organization. Not for security reviews (s-security-review) or tests (s-security-test)."
+file = "iso-27001-control-mapping.md"
+section = "Evidence audit"
 subsection = "Procedure"
 
 # Reference files a skill lists by title and path, not inlined (bundle globs).
