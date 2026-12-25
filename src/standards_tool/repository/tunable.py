@@ -4,7 +4,7 @@
 import datetime, json
 
 from ..formats import load_toml, validate
-from ..foundation import SETTINGS, SETTINGS_SCHEMA, read
+from ..foundation import SETTINGS, SETTINGS_SCHEMA, read, read_inside
 
 SETTING_DATA = "settings.toml"
 COMPANY = "company default"
@@ -99,7 +99,7 @@ def setting_notes(repo, bundle):
     differ from the company default. None for a file that breaks the schema."""
     path = repo / SETTINGS
     try:
-        data = load_toml(read(path)) if path.is_file() else {}
+        data = load_toml(read_inside(repo, path)) if path.is_file() else {}
     except ValueError:
         return {}
     if settings_schema_errors(bundle, data):

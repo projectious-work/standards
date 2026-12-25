@@ -212,6 +212,19 @@ def make_manifest(skills=(), procedures=(), always_on=(), on_demand=None,
         "on_demand": on_demand or {}})
 
 
+class ConsoleTest(unittest.TestCase):
+    def test_control_characters_are_escaped(self):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            standards.report(["a\x1b[31m\nerror: b", "x:\n    y\n\n    z"], ["c\u202ed é"])
+        self.assertEqual(out.getvalue(), "error: a\\x1b[31m\\nerror: b\nerror: x:\n    y\n\n    z\n")
+        self.assertEqual(err.getvalue(), "warning: c\\u202ed é\n")
+
+    def test_deeply_nested_toml_is_an_ordinary_error(self):
+        with self.assertRaisesRegex(ValueError, "nested too deeply"):
+            standards.load_toml("a = " + "[" * 100000 + "]" * 100000)
+
+
 class SkillLintTest(TempDir):
     def lint(self, m, text="# A\n\n- **AAA-001** One.\n" + BRIEFING):
         put(self.tmp / "README.md", README)
@@ -610,7 +623,7 @@ class SpecsTest(TempDir):
         self.version("payments", 1, "feature", ["shop-concept@v1\\n"])
         self.assertFails("basis entry 'shop-concept@v1\\n' is not '<slug>@v<N>'")
         (self.repo / "docs/specs/gg\n").mkdir()
-        self.assertFails("docs/specs/gg\n: invalid slug")
+        self.assertFails("docs/specs/gg\\n: invalid slug")
 
     def test_symlinked_docs_directory_is_rejected(self):
         outside = self.tmp / "outside"
@@ -788,6 +801,20 @@ class SpecsTest(TempDir):
         self.assertEqual(len(errors), 1)
         self.assertIn("requirement CRT-001 is also defined in", errors[0])
 
+    def test_requirement_ends_with_its_list_item(self):
+        shared = "\n- **Data:** the files of the shop stay in the shop and go nowhere else at all."
+        self.landscape("cart", "- **CRT-001** The cart SHALL open.\n  It SHALL close." + shared)
+        self.landscape("shop", "- **SHP-001** The shop SHALL sell." + shared)
+        self.assertEqual(self.findings(), ([], []))
+        text = standards.requirement_texts("- **CRT-001** One\n  two\n  - three\n- four\n")
+        self.assertEqual(text, {"CRT-001": "- **CRT-001** One   two   - three"})
+
+    def test_links_in_a_hostile_text_are_searched_quickly(self):
+        self.landscape("shop", "[a](" * 60000)
+        start = time.monotonic()
+        self.findings()
+        self.assertLess(time.monotonic() - start, 10)
+
     def test_versions_of_one_slug_do_not_overlap(self):
         text = "- **SHP-001** The shop SHALL store every order for ten years and delete it."
         self.landscape("shop", text)
@@ -829,6 +856,38 @@ groups:
         dependencies: [RM-12]
         target: 2.6.0
 """
+
+
+class OutsideFilesTest(TempDir):
+    """SEC-007: a symlink must not make the tool read a file outside."""
+
+    def setUp(self):
+        super().setUp()
+        self.repo = self.tmp / "repo"
+        self.repo.mkdir()
+
+    def link(self, name, text):
+        put(self.tmp / name, text)
+        (self.repo / name).symlink_to(self.tmp / name)
+
+    def test_settings(self):
+        self.link("standards.toml", '[repository]\nprofiles = ["CANARY"]\n')
+        bundle = REPO / "standards"
+        found = standards.check_settings(self.repo, bundle, set(), set())
+        self.assertEqual(found, [f"standards.toml: {standards.OUTSIDE}"])
+        self.assertEqual(standards.setting_notes(self.repo, bundle), {})
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), self.assertRaises(SystemExit) as cm:
+            standards.cmd_config(self.repo, bundle, [])
+        self.assertEqual(cm.exception.code, 1)
+        self.assertNotIn("CANARY", out.getvalue())
+
+    def test_roadmap(self):
+        self.link("roadmap.yaml", "schemaVersion: CANARY\n")
+        problems = []
+        self.assertIsNone(standards.check_roadmap(self.repo, REPO / "standards", problems, []))
+        self.assertEqual(problems, [f"roadmap.yaml: {standards.OUTSIDE}"])
+        self.assertIsNone(standards.roadmap_ids(self.repo))
 
 
 class YamlSubsetTest(unittest.TestCase):
@@ -1387,6 +1446,40 @@ class InstallTest(TempDir):
         self.assertEqual(r.returncode, 1, r.stdout)
         self.assertIn("error: standards.toml: missing", r.stdout)
         self.assertNotIn("modified:", r.stdout)
+
+    def test_views_behind_a_symlink_are_refused(self):
+        """SEC-007: a repository must not redirect the views to another directory."""
+        src = self.make_source(with_graph=False)
+        script = str(src / "scripts/standards.py")
+        for name in (".agents", ".claude", ".agents/skills"):
+            with self.subTest(name):
+                target, outside = self.tmp / f"t{name}", self.tmp / f"o{name}"
+                init_repo(target)
+                put(outside / "skills/s-old/SKILL.md", GENERATED + "\nold\n")
+                put(outside / "s-old/SKILL.md", GENERATED + "\nold\n")
+                (target / name).parent.mkdir(parents=True, exist_ok=True)
+                (target / name).symlink_to(outside)
+                before = sorted(outside.rglob("*"))
+                r = subprocess.run([sys.executable, script, "install", str(target)],
+                                   capture_output=True, text=True)
+                self.assertEqual(r.returncode, 1, r.stdout)
+                self.assertIn("write target is a symlink or leaves the root", r.stdout)
+                self.assertEqual(sorted(outside.rglob("*")), before)
+                self.assertFalse((target / ".standards").exists())
+
+    def test_sync_refuses_views_behind_a_symlink(self):
+        src = self.make_source(with_graph=False)
+        target, outside = self.tmp / "target", self.tmp / "outside"
+        init_repo(target)
+        subprocess.run([sys.executable, str(src / "scripts/standards.py"), "install",
+                        str(target)], capture_output=True, check=True)
+        shutil.move(str(target / ".agents"), str(outside))
+        (target / ".agents").symlink_to(outside)
+        (outside / "skills/s-pause/SKILL.md").unlink()
+        r = subprocess.run([sys.executable, str(target / ".standards/standards.py"), "sync"],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertFalse((outside / "skills/s-pause/SKILL.md").exists())
 
     def test_skills_use_prefix_and_legacy_skills_are_removed(self):
         src = self.make_source(with_graph=False)

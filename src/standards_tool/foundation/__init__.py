@@ -10,7 +10,7 @@ from .console import (
 )
 from .files import (
     NOT_UTF8, OUTSIDE, SYMLINK_CAUSE, SYMLINK_FIX, digest, inside, read,
-    symlink_finding, unsafe_target, write,
+    read_inside, symlink_finding, unsafe_target, write,
 )
 from .git import git
 from .markdown import (

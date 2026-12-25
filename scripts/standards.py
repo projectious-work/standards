@@ -112,6 +112,13 @@ def inside(repo, path):
 
 NOT_UTF8 = "not UTF-8 text; fix: save it as UTF-8"
 
+def read_inside(repo, path):
+    """The text of a file of `repo`; ValueError when it lies outside (SEC-007)."""
+    if not inside(repo, path):
+        raise ValueError(OUTSIDE)
+    return read(path)
+
+
 OUTSIDE = ("resolves outside the repository; fix: replace the symlink with a "
            "file inside the repository (SEC-007)")
 
@@ -192,15 +199,25 @@ def usage_text():
     return USAGE_CONSUMER if CONSUMER_MODE else USAGE_SOURCE
 
 
+UNSAFE_CHARS = re.compile(r"\n(?=\S)|[\x00-\x09\x0b-\x1f\x7f-\x9f\u200e\u200f\u202a-\u202e\u2066-\u2069]")
+
+
+def plain(msg):
+    """A message without control characters. Names and values from files can
+    hold them, and they would change what a terminal shows or start a line that
+    looks like another finding. An indented line, as in an example, stays."""
+    return UNSAFE_CHARS.sub(lambda m: shown(m.group()), str(msg))
+
+
 def fail(msg):
     """Operational error: exit 1 with cause, location, and fix in msg."""
-    sys.exit(f"error: {msg}")
+    sys.exit(f"error: {plain(msg)}")
 
 
 def finding_exit(findings):
     """Print findings on stdout, one `error:` line each; exit 1."""
     for f in findings:
-        print(f"error: {f}")
+        print(f"error: {plain(f)}")
     sys.exit(1)
 
 
@@ -219,9 +236,9 @@ def qualify(problems, prefix):
 
 def report(problems, warnings=()):
     for w in warnings:
-        print(f"warning: {w}", file=sys.stderr)
+        print(f"warning: {plain(w)}", file=sys.stderr)
     for p in problems:
-        print(f"error: {p}")
+        print(f"error: {plain(p)}")
     return not problems
 
 
@@ -413,7 +430,10 @@ def load_toml(text):
         fail(f"reading TOML needs Python 3.11 or later (tomllib), but this is "
              f"Python {sys.version.split()[0]}; fix: run the command with "
              "python3.11 or newer")
-    return tomllib.loads(text.removeprefix("\ufeff"))
+    try:
+        return tomllib.loads(text.removeprefix("\ufeff"))
+    except RecursionError:
+        raise ValueError("nested too deeply") from None
 
 
 def json_eq(a, b):
@@ -1534,7 +1554,7 @@ def setting_notes(repo, bundle):
     differ from the company default. None for a file that breaks the schema."""
     path = repo / SETTINGS
     try:
-        data = load_toml(read(path)) if path.is_file() else {}
+        data = load_toml(read_inside(repo, path)) if path.is_file() else {}
     except ValueError:
         return {}
     if settings_schema_errors(bundle, data):
@@ -1629,6 +1649,8 @@ def check_settings(repo, bundle, defined, retired, today=None):
                 f"for example:\n{example}"]
     if not schema_path.is_file():
         return [f"{schema_path}: missing; fix: reinstall the standards"]
+    if not inside(repo, path):
+        return [f"{SETTINGS}: {OUTSIDE}"]
     try:
         data = load_toml(read(path))
     except ValueError as e:
@@ -2684,7 +2706,7 @@ def declared_agents(repo):
     """(model identifiers, services) of the [agents] table, or None when
     standards.toml cannot be read; that is reported by the settings check."""
     try:
-        agents = load_toml(read(repo / SETTINGS)).get("agents", {})
+        agents = load_toml(read_inside(repo, repo / SETTINGS)).get("agents", {})
         return list(agents.get("models", {}).values()), list(agents.get("ai_services", []))
     except (OSError, ValueError, AttributeError, TypeError):
         return None
@@ -2914,7 +2936,7 @@ def check_agents_table(repo, warnings):
     if not path.is_file():
         return  # reported by check_settings
     try:
-        data = load_toml(read(path))
+        data = load_toml(read_inside(repo, path))
     except ValueError:
         return
     if "agents" not in data:
@@ -2955,7 +2977,7 @@ def check_design(repo, problems, warnings):
     declares the ui profile or a [design] table."""
     path = repo / SETTINGS
     try:
-        data = load_toml(read(path)) if path.is_file() else {}
+        data = load_toml(read_inside(repo, path)) if path.is_file() else {}
     except ValueError:
         return  # reported by check_settings
     repository, design = data.get("repository"), data.get("design")
@@ -3084,7 +3106,7 @@ def modularization_level(repo):
     check_settings and counts as the default here."""
     path = repo / SETTINGS
     try:
-        data = load_toml(read(path)) if path.is_file() else {}
+        data = load_toml(read_inside(repo, path)) if path.is_file() else {}
     except ValueError:
         return "minimal"
     table = data.get("architecture")
@@ -3503,6 +3525,9 @@ def check_roadmap(repo, bundle, problems, warnings):
     if not schema_path.is_file():
         problems.append(f"{schema_path}: missing; fix: reinstall the standards")
         return None
+    if not inside(repo, path):
+        problems.append(f"{ROADMAP}: {OUTSIDE}")
+        return None
     try:
         data = load_yaml(read(path))
     except YamlSubsetError as e:
@@ -3680,6 +3705,8 @@ def settings_data(repo, bundle):
         print(f"warning: {SETTINGS}: missing, the defaults apply; fix: create it "
               "(PRF-001)", file=sys.stderr)
         return {}
+    if not inside(repo, path):
+        finding_exit([f"{SETTINGS}: {OUTSIDE}"])
     try:
         data = load_toml(read(path))
     except ValueError as e:
@@ -4145,21 +4172,27 @@ def check_against_base(root, base, at_base, errors):
 REQUIREMENT = re.compile(r"[A-Z]{2,4}-[0-9]{3}")
 DEFINITION = re.compile(rf"\*\*({REQUIREMENT.pattern})\*\*")
 REFERENCE = re.compile(rf"(?<![\w-])({REQUIREMENT.pattern})(?![\w-])")
-SPEC_LINK = re.compile(r"\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)")
+# The limits keep the search linear in a hostile text.
+SPEC_LINK = re.compile(r"\]\(\s{0,9}<?([^)\s>]{1,1000}+)>?(?:\s{1,9}\"[^\"]{0,1000}+\")?\s{0,9}\)")
+ITEM = re.compile(r"(\s*)(?:[-*+]|[0-9]{1,9}[.)])\s")
 OVERLAP = 0.6           # shared word trigrams / trigrams of the shorter requirement
 MIN_TRIGRAMS = 8        # shorter requirements are too similar by chance
 MAX_REQUIREMENTS, MAX_WORDS, MAX_BASIS = 80, 8000, 3
 
 
 def requirement_texts(text):
-    """{ID: text} of the requirements defined in requirements.md."""
-    found, current = {}, None
+    """{ID: text} of the requirements defined in requirements.md. A requirement
+    in a list ends with its item."""
+    found, current, indent = {}, None, 0
     for line in strip_fences(text).splitlines():
         m = DEFINITION.search(line)
         if m:
             current = m.group(1)
             found.setdefault(current, line)
-        elif line.startswith("#"):
+            item = ITEM.match(line)
+            indent = len(item.group(1)) if item else -1
+        elif line.startswith("#") or (
+                (item := ITEM.match(line)) and len(item.group(1)) <= indent):
             current = None
         elif current:
             found[current] += " " + line
@@ -4337,7 +4370,7 @@ def roadmap_ids(root):
     if not path.is_file():
         return set()
     try:
-        data = load_yaml(read(path))
+        data = load_yaml(read_inside(root, path))
     except ValueError:
         return None
     ids = set()
@@ -4476,10 +4509,7 @@ def cmd_check_specs(root, base):
     check_landscape(root, versions, errors, warnings)
     check_dev_notes(root, roadmap_ids(root), errors)
     check_handover(root, base, errors, warnings)
-    for w in warnings:
-        print(f"warning: {w}", file=sys.stderr)
-    for e in errors:
-        print(f"error: {e}")
+    report(errors, warnings)
     print(f"specifications: {'ok' if not errors else f'{len(errors)} error(s)'} ({counts})")
     sys.exit(1 if errors else 0)
 
@@ -4616,6 +4646,15 @@ def link_dest(skill):
 
 # ---------- views/plan: Comparing and writing the generated views ----------
 
+def require_view_roots(target):
+    """Refuse a directory of the views that a symlink moves out of `target`,
+    so that nothing is written or removed there (SEC-007)."""
+    outside = [d for d in (".agents/skills", ".claude/skills")
+               if not inside(target, target / d)]
+    if outside:
+        finding_exit([symlink_finding(d) for d in outside])
+
+
 def is_generated_skill_dir(d, m):
     skill = d / "SKILL.md"
     return (d.is_dir() and not d.is_symlink() and skill.is_file()
@@ -4630,6 +4669,7 @@ def is_generated_link(l):
 def plan_views(target, src, prefix, m, version, consumer, notes=None):
     """Actions that bring the generated views of `target` up to date:
     [(kind, path, argument)]; kind is write, link, rmdir, or unlink."""
+    require_view_roots(target)
     outputs = expected_outputs(target, src, prefix, m, version, consumer, notes)
     known = set(m.skill_names())
     actions = []
@@ -4825,6 +4865,7 @@ def cmd_install(source_root, target, allow_unreleased):
                  "tag or pass --allow-unreleased")
         version = f"unreleased-{commit[:12]}"
     files = bundle_sources(source_root)
+    require_view_roots(target)
     dest = target / VENDOR_DIR
     if dest.is_symlink():
         fail(f"{dest} is a symlink; remove it and rerun")
