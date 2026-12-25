@@ -94,6 +94,10 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
 - `check-specs` reports broken requirement IDs and links, repeated requirements, and
   large specifications: as errors in drafts where they can be repaired, otherwise as
   warnings. Roadmap: RM-33.
+- `MRT-021`, `MRT-022`: the model charts have one line for closed and one for open
+  weights, also compare models the project cannot use, and say what a token price
+  means for a subscription. Run `model-charts` once after the upgrade. Roadmap:
+  RM-34.
 
 ### Changed
 

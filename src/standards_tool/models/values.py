@@ -12,6 +12,7 @@ class Point:
     def __init__(self, config, cost, quality):
         self.config, self.cost, self.quality = config, cost, quality
         self.state, self.routes, self.few = "", [], False
+        self.usable, self.weights = True, "closed"
 
 
 def benchmark_quality(choice, config, task):
@@ -80,24 +81,25 @@ def cost_point(choice, config, tasks):
 
 
 def set_states(choice, view, points):
-    """Mark the efficient points among those that can be compared (STR-025 to
-    STR-027)."""
-    usable = [p for p in points if choice.usable(choice.by_id[p.config[0]])]
+    """Mark the efficient points: models with open and with closed weights are
+    compared separately, whether the project can use them or not (STR-025 to
+    STR-027, STR-057)."""
     best = {}
-    for p in usable:
-        best[p.config[0]] = max(p.quality, best.get(p.config[0], p.quality))
-    compared = [p for p in usable
-                if view == COST_VIEW or p.quality == best[p.config[0]]]
     for p in points:
-        if p not in usable:
-            p.state = "not-usable"
-        elif p not in compared:
+        model = choice.by_id[p.config[0]]
+        p.usable, p.weights = choice.usable(model), model["weights"]
+        best[p.config[0]] = max(p.quality, best.get(p.config[0], p.quality))
+    compared = [p for p in points
+                if choice.by_id[p.config[0]]["status"] != "retired"
+                and (view == COST_VIEW or p.quality == best[p.config[0]])]
+    for p in points:
+        if p not in compared:
             p.state = "not-compared"
         else:
             p.state = "dominated" if any(
                 q.cost <= p.cost and q.quality >= p.quality
                 and (q.cost, q.quality) != (p.cost, p.quality)
-                for q in compared) else "efficient"
+                for q in compared if q.weights == p.weights) else "efficient"
 
 
 class Chart:
