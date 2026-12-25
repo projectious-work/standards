@@ -389,7 +389,7 @@ class ManifestTest(Base):
                          [["model-routing.md"], ["evidence-led-work.md"]])
         new["skill"] = [s for s in new["skill"] if s not in added]
         self.assertEqual((len(new["always_on"]), len(new["skill"]), len(new["procedure"])),
-                         (3, 16, 10))
+                         (3, 16, 11))
         self.assertEqual(new["always_on"], old["always_on"])
         self.assertEqual(new["bundle"], old["bundle"])
         self.assertEqual(new["anchors"], old["anchors"])
@@ -407,7 +407,7 @@ class ManifestTest(Base):
         # Descriptions changed after v3.0.0 (ideas, diagrams, word budget).
         reworded = {"s-roadmap", "s-architecture", "s-host-gated-release",
                     "s-application-engineering", "s-pause", "s-resume",
-                    "s-security-test", "s-ui-design"}
+                    "s-security-test", "s-ui-design", "s-security"}
         for a, b in zip(new["skill"] + new["procedure"], old["skill"] + old["procedure"]):
             if a["name"] not in reworded:
                 self.assertEqual(a["description"], b["description"], a["name"])
@@ -415,7 +415,7 @@ class ManifestTest(Base):
         self.assertEqual(strip(new["procedure"][:6]), strip(old["procedure"]))
         added = {p["name"]: p for p in new["procedure"][6:]}
         self.assertEqual(sorted(added), ["s-architecture-decision", "s-architecture-diagram",
-                                         "s-learn", "s-standard-design"])
+                                         "s-iso-audit", "s-learn", "s-standard-design"])
         self.assertEqual(added["s-standard-design"]["file"], "standard-design.md")
         for p in added.values():
             self.assertLessEqual(len(p["description"].split()), 40)
@@ -483,7 +483,7 @@ class ManifestTest(Base):
                    "s-resume", "s-architecture-decision", "s-repository-settings",
                    "s-model-routing", "s-security", "s-spec-driven-development",
                    "s-security-test", "s-ui-design", "s-agent-building",
-                   "s-agent-use", "s-learn", "s-evidence"}
+                   "s-agent-use", "s-learn", "s-evidence", "s-iso-audit"}
         for d in sorted((REPO / ".agents/skills").iterdir()):
             if d.name in changed:
                 continue

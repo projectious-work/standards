@@ -98,6 +98,9 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
   weights, also compare models the project cannot use, and say what a token price
   means for a subscription. Run `model-charts` once after the upgrade. Roadmap:
   RM-34.
+- Skill `s-iso-audit` with `ISO-006` to `ISO-016`: an evidence audit for ISO/IEC 27001
+  shows for one repository which evidence exists, which is missing, and which controls
+  the organization has to cover itself. It never claims conformity. Roadmap: RM-36.
 
 ### Changed
 
