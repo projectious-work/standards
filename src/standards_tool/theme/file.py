@@ -33,14 +33,20 @@ def file_problem(base, path, types, place):
     return f"{path} has {size} bytes, limit {THEME_BYTES}" if size > THEME_BYTES else None
 
 
-def named_theme(repo):
-    """The value of theme.file in standards.toml, or None."""
+def named_theme(repo, errors):
+    """The value of theme.file in standards.toml, or None; settings from which it cannot
+    be read are an error, so that no page has the neutral look by mistake."""
+    if not ((repo / SETTINGS).exists() or (repo / SETTINGS).is_symlink()):
+        return None
     try:
-        table = load_toml(read_inside(repo, repo / SETTINGS)).get("theme")
+        table = load_toml(read_inside(repo, repo / SETTINGS)).get("theme", {})
+        path = table.get("file") if isinstance(table, dict) else 0
     except (OSError, ValueError):
-        return None   # reported by the check of the settings
-    path = table.get("file") if isinstance(table, dict) else None
-    return path if isinstance(path, str) else None
+        path = 0
+    if path is None or (path and isinstance(path, str)):
+        return path
+    errors.append(f"{SETTINGS}: theme.file cannot be read; fix: correct the settings (UID-047)")
+    return None
 
 
 def theme_at(base, path, place, errors):
@@ -88,7 +94,11 @@ def neutral_theme(bundle, errors):
 def load_theme(repo, bundle, errors):
     """The theme that applies to a repository, or None. Each error is a whole
     finding; there is none when neither the repository nor the bundle has a theme."""
-    path, found = named_theme(repo), []
+    unread, found = [], []
+    path = named_theme(repo, unread)
+    if unread:
+        errors += unread
+        return None
     theme = neutral_theme(bundle, found) if path is None else \
         theme_at(repo, path, "the repository", found)
     errors += [f"{path or f'{bundle.name}/{THEME}'}: {p}; fix: correct the theme (UID-047)"
@@ -98,5 +108,5 @@ def load_theme(repo, bundle, errors):
 
 def check_theme(repo, bundle, problems):
     """Report a theme of the repository that cannot be used."""
-    if named_theme(repo) is not None:
+    if named_theme(repo, []) is not None:   # unreadable settings have their own check
         load_theme(repo, bundle, problems)

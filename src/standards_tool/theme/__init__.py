@@ -5,4 +5,4 @@
 Public API: the names imported below. Everything else is private.
 """
 from .file import THEME, check_theme, load_theme, neutral_theme
-from .css import logo_html, theme_css
+from .css import logo_html, style_hash, theme_css

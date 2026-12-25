@@ -9,16 +9,20 @@ multi-select), Releases (SemVer tags with CHANGELOG sections), and
 Specifications (docs/specs/<slug>/vN/ with freeze tags). Python 3.11+
 standard library only; git is called with argument lists, never a shell.
 
+The look comes from a theme (UID-044): the file that theme.file names in the
+standards.toml of the repository, else the neutral theme beside this script.
+standards.py, in the same directory, reads and checks it.
+
 A squash merge is linked to the commits of its pull request when these were
 fetched before (refs/pull/<n>/head); the tool itself never fetches.
 """
 from __future__ import annotations  # parses on Python < 3.10 to report the version
 
-import argparse, base64, hashlib, html, json, os, re, subprocess, sys
+import argparse, base64, hashlib, html, importlib.util, json, os, re, subprocess, sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 EXAMPLES = """\
 examples:
   git-graph.py                          write ./git-graph.html for the current repo
@@ -38,7 +42,9 @@ CHERRY = re.compile(r"\(cherry picked from commit ([0-9a-f]{40})\)")
 LTS = re.compile(r"(?:^|/)(lts/v\d+)$")
 PULL_REF = re.compile(r"refs/pull/([1-9][0-9]{0,8})/head")  # fullmatch
 PULL_TITLE = re.compile(r"\(#([1-9][0-9]{0,8})\)$")
-DASHED = 8  # added to a lane color (0-7) for the line from a squash merge to its branch
+MAIN, OTHER = 0, 1  # lane colors: the main line, and every other one
+DASHED = 8  # added to a lane color for the line from a squash merge to its branch
+MAIN_NAMES = ("main", "master", "origin/main", "origin/master")
 SPEC_FIELDS = ("slug", "version", "status", "kind", "basis", "supersedes")
 
 
@@ -48,6 +54,12 @@ class ToolError(Exception):
     def __init__(self, cause: str, location: str, fix: str) -> None:
         super().__init__(cause)
         self.cause, self.location, self.fix = cause, location, fix
+
+
+def printable(text: str) -> str:
+    """Escape what a terminal could take for a command; the text can come from the repository."""
+    return "".join(c if c.isprintable() else c.encode("unicode_escape").decode()
+                   for c in text)
 
 
 def git(repo: str, *args: str, check: bool = True, lines: list[str] | None = None) -> str:
@@ -240,18 +252,32 @@ def load_refs(repo: str) -> list[dict]:
     return refs
 
 
-def layout(commits: list[dict]) -> int:
+def main_line(repo: str) -> set[str]:
+    """Return the first-parent chain of main, else master, else HEAD, from git.
+
+    A local copy can be behind origin or ahead of it; then the longer chain counts. If
+    both have commits of their own, the local one counts, so the line never splits."""
+    for name in ("main", "master"):
+        chains = [git(repo, "rev-list", "--first-parent", ref, "--", check=False).split()
+                  for ref in (f"refs/heads/{name}", f"refs/remotes/origin/{name}")]
+        local, remote = chains
+        if local or remote:
+            return set(remote if not local or local[0] in remote else local)
+    return set(git(repo, "rev-list", "--first-parent", "HEAD", "--", check=False).split())
+
+
+def layout(commits: list[dict], main: set[str] = frozenset()) -> int:
     """Assign lanes and edges to each commit (newest first); return the lane count.
 
     Each commit gets g = [lane, color, ins, passes, outs]: ins are edges from
     the row top into the commit, passes are lanes running straight through, and
     outs are edges from the commit to the row bottom (toward its parents). The
     line from a squash merge to its branch is an edge whose color is raised by
-    DASHED.
+    DASHED. Commits in main, and the lines between them, have the color MAIN.
     """
     known = {c["h"] for c in commits}
     lanes: list[tuple[str, int] | None] = []
-    ncolor = widest = 0
+    widest = 0
 
     def free() -> int:
         for i, v in enumerate(lanes):
@@ -262,11 +288,11 @@ def layout(commits: list[dict]) -> int:
 
     for c in commits:
         mine = [i for i, v in enumerate(lanes) if v and v[0] == c["h"]]
-        if mine:
-            lane, color = mine[0], lanes[mine[0]][1] % DASHED
+        if mine:  # the main line keeps its lane, others join it
+            lane = next((i for i in mine if lanes[i][1] == MAIN), mine[0])
         else:
-            lane, color = free(), ncolor % 8
-            ncolor += 1
+            lane = free()
+        color = MAIN if c["h"] in main else OTHER
         ins = [[i, lane, lanes[i][1]] for i in mine]
         passes = [[i, v[1]] for i, v in enumerate(lanes) if v and v[0] != c["h"]]
         for i in mine:
@@ -276,17 +302,20 @@ def layout(commits: list[dict]) -> int:
         if c.get("sq"):
             targets.append((c["sq"], DASHED))
         for k, (p, dash) in enumerate(targets):
-            ex = next((i for i, v in enumerate(lanes) if v and v[0] == p), None)
-            if ex is not None and dash == lanes[ex][1] // DASHED * DASHED:
-                outs.append([lane, ex, lanes[ex][1]])
+            there = [i for i, v in enumerate(lanes) if v and v[0] == p]
+            ex = next((i for i in there if lanes[i][1] == MAIN), next(iter(there), None))
+            if k == 0 and color == MAIN and p in main:
+                lanes[lane] = (p, MAIN)
+                outs.append([lane, lane, MAIN])
+            elif ex is not None and dash == lanes[ex][1] // DASHED * DASHED:
+                outs.append([lane, ex, OTHER + dash])
             elif k == 0 and not dash:
-                lanes[lane] = (p, color)
-                outs.append([lane, lane, color])
+                lanes[lane] = (p, OTHER)
+                outs.append([lane, lane, OTHER])
             else:
                 j = free()
-                lanes[j] = (p, ncolor % 8 + dash)
-                outs.append([lane, j, ncolor % 8 + dash])
-                ncolor += 1
+                lanes[j] = (p, OTHER + dash)
+                outs.append([lane, j, OTHER + dash])
         while lanes and lanes[-1] is None:
             lanes.pop()
         used = [lane, *(e[0] for e in ins), *(e[1] for e in outs), *(e[0] for e in passes)]
@@ -318,8 +347,7 @@ def build_releases(repo: str, refs: list[dict], commits: list[dict]) -> list[dic
     """List SemVer tags newest first with line (main or lts/vN) and changelog text."""
     parents = {c["h"]: c["p"] for c in commits}
     tips = {r["n"]: r["h"] for r in refs if r["k"] != "tag"}
-    base = next((tips[n] for n in ("main", "master", "origin/main", "origin/master")
-                 if n in tips), None)
+    base = next((tips[n] for n in MAIN_NAMES if n in tips), None)
     main_set = reachable([base], parents) if base else set()
     lts_sets = sorted((m.group(1), reachable([h], parents)) for n, h in tips.items()
                       if (m := LTS.search(n)))
@@ -423,7 +451,7 @@ def collect(repo: str, branches: list[str], limit: int) -> dict:
         if used:
             commits = load_commits(repo, branches, limit, [pulls[n] for n in used])
     commits = link_squashes(commits, pulls, own)
-    width = layout(commits)
+    width = layout(commits, main_line(repo))
     idx = {c["h"]: c for c in commits}
     branch = git(repo, "symbolic-ref", "-q", "--short", "HEAD", check=False).strip()
     for r in refs:
@@ -456,14 +484,72 @@ def sha256_b64(text: str) -> str:
     return "'sha256-" + base64.b64encode(hashlib.sha256(text.encode()).digest()).decode() + "'"
 
 
-def render(data: dict) -> str:
+def load_look(repo: str) -> dict:
+    """Return the style sheet, logo, path, and digest of the theme for a repository."""
+    here = Path(__file__).resolve().parent
+    tool = here / "standards.py"
+    if not tool.is_file():
+        raise ToolError("standards.py is missing", f"directory {here}",
+                        "install the standards; an install brings git-graph.py and standards.py")
+    spec = importlib.util.spec_from_file_location("standards", tool)
+    standards = importlib.util.module_from_spec(spec)
+    keep, sys.dont_write_bytecode = sys.dont_write_bytecode, True  # no cache beside the script
+    try:
+        spec.loader.exec_module(standards)
+        lock, load, css, logo = (getattr(standards, n) for n in
+                                 ("LOCK", "load_theme", "theme_css", "logo_html"))
+    except (Exception, SystemExit) as err:  # a broken file or one of another release
+        raise ToolError("standards.py does not fit this git-graph.py", f"file {tool}",
+                        "install one release of the standards, which brings both") from err
+    finally:
+        sys.dont_write_bytecode = keep
+    root = git(repo, "rev-parse", "--show-toplevel", check=False).strip()
+    problems: list[str] = []
+    bundle = here if (here / lock).is_file() else here.parent / "standards"
+    theme = load(Path(root or repo), bundle, problems)
+    if not theme:
+        cause, _, fix = (problems or [f"{bundle / 'theme.toml'} is missing; fix: install the "
+                                      "standards, or name a theme in standards.toml"]
+                         )[0].rpartition("; fix: ")
+        raise ToolError(cause, "the theme of the page", fix)
+    return {"css": css(theme), "logo": logo(theme),
+            "name": theme["name"], "path": theme["path"], "digest": theme["digest"],
+            "fonts": bool(theme.get("typeface")), "images": bool(theme.get("logo"))}
+
+
+def render(data: dict, look: dict) -> str:
     """Build the complete HTML document."""
     csp = ("default-src 'none'; script-src " + sha256_b64(JS) + "; style-src "
-           + sha256_b64(CSS) + "; base-uri 'none'; form-action 'none'")
+           + sha256_b64(look["css"]) + " " + sha256_b64(CSS)
+           + ("; font-src data:" if look["fonts"] else "")
+           + ("; img-src data:" if look["images"] else "")
+           + "; base-uri 'none'; form-action 'none'")
     parts = {"__TITLE__": html.escape(f"Git graph - {data['repo']}"),
-             "__CSP__": html.escape(csp, quote=True), "__CSS__": CSS, "__JS__": JS,
-             "__DATA__": embed_json(data)}
-    return re.sub("__(?:TITLE|CSP|CSS|JS|DATA)__", lambda m: parts[m.group(0)], TEMPLATE)
+             "__CSP__": html.escape(csp, quote=True), "__THEME__": look["css"],
+             "__CSS__": CSS, "__JS__": JS, "__DATA__": embed_json(data),
+             "__LOGO__": look["logo"], "__MARKS__": marks_html(),
+             "__LOOK__": f"{html.escape(look['name'])}, {html.escape(look['path'])}, "
+                         f"SHA-256 <code>{look['digest']}</code>"}
+    return re.sub("__(?:TITLE|CSP|THEME|CSS|JS|DATA|LOGO|MARKS|LOOK)__",
+                  lambda m: parts[m.group(0)], TEMPLATE)
+
+
+MARKS = (  # the marks of the graph, drawn for the legend: text, shape
+    ("Commit", '<circle cx="13" cy="9" r="5"/>'),
+    ("Merge", '<path d="M13 3l6 6-6 6-6-6z"/>'),
+    ("Squash merge", '<rect x="8" y="4" width="10" height="10"/>'),
+    ("Cherry-pick", '<circle class="ring" cx="13" cy="9" r="5"/>'),
+    ("First commit", '<path d="M13 3l6 11H7z"/>'),
+    ("Main line", '<path class="line" d="M1 9h24"/>'),
+    ("Other branch", '<path class="line other" d="M1 9h24"/>'),
+    ("From a squash merge to the commits of its pull request",
+     '<path class="line other sq" d="M1 9h24"/>'))
+
+
+def marks_html() -> str:
+    """The legend of the graph."""
+    return "\n".join(f'<li><svg viewBox="0 0 26 18" aria-hidden="true">{shape}</svg>{text}</li>'
+                     for text, shape in MARKS)
 
 
 class Parser(argparse.ArgumentParser):
@@ -515,7 +601,7 @@ def main(argv: list[str] | None = None) -> int:
         if b.startswith("-"):
             ap.error(f"ref '{b}' must not start with '-'")
     try:
-        page = render(collect(args.repo, args.branch, args.max_commits))
+        page = render(collect(args.repo, args.branch, args.max_commits), load_look(args.repo))
         if args.output == "-":
             sys.stdout.buffer.write(page.encode())
         else:
@@ -528,65 +614,83 @@ def main(argv: list[str] | None = None) -> int:
                 raise ToolError(f"cannot write output: {err.strerror}", args.output,
                                 "choose a writable path with --output") from err
     except ToolError as err:
-        sys.stderr.write(f"git-graph: error: {err.cause}\n  location: {err.location}\n  fix: {err.fix}\n")
+        sys.stderr.write("".join(f"{label}: {printable(text)}\n" for label, text in (
+            ("git-graph: error", err.cause), ("  location", err.location), ("  fix", err.fix))))
         return 1
     return 0
 
 
 CSS = r"""
-:root{--bg:#fff;--fg:#1a1a1a;--mut:#505050;--bd:#c8c8c8;--sel:#dbe9ff;--hov:#f2f2f2;--focus:#0050c8;
---l0:#0b6bcb;--l1:#c2410c;--l2:#15803d;--l3:#7e22ce;--l4:#b91c1c;--l5:#0e7490;--l6:#8a5a00;--l7:#be185d;--gw:60px}
-@media (prefers-color-scheme:dark){:root{--bg:#14161a;--fg:#ececec;--mut:#b4b4b4;--bd:#454a52;--sel:#1f3a5f;--hov:#1e2127;--focus:#79b8ff;
---l0:#6cb6ff;--l1:#ffa657;--l2:#56d364;--l3:#d2a8ff;--l4:#ff7b72;--l5:#39c5cf;--l6:#e3b341;--l7:#ff8ec7}}
+:root{--gw:60px;--rh:32px}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,sans-serif}
-header,main{padding:8px 16px}
-h1{font-size:1.2rem;margin:.2rem 0}
-.meta{color:var(--mut);margin:0;overflow-wrap:anywhere}
-:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
-[role=tablist]{display:flex;gap:4px;border-bottom:1px solid var(--bd);padding:0 16px;flex-wrap:wrap}
-[role=tab]{background:none;color:var(--fg);border:1px solid transparent;border-bottom:3px solid transparent;padding:6px 14px;font:inherit;cursor:pointer}
-[role=tab][aria-selected=true]{border-bottom-color:var(--focus);font-weight:700}
+body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.5 var(--font-body)}
+header,main,[role=tablist],footer{max-width:1240px;margin:auto;padding:8px 16px}
+header{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding-top:24px}header>div{flex:1 1 16rem;min-width:0}
+.logo{height:40px;width:auto;max-width:100%;object-fit:contain}.logo.dark{display:none}
+@media (prefers-color-scheme:dark){.logo.light{display:none}.logo.dark{display:block}}
+h1,h2{font-family:var(--font-heading);font-weight:var(--heading-weight);color:var(--heading);line-height:1.2}
+h1{font-size:1.75rem;margin:0 0 4px;overflow-wrap:anywhere}h2{font-size:1.25rem}
+.meta,footer{color:var(--soft);margin:0;overflow-wrap:anywhere}
+footer{font-size:14px;margin:auto;padding-bottom:32px}
+:focus-visible{outline:3px solid var(--link);outline-offset:1px}
+[role=tablist]{display:flex;gap:4px;border-bottom:1px solid var(--line);padding:0 16px;flex-wrap:wrap}
+[role=tab]{background:none;color:var(--ink);border:1px solid transparent;border-bottom:3px solid transparent;border-radius:0;min-height:44px;padding:6px 14px;font:inherit;font-family:var(--font-heading);cursor:pointer}
+[role=tab][aria-selected=true]{border-bottom-color:var(--accent);font-weight:700}
 .filters{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:end;margin:8px 0}
-.filters label{display:flex;flex-direction:column;font-size:12px;color:var(--mut)}
-input,select,button{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--bd);padding:3px 6px;border-radius:3px}
+.filters label{display:flex;flex-direction:column;font-size:14px;color:var(--soft)}
+input,select,button{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--soft);min-height:40px;padding:4px 10px;border-radius:min(var(--radius),12px)}
 button{cursor:pointer}
-.legend{color:var(--mut);font-size:12px;margin:4px 0}
-.row{display:grid;grid-template-columns:var(--gw) 4.5rem minmax(0,1fr) 9rem 6.5rem;align-items:center;min-height:24px;border-bottom:1px solid transparent;cursor:pointer}
-.row:hover{background:var(--hov)}
-.row[aria-selected=true]{background:var(--sel);border-bottom-color:var(--bd)}
-.head{font-weight:700;color:var(--mut);cursor:default;border-bottom:1px solid var(--bd)}
+.legend{color:var(--soft);font-size:15px;margin:8px 0;overflow-wrap:anywhere}summary{cursor:pointer;min-height:32px}
+.marks{display:flex;flex-wrap:wrap;gap:6px 20px;list-style:none;margin:12px 0;padding:0;font-size:15px}
+.marks li{display:flex;gap:7px;align-items:center}.marks svg{width:26px;height:18px;flex:none}
+.marks svg *{fill:var(--series-1);stroke:var(--series-1);stroke-width:2.5}.marks .ring{fill:var(--ground)}
+.marks .line{fill:none}.marks .other{stroke:var(--series-3)}.marks .sq{stroke-dasharray:4 3}
+.row{display:grid;grid-template-columns:var(--gw) 5.2rem minmax(0,1fr) 9rem 6.5rem;align-items:center;min-height:var(--rh);cursor:pointer}
+.row:hover{background:var(--surface)}
+.row[aria-selected=true]{background:var(--accent-soft);color:var(--on-accent-soft)}
+.head{font-weight:700;color:var(--soft);cursor:default;border-bottom:1px solid var(--soft)}
 .head:hover{background:none}
 .row>div{padding:0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.row>.g{padding:0}.g svg{display:block}
-.hash{font-family:ui-monospace,monospace}
-.badge{border:1px solid var(--fg);border-radius:3px;padding:0 4px;margin-right:4px;font-size:12px}
-.badge.tag{border-radius:9px}.badge.pull{border-style:dotted}.badge.remote{border-style:dashed}.badge.head{font-weight:700;border-width:2px}
-.detail{display:block;padding:6px 12px 10px calc(var(--gw) + 6px);border-bottom:1px solid var(--bd);background:var(--hov);cursor:default}
-.detail>div{white-space:normal}
-.detail dl{display:grid;grid-template-columns:8rem 1fr;gap:2px 8px;margin:0}
-.detail ul{list-style:none;margin:4px 0;padding:0;max-height:16rem;overflow:auto}.detail li{margin:2px 0}.detail li button{text-align:left;overflow-wrap:anywhere}
-@media (max-width:760px){.detail{padding-left:12px}.detail dl{grid-template-columns:1fr}}
-.detail dt{color:var(--mut)}.detail dd{margin:0;overflow-wrap:anywhere}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0;font-family:ui-monospace,monospace}
+.row>.s{line-height:1.8}.row>.g{padding:0;background:var(--ground)}.g svg{display:block}
+.hash,code,pre{font-family:var(--font-code);font-size:.9375em}
+.badge{border:1px solid var(--soft);border-radius:min(var(--radius),4px);padding:0 5px;margin-right:4px;font-size:14px;line-height:1.4;display:inline-block}
+.badge.tag{border-radius:min(var(--radius),10px)}.badge.pull{border-style:dotted}.badge.remote{border-style:dashed}.badge.head{font-weight:700;border:2px solid var(--accent)}
+.row.detail{display:block;padding:8px 12px 12px calc(var(--gw) + 6px);border-block:1px solid var(--line);background:var(--surface);cursor:default}
+.row.detail>div{white-space:normal}
+.detail dl{display:grid;grid-template-columns:9.5rem 1fr;gap:4px 8px;margin:0}
+.detail ul{list-style:none;margin:4px 0;padding:0;max-height:20rem;overflow:auto}.detail li{margin:4px 0}.detail button{text-align:left;overflow-wrap:anywhere;background:none;border:0;padding:4px 0;min-height:28px;color:var(--link);text-decoration:underline}
+.detail dt{color:var(--soft)}.detail dd{margin:0;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0}
+.frame{overflow-x:auto;margin:16px 0}
 table{border-collapse:collapse;width:100%}
-th,td{border-bottom:1px solid var(--bd);padding:4px 8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
-.e{fill:none;stroke-width:2}.e.sq{stroke-dasharray:3 3}.n{stroke:var(--fg);stroke-width:1}
-.e.c0{stroke:var(--l0)}.e.c1{stroke:var(--l1)}.e.c2{stroke:var(--l2)}.e.c3{stroke:var(--l3)}
-.e.c4{stroke:var(--l4)}.e.c5{stroke:var(--l5)}.e.c6{stroke:var(--l6)}.e.c7{stroke:var(--l7)}
-.n.c0{fill:var(--l0)}.n.c1{fill:var(--l1)}.n.c2{fill:var(--l2)}.n.c3{fill:var(--l3)}
-.n.c4{fill:var(--l4)}.n.c5{fill:var(--l5)}.n.c6{fill:var(--l6)}.n.c7{fill:var(--l7)}
-.n.ring{fill:var(--bg);stroke-width:2}
-.n.ring.c0{stroke:var(--l0)}.n.ring.c1{stroke:var(--l1)}.n.ring.c2{stroke:var(--l2)}.n.ring.c3{stroke:var(--l3)}
-.n.ring.c4{stroke:var(--l4)}.n.ring.c5{stroke:var(--l5)}.n.ring.c6{stroke:var(--l6)}.n.ring.c7{stroke:var(--l7)}
-@media (max-width:760px){.row{grid-template-columns:var(--gw) 4.5rem minmax(0,1fr) 6rem}.row>.a{display:none}}
+th,td{border-bottom:1px solid var(--line);padding:8px 12px 8px 0;text-align:left;vertical-align:top}
+thead th{color:var(--soft)}
+.e{fill:none;stroke-width:2.5}.e.sq{stroke-dasharray:4 3}.n{stroke:var(--ground);stroke-width:1}
+.e.c0,.n.ring.c0{stroke:var(--series-1)}.e.c1,.n.ring.c1{stroke:var(--series-3)}
+.n.c0{fill:var(--series-1)}.n.c1{fill:var(--series-3)}
+.n.ring{fill:var(--ground);stroke-width:2}
+@media (min-width:761px){#filterbox>summary{display:none}}
+@media (max-width:760px){:root{--rh:56px}.row.head{display:none}
+.row{grid-template-columns:var(--gw) auto minmax(0,1fr);grid-template-rows:auto auto;align-content:center}
+.row>.g{grid-row:1/3}.row>.hash{grid-row:2;grid-column:2}.row>.s{grid-row:1;grid-column:2/4;min-width:0}.row>.a{display:none}.row>.d{grid-row:2;grid-column:3;text-align:right}
+.row>.hash,.row>.d{color:var(--soft);font-size:14px}.row[aria-selected=true]>div{color:inherit}
+.row.detail{padding:8px 12px}.detail dl{grid-template-columns:minmax(0,1fr)}.detail dd{margin-bottom:6px}
+.filters label{flex:1 1 40%}.filters label:first-child{flex-basis:100%}.filters :is(input,select){width:100%}.frame table{min-width:46rem}}
+@media print{.filters,[role=tablist],#more{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 """
 
 JS = r"""
 "use strict";
 const D = JSON.parse(document.getElementById("data").textContent);
-const NS = "http://www.w3.org/2000/svg", BATCH = 400, LIST = 100, RH = 24, LW = 14;
+const NS = "http://www.w3.org/2000/svg", BATCH = 400, LIST = 100;
+const narrow = matchMedia("(max-width:760px)");
+let RH, LW; // height of a row, as --rh in the style sheet, and width of a lane
+function measure() {
+  RH = narrow.matches ? 56 : 32;
+  LW = narrow.matches ? Math.min(14, 112 / Math.min(D.width, 30)) : 14; // many lanes stand closer on a phone
+}
+measure();
 const $ = (id) => document.getElementById(id);
 function h(tag, attrs, ...kids) {
   const e = document.createElement(tag);
@@ -617,9 +721,10 @@ const refsText = (c) => (c.r.length ? " [" + c.r.map((r) => r[1]).join(", ") + "
 const rowText = (c) => `${c.h.slice(0, 7)} ${fmtDate(c.d)} ${c.a} ${c.s}${refsText(c)}`;
 
 /* header */
-$("title").textContent = D.repo;
+$("title").textContent = `How ${D.repo} came about`;
 $("meta").textContent = `Generated ${D.generated}. HEAD ${D.head.slice(0, 7)}${D.headRef ? " (" + D.headRef + ")" : " (detached)"}. ` +
-  `${C.length} commits, ${D.authors} authors, ${D.refs.length} refs, ${D.releases.length} releases, ${D.specs.groups.length} specifications.`;
+  [[C.length, "commit"], [D.authors, "author"], [D.refs.length, "ref"], [D.releases.length, "release"], [D.specs.groups.length, "specification"]]
+    .map(([n, name]) => `${n} ${name}${n === 1 ? "" : "s"}`).join(", ") + ".";
 
 /* tabs */
 const tabs = [...document.querySelectorAll("[role=tab]")];
@@ -733,10 +838,10 @@ function detailEl(i) {
 }
 function rowEl(i) {
   const c = C[i], gw = h("div", { class: "g", role: "gridcell" }, graphSvg(c));
-  const subj = h("div", { role: "gridcell", title: c.s }, ...c.r.map((r) => h("span", { class: "badge " + r[0] }, (r[0] === "tag" ? "tag: " : "") + r[1])), c.s);
+  const subj = h("div", { class: "s", role: "gridcell", title: c.s }, ...c.r.map((r) => h("span", { class: "badge " + r[0] }, (r[0] === "tag" ? "tag: " : "") + r[1])), c.s);
   const r = h("div", { class: "row", role: "row", "aria-selected": sel.has(i), tabindex: i === focusI ? 0 : -1, "data-i": i },
     gw, h("div", { class: "hash", role: "gridcell" }, c.h.slice(0, 7)), subj,
-    h("div", { class: "a", role: "gridcell", title: c.a }, c.a), h("div", { role: "gridcell" }, fmtDate(c.d)));
+    h("div", { class: "a", role: "gridcell", title: c.a }, c.a), h("div", { class: "d", role: "gridcell" }, fmtDate(c.d)));
   r.addEventListener("click", (e) => onClick(e, i));
   rowEls.set(i, r);
   return r;
@@ -746,7 +851,7 @@ function summary() {
 }
 function renderRows() {
   body.replaceChildren(); rowEls.clear();
-  document.documentElement.style.setProperty("--gw", Math.min(D.width, 30) * LW + 6 + "px");
+  document.documentElement.style.setProperty("--gw", Math.max(Math.min(D.width, 30) * LW + 6, narrow.matches ? 0 : 68) + "px");
   if (focusI === null || !vis.includes(focusI)) focusI = vis.length ? vis[0] : null;
   const frag = document.createDocumentFragment();
   for (const i of vis.slice(0, shown)) {
@@ -862,15 +967,17 @@ $("filters").append(
   field("to", "To date", h("input", { type: "date" })),
   h("button", { type: "button", onclick: () => { Object.keys(f).forEach((k) => (f[k] = "")); syncInputs(); applyFilters(); } }, "Clear filters"),
   h("button", { type: "button", onclick: copySelected }, "Copy as text"));
+$("filterbox").open = !narrow.matches; // the wide page always shows the filters
+narrow.addEventListener("change", () => { measure(); $("filterbox").open = !narrow.matches; renderRows(); });
 $("more").addEventListener("click", () => { shown += BATCH * 2; renderRows(); });
 
 /* releases and specifications */
 const td = (...k) => h("td", {}, ...k);
-function table(heads, rows) {
-  return h("table", {}, h("thead", {}, h("tr", {}, ...heads.map((x) => h("th", { scope: "col" }, x)))), h("tbody", {}, ...rows));
+function table(name, heads, rows) {
+  return h("div", { class: "frame", role: "region", "aria-label": name, tabindex: 0 }, h("table", {}, h("thead", {}, h("tr", {}, ...heads.map((x) => h("th", { scope: "col" }, x)))), h("tbody", {}, ...rows)));
 }
 const short = (x) => (x ? x.slice(0, 7) : "");
-$("releases").append(D.releases.length ? table(["Version", "Date", "Commit", "Line", "Type", "Changelog"], D.releases.map((r) => h("tr", {},
+$("releases").append(D.releases.length ? table("Releases", ["Version", "Date", "Commit", "Line", "Type", "Changelog"], D.releases.map((r) => h("tr", {},
   td(r.tag + (r.ann ? " (annotated)" : "")), td(fmtDate(r.d)), td(short(r.h)), td(r.line), td(r.pre ? "pre-release" : "stable"),
   td(r.log ? h("details", {}, h("summary", {}, "Show section"), h("pre", {}, r.log)) : "no CHANGELOG section")))) : h("p", {}, "No SemVer tags (vMAJOR.MINOR.PATCH) found."));
 const sp = $("specs");
@@ -882,11 +989,11 @@ else {
     g.versions.forEach((v) => rows.push(h("tr", {}, td("v" + v.n), td(v.status), td(v.kind), td(v.basis), td(v.supersedes),
       td(v.tag || "not frozen"), td(fmtDate(v.tagDate)), td(v.notes.length ? "Note: " + v.notes.join("; ") : v.path))));
   });
-  sp.append(table(["Version", "Status", "Kind", "Basis", "Supersedes", "Freeze tag", "Freeze date", "Path or note"], rows));
+  sp.append(table("Specifications", ["Version", "Status", "Kind", "Basis", "Supersedes", "Freeze tag", "Freeze date", "Path or note"], rows));
 }
 if (D.specs.orphans.length) {
   sp.append(h("h2", {}, "Spec tags without a directory at HEAD"),
-    table(["Tag", "Date", "Commit"], D.specs.orphans.map((o) => h("tr", {}, td(o.tag), td(fmtDate(o.d)), td(short(o.h))))));
+    table("Spec tags without a directory", ["Tag", "Date", "Commit"], D.specs.orphans.map((o) => h("tr", {}, td(o.tag), td(fmtDate(o.d)), td(short(o.h))))));
 }
 applyFilters();
 """
@@ -899,12 +1006,13 @@ TEMPLATE = """<!doctype html>
 <meta http-equiv="Content-Security-Policy" content="__CSP__">
 <meta name="color-scheme" content="light dark">
 <title>__TITLE__</title>
-<style>__CSS__</style>
+<style id="theme">__THEME__</style>
+<style id="layout">__CSS__</style>
 </head>
 <body>
-<header>
-<h1 id="title"></h1>
-<p class="meta" id="meta"></p>
+<header>__LOGO__
+<div><h1 id="title"></h1>
+<p class="meta" id="meta"></p></div>
 </header>
 <div role="tablist" aria-label="Views">
 <button role="tab" id="t-hist" aria-controls="p-hist" aria-selected="true">History</button>
@@ -914,8 +1022,12 @@ TEMPLATE = """<!doctype html>
 <main>
 <noscript><p>This page needs JavaScript to show the repository data.</p></noscript>
 <section role="tabpanel" id="p-hist" aria-labelledby="t-hist">
-<div class="filters" id="filters" role="search" aria-label="Filter commits"></div>
-<p class="legend">Newest commits at the top. Node shapes: circle = commit, diamond = merge, triangle = root commit, ring = cherry-pick, square = squash merge. A dashed line leads from a squash merge to the commits of its pull request. Click selects and expands; Ctrl/Cmd-click toggles; Shift-click selects a range; arrow keys move, Shift+arrows extend, Space toggles, Enter expands, Ctrl/Cmd+C copies.</p>
+<details id="filterbox" open><summary>Filter and copy</summary>
+<div class="filters" id="filters" role="search" aria-label="Filter commits"></div></details>
+<ul class="marks" aria-label="Marks in the graph">
+__MARKS__
+</ul>
+<details class="legend"><summary>Keyboard and selection</summary>Newest commits stand at the top. Click selects and expands; Ctrl/Cmd-click toggles; Shift-click selects a range; arrow keys move, Shift+arrows extend, Space toggles, Enter expands, Ctrl/Cmd+C copies.</details>
 <p class="legend" id="graphnote" hidden>Filters are active: graph lines are hidden, only nodes are shown.</p>
 <p class="legend" id="pullnote" hidden><code>git fetch origin '+refs/pull/*/head:refs/pull/*/head'</code></p>
 <p class="legend" id="count"></p>
@@ -929,6 +1041,7 @@ TEMPLATE = """<!doctype html>
 <section role="tabpanel" id="p-rel" aria-labelledby="t-rel" hidden><div id="releases"></div></section>
 <section role="tabpanel" id="p-spec" aria-labelledby="t-spec" hidden><div id="specs"></div></section>
 </main>
+<footer>Theme: __LOOK__</footer>
 <script id="data" type="application/json">__DATA__</script>
 <script>__JS__</script>
 </body>

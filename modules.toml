@@ -70,7 +70,7 @@ id = "models"
 path = "src/standards_tool/models"
 owns = "How the choice of models is checked, calculated, and drawn"
 api = ["src/standards_tool/models/__init__.py"]
-uses = ["formats", "foundation"]
+uses = ["formats", "foundation", "theme"]
 
 [[module]]
 id = "specs"

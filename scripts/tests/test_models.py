@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 projectious.work
 """Tests of models.toml and model-charts (feature specification
-standards-model-routing@v2), in a temporary repository."""
-import contextlib, datetime, html.parser, io, re, shutil, sys, tempfile, tomllib, unittest
+standards-model-routing@v3), in a temporary repository."""
+import base64, contextlib, datetime, hashlib, html.parser, io, re, shutil, sys, tempfile
+import tomllib, unittest
 import xml.etree.ElementTree
 from pathlib import Path
 
@@ -10,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from support import REPO, standards
 
 BUNDLE = REPO / "standards"
-SPEC = tomllib.loads((REPO / "docs/specs/standards-model-routing/v2/interfaces.toml").read_text())
+SPEC = tomllib.loads((REPO / "docs/specs/standards-model-routing/v3/interfaces.toml").read_text())
 FILE_FORMAT, DATA_FORMAT = SPEC["format"]
 EXAMPLE = FILE_FORMAT["example"]
 SETTINGS = "schema = 1\n[agents]\n" + "\n".join(
@@ -484,13 +485,78 @@ class PageTest(ModelCase):
                                         .split(", directly")[0]))
         tags = [t for t, _, _ in page.found]
         self.assertFalse({"script", "link", "img", "iframe"} & set(tags))
-        self.assertIn("default-src 'none'; style-src 'unsafe-inline'", str(page.found))
+        policy = next(a["content"] for t, a, _ in page.found if "http-equiv" in a)
+        self.assertRegex(policy, r"^default-src 'none'; style-src 'sha256-\S+' 'sha256-\S+'; "
+                                 r"base-uri 'none'; form-action 'none'$")
+        for css in re.findall(r"<style[^>]*>(.*?)</style>", text, re.S):
+            digest = base64.b64encode(hashlib.sha256(css.encode()).digest()).decode()
+            self.assertIn(f"'sha256-{digest}'", policy)
         self.assertEqual(tags.count("caption"), tags.count("table"))
         self.assertEqual(text.count("<caption>Values: "), len(page.charts()))
         for part in ("prefers-color-scheme: dark", "Refreshed 2026-12-22", "logarithmic",
                      "Covers Coding (weight 3), Debugging (weight 3)", "USD per million tokens",
                      "Cost per accepted task, USD"):
             self.assertIn(part, text)
+
+    def test_m5_10_answer_first(self):
+        owner = '[[route]]\ntask = "{}"\nmodel = "%s"\nlevel = "high"\nbasis = "owner"\n' \
+                'reason = "R"\n' % LARGE
+        both = owner.format("planning") + owner.format("review")
+        form = {t["id"]: t for t in SPEC["text"]}["text.headline"]
+        no_routes = (EXAMPLE[EXAMPLE.index("[[route]]"):], "")
+        for pairs, extra, title in (
+                ((), "", form["one"].replace("<model>", "Alpha Small 2")),
+                ((), both, form["two"].replace("<model>", "Alpha Large 2", 1)
+                                      .replace("<model>", "Alpha Small 2")),
+                ((no_routes,), "", form["none"])):
+            title = title.replace("<n>", "2").replace("<m>", "12")
+            self.drawn(*pairs, extra=extra)
+            text = (self.repo / FILES[0]).read_text()
+            self.assertIn(f"<title>{title}</title>", text)
+            self.assertIn(f"<h1>{title}</h1>", text)
+            table = text.index("Recommendation for each task type")
+            self.assertLess(table, text.index("<svg"))
+            rows = text[table:text.index("</table>", table)]
+            self.assertEqual(rows.count("<tr>"), 13)
+            self.assertEqual("Within 10% of the best score" in rows, title != form["none"])
+
+    def test_m5_11_and_12_theme(self):
+        self.drawn()
+        neutral = {n: Elements((self.repo / n).read_text()) for n in FILES}
+        plain = (self.repo / "standards.toml").read_text()
+        look = (BUNDLE / "theme.toml").read_text()
+        (self.repo / "font.woff2").write_bytes(b"wOF2" + bytes(60))
+        (self.repo / "logo.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg"/>')
+        (self.repo / "look.toml").write_text(look.replace("#2f5d62", "#5c1351") + (
+            '[logo]\nfile = ["logo.svg", "logo.svg"]\nalt = "Sample"\n'
+            '[[typeface]]\nfamily = "Sample"\nweight = "400"\nfile = "font.woff2"\n'))
+        (self.repo / "standards.toml").write_text(plain + '\n[theme]\nfile = "look.toml"\n')
+        self.assertEqual(self.run_check(), ([], [self.message("charts.old", "MRT-014")]))
+        self.assertEqual(self.charts()[0], 0)
+        self.assertEqual(self.run_check(), ([], []))
+        for name in FILES:
+            text = (self.repo / name).read_text()
+            self.assertIn("#5c1351", text)
+            self.assertNotIn("#2f5d62", text)
+            data = [[{k: v for k, v in a.items() if k.startswith("data-")} for _, a, _ in e.found]
+                    for e in (neutral[name], Elements(text))]
+            self.assertEqual(*[[d for d in side if d] for side in data])
+        page = (self.repo / FILES[0]).read_text()
+        self.assertIn("font-src data:", page)
+        self.assertIn("img-src data:", page)
+        digest = standards.load_theme(self.repo, self.bundle, [])["digest"]
+        self.assertRegex(page, rf"look\.toml, SHA-256 <code>{digest}</code>")
+        (self.repo / "standards.toml").write_text(plain + "\n[theme]\nfile = 5\n")
+        code, out = self.charts()[:2]
+        self.assertEqual((code, "theme.file cannot be read" in out), (1, True))
+        self.assertEqual((self.repo / FILES[0]).read_text(), page)
+        (self.repo / "standards.toml").write_text(plain + '\n[theme]\nfile = "look.toml"\n')
+        (self.repo / "look.toml").write_text(look.replace("#33352f", "#f0f0f0"))
+        code, out = self.charts()[:2]
+        self.assertEqual(code, 1)
+        self.assertIn("look.toml", out)
+        self.assertEqual((self.repo / FILES[0]).read_text(), page)
+        self.assertEqual(self.run_check(), ([], []))
 
     def test_m5_4_svg_files(self):
         note = "Price view: shows token prices, not the cost of a task. Higher reasoning levels"

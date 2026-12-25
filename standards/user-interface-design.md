@@ -325,7 +325,8 @@ their look are kept apart, so that each company can use its own look.
   form, a file that is a link, outside its directory, or larger than 1,000,000 bytes, or a
   contrast that is too low in light or dark: 4.5 to 1 for text, 3 to 1 for `accent` and
   `series-1` to `series-3`. A typeface or a logo can still mislead a reader, so a change of a
-  theme is reviewed (`SDD-051`), and each page names the theme and its digest.
+  theme is reviewed (`SDD-051`), and each page names the theme and its digest. If
+  `theme.file` cannot be read from `standards.toml`, no page is made.
 
 ## User-interface evidence
 

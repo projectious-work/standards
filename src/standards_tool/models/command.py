@@ -6,6 +6,7 @@ import sys
 from ..foundation import (
     fail, finding_exit, report, symlink_finding, unsafe_target, write,
 )
+from ..theme import load_theme
 from .check import check_models
 from .data import MODEL_DATA, MODEL_FILE, lint_model_data, refresh_skill
 from .drawings import CHARTS_MARK, draw_all, drawn
@@ -28,12 +29,18 @@ def cmd_model_charts(repo, bundle, check):
     if "refreshed" not in choice.data:
         finding_exit([f"{MODEL_FILE}: never refreshed, so there is nothing to draw; "
                       f"fix: run {refresh_skill(bundle)}"])
-    files = draw_all(choice)
+    theme = load_theme(repo, bundle, problems)
+    if problems:
+        finding_exit(problems)
+    if theme is None:
+        finding_exit([f"model-charts: {bundle.name}/theme.toml is missing in this bundle; "
+                      "fix: add the file"])
+    files = draw_all(choice, theme)
     changed = [n for n, text in files.items() if drawn(repo, n) != text]
     if check:
         if changed:
-            finding_exit([f"{n}: does not match {MODEL_FILE}; fix: run standards.py "
-                          "model-charts" for n in changed])
+            finding_exit([f"{n}: does not match {MODEL_FILE} or the theme; fix: run "
+                          "standards.py model-charts" for n in changed])
         return
     unsafe = [n for n in files if unsafe_target(repo, repo / n)]
     if unsafe:

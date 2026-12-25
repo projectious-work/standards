@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 projectious.work
 """A theme as style sheet and logo. Every value was checked before."""
-import base64, html
+import base64, hashlib, html
 from pathlib import PurePosixPath
 
 from .values import brightness
@@ -13,6 +13,11 @@ SIGNS = {".svg": "svg+xml", ".png": "png"}
 
 def embedded(data):
     return base64.b64encode(data).decode()
+
+
+def style_hash(text):
+    """The source of an inline block in a Content Security Policy."""
+    return "'sha256-" + embedded(hashlib.sha256(text.encode()).digest()) + "'"
 
 
 def theme_css(theme):

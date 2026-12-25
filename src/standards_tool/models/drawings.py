@@ -4,9 +4,10 @@
 import datetime
 
 from ..foundation import read
+from ..theme import logo_html, style_hash, theme_css
 from .svg import (
-    PLAN_NOTE, PRICE_NOTE, SVG_STYLE, chart_title, covered_text, esc, is_own, label,
-    matrix_models, matrix_roles, matrix_svg, number, pareto_svg, standalone, state_text, svg_open,
+    PLAN_NOTE, PRICE_NOTE, chart_title, covered_text, esc, is_own, label, matrix_models,
+    matrix_roles, matrix_svg, number, pareto_svg, standalone, state_text, svg_open, svg_style,
     svg_text,
 )
 from .values import COST_VIEW, OVERALL, PRICE_VIEW, all_charts
@@ -16,21 +17,37 @@ CHARTS_DIR = "docs/models"
 PAGE = f"{CHARTS_DIR}/index.html"
 VIEW_NAMES = {COST_VIEW: "Own results", PRICE_VIEW: "Benchmarks and token prices"}
 PAGE_STYLE = """\
-:root { color-scheme: light dark; --bg: #ffffff; --ink: #191919; --soft: #5c5c5c;
-  --line: #c8c8c8; --link: #1757ac; }
-@media (prefers-color-scheme: dark) {
-  :root { --bg: #191919; --ink: #efefef; --soft: #b4b4b4; --line: #4a4a4a; --link: #84b9f3; }
-}
-body { margin: 0 auto; max-width: 1140px; padding: 24px; background: var(--bg);
-  color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 1140px; padding: 32px 20px 64px; background: var(--ground);
+  color: var(--ink); font: 16px/1.55 var(--font-body); overflow-wrap: break-word; }
+h1, h2, h3 { font-family: var(--font-heading); font-weight: var(--heading-weight);
+  color: var(--heading); line-height: 1.2; }
+h1 { font-size: 2rem; margin: 8px 0 12px; max-width: 26em;
+  text-wrap: balance; }
+h2 { font-size: 1.5rem; margin: 56px 0 8px; } h3 { font-size: 1.125rem; margin: 28px 0 8px; }
+p, li { max-width: 72ch; }
 a { color: var(--link); }
-.soft { color: var(--soft); }
-.scroll { overflow-x: auto; }
-.scroll:focus-visible, a:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
-table { border-collapse: collapse; margin: 12px 0; font-size: 14px; }
-caption { text-align: left; font-weight: 600; padding: 4px 0; }
-th, td { border-bottom: 1px solid var(--line); padding: 6px 10px; text-align: left;
+code { font-family: var(--font-code); font-size: .9375em; }
+.logo { height: 40px; width: auto; max-width: 100%; object-fit: contain;
+  object-position: left; } .logo.dark { display: none; }
+@media (prefers-color-scheme: dark) { .logo.light { display: none; }
+  .logo.dark { display: block; } }
+.soft, footer { color: var(--soft); }
+footer { font-size: .875rem; margin-top: 56px; overflow-wrap: anywhere; }
+nav ul { display: flex; flex-wrap: wrap; gap: 0 20px; list-style: none; padding: 8px 0;
+  margin: 24px 0; border-block: 1px solid var(--line); }
+nav a { display: inline-block; padding: 6px 0; }
+.scroll { overflow-x: auto; margin: 12px 0 20px; }
+.scroll:focus-visible, a:focus-visible, summary:focus-visible {
+  outline: 3px solid var(--link); outline-offset: 2px; }
+summary { cursor: pointer; min-height: 32px; }
+table { border-collapse: collapse; font-size: .9375rem; min-width: 34rem; }
+caption { text-align: left; font-weight: 600; padding: 4px 0; color: var(--heading); }
+th, td { border-bottom: 1px solid var(--line); padding: 8px 14px 8px 0; text-align: left;
   vertical-align: top; }
+thead th { color: var(--soft); }
+tr > :first-child:not([colspan]) { position: sticky; left: 0; max-width: 40vw;
+  background: var(--ground); }
 td.n { text-align: right; font-variant-numeric: tabular-nums; }
 """
 
@@ -117,10 +134,36 @@ def matrix_table(choice):
     return table("Which model does which task: role, reasoning level, basis", head, rows)
 
 
-def reason_table(choice):
-    rows = [(cell(choice.titles[t]), cell(choice.routes[t]["reason"]))
-            for t in choice.weights() if t in choice.routes]
-    return table("Why this model", ("Task type", "Reason"), rows)
+def headline(choice):
+    """The main result as a sentence: which model is the default most often."""
+    tasks = list(choice.weights())
+    used = [choice.routes[t]["model"] for t in tasks if t in choice.routes]
+    if not used:
+        return "No task type has a recommended model yet"
+    most = max(map(used.count, used))
+    first = [choice.by_id[m]["name"] for m in dict.fromkeys(used) if used.count(m) == most]
+    if len(first) == 1:
+        return f"{first[0]} is the default for {most} of {len(tasks)} task types"
+    who = " and ".join(first) if len(first) == 2 else f"{len(first)} models"
+    return f"{who} are each the default for {most} of {len(tasks)} task types"
+
+
+def route_table(choice):
+    """The recommendation of each task type with its reason."""
+    rows = []
+    for task in choice.weights():
+        route = choice.routes.get(task)
+        if not route:
+            rows.append((cell(choice.titles[task]),
+                         '<td colspan="3">no recommendation</td>'))
+            continue
+        second = label(choice, (route["fallback-model"], route["fallback-level"])) \
+            if "fallback-model" in route else "none"
+        rows.append((cell(choice.titles[task]),
+                     cell(label(choice, (route["model"], route["level"]))), cell(second),
+                     cell(route["reason"])))
+    return table("Recommendation for each task type",
+                 ("Task type", "Default", "Fallback", "Why"), rows)
 
 
 def data_tables(choice):
@@ -156,24 +199,31 @@ def data_tables(choice):
             cell(e["match"]), cell(e["reason"])) for e in data.get("exclude", [])])]
 
 
-def page_html(choice, charts):
+def page_html(choice, charts, theme):
     tasks = list(dict.fromkeys(c.task for c in charts if c.task != OVERALL and c.points))
     links = [("matrix", "Matrix"), (OVERALL, "All task types")]
     links += [(t, choice.titles[t]) for t in tasks] + [("data", "Data and sources")]
+    look, layout, title = theme_css(theme), PAGE_STYLE + svg_style(theme), headline(choice)
+    policy = "default-src 'none'; " + ("img-src data:; " if "logo" in theme else "") \
+        + ("font-src data:; " if "typeface" in theme else "") \
+        + f"style-src {style_hash(look)} {style_hash(layout)}; base-uri 'none'; form-action 'none'"
     out = ["<!doctype html>", CHARTS_MARK, '<html lang="en">', "<head>",
-           '<meta charset="utf-8">', '<meta http-equiv="Content-Security-Policy" '
-           'content="default-src \'none\'; style-src \'unsafe-inline\'">',
+           '<meta charset="utf-8">',
+           f'<meta http-equiv="Content-Security-Policy" content="{policy}">',
            '<meta name="viewport" content="width=device-width, initial-scale=1">',
-           "<title>Which model does which task</title>",
-           f"<style>\n{PAGE_STYLE}{SVG_STYLE}</style>", "</head>", "<body>", "<main>",
-           "<h1>Which model does which task</h1>",
-           f"<p>Refreshed {esc(choice.data['refreshed'])}. Focus: "
+           f"<title>{esc(title)}</title>",
+           f'<style id="theme">{look}</style>', f'<style id="layout">{layout}</style>',
+           "</head>", "<body>", logo_html(theme), "<main>", f"<h1>{esc(title)}</h1>",
+           f'<p class="soft">Refreshed {esc(choice.data["refreshed"])}. Focus: '
            f"{esc(choice.data['selection']['focus'])}. Drawn from <code>models.toml</code>.</p>",
+           route_table(choice),
            '<nav aria-label="Sections"><ul>',
            *(f'<li><a href="#{i}">{esc(t)}</a></li>' for i, t in links), "</ul></nav>",
            '<h2 id="matrix">Matrix</h2>',
-           scroll("Which model does which task", matrix_svg(choice)), matrix_table(choice), reason_table(choice),
-           f'<h2 id="{OVERALL}">All task types</h2>']
+           "<p>Which model does which task, the heaviest task types first.</p>",
+           scroll("Which model does which task", matrix_svg(choice)), matrix_table(choice),
+           f'<h2 id="{OVERALL}">All task types</h2>',
+           "<p>What each model gives for its price, over the task types with data.</p>"]
     overall = [c for c in charts if c.task == OVERALL]
     if not overall:
         out.append("<p>No task type has a benchmark score or an own result yet.</p>")
@@ -185,7 +235,8 @@ def page_html(choice, charts):
             if chart.task == task and chart.points:
                 out += chart_section(choice, chart, "h3")
     out += ['<h2 id="data">Data and sources</h2>', *data_tables(choice),
-            "</main>", "</body>", "</html>"]
+            "</main>", f"<footer>Theme: {esc(theme['name'])}, {esc(theme['path'])}, SHA-256 "
+            f"<code>{theme['digest']}</code></footer>", "</body>", "</html>"]
     return "\n".join(o for o in out if o) + "\n"
 
 
@@ -195,14 +246,14 @@ def empty_svg():
                       svg_text(16, 44, text), "</svg>"])
 
 
-def draw_all(choice):
+def draw_all(choice, theme):
     """{path in the repository: text} of the three files."""
     charts = all_charts(choice)
     first = next((c for c in charts if c.task == OVERALL and c.points), None)
-    return {PAGE: page_html(choice, charts),
+    return {PAGE: page_html(choice, charts, theme),
             f"{CHARTS_DIR}/pareto.svg": standalone(
-                pareto_svg(choice, first) if first else empty_svg(), CHARTS_MARK),
-            f"{CHARTS_DIR}/matrix.svg": standalone(matrix_svg(choice), CHARTS_MARK)}
+                pareto_svg(choice, first) if first else empty_svg(), CHARTS_MARK, theme),
+            f"{CHARTS_DIR}/matrix.svg": standalone(matrix_svg(choice), CHARTS_MARK, theme)}
 
 
 def drawn(repo, name):
@@ -213,7 +264,7 @@ def drawn(repo, name):
         return None
 
 
-def charts_are_old(repo, choice):
-    """True when the page exists and a file differs from models.toml (STR-032)."""
+def charts_are_old(repo, choice, theme):
+    """True when the page exists and a file differs from what the command draws (STR-032)."""
     return (repo / PAGE).is_file() and "refreshed" in choice.data and any(
-        drawn(repo, name) != text for name, text in draw_all(choice).items())
+        drawn(repo, name) != text for name, text in draw_all(choice, theme).items())

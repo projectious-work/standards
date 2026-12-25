@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 projectious.work
 """The page as a whole: which parts it has, what they share, and its frame."""
-import base64, hashlib, re
+import re
 
 from ..foundation import level2_sections
 from ..specs import FIRST, KNOWN_PARTS, PART_KINDS, answers_of, present_parts, unnumbered
-from ..theme import logo_html, theme_css
+from ..theme import logo_html, style_hash, theme_css
 from .essentials import MAIN_PARTS, open_html, part_html, risks_html, section_place, without_images
 from .evidence import contract_part, selection_part, wording_part
 from .look import embedded_image, view_figure
@@ -155,10 +155,6 @@ def section_html(part, name, number, body):
     css = ' class="decide"' if part == "decide" else ""
     return (f'<section id="{part}"{css}><h2><span class="num">{number}</span> {escaped(name)}'
             f"</h2>{body}</section>\n")
-
-
-def style_hash(text):
-    return "'sha256-" + base64.b64encode(hashlib.sha256(text.encode()).digest()).decode() + "'"
 
 
 def review_html(page):
