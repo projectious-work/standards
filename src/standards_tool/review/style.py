@@ -46,6 +46,7 @@ ul,ol{padding-left:1.3em}
 li{margin:5px 0}
 blockquote{margin:12px 0;padding-left:16px;border-left:3px solid var(--line)}
 a{color:var(--link);text-underline-offset:3px}
+.unseen{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
 .note,.alt,.tag,figcaption{color:var(--soft);font-size:15px}
 .tag{display:block;font-weight:400}
 .lead p{font-size:21px;line-height:1.5}
@@ -73,7 +74,7 @@ border-bottom:1px solid var(--line)}
 thead th{font-size:15px;color:var(--soft);font-weight:600;border-bottom:0}
 tbody th{font-weight:500}
 td p,td ul,td ol{margin:0 0 6px}
-td:last-child:nth-child(2){padding-right:clamp(0px,12vw,172px)}
+td:last-child:nth-child(2){padding-right:clamp(0px,14vw,205px)}
 .pair td:last-child:nth-child(2){padding-right:clamp(0px,5vw,72px)}
 td .ref,.versions th .ref{display:block;margin:0}
 .g th{padding:9px 14px;font-size:17px;font-weight:700;background:var(--group);border:0}

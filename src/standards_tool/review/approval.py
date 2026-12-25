@@ -33,6 +33,16 @@ def shown_section(v, k):
     return next((s for s in v["summary"]["sections"] if s[0] == SUMMARY_SECTIONS[k]), None)
 
 
+def summary_table(v, k, body):
+    """The table of section k that has the columns of the format; in a
+    translation the table at the same place."""
+    source = next((s[1] for s in (v["summary"] or {}).get("sections", ())
+                   if s[0] == SUMMARY_SECTIONS[k]), "")
+    columns = list(SUMMARY_COLUMNS[SUMMARY_SECTIONS[k]])
+    place = next((i for i, t in enumerate(tables(source)) if t[1] == columns), None)
+    return None if place is None else dict(enumerate(tables(body))).get(place)
+
+
 def joint_table(page, k):
     """(heading, HTML) of one table over all versions. Text beside the table
     of a version stands below."""
@@ -43,14 +53,14 @@ def joint_table(page, k):
         if section is None:
             continue
         writer, lang = page.writer(v), page.lang(v, True)
-        table = next((t for t in tables(section[1]) if len(t[1]) == len(columns)), None)
+        table = summary_table(v, k, section[1])
         if table:
             groups.append((page.name(v, True), lang,
                            [[writer.inline(c) for c in cells] for _, cells in table[2]]))
-        rest, skipped = [], not table
+        rest, waiting = [], table and ("table", table[1], [c for _, c in table[2]])
         for block in text_blocks(section[1]):
-            if block[0] == "table" and not skipped and len(block[1]) == len(columns):
-                skipped = True
+            if block == waiting:
+                waiting = None
             elif block[0] != "text" or not ONLY_IMAGES.fullmatch(block[1]):
                 rest.append(block)
         if rest:
@@ -58,8 +68,8 @@ def joint_table(page, k):
     heading, first = name, page.versions[0]
     if page.translated:
         heading, body = first["translation"]["sections"][k]
-        found = tables(body)
-        columns = found[0][1] if found else columns
+        found = summary_table(first, k, body)
+        columns = found[1] if found else columns
     writer, lang = page.writer(first), page.lang(first, True) if page.translated else ""
     names = [writer.inline(c) for c in columns]
     html = html_table(names, groups, TABLE_STYLES[name]) if groups else ""
@@ -71,9 +81,11 @@ def summary_images(page):
     """The images of the summaries, each a link to its view."""
     out = []
     for v in page.versions:
-        paths = [p for k in range(4) if (s := shown_section(v, k))
-                 for p in images_in(s[1])]
-        for path in paths:
+        bodies = [s[1] for k in range(4) if (s := shown_section(v, k))]
+        for body, path in ((body, p) for body in bodies for p in images_in(body)):
+            if not any(image_path(e) == path for e in v["views"]):   # frozen versions only
+                alt = re.search(rf"!\[([^\[\]]*)\]\({re.escape(path)}\)", body).group(1)
+                out.append(f"<p{page.lang(v)}>{escaped(alt or path)}</p>")
             for n, entry in enumerate(v["views"], 1):
                 if image_path(entry) == path:
                     title = escaped(entry.get("title", path))
@@ -128,7 +140,11 @@ def summary_part(page):
     section = shown_section(first, 0)
     lead = no_summary(first) if section is None else \
         page.writer(first).markdown(without_images(section[1]), 3)
-    out = [f'<div class="lead"{page.lang(first, True) if section else ""}>{lead}</div>']
+    lang = page.lang(first, True) if section else ""
+    heading = first["translation"]["sections"][0][0] if page.translated \
+        else SUMMARY_SECTIONS[0]
+    out = [f'<h3 class="unseen"{lang if page.translated else ""}>'
+           f'{page.writer(first).inline(heading)}</h3><div class="lead"{lang}>{lead}</div>']
     if any(v["summary"] for v in page.versions):
         changes, approve, promises = (joint_table(page, k) for k in (1, 2, 3))
         out += [*changes, summary_images(page), '<div class="act">', *approve, "</div>",

@@ -98,12 +98,16 @@ def level2_sections(text):
             for (i, name), end in zip(heads, ends)]
 
 
-def split_row(line):
+def split_row(line, count=None):
+    """The cells of a table row. What follows the last of `count` columns
+    stays in that cell, so that no text is lost."""
     line = line.strip()
     line = line[1:] if line.startswith("|") else line
     cells = CELL_END.split(line)
     if len(cells) > 1 and not cells[-1].strip():
         cells.pop()
+    if count and len(cells) > count:
+        cells[count - 1:] = ["|".join(cells[count - 1:])]
     return [c.strip().replace("\\|", "|") for c in cells]
 
 
@@ -118,7 +122,7 @@ def table_at(lines, i):
             not all(TABLE_CELL_RULE.fullmatch(c) for c in rule):
         return None
     while end < len(lines) and "|" in lines[end]:
-        cells = split_row(lines[end])[:len(columns)]
+        cells = split_row(lines[end], len(columns))
         rows.append(cells + [""] * (len(columns) - len(cells)))
         end += 1
     return columns, rows, end
@@ -138,3 +142,9 @@ def tables(text):
 def find_table(text, columns):
     """The first table with exactly these columns, or None."""
     return next((t for t in tables(text) if t[1] == list(columns)), None)
+
+
+def rows_of(text, columns):
+    """The rows of all tables with exactly these columns, or None without one."""
+    found = [t for t in tables(text) if t[1] == list(columns)]
+    return [cells for t in found for _, cells in t[2]] if found else None

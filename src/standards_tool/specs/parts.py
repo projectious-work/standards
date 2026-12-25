@@ -23,7 +23,7 @@ def requirement_blocks(text):
     space. A definition is an ID in bold as the first text of a list item, a
     paragraph, or a table row."""
     found, current, indent, blank = {}, None, None, True
-    for line in strip_fences(text).splitlines():
+    for line, source in zip(strip_fences(text).splitlines(), text.splitlines()):
         m = DEFINED.match(line)
         if m and not m.group(1).strip() and not blank:
             m = None  # inside a paragraph
@@ -34,12 +34,12 @@ def requirement_blocks(text):
             current.append(line[m.end():])
         elif heading_of(line):
             current = None
-        elif current is not None and line.strip():
-            depth = len(line) - len(line.lstrip())
+        elif current is not None and source.strip():
+            depth = len(source) - len(source.lstrip())
             if indent is not None and depth <= indent and (blank or item):
                 current = None  # the list item has ended
             else:
-                current.append(line)
+                current.append(source)
         blank = not line.strip() or line.lstrip().startswith("#")
     return {rid: " ".join(" ".join(parts).split()) for rid, parts in found.items()}
 

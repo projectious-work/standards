@@ -15,7 +15,7 @@ TRANSLATION_ARGUMENT = re.compile(rf"({VERSION_NAME.pattern}):([^:=]+)=(.+)", re
 LANGUAGE_TAG = re.compile(
     r"[a-z]{2,8}(-[a-z]{3}){0,3}(-[a-z]{4})?(-([a-z]{2}|[0-9]{3}))?"
     r"(-([a-z0-9]{5,8}|[0-9][a-z0-9]{3}))*(-[0-9a-wy-z](-[a-z0-9]{2,8})+)*"
-    r"(-x(-[a-z0-9]{1,8})+)?", re.I)
+    r"(-x(-[a-z0-9]{1,8})+)?|x(-[a-z0-9]{1,8})+", re.I)
 
 
 def parse_page(rest):

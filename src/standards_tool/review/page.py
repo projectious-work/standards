@@ -33,6 +33,8 @@ class Page:
             repeated = any(o["slug"] == v["slug"] for o in versions[:i])
             prefix = v["ref"] if repeated else v["slug"]
             self.targets.append({rid: f"{prefix}.{rid}" for rid in v["requirements"]})
+        self.known = {part for part, _, _ in PARTS}.union(
+            *(t.values() for t in self.targets))
         languages = {v["translation"]["language"] if v["translation"] else None
                      for v in versions}
         self.translated = len(languages) == 1 and None not in languages
@@ -49,6 +51,8 @@ class Page:
         order = own + [i for i in range(len(self.versions)) if i not in own]
 
         def cite(rid):
+            if rid.startswith("#"):
+                return rid[1:] if rid[1:] in self.known else None
             return next((self.targets[i][rid] for i in order
                          if rid in self.targets[i]), None)
 
@@ -160,7 +164,7 @@ style-src 'sha256-{allowed}'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{escaped(plain)}</title>
 <style>{STYLE}</style></head>
-<body><header><div class="wrap"><p class="kind">{line}</p>
+<body><header id="header"><div class="wrap"><p class="kind">{line}</p>
 <h1{page.lang(first, True)}>{page.writer(first).inline(title)}</h1>
 {glance(page)}</div></header>
 <div class="wrap grid"><nav aria-label="Parts of the page"><ul>{links}</ul></nav>

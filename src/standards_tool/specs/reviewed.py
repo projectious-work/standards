@@ -3,14 +3,15 @@
 """The content of one version, read for the page of a review."""
 import hashlib, re
 
-from ..foundation import SPEC_ROOT, digest, find_table, level2_sections, read
+from ..foundation import SPEC_ROOT, digest, level2_sections, read, rows_of
 from .freeze import freeze_lines
 from .parts import requirement_blocks
 from .pictures import (
     DIAGRAM_FILES, SCREEN_FILES, image_path, image_problem, path_problem, view_entries,
 )
 from .readable import (
-    OPEN_POINTS, RISKS, check_readable, proofs, section_body, text_problems,
+    OPEN_POINTS, RISKS, check_readable, proofs, says_none, section_body,
+    text_problems,
 )
 from .summary import SUMMARY, summary_title
 from .versions import (
@@ -19,10 +20,11 @@ from .versions import (
 
 
 def freeze_digest(vdir):
-    """SHA-256 of the FREEZE.sha256 that a freeze of this content writes."""
+    """SHA-256 of the FREEZE.sha256 that a freeze of this content writes. The
+    freeze writes the whole status line of a draft anew (SPL-037)."""
     lines = freeze_lines(vdir)
     raw = (vdir / "SPEC.toml").read_bytes()
-    frozen = re.sub(rb"""(?m)^status[ \t]*=[ \t]*(?:"draft"|'draft')""",
+    frozen = re.sub(rb"""(?m)^status[ \t]*=[ \t]*(?:"draft"|'draft')[^\r\n]*""",
                     b'status = "frozen"', raw, count=1)
     old = f"{hashlib.sha256(raw).hexdigest()}  SPEC.toml\n"
     new = f"{hashlib.sha256(frozen).hexdigest()}  SPEC.toml\n"
@@ -33,10 +35,10 @@ def rows_or_note(text, name, columns):
     """The rows of a table as a list, the text of a section that says None as
     a string, or None when the section or its table is missing."""
     body = section_body(text, name)
-    table = body and find_table(body, columns)
-    if table:
-        return [cells for _, cells in table[2]]
-    return body.strip() if body and re.match(r"\W*None\b", body) else None
+    rows = rows_of(body, columns) if body else None
+    if rows is not None:
+        return rows
+    return body.strip() if body and says_none(body) else None
 
 
 def view_content(vdir, entry):
@@ -84,6 +86,8 @@ def load_reviewed(root, slug, n, errors):
     problems += text_problems(old, places[1], ["requirements.md"])
     if n > 1 and not (old / "requirements.md").is_file():
         problems.append(f"{places[1]}: missing requirements.md")
+    if n > 1 and not (vdir / "CHANGES.md").is_file():
+        problems.append(f"{where}: missing CHANGES.md")
     if problems:
         errors.extend(problems)
         return None

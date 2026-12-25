@@ -4,6 +4,7 @@
 from pathlib import PurePosixPath
 
 from ..foundation import digest
+from .versions import version_files
 
 DIAGRAMS = ("context", "container", "component", "flow", "sequence", "state",
             "deployment", "network", "data")
@@ -39,17 +40,22 @@ def path_problem(vdir, path, types):
     pure = PurePosixPath(path)
     if pure.is_absolute() or ".." in pure.parts or "\\" in path or ":" in path:
         return f"{path} is outside the version"
-    here = vdir
-    for part in pure.parts:
-        here = here / part
-        if here.is_symlink():
-            return f"{path} is a link"
+    here, link = vdir / pure, False
+    try:
+        link = any(vdir.joinpath(*pure.parts[:i + 1]).is_symlink()
+                   for i in range(len(pure.parts)))
+        # A file that git ignores would not reach the reader of the repository.
+        size = here.stat().st_size if here.is_file() and \
+            pure.as_posix() in version_files(vdir) else None
+    except (OSError, ValueError):
+        size = None
+    if link:
+        return f"{path} is a link"
     if not any(pure.parts[:1] == PurePosixPath(t).parts[:1]
                and pure.suffix == PurePosixPath(t).suffix for t in types):
         return f"{path} is none of {', '.join(types)}"
-    if not here.is_file():
+    if size is None:
         return f"{path} does not exist"
-    size = here.stat().st_size
     return f"{path} has {size} bytes, limit {VIEW_BYTES}" if size > VIEW_BYTES else None
 
 

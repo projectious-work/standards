@@ -160,16 +160,16 @@ class CheckTest(ReviewTest):
                           "summary.md (SPL-052)"])
         for old, new, cause in (
                 ("# A shop that works\n", "", "no title"),
-                ("## In short\n", "", "section 'In short' is missing"),
-                ("Customers can buy again.\n", "", "section 'In short' is empty"),
-                ("## Promises", "## More\n\nText.\n\n## Promises", "unexpected section 'More'"),
+                ("## In short\n", "", "section '## In short' is missing"),
+                ("Customers can buy again.\n", "", "section '## In short' is empty"),
+                ("## Promises", "## More\n\nText.\n\n## Promises", "unexpected section '## More'"),
                 ("| Topic | Before | After |", "| Topic | Old | New |",
-                 "section 'What changes' has no table with the columns Topic, Before, After"),
-                ("| Cost | 20 euros a month |\n", "", "section 'To approve' has no row"),
-                ("20 euros a month", "", "section 'To approve' has an empty cell"),
-                ("The shop works", "", "section 'Promises' has an empty cell"),
+                 "section '## What changes' has no table with the columns Topic, Before, After"),
+                ("| Cost | 20 euros a month |\n", "", "section '## To approve' has no row"),
+                ("20 euros a month", "", "section '## To approve' has an empty cell"),
+                ("The shop works", "", "section '## Promises' has an empty cell"),
                 ("| Promise | Kept by |\n|---|---|\n| The shop works | `SHP-001` |",
-                 "- The shop works (`SHP-001`)", "section 'Promises' has no table"),
+                 "- The shop works (`SHP-001`)", "section '## Promises' has no table"),
                 ("![Orders](design/orders.svg)\n", "", "no image of a view"),
                 ("design/orders.svg", "diagrams/order.svg", "no image of a screen"),
                 ("design/orders.svg", "design/other.svg",
@@ -392,7 +392,7 @@ class PageTest(ReviewTest):
         shown = changes.split("<details>")[0]
         self.assertNotIn("SHP-001", shown)
         self.assertIn("close at <del>six.</del></td>", shown)
-        self.assertIn("close at <ins>nine.</ins></td>", shown)
+        self.assertIn("close at <ins><code>nine</code>.</ins></td>", shown)
         self.assertEqual(shown.count("Not mentioned in CHANGES.md"), 1)
         self.assertIn('SHP-002</a><span class="tag" lang="en">Not mentioned', shown)
         self.assertEqual(re.findall("<h4>(.*?)</h4>", shown),
@@ -441,7 +441,7 @@ class PageTest(ReviewTest):
         part = self.part(self.page("shop@v1"), "views")
         self.assertIn("No current drawing of this diagram. Its source:</p>"
                       '<pre tabindex="0">flowchart LR\n  a --&gt; b', part)
-        self.assertLess(part.index("were not chosen"), part.index("Not chosen: Orders as cards"))
+        self.assertLess(part.index("were not chosen"), part.index("Not chosen:</span> Orders as cards"))
         self.assertIn('One computer, see <a class="id" href="#shop.SHP-001">', part)
         self.assertIn('alt="A list with two orders."', part)
 
@@ -509,8 +509,99 @@ class PageTest(ReviewTest):
         self.assertIn('id="shop@v2.SHP-001"', html)
 
 
+class ReviewFindingsTest(ReviewTest):
+    """Findings of the independent review of the first implementation."""
+
+    def test_view_without_kind(self):
+        self.finds("field 'kind' is missing", views=VIEWS.replace(
+            'kind = "screen"\ntitle = "List', 'title = "List'))
+
+    def test_surplus_cells_stay(self):
+        self.version(summary_md=SHOWN.replace("20 euros a month", "`a|b` costs | 5 | much"),
+                     rules="- **SHP-001** A.\n\n| A | B |\n|---|---|\n| 1 | 2 | 3 |\n")
+        html = self.page("shop@v1")
+        self.assertIn("<code>a|b</code> costs | 5 | much", self.part(html, "summary"))
+        self.assertIn('<td data-l="B">2 | 3</td>', html)
+
+    def test_every_table_of_risks_counts(self):
+        table = "\n| Risk | Level | Response |\n|---|---|---|\n| Flood | high | Move |\n\n"
+        self.version(overview_md=OVERVIEW.replace("## Open points", table + "## Open points"))
+        html = self.page("shop@v1")
+        self.assertIn("<b>1</b> high risks", html)
+        self.assertIn("Flood", self.part(html, "risks"))
+        other = table.replace("Level", "Severity")
+        for text in (f"None is fine.\n{other}", "None-critical things: a lot."):
+            self.finds("section 'Risks' has no table with the columns", overview_md=re.sub(
+                r"## Risks\n.*?## Open", f"## Risks\n\n{text}\n\n## Open", OVERVIEW, flags=re.S))
+
+    def test_changes_inside_code(self):
+        rule = "- **SHP-001** Print `{}` and\n\n  ```text\n  {}\n  ```\n"
+        self.version(rules=rule.format("docs/*", "old output"))
+        self.version(n=2, rules=rule.format("docs/**", "new output"))
+        shown = self.part(self.page("shop@v2"), "changes").split("<details>")[0]
+        self.assertIn("<del><code>docs/*</code></del>", shown)
+        self.assertIn("<ins><code>docs/**</code></ins>", shown)
+        self.assertIn("<del><code>old</code></del> <code>output</code>", shown)
+
+    def test_words_and_code_stay_together(self):
+        words, _ = standards.word_marks("**Run** `a ** b`, then (`c`) 2 ** 3", "")
+        text = standards.marked_html(words, "x", standards.Writer(lambda _: None, None))
+        self.assertEqual(re.sub("</?x>", "", text),
+                         "Run <code>a</code> <code>**</code> <code>b</code>, then "
+                         "(<code>c</code>) 2 3")
+
+    def test_mixed_list(self):
+        self.version(rules="- **SHP-001** One.\n- plain\n- **Topic** two\n")
+        part = self.part(self.page("shop@v1"), "contract")
+        self.assertIn('<tr id="shop.SHP-001">', part)
+        self.assertIn("<ul><li>plain</li></ul>", part)
+        self.assertIn('<th scope="row">Topic</th>', part)
+
+    def test_missing_changes_file(self):
+        self.version()
+        self.version(n=2, CHANGES_md=None)
+        self.assertIn("docs/specs/shop/v2: missing CHANGES.md", self.page("shop@v2", code=1))
+
+    def test_table_with_the_right_names(self):
+        self.version(summary_md=SHOWN.replace(
+            "| Topic |", "| x | y | z |\n|---|---|---|\n| 1 | 2 | 3 |\n\n| Topic |"))
+        part = self.part(self.page("shop@v1"), "summary")
+        self.assertLess(part.index("In the shop"), part.index('<th scope="col">x</th>'))
+
+    def test_unlisted_image_of_an_old_version(self):
+        self.version(status="frozen", views="")
+        self.assertIn(">Orders</p>", self.part(self.page("shop@v1"), "summary"))
+
+    def test_links(self):
+        self.version(rules="- **SHP-001** [see `SHP-001`](https://e.org) [in](#risks) "
+                           "[out](#nowhere)\n")
+        html = self.page("shop@v1")
+        self.assertIn('rel="noreferrer">see <code>SHP-001</code></a>', html)
+        self.assertIn('<a href="#risks">in</a> out (#nowhere)', html)
+
+    def test_repetitive_text_is_not_compared_for_long(self):
+        start = time.monotonic()
+        standards.word_marks("a " * 1900, "a x " * 1000)
+        standards.word_marks("a b " * 200, "b a c " * 150)
+        self.assertLess(time.monotonic() - start, 10)
+
+    def test_file_names(self):
+        self.finds("does not exist", views=VIEWS.replace(
+            "design/orders.svg", f"design/{'x' * 300}.svg"))
+        self.put(self.repo / ".gitignore", "orders.svg\n")
+        self.finds("design/orders.svg does not exist")
+
+    def test_ids_in_changes(self):
+        named = standards.named_ids("SHP-0011 XSHP-002 `SHP-003` to `SHP-005`",
+                                    ["SHP-001", "SHP-002", "SHP-004"])
+        self.assertEqual(named & {"SHP-001", "SHP-002", "SHP-004"}, {"SHP-004"})
+
+
 class SafeTest(ReviewTest):
     """V5: the page is safe, usable, and always the same."""
+
+    def test_hidden_direction_marks(self):
+        self.assertEqual(standards.escaped("a\u202eb\x07<"), "a\ufffdb\ufffd&lt;")
 
     def test_untrusted_text(self):
         evil = "<script>alert(1)</script><img src=x onerror=alert(1)>"

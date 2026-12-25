@@ -41,30 +41,31 @@ def structure_problems(found):
     names = [name for name, _, _ in found]
     for name in SUMMARY_SECTIONS:
         if name not in names:
-            yield f"section '{name}' is missing", "SPL-052"
+            yield f"section '## {name}' is missing", "SPL-052"
     seen = []
     for name, _, body in found:
         if name not in SUMMARY_SECTIONS or name in seen:
-            yield f"unexpected section '{name}'", "SPL-052"
+            yield f"unexpected section '## {name}'", "SPL-052"
             continue
         if any(SUMMARY_SECTIONS.index(s) > SUMMARY_SECTIONS.index(name) for s in seen):
-            yield f"section '{name}' is in the wrong place", "SPL-052"
+            yield f"section '## {name}' is in the wrong place", "SPL-052"
         seen.append(name)
         if not body.strip():
-            yield f"section '{name}' is empty", "SPL-052"
+            yield f"section '## {name}' is empty", "SPL-052"
 
 
 def table_problems(name, body):
     columns, rule = SUMMARY_COLUMNS[name], SUMMARY_RULE[name]
     table = find_table(body, columns)
     if table is None:
-        yield f"section '{name}' has no table with the columns {', '.join(columns)}", rule
+        yield (f"section '## {name}' has no table with the columns "
+               f"{', '.join(columns)}", rule)
         return
     rows = [cells[:1] if name == "Promises" else cells for _, cells in table[2]]
     if not rows and name != "Promises":
-        yield f"section '{name}' has no row", rule
+        yield f"section '## {name}' has no row", rule
     if any(not cell for cells in rows for cell in cells):
-        yield f"section '{name}' has an empty cell", rule
+        yield f"section '## {name}' has an empty cell", rule
 
 
 def image_problems(images, entries):
@@ -79,8 +80,8 @@ def image_problems(images, entries):
             yield f"{path} is not the image of a listed view"
         elif listed[path].get("alternative") is True:
             yield f"{path} is an alternative"
-    if images and any(e["kind"] == "screen" for e in usable) and not any(
-            path in listed and listed[path]["kind"] == "screen" for path in images):
+    if images and any(e.get("kind") == "screen" for e in usable) and not any(
+            path in listed and listed[path].get("kind") == "screen" for path in images):
         yield "no image of a screen"
 
 

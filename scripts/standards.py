@@ -102,7 +102,9 @@ Never edit `.standards/` or the generated views by hand: change the standard
 upstream, release it, and install the new version.
 """
 import base64, contextlib, datetime, difflib, graphlib, hashlib, html, importlib, io, json, math, os, re, shutil, subprocess, sys
+from collections import Counter
 from fractions import Fraction
+from itertools import groupby
 from itertools import zip_longest
 from pathlib import Path
 from pathlib import PurePosixPath
@@ -978,12 +980,16 @@ def level2_sections(text):
             for (i, name), end in zip(heads, ends)]
 
 
-def split_row(line):
+def split_row(line, count=None):
+    """The cells of a table row. What follows the last of `count` columns
+    stays in that cell, so that no text is lost."""
     line = line.strip()
     line = line[1:] if line.startswith("|") else line
     cells = CELL_END.split(line)
     if len(cells) > 1 and not cells[-1].strip():
         cells.pop()
+    if count and len(cells) > count:
+        cells[count - 1:] = ["|".join(cells[count - 1:])]
     return [c.strip().replace("\\|", "|") for c in cells]
 
 
@@ -998,7 +1004,7 @@ def table_at(lines, i):
             not all(TABLE_CELL_RULE.fullmatch(c) for c in rule):
         return None
     while end < len(lines) and "|" in lines[end]:
-        cells = split_row(lines[end])[:len(columns)]
+        cells = split_row(lines[end], len(columns))
         rows.append(cells + [""] * (len(columns) - len(cells)))
         end += 1
     return columns, rows, end
@@ -1018,6 +1024,12 @@ def tables(text):
 def find_table(text, columns):
     """The first table with exactly these columns, or None."""
     return next((t for t in tables(text) if t[1] == list(columns)), None)
+
+
+def rows_of(text, columns):
+    """The rows of all tables with exactly these columns, or None without one."""
+    found = [t for t in tables(text) if t[1] == list(columns)]
+    return [cells for t in found for _, cells in t[2]] if found else None
 
 
 # ---------- lint/links: Relative links between standards ----------
@@ -4063,10 +4075,16 @@ def html_table(columns, groups, css="", wide=False):
     return "".join(out) + "</table></div>"
 
 
+def english(text):
+    """A word of the page itself between the text of a version."""
+    return f'<span lang="en">{text}</span>'
+
+
 class Writer:
     """Turns the Markdown of one version into HTML.
 
-    cite(ID) gives the id of the definition on the page or None; picture(path)
+    cite(ID) gives the id of the definition on the page or None, and cite("#id")
+    whether the page has that id; picture(path)
     gives the HTML of a listed image or None; proof(ID) gives the HTML of the
     cell Proof. With place, the IDs that the text defines get their id."""
 
@@ -4080,7 +4098,8 @@ class Writer:
             return f'<a href="#{target}">{m.group()}</a>' if target else m.group()
         return re.sub(rf"(?<![\w-]){CITATION.pattern}(?![\w-])", link, escaped(text))
 
-    def inline(self, text):
+    def inline(self, text, links=True):
+        """HTML of a text without blocks; the label of a link has no links."""
         held = []
 
         def hold(result):
@@ -4092,12 +4111,14 @@ class Writer:
                 return hold(escaped(m.group(1)))
             if m.group(2):
                 code = " ".join(m.group(3).split())
-                target = self.cite(code) if CITATION.fullmatch(code) else None
+                target = self.cite(code) if links and CITATION.fullmatch(code) else None
                 return hold(f'<a class="id" href="#{target}">{code}</a>' if target
                             else f"<code>{escaped(code)}</code>")
             if m.group(5):
                 return hold(self.picture(m.group(5)) or escaped(m.group()))
-            label, target = self.inline(m.group(6)), m.group(7)
+            label, target = self.inline(m.group(6), links=False), m.group(7)
+            if target.startswith("#") and self.cite(target):
+                return hold(f'<a href="{escaped(target)}">{label}</a>')
             if re.match(r"https:[^\x00-\x20]", target, re.I):
                 return hold(f'<a href="{escaped(target)}" rel="noreferrer">{label}</a>')
             return hold(f"{label} ({escaped(target)})")
@@ -4166,34 +4187,40 @@ class Writer:
         if number is not None and journey is not None:
             rows = [[f"{journey}.{n}" if journey else str(n), self.item(item, shift)]
                     for n, item in enumerate(items, number)]
-            return html_table(["Step", "What happens"], [(None, "", rows)], "short")
+            return html_table([english("Step"), english("What happens")], [(None, "", rows)], "short")
         tops = [item and item[0][0] == "text" and BOLD_START.match(item[0][1])
                 for item in items]
-        if items and all(tops):
-            return self.topic_tables(items, tops, shift)
+        ids = [bool(self.place and top and self.defined(item[0][1]))
+               for item, top in zip(items, tops)]
+        if not items or not all(tops) and not any(ids):
+            return self.plain_list(number, items, shift)
+        out, start = [], 0
+        sorts = ["id" if rid else "topic" if top else "plain" for rid, top in zip(ids, tops)]
+        for end in range(1, len(items) + 1):
+            if end == len(items) or sorts[end] != sorts[start]:
+                first = None if number is None else number + start
+                out.append(self.run(sorts[start], first, items[start:end], tops[start:end],
+                                    shift))
+                start = end
+        return "".join(out)
+
+    def plain_list(self, number, items, shift):
         tag = "ul" if number is None else "ol"
         start = f' start="{number}"' if number not in (None, 1) else ""
         inside = "".join(f"<li>{self.item(item, shift)}</li>" for item in items)
         return f"<{tag}{start}>{inside}</{tag}>"
 
-    def topic_tables(self, items, tops, shift):
-        """One table for each run of requirements or of other topics."""
-        out, rows, last = [], [], None
-        for item, top in zip([*items, None], [*tops, None]):
-            sort = item and bool(self.place and self.defined(item[0][1]))
-            if rows and sort is not last:
-                out.append(self.requirement_table(rows) if last else html_table(
-                    ["Topic", "Content"], [(None, "", rows)], "pair"))
-                rows = []
-            last = sort
-            if item is None:
-                break
-            if sort:
-                rows.append(self.requirement(item, shift))
-                continue
+    def run(self, sort, number, items, tops, shift):
+        """Neighbours of one sort in a list: requirements, topics, or others."""
+        if sort == "plain":
+            return self.plain_list(number, items, shift)
+        if sort == "id":
+            return self.requirement_table([self.requirement(i, shift) for i in items])
+        rows = []
+        for item, top in zip(items, tops):
             rest = [("text", top.group(2)), *item[1:]] if top.group(2) else item[1:]
             rows.append([self.inline(top.group(1).rstrip(":.")), self.item(rest, shift)])
-        return "".join(out)
+        return html_table([english("Topic"), english("Content")], [(None, "", rows)], "pair")
 
     # Requirements
 
@@ -4224,7 +4251,7 @@ class Writer:
                 [f'<span class="id">{rid}</span>', *cells, self.proof(rid)])
 
     def requirement_table(self, rows):
-        return html_table(["ID", "Requirement", "Proof"], [(None, "", rows)], "req")
+        return html_table([*map(english, ("ID", "Requirement", "Proof"))], [(None, "", rows)], "req")
 
     def table(self, columns, rows):
         """A table of the source; with IDs in its first column it lists
@@ -4243,133 +4270,13 @@ class Writer:
             attributes, cells = self.row(rid, [self.inline(c) for c in row[1:]])
             cells[0] += f" {self.inline(extra)}" if extra else ""
             out.append((attributes, cells))
-        return html_table([*names, "Proof"], [(None, "", out)], wide=len(columns) > 3)
+        return html_table([*names, english("Proof")], [(None, "", out)], wide=len(columns) > 3)
 
 
 def escaped_lines(text):
     """Preformatted text: HTML drops a first line break, so it is doubled."""
     return ("\n" if text.startswith("\n") else "") + "\n".join(
         escaped(line) for line in text.split("\n"))
-
-
-# ---------- specs/pictures: The views of a version: its diagrams and screen designs in SPEC.toml ----------
-
-DIAGRAMS = ("context", "container", "component", "flow", "sequence", "state",
-            "deployment", "network", "data")
-REQUIRED_VIEWS = {
-    "concept": ("context", "flow"),
-    "architecture": ("context", "container", "sequence", "deployment", "network",
-                     "data"),
-    "feature": ("flow", "network", "data", "screen")}
-VIEW_FIELDS = {"kind": str, "none": str, "title": str, "file": str, "alt": str,
-               "image": str, "source_sha256": str, "alternative": bool}
-DIAGRAM_FILES = ("diagrams/*.mmd", "diagrams/*.dsl")
-SCREEN_FILES = ("design/*.svg", "design/*.png", "design/*.jpg", "design/*.webp",
-                "design/*.txt")
-VIEW_BYTES = 1000000
-
-
-def view_entries(meta):
-    """The [[view]] tables of SPEC.toml."""
-    entries = meta.get("view", [])
-    return [e for e in entries if isinstance(e, dict)] \
-        if isinstance(entries, list) else []
-
-
-def image_path(entry):
-    """The path of the picture of a view, or None: a diagram without an
-    image and a text capture have none."""
-    path = entry.get("file" if entry.get("kind") == "screen" else "image")
-    return path if isinstance(path, str) and not path.endswith(".txt") else None
-
-
-def path_problem(vdir, path, types):
-    """Why a file of a view cannot be used, or None."""
-    pure = PurePosixPath(path)
-    if pure.is_absolute() or ".." in pure.parts or "\\" in path or ":" in path:
-        return f"{path} is outside the version"
-    here = vdir
-    for part in pure.parts:
-        here = here / part
-        if here.is_symlink():
-            return f"{path} is a link"
-    if not any(pure.parts[:1] == PurePosixPath(t).parts[:1]
-               and pure.suffix == PurePosixPath(t).suffix for t in types):
-        return f"{path} is none of {', '.join(types)}"
-    if not here.is_file():
-        return f"{path} does not exist"
-    size = here.stat().st_size
-    return f"{path} has {size} bytes, limit {VIEW_BYTES}" if size > VIEW_BYTES else None
-
-
-def image_problem(vdir, entry):
-    """Why the picture of a view cannot be shown, or None."""
-    screen = entry.get("kind") == "screen"
-    problem = path_problem(vdir, image_path(entry),
-                           SCREEN_FILES if screen else ("diagrams/*.svg",))
-    if problem or screen:
-        return problem
-    file = entry.get("file")
-    if not isinstance(file, str) or path_problem(vdir, file, DIAGRAM_FILES):
-        return "the source is missing"
-    expected = digest(vdir / file)
-    return None if entry.get("source_sha256") == expected else \
-        f"source_sha256 is not the digest of {file}, expected {expected}"
-
-
-def field_problems(entry):
-    kind, none = entry.get("kind"), "none" in entry
-    for field, value in entry.items():
-        if field not in VIEW_FIELDS:
-            yield f"unknown field '{field}'"
-        elif type(value) is not VIEW_FIELDS[field]:
-            yield f"field '{field}' has the wrong type"
-        elif none and field not in ("kind", "none") or \
-                field == "image" and kind == "screen" or \
-                field == "source_sha256" and "image" not in entry:
-            yield f"field '{field}' is not allowed here"
-    needed = ["kind", *(["none"] if none else ["title", "file", "alt"])]
-    if "image" in entry and not none:
-        needed.append("source_sha256")
-    for field in needed:
-        if field not in entry or isinstance(entry[field], str) and \
-                not entry[field].strip():
-            yield f"field '{field}' is missing"
-    if isinstance(kind, str) and kind.strip() and kind not in (*DIAGRAMS, "screen"):
-        yield f"unknown kind '{kind}'"
-
-
-def check_views(v, errors, warnings):
-    """Report entries that break the format, and missing kinds."""
-    where, entries = f"{v['where']}/SPEC.toml", view_entries(v["meta"])
-    for n, entry in enumerate(entries, 1):
-        title = entry.get("title")
-        name = title if isinstance(title, str) and title.strip() else n
-        problems = list(field_problems(entry))
-        if not problems and "none" not in entry:
-            screen = entry["kind"] == "screen"
-            problem = path_problem(v["dir"], entry["file"],
-                                   SCREEN_FILES if screen else DIAGRAM_FILES)
-            if not problem and "image" in entry:
-                problem = image_problem(v["dir"], entry)
-            problems = [problem] if problem else []
-            if not screen and "image" not in entry:
-                warnings.append(f"{where}: view '{name}' has no image; fix: draw it "
-                                "as SVG and add image and source_sha256")
-        errors.extend(f"{where}: view '{name}': {p}; fix: correct the entry or the "
-                      "file (SPL-063)" for p in problems)
-    fix = "fix: list a view, or one entry with none and the reason (SPL-062)"
-    for kind in (*DIAGRAMS, "screen"):
-        of_kind = [e for e in entries if e.get("kind") == kind]
-        none = sum("none" in e for e in of_kind)
-        shown_views = [e for e in of_kind if "none" not in e]
-        if none and shown_views:
-            errors.append(f"{where}: {kind} has views and a none entry; {fix}")
-        elif none > 1:
-            errors.append(f"{where}: {kind} has two none entries; {fix}")
-        elif not none and kind in REQUIRED_VIEWS.get(str(v["kind"]), ()) and \
-                all(e.get("alternative") is True for e in shown_views):
-            errors.append(f"{where}: no view of kind {kind}; {fix}")
 
 
 # ---------- specs/versions: Specification directories and their files ----------
@@ -4505,6 +4412,131 @@ def load_version(vdir, where, errors):
     except (OSError, ValueError) as e:
         errors.append(f"{where}/SPEC.toml: cannot read ({e})")
         return None
+
+
+# ---------- specs/pictures: The views of a version: its diagrams and screen designs in SPEC.toml ----------
+
+DIAGRAMS = ("context", "container", "component", "flow", "sequence", "state",
+            "deployment", "network", "data")
+REQUIRED_VIEWS = {
+    "concept": ("context", "flow"),
+    "architecture": ("context", "container", "sequence", "deployment", "network",
+                     "data"),
+    "feature": ("flow", "network", "data", "screen")}
+VIEW_FIELDS = {"kind": str, "none": str, "title": str, "file": str, "alt": str,
+               "image": str, "source_sha256": str, "alternative": bool}
+DIAGRAM_FILES = ("diagrams/*.mmd", "diagrams/*.dsl")
+SCREEN_FILES = ("design/*.svg", "design/*.png", "design/*.jpg", "design/*.webp",
+                "design/*.txt")
+VIEW_BYTES = 1000000
+
+
+def view_entries(meta):
+    """The [[view]] tables of SPEC.toml."""
+    entries = meta.get("view", [])
+    return [e for e in entries if isinstance(e, dict)] \
+        if isinstance(entries, list) else []
+
+
+def image_path(entry):
+    """The path of the picture of a view, or None: a diagram without an
+    image and a text capture have none."""
+    path = entry.get("file" if entry.get("kind") == "screen" else "image")
+    return path if isinstance(path, str) and not path.endswith(".txt") else None
+
+
+def path_problem(vdir, path, types):
+    """Why a file of a view cannot be used, or None."""
+    pure = PurePosixPath(path)
+    if pure.is_absolute() or ".." in pure.parts or "\\" in path or ":" in path:
+        return f"{path} is outside the version"
+    here, link = vdir / pure, False
+    try:
+        link = any(vdir.joinpath(*pure.parts[:i + 1]).is_symlink()
+                   for i in range(len(pure.parts)))
+        # A file that git ignores would not reach the reader of the repository.
+        size = here.stat().st_size if here.is_file() and \
+            pure.as_posix() in version_files(vdir) else None
+    except (OSError, ValueError):
+        size = None
+    if link:
+        return f"{path} is a link"
+    if not any(pure.parts[:1] == PurePosixPath(t).parts[:1]
+               and pure.suffix == PurePosixPath(t).suffix for t in types):
+        return f"{path} is none of {', '.join(types)}"
+    if size is None:
+        return f"{path} does not exist"
+    return f"{path} has {size} bytes, limit {VIEW_BYTES}" if size > VIEW_BYTES else None
+
+
+def image_problem(vdir, entry):
+    """Why the picture of a view cannot be shown, or None."""
+    screen = entry.get("kind") == "screen"
+    problem = path_problem(vdir, image_path(entry),
+                           SCREEN_FILES if screen else ("diagrams/*.svg",))
+    if problem or screen:
+        return problem
+    file = entry.get("file")
+    if not isinstance(file, str) or path_problem(vdir, file, DIAGRAM_FILES):
+        return "the source is missing"
+    expected = digest(vdir / file)
+    return None if entry.get("source_sha256") == expected else \
+        f"source_sha256 is not the digest of {file}, expected {expected}"
+
+
+def field_problems(entry):
+    kind, none = entry.get("kind"), "none" in entry
+    for field, value in entry.items():
+        if field not in VIEW_FIELDS:
+            yield f"unknown field '{field}'"
+        elif type(value) is not VIEW_FIELDS[field]:
+            yield f"field '{field}' has the wrong type"
+        elif none and field not in ("kind", "none") or \
+                field == "image" and kind == "screen" or \
+                field == "source_sha256" and "image" not in entry:
+            yield f"field '{field}' is not allowed here"
+    needed = ["kind", *(["none"] if none else ["title", "file", "alt"])]
+    if "image" in entry and not none:
+        needed.append("source_sha256")
+    for field in needed:
+        if field not in entry or isinstance(entry[field], str) and \
+                not entry[field].strip():
+            yield f"field '{field}' is missing"
+    if isinstance(kind, str) and kind.strip() and kind not in (*DIAGRAMS, "screen"):
+        yield f"unknown kind '{kind}'"
+
+
+def check_views(v, errors, warnings):
+    """Report entries that break the format, and missing kinds."""
+    where, entries = f"{v['where']}/SPEC.toml", view_entries(v["meta"])
+    for n, entry in enumerate(entries, 1):
+        title = entry.get("title")
+        name = title if isinstance(title, str) and title.strip() else n
+        problems = list(field_problems(entry))
+        if not problems and "none" not in entry:
+            screen = entry["kind"] == "screen"
+            problem = path_problem(v["dir"], entry["file"],
+                                   SCREEN_FILES if screen else DIAGRAM_FILES)
+            if not problem and "image" in entry:
+                problem = image_problem(v["dir"], entry)
+            problems = [problem] if problem else []
+            if not screen and "image" not in entry:
+                warnings.append(f"{where}: view '{name}' has no image; fix: draw it "
+                                "as SVG and add image and source_sha256")
+        errors.extend(f"{where}: view '{name}': {p}; fix: correct the entry or the "
+                      "file (SPL-063)" for p in problems)
+    fix = "fix: list a view, or one entry with none and the reason (SPL-062)"
+    for kind in (*DIAGRAMS, "screen"):
+        of_kind = [e for e in entries if e.get("kind") == kind]
+        none = sum("none" in e for e in of_kind)
+        shown_views = [e for e in of_kind if "none" not in e]
+        if none and shown_views:
+            errors.append(f"{where}: {kind} has views and a none entry; {fix}")
+        elif none > 1:
+            errors.append(f"{where}: {kind} has two none entries; {fix}")
+        elif not none and kind in REQUIRED_VIEWS.get(str(v["kind"]), ()) and \
+                all(e.get("alternative") is True for e in shown_views):
+            errors.append(f"{where}: no view of kind {kind}; {fix}")
 
 
 # ---------- specs/landscape: The current specifications as a whole: references, overlaps, and size ----------
@@ -4664,7 +4696,7 @@ def requirement_blocks(text):
     space. A definition is an ID in bold as the first text of a list item, a
     paragraph, or a table row."""
     found, current, indent, blank = {}, None, None, True
-    for line in strip_fences(text).splitlines():
+    for line, source in zip(strip_fences(text).splitlines(), text.splitlines()):
         m = DEFINED.match(line)
         if m and not m.group(1).strip() and not blank:
             m = None  # inside a paragraph
@@ -4675,12 +4707,12 @@ def requirement_blocks(text):
             current.append(line[m.end():])
         elif heading_of(line):
             current = None
-        elif current is not None and line.strip():
-            depth = len(line) - len(line.lstrip())
+        elif current is not None and source.strip():
+            depth = len(source) - len(source.lstrip())
             if indent is not None and depth <= indent and (blank or item):
                 current = None  # the list item has ended
             else:
-                current.append(line)
+                current.append(source)
         blank = not line.strip() or line.lstrip().startswith("#")
     return {rid: " ".join(" ".join(parts).split()) for rid, parts in found.items()}
 
@@ -4727,30 +4759,31 @@ def structure_problems(found):
     names = [name for name, _, _ in found]
     for name in SUMMARY_SECTIONS:
         if name not in names:
-            yield f"section '{name}' is missing", "SPL-052"
+            yield f"section '## {name}' is missing", "SPL-052"
     seen = []
     for name, _, body in found:
         if name not in SUMMARY_SECTIONS or name in seen:
-            yield f"unexpected section '{name}'", "SPL-052"
+            yield f"unexpected section '## {name}'", "SPL-052"
             continue
         if any(SUMMARY_SECTIONS.index(s) > SUMMARY_SECTIONS.index(name) for s in seen):
-            yield f"section '{name}' is in the wrong place", "SPL-052"
+            yield f"section '## {name}' is in the wrong place", "SPL-052"
         seen.append(name)
         if not body.strip():
-            yield f"section '{name}' is empty", "SPL-052"
+            yield f"section '## {name}' is empty", "SPL-052"
 
 
 def table_problems(name, body):
     columns, rule = SUMMARY_COLUMNS[name], SUMMARY_RULE[name]
     table = find_table(body, columns)
     if table is None:
-        yield f"section '{name}' has no table with the columns {', '.join(columns)}", rule
+        yield (f"section '## {name}' has no table with the columns "
+               f"{', '.join(columns)}", rule)
         return
     rows = [cells[:1] if name == "Promises" else cells for _, cells in table[2]]
     if not rows and name != "Promises":
-        yield f"section '{name}' has no row", rule
+        yield f"section '## {name}' has no row", rule
     if any(not cell for cells in rows for cell in cells):
-        yield f"section '{name}' has an empty cell", rule
+        yield f"section '## {name}' has an empty cell", rule
 
 
 def image_problems(images, entries):
@@ -4765,8 +4798,8 @@ def image_problems(images, entries):
             yield f"{path} is not the image of a listed view"
         elif listed[path].get("alternative") is True:
             yield f"{path} is an alternative"
-    if images and any(e["kind"] == "screen" for e in usable) and not any(
-            path in listed and listed[path]["kind"] == "screen" for path in images):
+    if images and any(e.get("kind") == "screen" for e in usable) and not any(
+            path in listed and listed[path].get("kind") == "screen" for path in images):
         yield "no image of a screen"
 
 
@@ -4859,6 +4892,11 @@ def section_body(text, name):
                  if unnumbered(heading) == name), None)
 
 
+def says_none(body):
+    """Whether the first word of a section is None."""
+    return bool(re.match(r"\W*None(?![\w-])", body))
+
+
 def section_problems(name, body):
     """(cause, rule) of one section that exists."""
     if not body.strip():
@@ -4867,12 +4905,12 @@ def section_problems(name, body):
     columns = OR_NONE.get(name)
     if columns is None:
         return
-    table = find_table(body, columns)
-    if table is None or not table[2]:
-        if not re.match(r"\W*None\b", body):
+    rows = rows_of(body, columns)
+    if not rows:
+        if not says_none(body) or tables(body):
             yield f"has no table with the columns {', '.join(columns)}", "SPL-059"
         return
-    for n, (_, cells) in enumerate(table[2], 1):
+    for n, cells in enumerate(rows, 1):
         if not all(cells):
             yield f"row {n}: empty cell", "SPL-059"
         elif name == "Risks" and cells[1] not in LEVELS:
@@ -5007,6 +5045,16 @@ def shown_section(v, k):
     return next((s for s in v["summary"]["sections"] if s[0] == SUMMARY_SECTIONS[k]), None)
 
 
+def summary_table(v, k, body):
+    """The table of section k that has the columns of the format; in a
+    translation the table at the same place."""
+    source = next((s[1] for s in (v["summary"] or {}).get("sections", ())
+                   if s[0] == SUMMARY_SECTIONS[k]), "")
+    columns = list(SUMMARY_COLUMNS[SUMMARY_SECTIONS[k]])
+    place = next((i for i, t in enumerate(tables(source)) if t[1] == columns), None)
+    return None if place is None else dict(enumerate(tables(body))).get(place)
+
+
 def joint_table(page, k):
     """(heading, HTML) of one table over all versions. Text beside the table
     of a version stands below."""
@@ -5017,14 +5065,14 @@ def joint_table(page, k):
         if section is None:
             continue
         writer, lang = page.writer(v), page.lang(v, True)
-        table = next((t for t in tables(section[1]) if len(t[1]) == len(columns)), None)
+        table = summary_table(v, k, section[1])
         if table:
             groups.append((page.name(v, True), lang,
                            [[writer.inline(c) for c in cells] for _, cells in table[2]]))
-        rest, skipped = [], not table
+        rest, waiting = [], table and ("table", table[1], [c for _, c in table[2]])
         for block in text_blocks(section[1]):
-            if block[0] == "table" and not skipped and len(block[1]) == len(columns):
-                skipped = True
+            if block == waiting:
+                waiting = None
             elif block[0] != "text" or not ONLY_IMAGES.fullmatch(block[1]):
                 rest.append(block)
         if rest:
@@ -5032,8 +5080,8 @@ def joint_table(page, k):
     heading, first = name, page.versions[0]
     if page.translated:
         heading, body = first["translation"]["sections"][k]
-        found = tables(body)
-        columns = found[0][1] if found else columns
+        found = summary_table(first, k, body)
+        columns = found[1] if found else columns
     writer, lang = page.writer(first), page.lang(first, True) if page.translated else ""
     names = [writer.inline(c) for c in columns]
     html = html_table(names, groups, TABLE_STYLES[name]) if groups else ""
@@ -5045,9 +5093,11 @@ def summary_images(page):
     """The images of the summaries, each a link to its view."""
     out = []
     for v in page.versions:
-        paths = [p for k in range(4) if (s := shown_section(v, k))
-                 for p in images_in(s[1])]
-        for path in paths:
+        bodies = [s[1] for k in range(4) if (s := shown_section(v, k))]
+        for body, path in ((body, p) for body in bodies for p in images_in(body)):
+            if not any(image_path(e) == path for e in v["views"]):   # frozen versions only
+                alt = re.search(rf"!\[([^\[\]]*)\]\({re.escape(path)}\)", body).group(1)
+                out.append(f"<p{page.lang(v)}>{escaped(alt or path)}</p>")
             for n, entry in enumerate(v["views"], 1):
                 if image_path(entry) == path:
                     title = escaped(entry.get("title", path))
@@ -5102,7 +5152,11 @@ def summary_part(page):
     section = shown_section(first, 0)
     lead = no_summary(first) if section is None else \
         page.writer(first).markdown(without_images(section[1]), 3)
-    out = [f'<div class="lead"{page.lang(first, True) if section else ""}>{lead}</div>']
+    lang = page.lang(first, True) if section else ""
+    heading = first["translation"]["sections"][0][0] if page.translated \
+        else SUMMARY_SECTIONS[0]
+    out = [f'<h3 class="unseen"{lang if page.translated else ""}>'
+           f'{page.writer(first).inline(heading)}</h3><div class="lead"{lang}>{lead}</div>']
     if any(v["summary"] for v in page.versions):
         changes, approve, promises = (joint_table(page, k) for k in (1, 2, 3))
         out += [*changes, summary_images(page), '<div class="act">', *approve, "</div>",
@@ -5377,7 +5431,8 @@ def plain_name(raw):
 
 # ---------- review/evidence: The parts that prove it: views, changes, tests, and the full contract ----------
 
-DIFF_LIMIT = 4000000   # words before times words after; above it no word is matched
+PAIR_LIMIT = 100000   # pairs of equal words before and after; above it no word is matched
+CODE_PART = re.compile(r"(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)", re.S)
 JOURNEY = re.compile(r"([A-Z]+[0-9]+)[ .:]+(.*)")
 
 
@@ -5387,7 +5442,7 @@ def fold(label, lang, html):
 
 # Views
 
-def view_html(page, v, n, entry):
+def view_html(page, v, n, entry, chosen=True):
     title, alt = escaped(entry.get("title", "")), escaped(entry.get("alt", ""))
     image, notice = page.writer(v).picture, ""
     if entry["picture"]:
@@ -5399,7 +5454,7 @@ def view_html(page, v, n, entry):
         figure = f'<pre tabindex="0">{escaped_lines(entry["source"])}</pre>'
     else:
         figure = ""
-    return (f'<div id="{view_id(v, n)}"{page.lang(v)}><h4>{title}</h4>{notice}{figure}'
+    return (f'<div id="{view_id(v, n)}"{page.lang(v)}><h4>{'' if chosen else english('Not chosen:') + ' '}{title}</h4>{notice}{figure}'
             f'<p class="alt">{alt}</p></div>')
 
 
@@ -5416,7 +5471,7 @@ def views_part(page):
                 if "none" not in e and (n, e) not in others]
         if others:
             out.append("<h4>Alternatives that were not chosen</h4>")
-            out += [view_html(page, v, n, {**e, "title": f"Not chosen: {e.get('title')}"})
+            out += [view_html(page, v, n, e, chosen=False)
                     for n, e in others]
         if none:
             writer = page.writer(v)
@@ -5429,10 +5484,31 @@ def views_part(page):
 
 # Changes
 
+def pieces(text):
+    """The words of a text, each a tuple of (part, whether it is code)."""
+    words, glued, last = [], False, 0
+    spans = [(m.start(), m.end(), m.group(2)) for m in CODE_PART.finditer(text)]
+    parts = []
+    for start, end, code in spans:
+        parts += [(text[last:start], False), (code, True)]
+        last = end
+    for part, code in [*parts, (text[last:], False)]:
+        shown = part if code else re.sub(r"(?<!\w)\*\*|\*\*(?!\w)", "", part)
+        for i, word in enumerate(re.split(r"\s+", shown)):
+            glued = glued and i == 0
+            if word and glued:
+                words[-1] += ((word, code),)
+            elif word:
+                words.append(((word, code),))
+            glued = bool(word) or glued
+    return words
+
+
 def word_marks(old, new):
     """(old, new) as lists of (word, changed)."""
-    a, b = old.split(), new.split()
-    if len(a) * len(b) > DIFF_LIMIT:
+    a, b = pieces(old), pieces(new)
+    in_b = Counter(b)
+    if sum(count * in_b[word] for word, count in Counter(a).items()) > PAIR_LIMIT:
         return [(w, True) for w in a], [(w, True) for w in b]
     left, right = [], []
     for tag, i, j, k, m in difflib.SequenceMatcher(None, a, b, False).get_opcodes():
@@ -5443,27 +5519,18 @@ def word_marks(old, new):
 
 def marked_html(words, tag, writer):
     """The words with each run of changed ones in an element of its own."""
-    out, run = [], []
-
-    def close():
-        if run:
-            out.append(f"<{tag}>{' '.join(run)}</{tag}>")
-            run.clear()
-
-    for word, changed in words:
-        plain = re.sub(r"(?<!\w)\*\*|\*\*(?!\w)", "", word.replace("`", ""))
-        if not plain:
-            continue
-        if not changed:
-            close()
-        (run if changed else out).append(writer.link_ids(plain))
-    close()
+    out = []
+    for changed, run in groupby(words, key=lambda w: w[1]):
+        text = " ".join("".join(
+            f"<code>{writer.link_ids(part)}</code>" if code else writer.link_ids(part)
+            for part, code in word) for word, _ in run)
+        out.append(f"<{tag}>{text}</{tag}>" if changed else text)
     return " ".join(out)
 
 
 def named_ids(text, defined):
     """The IDs that CHANGES.md names, alone or inside a range."""
-    named = set(CITATION.findall(text))
+    named = set(re.findall(rf"(?<![\w-]){CITATION.pattern}(?![\w-])", text))
     for m in RANGE.finditer(text):
         if m.group(2):
             named |= {rid for rid in defined if len(rid) == len(m.group(1))
@@ -5651,6 +5718,7 @@ ul,ol{padding-left:1.3em}
 li{margin:5px 0}
 blockquote{margin:12px 0;padding-left:16px;border-left:3px solid var(--line)}
 a{color:var(--link);text-underline-offset:3px}
+.unseen{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
 .note,.alt,.tag,figcaption{color:var(--soft);font-size:15px}
 .tag{display:block;font-weight:400}
 .lead p{font-size:21px;line-height:1.5}
@@ -5678,7 +5746,7 @@ border-bottom:1px solid var(--line)}
 thead th{font-size:15px;color:var(--soft);font-weight:600;border-bottom:0}
 tbody th{font-weight:500}
 td p,td ul,td ol{margin:0 0 6px}
-td:last-child:nth-child(2){padding-right:clamp(0px,12vw,172px)}
+td:last-child:nth-child(2){padding-right:clamp(0px,14vw,205px)}
 .pair td:last-child:nth-child(2){padding-right:clamp(0px,5vw,72px)}
 td .ref,.versions th .ref{display:block;margin:0}
 .g th{padding:9px 14px;font-size:17px;font-weight:700;background:var(--group);border:0}
@@ -5773,6 +5841,8 @@ class Page:
             repeated = any(o["slug"] == v["slug"] for o in versions[:i])
             prefix = v["ref"] if repeated else v["slug"]
             self.targets.append({rid: f"{prefix}.{rid}" for rid in v["requirements"]})
+        self.known = {part for part, _, _ in PARTS}.union(
+            *(t.values() for t in self.targets))
         languages = {v["translation"]["language"] if v["translation"] else None
                      for v in versions}
         self.translated = len(languages) == 1 and None not in languages
@@ -5789,6 +5859,8 @@ class Page:
         order = own + [i for i in range(len(self.versions)) if i not in own]
 
         def cite(rid):
+            if rid.startswith("#"):
+                return rid[1:] if rid[1:] in self.known else None
             return next((self.targets[i][rid] for i in order
                          if rid in self.targets[i]), None)
 
@@ -5900,7 +5972,7 @@ style-src 'sha256-{allowed}'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{escaped(plain)}</title>
 <style>{STYLE}</style></head>
-<body><header><div class="wrap"><p class="kind">{line}</p>
+<body><header id="header"><div class="wrap"><p class="kind">{line}</p>
 <h1{page.lang(first, True)}>{page.writer(first).inline(title)}</h1>
 {glance(page)}</div></header>
 <div class="wrap grid"><nav aria-label="Parts of the page"><ul>{links}</ul></nav>
@@ -6133,10 +6205,11 @@ def check_against_base(root, base, at_base, errors):
 # ---------- specs/reviewed: The content of one version, read for the page of a review ----------
 
 def freeze_digest(vdir):
-    """SHA-256 of the FREEZE.sha256 that a freeze of this content writes."""
+    """SHA-256 of the FREEZE.sha256 that a freeze of this content writes. The
+    freeze writes the whole status line of a draft anew (SPL-037)."""
     lines = freeze_lines(vdir)
     raw = (vdir / "SPEC.toml").read_bytes()
-    frozen = re.sub(rb"""(?m)^status[ \t]*=[ \t]*(?:"draft"|'draft')""",
+    frozen = re.sub(rb"""(?m)^status[ \t]*=[ \t]*(?:"draft"|'draft')[^\r\n]*""",
                     b'status = "frozen"', raw, count=1)
     old = f"{hashlib.sha256(raw).hexdigest()}  SPEC.toml\n"
     new = f"{hashlib.sha256(frozen).hexdigest()}  SPEC.toml\n"
@@ -6147,10 +6220,10 @@ def rows_or_note(text, name, columns):
     """The rows of a table as a list, the text of a section that says None as
     a string, or None when the section or its table is missing."""
     body = section_body(text, name)
-    table = body and find_table(body, columns)
-    if table:
-        return [cells for _, cells in table[2]]
-    return body.strip() if body and re.match(r"\W*None\b", body) else None
+    rows = rows_of(body, columns) if body else None
+    if rows is not None:
+        return rows
+    return body.strip() if body and says_none(body) else None
 
 
 def view_content(vdir, entry):
@@ -6198,6 +6271,8 @@ def load_reviewed(root, slug, n, errors):
     problems += text_problems(old, places[1], ["requirements.md"])
     if n > 1 and not (old / "requirements.md").is_file():
         problems.append(f"{places[1]}: missing requirements.md")
+    if n > 1 and not (vdir / "CHANGES.md").is_file():
+        problems.append(f"{where}: missing CHANGES.md")
     if problems:
         errors.extend(problems)
         return None
@@ -6231,7 +6306,7 @@ TRANSLATION_ARGUMENT = re.compile(rf"({VERSION_NAME.pattern}):([^:=]+)=(.+)", re
 LANGUAGE_TAG = re.compile(
     r"[a-z]{2,8}(-[a-z]{3}){0,3}(-[a-z]{4})?(-([a-z]{2}|[0-9]{3}))?"
     r"(-([a-z0-9]{5,8}|[0-9][a-z0-9]{3}))*(-[0-9a-wy-z](-[a-z0-9]{2,8})+)*"
-    r"(-x(-[a-z0-9]{1,8})+)?", re.I)
+    r"(-x(-[a-z0-9]{1,8})+)?|x(-[a-z0-9]{1,8})+", re.I)
 
 
 def parse_page(rest):

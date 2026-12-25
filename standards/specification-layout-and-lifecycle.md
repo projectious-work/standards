@@ -221,11 +221,13 @@ The whole contract told as a text.
   requirement ID except in the column `Kept by`. An image shown there suits the same
   reader and shows no ID of the repository; the sources of a diagram (`ARC-055`) then
   stand in comments of its file.
-- **SPL-054** `What changes` compares before and after, one row per topic; in a `v1`,
-  before is the situation without the specification. `To approve` names every
+- **SPL-054** `What changes` is a table `Topic`, `Before`, `After` with one row per topic;
+  in a `v1`, before is the situation without the specification. `To approve` is a table
+  `Point`, `What it means` that names every
   breaking change, cost, accepted risk, and rejected main alternative that the
   version adds, and every decision still open; if there is none, one row says so.
-- **SPL-055** `Promises` lists what the user of the result can rely on. Each row cites
+- **SPL-055** `Promises` is a table `Promise`, `Kept by` of what the user of the result
+  can rely on, with at least one row. Each row cites
   at least one requirement that `requirements.md` of the version defines.
 - **SPL-056** `summary.md` is non-normative. Where it contradicts `requirements.md` or
   the interface catalog, those apply, and the contradiction blocks the freeze.
@@ -306,7 +308,8 @@ not apply says why in one sentence. Their names, columns, levels, methods, and t
    on its small-change path, the owner's request replaces the review, but the
    version must still be test-ready.
 3. **SPL-037** **Freeze.** After the owner approves the content (`SDD-032`),
-   the last commit on the branch sets `status = "frozen"` and adds
+   the last commit on the branch sets the line `status = "frozen"`, without a
+   comment, and adds
    `FREEZE.sha256`. The branch is squash-merged into `main` with the title
    `docs(spec): freeze <slug>@v<N>`, and the squash commit is tagged
    `spec/<slug>/v<N>` by the agent or person who merged it. The frozen

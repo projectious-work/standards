@@ -3,7 +3,7 @@
 """The sections every version has: risks, open points, verification, and more."""
 import re
 
-from ..foundation import find_table, level2_sections, read
+from ..foundation import find_table, level2_sections, read, rows_of, tables
 from .parts import RANGE, ids_of_range, requirement_blocks, unnumbered
 from .pictures import check_views
 from .summary import SUMMARY, check_summary
@@ -28,6 +28,11 @@ def section_body(text, name):
                  if unnumbered(heading) == name), None)
 
 
+def says_none(body):
+    """Whether the first word of a section is None."""
+    return bool(re.match(r"\W*None(?![\w-])", body))
+
+
 def section_problems(name, body):
     """(cause, rule) of one section that exists."""
     if not body.strip():
@@ -36,12 +41,12 @@ def section_problems(name, body):
     columns = OR_NONE.get(name)
     if columns is None:
         return
-    table = find_table(body, columns)
-    if table is None or not table[2]:
-        if not re.match(r"\W*None\b", body):
+    rows = rows_of(body, columns)
+    if not rows:
+        if not says_none(body) or tables(body):
             yield f"has no table with the columns {', '.join(columns)}", "SPL-059"
         return
-    for n, (_, cells) in enumerate(table[2], 1):
+    for n, cells in enumerate(rows, 1):
         if not all(cells):
             yield f"row {n}: empty cell", "SPL-059"
         elif name == "Risks" and cells[1] not in LEVELS:

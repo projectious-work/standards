@@ -54,10 +54,16 @@ def html_table(columns, groups, css="", wide=False):
     return "".join(out) + "</table></div>"
 
 
+def english(text):
+    """A word of the page itself between the text of a version."""
+    return f'<span lang="en">{text}</span>'
+
+
 class Writer:
     """Turns the Markdown of one version into HTML.
 
-    cite(ID) gives the id of the definition on the page or None; picture(path)
+    cite(ID) gives the id of the definition on the page or None, and cite("#id")
+    whether the page has that id; picture(path)
     gives the HTML of a listed image or None; proof(ID) gives the HTML of the
     cell Proof. With place, the IDs that the text defines get their id."""
 
@@ -71,7 +77,8 @@ class Writer:
             return f'<a href="#{target}">{m.group()}</a>' if target else m.group()
         return re.sub(rf"(?<![\w-]){CITATION.pattern}(?![\w-])", link, escaped(text))
 
-    def inline(self, text):
+    def inline(self, text, links=True):
+        """HTML of a text without blocks; the label of a link has no links."""
         held = []
 
         def hold(result):
@@ -83,12 +90,14 @@ class Writer:
                 return hold(escaped(m.group(1)))
             if m.group(2):
                 code = " ".join(m.group(3).split())
-                target = self.cite(code) if CITATION.fullmatch(code) else None
+                target = self.cite(code) if links and CITATION.fullmatch(code) else None
                 return hold(f'<a class="id" href="#{target}">{code}</a>' if target
                             else f"<code>{escaped(code)}</code>")
             if m.group(5):
                 return hold(self.picture(m.group(5)) or escaped(m.group()))
-            label, target = self.inline(m.group(6)), m.group(7)
+            label, target = self.inline(m.group(6), links=False), m.group(7)
+            if target.startswith("#") and self.cite(target):
+                return hold(f'<a href="{escaped(target)}">{label}</a>')
             if re.match(r"https:[^\x00-\x20]", target, re.I):
                 return hold(f'<a href="{escaped(target)}" rel="noreferrer">{label}</a>')
             return hold(f"{label} ({escaped(target)})")
@@ -157,34 +166,40 @@ class Writer:
         if number is not None and journey is not None:
             rows = [[f"{journey}.{n}" if journey else str(n), self.item(item, shift)]
                     for n, item in enumerate(items, number)]
-            return html_table(["Step", "What happens"], [(None, "", rows)], "short")
+            return html_table([english("Step"), english("What happens")], [(None, "", rows)], "short")
         tops = [item and item[0][0] == "text" and BOLD_START.match(item[0][1])
                 for item in items]
-        if items and all(tops):
-            return self.topic_tables(items, tops, shift)
+        ids = [bool(self.place and top and self.defined(item[0][1]))
+               for item, top in zip(items, tops)]
+        if not items or not all(tops) and not any(ids):
+            return self.plain_list(number, items, shift)
+        out, start = [], 0
+        sorts = ["id" if rid else "topic" if top else "plain" for rid, top in zip(ids, tops)]
+        for end in range(1, len(items) + 1):
+            if end == len(items) or sorts[end] != sorts[start]:
+                first = None if number is None else number + start
+                out.append(self.run(sorts[start], first, items[start:end], tops[start:end],
+                                    shift))
+                start = end
+        return "".join(out)
+
+    def plain_list(self, number, items, shift):
         tag = "ul" if number is None else "ol"
         start = f' start="{number}"' if number not in (None, 1) else ""
         inside = "".join(f"<li>{self.item(item, shift)}</li>" for item in items)
         return f"<{tag}{start}>{inside}</{tag}>"
 
-    def topic_tables(self, items, tops, shift):
-        """One table for each run of requirements or of other topics."""
-        out, rows, last = [], [], None
-        for item, top in zip([*items, None], [*tops, None]):
-            sort = item and bool(self.place and self.defined(item[0][1]))
-            if rows and sort is not last:
-                out.append(self.requirement_table(rows) if last else html_table(
-                    ["Topic", "Content"], [(None, "", rows)], "pair"))
-                rows = []
-            last = sort
-            if item is None:
-                break
-            if sort:
-                rows.append(self.requirement(item, shift))
-                continue
+    def run(self, sort, number, items, tops, shift):
+        """Neighbours of one sort in a list: requirements, topics, or others."""
+        if sort == "plain":
+            return self.plain_list(number, items, shift)
+        if sort == "id":
+            return self.requirement_table([self.requirement(i, shift) for i in items])
+        rows = []
+        for item, top in zip(items, tops):
             rest = [("text", top.group(2)), *item[1:]] if top.group(2) else item[1:]
             rows.append([self.inline(top.group(1).rstrip(":.")), self.item(rest, shift)])
-        return "".join(out)
+        return html_table([english("Topic"), english("Content")], [(None, "", rows)], "pair")
 
     # Requirements
 
@@ -215,7 +230,7 @@ class Writer:
                 [f'<span class="id">{rid}</span>', *cells, self.proof(rid)])
 
     def requirement_table(self, rows):
-        return html_table(["ID", "Requirement", "Proof"], [(None, "", rows)], "req")
+        return html_table([*map(english, ("ID", "Requirement", "Proof"))], [(None, "", rows)], "req")
 
     def table(self, columns, rows):
         """A table of the source; with IDs in its first column it lists
@@ -234,7 +249,7 @@ class Writer:
             attributes, cells = self.row(rid, [self.inline(c) for c in row[1:]])
             cells[0] += f" {self.inline(extra)}" if extra else ""
             out.append((attributes, cells))
-        return html_table([*names, "Proof"], [(None, "", out)], wide=len(columns) > 3)
+        return html_table([*names, english("Proof")], [(None, "", out)], wide=len(columns) > 3)
 
 
 def escaped_lines(text):

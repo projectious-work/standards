@@ -2,6 +2,8 @@
 # Copyright (c) 2026 projectious.work
 """The parts that prove it: views, changes, tests, and the full contract."""
 import difflib, re
+from collections import Counter
+from itertools import groupby
 
 from ..foundation import level2_sections
 from ..specs import (
@@ -10,9 +12,10 @@ from ..specs import (
 from .approval import no_table, view_id
 from .blocks import text_blocks
 from .catalog import catalog_html
-from .writer import CITATION, escaped, escaped_lines, html_table
+from .writer import CITATION, english, escaped, escaped_lines, html_table
 
-DIFF_LIMIT = 4000000   # words before times words after; above it no word is matched
+PAIR_LIMIT = 100000   # pairs of equal words before and after; above it no word is matched
+CODE_PART = re.compile(r"(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)", re.S)
 JOURNEY = re.compile(r"([A-Z]+[0-9]+)[ .:]+(.*)")
 
 
@@ -22,7 +25,7 @@ def fold(label, lang, html):
 
 # Views
 
-def view_html(page, v, n, entry):
+def view_html(page, v, n, entry, chosen=True):
     title, alt = escaped(entry.get("title", "")), escaped(entry.get("alt", ""))
     image, notice = page.writer(v).picture, ""
     if entry["picture"]:
@@ -34,7 +37,7 @@ def view_html(page, v, n, entry):
         figure = f'<pre tabindex="0">{escaped_lines(entry["source"])}</pre>'
     else:
         figure = ""
-    return (f'<div id="{view_id(v, n)}"{page.lang(v)}><h4>{title}</h4>{notice}{figure}'
+    return (f'<div id="{view_id(v, n)}"{page.lang(v)}><h4>{'' if chosen else english('Not chosen:') + ' '}{title}</h4>{notice}{figure}'
             f'<p class="alt">{alt}</p></div>')
 
 
@@ -51,7 +54,7 @@ def views_part(page):
                 if "none" not in e and (n, e) not in others]
         if others:
             out.append("<h4>Alternatives that were not chosen</h4>")
-            out += [view_html(page, v, n, {**e, "title": f"Not chosen: {e.get('title')}"})
+            out += [view_html(page, v, n, e, chosen=False)
                     for n, e in others]
         if none:
             writer = page.writer(v)
@@ -64,10 +67,31 @@ def views_part(page):
 
 # Changes
 
+def pieces(text):
+    """The words of a text, each a tuple of (part, whether it is code)."""
+    words, glued, last = [], False, 0
+    spans = [(m.start(), m.end(), m.group(2)) for m in CODE_PART.finditer(text)]
+    parts = []
+    for start, end, code in spans:
+        parts += [(text[last:start], False), (code, True)]
+        last = end
+    for part, code in [*parts, (text[last:], False)]:
+        shown = part if code else re.sub(r"(?<!\w)\*\*|\*\*(?!\w)", "", part)
+        for i, word in enumerate(re.split(r"\s+", shown)):
+            glued = glued and i == 0
+            if word and glued:
+                words[-1] += ((word, code),)
+            elif word:
+                words.append(((word, code),))
+            glued = bool(word) or glued
+    return words
+
+
 def word_marks(old, new):
     """(old, new) as lists of (word, changed)."""
-    a, b = old.split(), new.split()
-    if len(a) * len(b) > DIFF_LIMIT:
+    a, b = pieces(old), pieces(new)
+    in_b = Counter(b)
+    if sum(count * in_b[word] for word, count in Counter(a).items()) > PAIR_LIMIT:
         return [(w, True) for w in a], [(w, True) for w in b]
     left, right = [], []
     for tag, i, j, k, m in difflib.SequenceMatcher(None, a, b, False).get_opcodes():
@@ -78,27 +102,18 @@ def word_marks(old, new):
 
 def marked_html(words, tag, writer):
     """The words with each run of changed ones in an element of its own."""
-    out, run = [], []
-
-    def close():
-        if run:
-            out.append(f"<{tag}>{' '.join(run)}</{tag}>")
-            run.clear()
-
-    for word, changed in words:
-        plain = re.sub(r"(?<!\w)\*\*|\*\*(?!\w)", "", word.replace("`", ""))
-        if not plain:
-            continue
-        if not changed:
-            close()
-        (run if changed else out).append(writer.link_ids(plain))
-    close()
+    out = []
+    for changed, run in groupby(words, key=lambda w: w[1]):
+        text = " ".join("".join(
+            f"<code>{writer.link_ids(part)}</code>" if code else writer.link_ids(part)
+            for part, code in word) for word, _ in run)
+        out.append(f"<{tag}>{text}</{tag}>" if changed else text)
     return " ".join(out)
 
 
 def named_ids(text, defined):
     """The IDs that CHANGES.md names, alone or inside a range."""
-    named = set(CITATION.findall(text))
+    named = set(re.findall(rf"(?<![\w-]){CITATION.pattern}(?![\w-])", text))
     for m in RANGE.finditer(text):
         if m.group(2):
             named |= {rid for rid in defined if len(rid) == len(m.group(1))
