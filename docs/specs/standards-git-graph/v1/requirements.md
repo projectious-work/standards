@@ -70,10 +70,10 @@ This version covers the squash merges only. The rest of the page has no specific
 - **Surfaces and trust boundaries:** one new input, the references `refs/pull/<n>/head` and their commits.
   Anyone who may open a pull request writes them, so titles, authors, and numbers are untrusted text. The page
   is opened in a browser.
-- **STG-016** The script SHALL open no network connection, also in a partial clone, where git would fetch
-  missing files by itself, and change nothing in the repository. A changelog missing for this reason SHALL
-  count as absent. The script SHALL escape the new text for its place in the page, whose Content Security
-  Policy SHALL stay as strict as before: only its own script and style sheet, by hash.
+- **STG-016** The script SHALL NOT contact the host. It SHALL change no reference and no file except its output.
+  In a partial clone git can still fetch missing files by itself, as before. The script SHALL escape the new text
+  for its place in the page, whose Content Security Policy SHALL stay as strict as before: only its own script
+  and style sheet, by hash.
 - **STRIDE:** spoofing: a title can name the number of another pull request. A title in a pull request creates
   no link (`STG-003`). A title on a branch can, also when the pull request with its number is opened later by
   someone else; the page shows title and commits, so a reader can see it. Tampering,
@@ -85,5 +85,5 @@ This version covers the squash merges only. The rest of the page has no specific
   saved a page deletes it when it is no longer needed.
 - **Secrets, authentication, authorization:** none; `git fetch` uses the access the user already has.
 - **Cryptography:** SHA-256 for the hashes of the Content Security Policy, as before.
-- **Rule IDs that do not apply** (`PRF-036`): `SDC-017` (no connection); `SEC-` rules on sessions and CORS (no
+- **Rule IDs that do not apply** (`PRF-036`): `SDC-017` (no connection of its own); `SEC-` rules on sessions and CORS (no
   server); `OPS-` rules (no deployed instance).

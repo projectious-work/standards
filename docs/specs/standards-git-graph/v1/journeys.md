@@ -46,7 +46,7 @@ Each journey is observable and cites requirement IDs; texts are in `interfaces.t
 3. 5,000 squash merges are linked and arranged within the time limit: main line first, branches first, and
    beside a long line that was never merged (`STG-017`).
 4. A title with HTML in a pull request appears as text; nothing is loaded or run, and `git status` and the
-   references are unchanged. In a partial clone git starts no fetch (`STG-016`).
+   references are unchanged (`STG-016`).
 5. Look at the page in both appearances and at 360 CSS pixels, and use the buttons with the keyboard
    (`STG-018`).
 
@@ -61,6 +61,6 @@ Each journey is observable and cites requirement IDs; texts are in `interfaces.t
 | `STG-011`, `STG-013` | test, demonstration | Unit test of the list with Node.js; G1, G5 in a browser |
 | `STG-012` | demonstration | G5 in a browser |
 | `STG-015` | test, demonstration | Unit tests of the script; G3 in a browser |
-| `STG-016` | test, inspection | Unit tests of the page and of a partial clone; G5; review of the code |
+| `STG-016` | test, inspection | Unit tests of the page; G5; review of the code |
 | `STG-017` | test | Unit test with 5,000 squash merges |
 | `STG-018` | demonstration | G5 in a browser |

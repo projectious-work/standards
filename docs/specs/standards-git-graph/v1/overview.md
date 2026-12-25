@@ -14,7 +14,7 @@ In scope: the link from a squash merge to the commits of its pull request, on th
 
 - The page shows the number of the pull request, not the name of the deleted branch. Git does not keep that
   name; only the host knows it.
-- The script does not fetch and asks no host.
+- The script does not fetch and asks no host. In a partial clone git can fetch missing files by itself, as before.
 - GitLab and Bitbucket are not covered. They keep the commits under other references or not at all, and their
   titles have another form.
 - A clone of depth 1 shows its only commit without a parent, so that commit is not recognized.
@@ -48,9 +48,6 @@ In scope: the link from a squash merge to the commits of its pull request, on th
 - **Only commits on a branch or tag can be squash merges.** Otherwise anyone who opens a pull request could
   take a link away from the main line. The price: a squash merge into a branch that was deleted is not linked.
 
-- **No fetch in partial clones.** Until now git could fetch missing changelogs in the background. The page then
-  lacks them now, but the promise to work offline holds.
-
 ## Risks
 
 | Risk | Level | Response |
@@ -65,8 +62,7 @@ None.
 
 ## Release and rollback
 
-Nobody has to act, except users of a partial clone who want the changelogs on the page: they create it in a full
-clone. Without a fetch, the page looks as before, apart from the note and the legend. With this
+Nobody has to act. Without a fetch, the page looks as before, apart from the note and the legend. With this
 version the lines of the graph also lose their gaps between the rows. It is a minor version. To
 take it back, install the previous release; to remove the fetched references, delete `refs/pull/` with git.
 

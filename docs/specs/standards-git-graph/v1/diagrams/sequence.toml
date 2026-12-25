@@ -1,0 +1,63 @@
+[[participant]]
+id = "you"
+name = "You"
+role = "person"
+
+[[participant]]
+id = "git"
+name = "git on your computer"
+
+[[participant]]
+id = "host"
+name = "Git host"
+type = "such as GitHub"
+role = "outside"
+
+[[participant]]
+id = "script"
+name = "Script git-graph.py"
+role = "main"
+
+[[message]]
+from = "you"
+to = "git"
+text = "fetch the pull requests"
+new = true
+source = "STG-015"
+
+[[message]]
+from = "git"
+to = "host"
+text = "asks for the commits"
+source = "STG-002"
+
+[[message]]
+from = "host"
+to = "git"
+text = "all commits of all pull requests"
+reply = true
+
+[[message]]
+from = "you"
+to = "script"
+text = "create the page"
+
+[[message]]
+from = "script"
+to = "git"
+text = "reads commits and numbers"
+source = "STG-001, STG-002, STG-016"
+
+[[message]]
+from = "script"
+to = "script"
+text = "links squash merges"
+new = true
+source = "STG-003, STG-004, STG-005"
+
+[[message]]
+from = "script"
+to = "you"
+text = "one HTML page"
+reply = true
+source = "STG-007"

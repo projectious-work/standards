@@ -8,19 +8,19 @@ decisions = []
 
 [answers]
 figures = false
-options = false
+options = true
 plan = false
 concept = false
 incident = false
-running = false
+running = true
 architecture = "It stays one script beside the tool, and it talks to nothing new."
 module = "The change stays inside the existing script git-graph.py."
-network = "The script opens no connection. The user fetches the commits with git."
+network = "The script opens no new connection. The user fetches the commits with git, over the connection that git already uses."
 data = "Nothing is stored except the page, as before."
 process = true
-messages = "Only the user, git, and the script take part, and the script only reads."
+messages = true
 code = false
-breaking = true
+breaking = "Without the fetched commits the page looks as before, apart from a note."
 costs = false
 
 [[view]]
@@ -30,7 +30,7 @@ file = "design/history.png"
 caption = "An invented shop: each squash merge now has its branch beside it"
 alt = "The tab History of an invented shop. Three squash merges on the main line are squares. A dashed line leads from each square to the last commit of its pull request, and the commits of the branch stand below it on a line of their own. The details of pull request 42 are open and list its three commits as buttons."
 before = "design/history-before.png"
-before_alt = "The same shop before: four single dots on one line. The details of pull request 42 show only its own data and text."
+before_alt = "The same shop before: the three squash merges and the first commit stand one below the other on a single line. The details of pull request 42 show only its own data and text."
 
 [[view]]
 kind = "flow"
@@ -38,3 +38,25 @@ title = "When a commit gets its branch"
 file = "diagrams/flow.toml"
 caption = "Only a commit that fits its pull request is linked."
 alt = "If the title of a commit does not end in a number, it stays an ordinary dot. If it does, but the commits of that pull request were not fetched, it stays a dot and the page names the command. If they were fetched, but the number means something else, it stays a dot. Otherwise it becomes a square with a dashed line to its branch."
+
+[[view]]
+kind = "sequence"
+title = "Who gets the commits"
+file = "diagrams/sequence.toml"
+caption = "You fetch the commits with git; the script only reads."
+alt = "You let git fetch the pull requests from the host. Then you start the script. It reads commits and numbers through git, links the squash merges, and gives you one HTML page. The script never talks to the host."
+
+[[view]]
+kind = "screen"
+title = "Option: fetch the commits with git"
+file = "design/option-fetch.png"
+caption = "The last commit of each branch carries the number of the pull request"
+alt = "The history of the invented shop. The last commit of each branch carries a label such as pull/42."
+
+[[view]]
+kind = "screen"
+title = "Option: ask the host directly"
+file = "design/option-host.png"
+caption = "The last commit of each branch would carry the name of the branch"
+alt = "The same history. The last commit of each branch carries the name of the branch, such as feat/invoice."
+alternative = true

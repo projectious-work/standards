@@ -17,27 +17,57 @@ more. The history page will show them again.
 
 ![An invented shop: each squash merge now has its branch beside it](design/history.png)
 
+## Options with pros and cons
+
+Git forgets the branch of a squash merge. The question was where the page gets its commits from.
+
+### Fetch with git (recommended)
+
+You fetch the commits of all pull requests with one git command. The script reads them from your copy.
+
+![The history of the invented shop. The last commit of each branch carries a label such as pull/42.](design/option-fetch.png)
+
+- For: Needs no access token
+- For: Works the same with several hosts
+- Against: One extra command
+- Against: Shows a number, not the name of the branch
+- Connection of the script: none
+- Hosts: GitHub, Gitea, Forgejo
+
+### Ask the host directly
+
+The script asks the host for each pull request while it creates the page.
+
+![The same history. The last commit of each branch carries the name of the branch, such as feat/invoice.](design/option-host.png)
+
+- For: Shows the name of the branch
+- For: No extra command
+- Against: Needs an access token
+- Against: Each host needs its own code
+- Connection of the script: for every page
+- Hosts: one at first
+
 ## What you decide
 
 | Point | What it means |
 |---|---|
-| Number instead of name | The page shows the pull request number, not the name of the deleted branch. |
-| Asking the host directly is rejected | It knows the branch name, but the script would need access and a connection. |
+| Fetch with git instead of asking the host | The page shows the pull request number, not the name of the deleted branch. |
+| One extra command | You run it before, and again for newer pull requests. It fetches all of them, also abandoned ones, and they stay in your copy. |
 | Hosts | It works with GitHub, Gitea, and Forgejo, not with GitLab or Bitbucket. |
+| Lines in the graph and a list | A list alone would be simpler, but hide how a branch ran. It is rejected. |
 | Note for everyone | If numbers in titles have no fetched pull request, a note names the command, also where the numbers are tickets. |
-| Limits | A squash merge into a branch that was deleted gets no link. Fetched commits count towards the maximum number of commits on the page. |
-| Something stops working | In a partial clone, a copy without all file contents, git no longer fetches missing changelogs in the background. The page leaves them out. |
+| A page for the main line only | It now also contains the branches of its squash merges, once they are fetched. They count towards the maximum number of commits. |
+| Limit | A squash merge into a branch that was deleted gets no link. |
 | Accepted risk | A title written by hand can name the wrong pull request. Only the common cases are excluded. |
 | Accepted risk | A page you pass on contains the fetched commits, also those of open work. |
 
-## What you or others have to do
+## Status
 
-| Who | What to do |
-|---|---|
-| Those who want to see the branches | Run `git fetch origin '+refs/pull/*/head:refs/pull/*/head'` once, and again for newer pull requests. It fetches all of them, also abandoned ones, and they stay in the copy. |
-| Users of a partial clone who want the changelogs on the page | Create the page in a full clone |
-| All others | Nothing |
-| Those who want to go back | Install the previous release of the standards |
+| Step | State | Deviation |
+|---|---|---|
+| Contract | in progress | none |
+| Code and tests | done | Written before the approval, as a trial; not on the main line |
+| Merge | not started | none |
 
 ## Promises
 
@@ -46,7 +76,7 @@ more. The history page will show them again.
 | You see which commits a squash merge came from. The newest 100 are listed, each with a way to it. | `STG-007`, `STG-011`, `STG-012` |
 | If the commits were not fetched, the page says so and names the command. | `STG-015` |
 | If the history is cut off, the list says that it may be inexact. | `STG-013` |
-| The page works offline, and creating it changes nothing in the repository. | `STG-016` |
+| The page loads nothing from the network, and creating it changes nothing in your repository except by writing the page. | `STG-016` |
 
 ## The contract in prose
 
