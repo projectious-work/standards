@@ -22,4 +22,6 @@ The owner adopted the idea on 2026-12-24 for a release after v5.0.0.
 
 ## Open questions
 
-- What does the graph show for hosts without such references?
+Answered in `standards-git-graph@v1`:
+
+- What does the graph show for hosts without such references? The same as before.

@@ -15,7 +15,7 @@ them to AI coding agents (Claude Code, Codex, and any harness that reads
 | `standards/languages/` | One language guide per supported language. |
 | `scripts/standards.py` | Installs, regenerates, and checks the standards in a repository. Built, one file. |
 | `src/standards_tool/` | Source of `scripts/standards.py`, as a module tree; build with `scripts/build-standards.py`. |
-| `scripts/git-graph.py` | Writes a self-contained HTML history view: commits, releases, specifications. |
+| `scripts/git-graph.py` | Writes a self-contained HTML history view: commits, the branches behind squash merges, releases, specifications. |
 | `scripts/tests/` | Tests for the scripts (`python3 -m unittest discover -s scripts/tests`). |
 | `standards.toml` | This repository's own settings (see below). |
 

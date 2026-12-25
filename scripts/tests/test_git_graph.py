@@ -287,6 +287,214 @@ class SpecTests(unittest.TestCase):
         self.assertEqual([o["tag"] for o in data["specs"]["orphans"]], ["spec/gone/v3"])
 
 
+class SquashTests(unittest.TestCase):
+    """Squash merges linked to refs/pull/<n>/head (standards-git-graph@v1)."""
+
+    def setUp(self):
+        self.r = Repo()
+        self.addCleanup(self.r.cleanup)
+        self.r.commit("base")
+
+    def squash(self, n: int, *subjects: str, title: str | None = None) -> tuple[str, str]:
+        """Merge a branch with these commits as pull request n; return squash and head."""
+        r = self.r
+        r.git("checkout", "-q", "-b", f"b{n}", "main")
+        for i, s in enumerate(subjects):
+            r.commit(s, name=f"p{n}-{i}.txt")
+        head = r.git("rev-parse", "HEAD")
+        r.git("update-ref", f"refs/pull/{n}/head", head)
+        r.git("checkout", "-q", "main")
+        r.git("merge", "-q", "--squash", f"b{n}")
+        r.git("commit", "-q", "-m", title or f"feat: number {n} (#{n})")
+        r.git("branch", "-q", "-D", f"b{n}")
+        return r.git("rev-parse", "HEAD"), head
+
+    def page(self, *extra: str) -> dict:
+        data = generate(self.r, *extra)[1]
+        self.assertEqual(len({c["h"] for c in data["commits"]}), len(data["commits"]))
+        place = {c["h"]: i for i, c in enumerate(data["commits"])}
+        for c in data["commits"]:  # children first, a squash merge above its branch
+            for h in [*c["p"], c["sq"]]:
+                if h in place:
+                    self.assertGreater(place[h], place[c["h"]])
+        return data
+
+    def links(self, data: dict) -> dict:
+        return {c["h"]: c["sq"] for c in data["commits"] if c["sq"]}
+
+    def test_link_and_dashed_line(self):
+        one = self.squash(1, "a", "b")
+        two = self.squash(2, "c")
+        data = self.page()
+        self.assertEqual(self.links(data), dict([one, two]))
+        by = {c["h"]: c for c in data["commits"]}
+        for s, h in (one, two):
+            dashed = [e for e in by[s]["g"][4] if e[2] >= gg.DASHED]
+            self.assertEqual(len(dashed), 1)
+            self.assertIn([dashed[0][1], by[h]["g"][0], dashed[0][2]], by[h]["g"][2])
+            self.assertLess(by[h]["g"][1], gg.DASHED)
+        self.assertIn(["pull", "pull/1"], by[one[1]]["r"])
+
+    def test_same_with_branch_option(self):
+        self.squash(1, "a", "b")
+        self.r.git("checkout", "-q", "-b", "open", "main")
+        self.r.git("update-ref", "refs/pull/9/head", self.r.commit("open work", name="o.txt"))
+        data = self.page("--branch", "main")
+        subjects = [c["s"] for c in data["commits"]]
+        self.assertEqual(subjects, ["feat: number 1 (#1)", "b", "a", "base"])
+        self.assertEqual(len(self.links(data)), 1)
+
+    def test_not_fetched(self):
+        s, _ = self.squash(1, "a")
+        self.r.git("update-ref", "-d", "refs/pull/1/head")
+        data = self.page()
+        self.assertEqual(self.links(data), {})
+        self.assertEqual({c["h"]: c["pr"] for c in data["commits"]}[s], 1)
+        self.assertEqual(data["pullHeads"], {})
+
+    def test_limit_hides_the_branch(self):
+        self.squash(1, "a")
+        data = self.page("--max-commits", "1")
+        self.assertEqual(self.links(data), {})
+        self.assertEqual(list(data["pullHeads"]), ["1"])
+
+    def test_numbers_that_are_no_link(self):
+        r = self.r
+        r.git("checkout", "-q", "-b", "side")
+        r.commit("fix: named in advance (#7)", name="s.txt")
+        r.git("update-ref", "refs/pull/7/head", r.commit("last", name="t.txt"))
+        r.git("checkout", "-q", "main")
+        r.git("update-ref", "refs/pull/8/head", r.git("rev-parse", "main"))
+        r.commit("fix: contains it already (#8)")
+        r.commit("fix: (#7) in the middle")
+        r.git("merge", "-q", "--no-ff", "-m", "merge (#7)", "side")
+        self.assertEqual(self.links(self.page()), {})
+
+    def test_cherry_pick_keeps_the_number(self):
+        s, h = self.squash(1, "a")
+        self.r.git("checkout", "-q", "-b", "lts/v1", f"{s}^")
+        self.r.git("cherry-pick", "-x", s)
+        self.assertEqual(self.links(self.page()), {s: h})
+
+    def test_the_squash_merge_wins_over_other_commits(self):
+        r = self.r
+        r.git("checkout", "-q", "-b", "w")
+        r.commit("a", name="a.txt")
+        h = r.commit("fix review (#1)", name="b.txt")
+        r.git("update-ref", "refs/pull/1/head", h)
+        r.git("checkout", "-q", "main")
+        r.git("merge", "-q", "--squash", "w")
+        r.git("commit", "-q", "-m", "feat: real (#1)")
+        r.git("branch", "-D", "w")
+        s = r.git("rev-parse", "HEAD")
+        r.commit("later")
+        r.git("checkout", "-q", "-b", "lts/v1", f"{s}^")
+        r.git("cherry-pick", s)  # without -x
+        r.git("checkout", "-q", "--detach", f"{s}^")
+        r.git("update-ref", "refs/pull/2/head", r.commit("evil (#1)", name="e.txt"))
+        r.git("checkout", "-q", "main")
+        self.assertEqual(self.links(self.page()), {s: h})
+
+    def test_ticket_number_before_the_squash_merge(self):
+        r = self.r
+        r.git("checkout", "-q", "-b", "w")
+        r.git("checkout", "-q", "main")
+        r.commit("fix: ticket (#1)")
+        r.git("checkout", "-q", "w")
+        h = r.commit("a", name="a.txt")
+        r.git("update-ref", "refs/pull/1/head", h)
+        r.git("checkout", "-q", "main")
+        r.git("merge", "-q", "--squash", "w")
+        r.git("commit", "-q", "-m", "feat: real (#1)")
+        self.assertEqual(self.links(self.page()), {r.git("rev-parse", "HEAD"): h})
+
+    def test_long_number_is_no_number(self):
+        self.r.commit("fix: x (#" + "1" * 5000 + ")")
+        self.assertIsNone(self.page()["commits"][0]["pr"])
+
+    def test_links_in_a_circle_are_dropped(self):
+        def c(h, title, *parents):
+            return {"h": h, "s": title, "p": list(parents), "cp": None, "ct": 0}
+        # x is in pull request 2 and names 1; y is in pull request 1 and names 2
+        commits = [c("h2", "t", "x"), c("h1", "t", "y"), c("x", "x (#1)", "s"),
+                   c("y", "y (#2)", "s"), c("s", "s (#3)", "root"), c("h3", "t", "root"),
+                   c("root", "r")]
+        out = gg.link_squashes(commits, {1: "h1", 2: "h2", 3: "h3"}, {"x", "y", "s", "root"})
+        self.assertEqual(sorted(k["h"] for k in out), ["h1", "h2", "h3", "root", "s", "x", "y"])
+        self.assertEqual({k["h"]: k["sq"] for k in out if k["sq"]}, {"s": "h3"})
+
+    def test_link_that_leaves_a_circle_stays(self):
+        def c(h, title, *parents):
+            return {"h": h, "s": title, "p": list(parents), "cp": None, "ct": 0}
+        # circle: x links to z, z's parent y links to x; z's own link leads elsewhere
+        commits = [c("side", "t", "root"), c("x", "x (#1)", "root"), c("z", "z (#3)", "y"),
+                   c("y", "y (#2)", "root"), c("root", "r")]
+        out = gg.link_squashes(commits, {1: "z", 2: "x", 3: "side"}, {"x", "y", "z", "root"})
+        self.assertEqual({k["h"]: k["sq"] for k in out if k["sq"]}, {"z": "side"})
+        self.assertEqual(len(out), 5)
+
+    def test_other_pull_refs_are_ignored(self):
+        head = self.r.git("rev-parse", "HEAD")
+        for name in ("refs/pull/1/merge", "refs/pull/x/head", "refs/pull/01/head"):
+            self.r.git("update-ref", name, head)
+        self.assertEqual(self.page()["pullHeads"], {})
+
+    def test_many_links_perf(self):
+        n = 5000
+
+        def c(h, title, parent):
+            return {"h": h, "s": title, "p": [parent] if parent else [], "cp": None, "ct": 0}
+        main = [c(f"s{i}", f"t (#{i + 1})", f"s{i + 1}") for i in range(n)]
+        heads = [c(f"b{i}", "t", f"s{i + 1}") for i in range(n)]
+        root = c(f"s{n}", "root", None)
+        develop = [c(f"d{i}", "t", f"d{i + 1}" if i < n - 1 else root["h"]) for i in range(n)]
+        for name, history in (("main first", main + heads), ("heads first", heads + main),
+                              ("develop", develop + main + heads)):
+            with self.subTest(name):
+                t = time.time()
+                out = gg.link_squashes([*history, root], {i + 1: f"b{i}" for i in range(n)},
+                                       {k["h"] for k in main})
+                self.assertLess(gg.layout(out), 5)
+                self.assertLess(time.time() - t, 10)
+                self.assertEqual(sum(1 for k in out if k["sq"]), n)
+
+    def test_list_of_squashed_commits(self):
+        import shutil
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node not installed")
+        self.squash(1, "a", "b")
+        self.squash(2, "c")
+        start, end = gg.JS.index("/* commits reachable"), gg.JS.index("function applyFilters")
+        code = ("const D = JSON.parse(require('fs').readFileSync(0)), C = D.commits;"
+                "const byHash = new Map(C.map((c, i) => [c.h, i]));"
+                "C.forEach((c) => { c.pi = c.p.map((x) => byHash.get(x)).filter((x) => x !== undefined); });"
+                + gg.JS[start:end] +
+                "console.log(JSON.stringify(C.filter((c) => c.sq).map((c) => { const a = squashed(c);"
+                "return [c.pr, a.map((i) => C[i].s), cutOff(c, a)]; })));")
+
+        def lists(data):
+            p = subprocess.run([node, "-e", code], input=json.dumps(data), capture_output=True,
+                               text=True, encoding="utf-8", check=False)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            return json.loads(p.stdout)
+        self.assertEqual(lists(self.page()), [[2, ["c"], False], [1, ["b", "a"], False]])
+        self.assertEqual(lists(self.page("--max-commits", "2")), [[2, ["c"], True]])
+        r = self.r  # a side branch merged into the pull request: still newest first
+        r.git("checkout", "-q", "-b", "w")
+        r.commit("one", name="1.txt")
+        r.git("checkout", "-q", "-b", "side")
+        r.commit("two", name="2.txt")
+        r.git("checkout", "-q", "w")
+        r.commit("three", name="3.txt")
+        r.git("merge", "-q", "--no-ff", "-m", "four", "side")
+        r.git("update-ref", "refs/pull/3/head", "HEAD")
+        r.git("checkout", "-q", "main")
+        r.git("merge", "-q", "--squash", "w")
+        r.git("commit", "-q", "-m", "feat: x (#3)")
+        self.assertEqual(lists(self.page())[0], [3, ["four", "three", "two", "one"], False])
+
+
 class PageTests(unittest.TestCase):
     def test_structure_csp_and_no_network(self):
         r = Repo()
