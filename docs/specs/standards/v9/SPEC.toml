@@ -1,0 +1,32 @@
+slug = "standards"
+kind = "concept"
+version = 9
+status = "frozen"
+supersedes = "standards@v8"
+basis = []
+roadmap = ["RM-38"]
+decisions = []
+
+[answers]
+figures = false
+options = false
+plan = false
+concept = false
+incident = false
+running = false
+architecture = "The building blocks change in standards-architecture@v11, which is approved together with this version."
+module = "The new module stands in standards-architecture@v11."
+network = "The tool opens no connection. The caller fetches and publishes with git."
+data = "Only git stores something, the tag."
+process = true
+messages = "Who talks to whom stands in standards-architecture@v11."
+code = false
+breaking = "Every command works as before. The new one is optional."
+costs = false
+
+[[view]]
+kind = "flow"
+title = "From an approved release to its tag"
+file = "diagrams/flow.toml"
+caption = "If something is wrong, there is no tag."
+alt = "You approve a release and it is merged. The tool compares the merged release with the approved one. If something is wrong, it names cause and repair, and there is no tag. If all is in order, it sets the tag with the name of the person who approved. Whoever has the right publishes it."
