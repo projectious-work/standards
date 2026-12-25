@@ -1,0 +1,39 @@
+slug = "standards-architecture"
+kind = "architecture"
+version = 13
+status = "draft"
+supersedes = "standards-architecture@v12"
+basis = ["standards@v9"]
+roadmap = ["RM-55"]
+decisions = []
+
+[answers]
+figures = false
+options = false
+plan = false
+concept = false
+incident = false
+running = false
+architecture = true
+module = "No module is added or removed. The one for the approval page gets the script."
+network = "The tool and the page open no connection, and a prototype cannot open one."
+data = "Nothing is stored. What a reader sets is gone when they close the page."
+process = "The steps stand in standards-contract-review@v3, which is approved together with this version."
+messages = "The messages stand in standards-contract-review@v3, which is approved together with this version."
+code = false
+breaking = "Every command works as before; the new parts and the option are optional."
+costs = false
+
+[[view]]
+kind = "context"
+title = "The product and those who use it"
+file = "diagrams/context.toml"
+caption = "New: the person who approves can also try and set things on the page."
+alt = "The owner, agents, and maintainers use the standards product. It takes the look of a company and the history from git, and makes pages. New is that the person who approves not only reads their page but can also try and set things on it."
+
+[[view]]
+kind = "container"
+title = "What the product consists of"
+file = "diagrams/container.toml"
+caption = "Only the approval page changes."
+alt = "The tool reads the rules and the theme, installs a copy in a project, and makes the approval page and the charts. The history script makes the history page. New is that the approval page can be operated."

@@ -1,0 +1,83 @@
+slug = "standards-contract-review"
+kind = "feature"
+version = 3
+status = "draft"
+supersedes = "standards-contract-review@v2"
+basis = ["standards-architecture@v13"]
+roadmap = ["RM-55"]
+decisions = []
+
+[answers]
+figures = true
+options = true
+plan = false
+concept = true
+incident = false
+running = false
+architecture = "What the page may run changes in standards-architecture@v13, which is approved together with this version."
+module = "No module is added or removed."
+network = "Neither the tool nor the page opens a connection, and the prototype cannot open one."
+data = "Nothing is stored. What the reader sets is gone when they close the page."
+process = true
+messages = true
+code = false
+breaking = "Contracts and rulebooks of version 2 stay valid; the new questions may stay unanswered."
+costs = false
+
+[[view]]
+kind = "screen"
+title = "The end of the page with your choices"
+file = "design/decide-after.png"
+caption = "New: one text with all choices, to be copied"
+alt = "The part What you decide lists the points of an invented contract. Below, a field holds the choices for switches, texts, and the order of work as text. One switch is marked as changed. A button copies the text."
+before = "design/decide-before.png"
+before_alt = "The part What you decide with two points and nothing below."
+
+[[view]]
+kind = "screen"
+title = "Prototype"
+file = "design/prototype.png"
+caption = "A sample of a notes app runs after Start"
+alt = "A frame with the buttons Start again and Stop. Inside, a list of three notes; a dark bar says that a note was deleted and offers Undo."
+
+[[view]]
+kind = "screen"
+title = "Switches"
+file = "design/switches.png"
+caption = "What users see with the switch off and on"
+alt = "The switch Trash can starts off. Two pictures side by side show the app without and with a trash can. The left one has a frame and the word Start value."
+
+[[view]]
+kind = "screen"
+title = "Texts and numbers"
+file = "design/values.png"
+caption = "The examples on the right follow each change"
+alt = "On the left an input for the text of a bar and a slider for its time. On the right three examples with a short title, a very long title, and the help text."
+
+[[view]]
+kind = "screen"
+title = "Order of work"
+file = "design/order.png"
+caption = "Cards can be dragged or moved by list and arrows"
+alt = "Four columns, Now, Next, Later, and Not, with six cards. Each card has a list to choose the column and two arrows."
+
+[[view]]
+kind = "screen"
+title = "Messages of the check"
+file = "design/check-specs.txt"
+caption = "What an author sees when something is missing"
+alt = "One example of each new message: a switch without a second picture, a task in an unknown column, a value that no example uses, and an element that a prototype may not contain."
+
+[[view]]
+kind = "flow"
+title = "From trying to approval"
+file = "diagrams/flow.toml"
+caption = "If you change something, the contract changes first."
+alt = "You try and set things on the page. If you changed nothing, you approve. Otherwise you copy the text, the agent adapts the contract, a second agent checks it, and you get a new page."
+
+[[view]]
+kind = "sequence"
+title = "Who does what when you change something"
+file = "diagrams/sequence.toml"
+caption = "The page and the prototype never answer the agent by themselves."
+alt = "You start the prototype on the page and set a value. The page hands the value to the prototype. You copy the text from the page and give it to the agent, who hands you a new page."
