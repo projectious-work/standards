@@ -1,43 +1,43 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 projectious.work
-"""The page as a whole: what its parts share, its header, and its frame."""
+"""The page as a whole: which parts it has, what they share, and its frame."""
 import base64, hashlib, re
 
-from ..specs import image_path
-from .approval import as_list, findings_part, prose_part, risks_part, summary_part
-from .evidence import changes_part, contract_part, tests_part, views_part
+from ..foundation import level2_sections
+from ..specs import FIRST, KNOWN_PARTS, PART_KINDS, answers_of, present_parts, unnumbered
+from ..theme import logo_html, theme_css
+from .essentials import MAIN_PARTS, open_html, part_html, risks_html, without_images
+from .evidence import contract_part, selection_part, wording_part
+from .look import embedded_image, view_figure
 from .style import STYLE
 from .writer import Writer, escaped, lang_of
 
-PARTS = (("summary", "Summary", summary_part),
-         ("risks", "Risks and open points", risks_part),
-         ("findings", "Review findings", findings_part),
-         ("prose", "The contract in prose", prose_part),
-         ("views", "Diagrams and screens", views_part),
-         ("changes", "What changed", changes_part),
-         ("tests", "How it is tested", tests_part),
-         ("contract", "Full contract", contract_part))
-IMAGE_TYPES = {"svg": "svg+xml", "png": "png", "jpg": "jpeg", "webp": "webp"}
+ARCHITECTURE = ("context", "containers", "components", "network", "data", "flow", "sequence")
 
 
 class Page:
     """The versions of a page, each with its translation, and the ids of what
     they define."""
 
-    def __init__(self, versions, findings, language):
+    def __init__(self, versions, findings, language, book, theme):
         self.versions, self.findings, self.language = versions, findings, language
-        self.targets = []
-        for i, v in enumerate(versions):
+        self.book, self.theme, self.several = book, theme, len(versions) > 1
+        self.sub = "h4" if self.several else "h3"   # headings inside a part
+        self.drawings, self.seen, self.targets = 0, [set() for _ in versions], []
+        for v in versions:
             v["ref"] = f"{v['slug']}@v{v['n']}"
             v["label"] = str(v["kind"]).capitalize()
-            repeated = any(o["slug"] == v["slug"] for o in versions[:i])
-            prefix = v["ref"] if repeated else v["slug"]
-            self.targets.append({rid: f"{prefix}.{rid}" for rid in v["requirements"]})
-        self.known = {part for part, _, _ in PARTS}.union(
+            v["parts"] = present_parts(book, v["meta"], findings is not None)
+            if not answers_of(v["meta"]):
+                kinds = {e.get("kind") for e in v["views"]}
+                v["parts"] |= {p: "earlier" for p, k in PART_KINDS.items() if k in kinds}
+            self.targets.append({rid: f"{self.place(v)}.{rid}" for rid in v["requirements"]})
+        self.parts = [p for p in book["blocks"] if any(p in v["parts"] for v in versions)]
+        self.known = {*self.parts, "wording", "selection", "contract"}.union(
             *(t.values() for t in self.targets))
-        languages = {v["translation"]["language"] if v["translation"] else None
-                     for v in versions}
-        self.translated = len(languages) == 1 and None not in languages
+
+    def place(self, v):
+        return f"{v['slug']}.v{v['n']}"
 
     def lang(self, v, translated=False):
         """The attribute lang of the text of a version, or of the summary that
@@ -57,11 +57,25 @@ class Page:
                          if rid in self.targets[i]), None)
 
         def picture(path):
-            entry = next((e for e in v["views"] if image_path(e) == path), None) \
-                if v else None
-            return entry and image_html(entry)
+            entry = self.view(v, path)
+            return entry and (embedded_image(entry["picture"], entry.get("alt", ""))
+                              if entry["picture"] else escaped(entry.get("alt", "")))
 
-        return Writer(cite, picture, proof, place)
+        def figure(path, _):
+            return self.figure(v, path, "")
+
+        return Writer(cite, picture, proof, place, figure if v else None)
+
+    def view(self, v, path):
+        """The listed view with this file or, in an earlier version, this image."""
+        return next((e for e in v["views"] if path in (e.get("file"), e.get("image"))),
+                    None) if v else None
+
+    def figure(self, v, path, _):
+        entry = self.view(v, path)
+        if entry:
+            self.seen[self.position(v)].add(entry.get("file"))
+        return entry and view_figure(self, v, entry)
 
     def target(self, v, rid):
         return self.targets[self.position(v)][rid]
@@ -69,105 +83,121 @@ class Page:
     def position(self, v):
         return next(i for i, o in enumerate(self.versions) if o is v)
 
-    def name(self, v, note=False):
-        """Kind and reference of a version, with the notice of a translation."""
-        mark = '<span class="tag" lang="en">Translation. The original in the ' \
-            '<a href="#contract">full contract</a> applies.</span>'
-        return (f'{escaped(v["label"])} <span class="ref">{escaped(v["ref"])}</span>'
-                + (mark if note and v["translation"] else ""))
+    def name(self, v):
+        return f'{escaped(v["label"])} <span class="ref">{escaped(v["ref"])}</span>'
 
-    def heading(self, part, v):
-        return f'<h3 id="{place_of(part, v)}">{self.name(v)}</h3>'
+    def group(self, v):
+        """The heading of a version inside a part, if there are several."""
+        return f'<h3 class="of">{self.name(v)}</h3>' if self.several else ""
 
-
-def place_of(part, v):
-    return f"{part}-{v['slug']}-v{v['n']}"
+    def translation_note(self, v):
+        return '<p class="tag" lang="en">Translation. The original in the <a href="#contract">' \
+            "contract</a> applies.</p>" if v["translation"] else ""
 
 
-def image_html(entry):
-    """The embedded image of a view, or its text alternative."""
-    alt = escaped(entry.get("alt", ""))
-    if not entry["picture"]:
-        return alt
-    path, data = entry["picture"]
-    sort = IMAGE_TYPES[path.rsplit(".", 1)[-1]]
-    return (f'<img src="data:image/{sort};base64,{base64.b64encode(data).decode()}" '
-            f'alt="{alt}">')
+def part_body(page, part):
+    if part == "risks":
+        return risks_html(page)
+    if part == "open":
+        return open_html(page)
+    if part == "review":
+        return page.writer().markdown(page.findings, 2)
+    return "".join(page.group(v) + part_html(page, v, part)
+                   for v in page.versions if part in v["parts"])
 
 
-def glance(page):
-    """The four figures of the header."""
-    versions = page.versions
-    new = changed = removed = 0
-    for v in versions:
-        old, now = v["previous"] or {}, v["requirements"]
-        new += sum(rid not in old for rid in now)
-        changed += sum(rid in old and old[rid] != now[rid] for rid in now)
-        removed += sum(rid not in now for rid in old)
-    figures = [f'<a href="#changes"><b>{new}</b> requirements new<br>{changed} changed, '
-               f"{removed} removed</a>"]
+def lead_html(page):
+    """The title and the first paragraph of each version."""
+    out = []
+    for i, v in enumerate(page.versions):
+        shown = v["translation"] or v["summary"]
+        title = shown["title"] if shown and shown["title"] else v["ref"]
+        level, lang, writer = "h2" if i else "h1", page.lang(v, True), page.writer(v)
+        text = f'<p lang="en">{escaped(v["ref"])} was frozen before this part was required.</p>'
+        for k, (name, _) in enumerate(v["summary"]["sections"] if v["summary"] else ()):
+            if name == FIRST:
+                text = writer.markdown(without_images(shown["sections"][k][1]), 3)
+        out.append(f'<{level}{lang}>{writer.inline(title)}</{level}>{page.translation_note(v)}'
+                   f'<div class="lead"{lang}>{text}</div>')
+    return "".join(out)
 
-    def missing(key):
-        refs = [v["ref"] for v in versions if v[key] is None]
-        return f"not stated for {escaped(', '.join(refs))}" if refs else ""
 
-    def figure(key, part, text):
-        stated = [v[key] for v in versions if v[key] is not None]
-        lines = [text(stated)] if stated else [part_words[key]]
-        figures.append(f'<a href="#{part}">{"<br>".join(filter(None, [*lines, missing(key)]))}'
-                       "</a>")
+def contents_html(page, numbered):
+    """The table of contents in groups, each with its own heading."""
+    name = {p: page.book["blocks"][p]["name"] for p in page.parts}
+    name |= {"wording": "Changes in the wording", "selection": "Why you see these parts"}
+    main = [p for p in numbered if p in name and p in MAIN_PARTS]
+    drawn = [p for p in numbered if p in ARCHITECTURE]
+    rest = [p for p in numbered if p not in main and p not in drawn]
+    first = page.versions[0]
+    contract = [(page.place(v), v["ref"]) for v in page.versions] if page.several else [
+        (f"{page.place(first)}.{n}", unnumbered(h)) for n, (h, _, _) in enumerate(
+            level2_sections(first["texts"]["requirements.md"]), 1)]
+    groups = [("Essentials", [(p, name[p]) for p in main]),
+              ("Architecture", [(p, re.sub(r" \(C4 .*\)", "", name[p])) for p in drawn]),
+              ("Background", [(p, name[p]) for p in rest]),
+              ("The contract", contract or [("contract", "Text")])]
+    return "".join(
+        f"<div><b>{title}</b><ul>" + "".join(
+            f'<li><a href="#{escaped(target)}">{escaped(text)}</a></li>'
+            for target, text in links) + "</ul></div>" for title, links in groups if links)
 
-    part_words = {"risks": "Risks", "open_points": "Open points",
-                  "proofs": "Requirements with a proof"}
 
-    def risks(stated):
-        levels = [row[1] for rows in stated if isinstance(rows, list) for row in rows]
-        high, medium, low = (levels.count(k) for k in ("high", "medium", "low"))
-        return f"<b>{high}</b> high risks<br>{medium} medium, {low} low"
+def section_html(part, name, number, body):
+    css = ' class="decide"' if part == "decide" else ""
+    return (f'<section id="{part}"{css}><h2><span class="num">{number}</span> {escaped(name)}'
+            f"</h2>{body}</section>\n")
 
-    def open_points(stated):
-        count = sum(len(rows) for rows in stated if isinstance(rows, list))
-        return f"<b>{count}</b> open points"
 
-    def proofs(_):
-        stated = [v for v in versions if v["proofs"] is not None]
-        proven = sum(rid in v["proofs"] for v in stated for rid in v["requirements"])
-        total = sum(len(v["requirements"]) for v in stated)
-        return f"<b>{proven}</b> of {total} with a proof"
-
-    figure("risks", "risks", risks)
-    figure("open_points", "risks", open_points)
-    figure("proofs", "tests", proofs)
-    return '<ul class="glance">' + "".join(f"<li>{f}</li>" for f in figures) + "</ul>"
+def style_hash(text):
+    return "'sha256-" + base64.b64encode(hashlib.sha256(text.encode()).digest()).decode() + "'"
 
 
 def review_html(page):
-    first = page.versions[0]
-    shown_summary = first["translation"] or first["summary"]
-    title = shown_summary["title"] if shown_summary and shown_summary["title"] \
-        else first["ref"]
-    about = ["Contract for approval"]
-    for key in ("status", "roadmap"):
-        values = [x for v in page.versions for x in as_list(v["meta"].get(key))]
-        about += dict.fromkeys(escaped(x) for x in values)
-    line = " \u00b7 ".join(about)
-    plain = re.sub(r"[*`]", "", title)
-    links = "".join(f'<li><a href="#{part}">{name}</a></li>' for part, name, _ in PARTS)
-    body = "".join(f'<section id="{part}"><h2>{name}</h2>{make(page)}</section>\n'
-                   for part, name, make in PARTS)
-    allowed = base64.b64encode(hashlib.sha256(STYLE.encode()).digest()).decode()
+    first, look = page.versions[0], theme_css(page.theme)
+    title = first["summary"] and (first["translation"] or first["summary"])["title"]
+    plain = re.sub(r"[*`]", "", title or first["ref"])
+    blocks, essentials, details, numbered = page.book["blocks"], [], [], []
+    for area, out in (("essentials", essentials), ("details", details)):
+        for part in page.parts:
+            if KNOWN_PARTS[part][0] == area:
+                numbered.append(part)
+                out.append(section_html(part, blocks[part]["name"], len(numbered),
+                                        part_body(page, part)))
+    extra = [("selection", "Why you see these parts", selection_part)]
+    if any(v["previous"] is not None for v in page.versions):
+        extra.insert(0, ("wording", "Changes in the wording", wording_part))
+    for part, name, make in extra:
+        numbered.append(part)
+        details.append(section_html(part, name, len(numbered), make(page)))
+    notes = []
+    if any(v["status"] == "draft" for v in page.versions):
+        notes.append("This is a draft. Nothing is approved yet.")
+    if page.findings is None:
+        notes.append("No review findings were handed in.")
+    figures = part_body(page, "figures") if "figures" in page.parts else ""
+    theme = page.theme
     return f"""\
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; \
-style-src 'sha256-{allowed}'; base-uri 'none'; form-action 'none'">
+font-src data:; style-src {style_hash(look)} {style_hash(STYLE)}; base-uri 'none'; \
+form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{escaped(plain)}</title>
+<style id="theme">{look}</style>
 <style>{STYLE}</style></head>
-<body><header id="header"><div class="wrap"><p class="kind">{line}</p>
-<h1{page.lang(first, True)}>{page.writer(first).inline(title)}</h1>
-{glance(page)}</div></header>
-<div class="wrap grid"><nav aria-label="Parts of the page"><ul>{links}</ul></nav>
+<body><div class="page"><header id="header">{logo_html(theme)}
+<p class="note">{" ".join(notes)}</p>
+{lead_html(page)}{figures}</header>
+<div class="grid"><nav aria-label="Parts of the page"><div>{contents_html(page, numbered)}</div></nav>
 <main>
-{body}</main></div></body></html>
+{"".join(essentials)}<div class="area"><h2>Details</h2><p>For reference. You do not have to read \
+them to decide.</p></div>
+{"".join(details)}<section id="contract"><div class="area"><h2>The contract</h2><p>Your approval \
+covers this version as a whole, identified by its fingerprint. The binding text stands here; the \
+parts above explain it.</p></div>
+{contract_part(page)}</section></main></div>
+<footer>Theme: {escaped(theme["name"])}, {escaped(theme["path"])}, SHA-256 \
+<code>{theme["digest"]}</code></footer></div></body></html>
 """

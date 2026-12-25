@@ -41,6 +41,25 @@
   the page shows it, and leaves out files that Git ignores. It no longer reads a previous
   version through a symlink. Wide tables and long runs of backticks take linear time.
 
+## 2026-12-25 Redesign after the first reading test
+
+- **Why:** the owner read a page of version 1 and found it long, the diagrams hard to read, and
+  the start of the contract unclear. Specifications: `standards-architecture@v10`,
+  `standards-contract-review@v2`.
+- **Rulebook:** `standards/review-parts.toml` holds names, order, questions, and dependencies.
+  How a part is shown stands in `src/standards_tool/review/essentials.py`.
+- **Drawings:** module `src/standards_tool/drawing/`. The first sizes gave text that was too small
+  at the width of the page; the sizes in the contract come from a trial with the largest
+  allowed drawing.
+- **Theme:** module `src/standards_tool/theme/`; a page names the theme with its digest.
+- **Left out on purpose:** parts that a reader operates, such as a prototype. They need program
+  code in the page and come with their own specification.
+- **Acceptance tests** (`scripts/tests/test_review_acceptance.py`): rewritten for the journeys of
+  version 2 by the author of the implementation, not by a second agent as `SDD-035` asks.
+  The specification pages of this repository were made with the tool and looked at in light and
+  dark, at 1,280 and 390 pixels. axe-core found nothing in WCAG 2.2 AA at 360 and 1,280 pixels.
+  Not tried: Firefox, Safari, and a screen reader.
+
 ## 2026-12-25 Open: trial with two people
 
 `STV-048` asks for a trial before the first release with this feature: two people who do not

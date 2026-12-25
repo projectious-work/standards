@@ -403,7 +403,10 @@ class SpecsTest(TempDir):
             lines.append(f'supersedes = "{slug}@v{n - 1}"')
         if basis is not None:
             lines.append("basis = [" + ", ".join(f'"{b}"' for b in basis) + "]")
-        put(vdir / "SPEC.toml", "\n".join(lines) + "\n" + extra + support.no_views(kind))
+        put(vdir / "SPEC.toml", "\n".join(lines) + "\n" + extra + support.readable(kind))
+        if kind == "architecture":
+            for name in ("context", "container"):
+                put(vdir / f"diagrams/{name}.toml", support.DRAWING)
         own = f"X{slug[0]}{slug[-1]}-001".upper()   # each slug has its own prefix
         put(vdir / "summary.md", support.SUMMARY.replace("SHP-001", own))
         req = f"# Requirements\n\n- **{own}** The system shall work.\n" + support.QUALITY
@@ -422,7 +425,7 @@ class SpecsTest(TempDir):
         out = io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out), \
                 self.assertRaises(SystemExit) as cm:
-            standards.cmd_check_specs(self.repo, base)
+            standards.cmd_check_specs(self.repo, REPO / "standards", base)
         return cm.exception.code, out.getvalue()
 
     def assertFails(self, text, base=None):
@@ -1492,7 +1495,7 @@ class RecordsTest(TempDir):
         put(self.repo / "docs/dev-notes/notes.md", "# N\n")
         out = io.StringIO()
         with contextlib.redirect_stdout(out), self.assertRaises(SystemExit) as cm:
-            standards.cmd_check_specs(self.repo, None)
+            standards.cmd_check_specs(self.repo, REPO / "standards", None)
         self.assertEqual(cm.exception.code, 1)
         self.assertIn("docs/dev-notes/notes.md: not named", out.getvalue())
 

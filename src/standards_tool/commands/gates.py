@@ -8,6 +8,8 @@ from ..foundation import qualify, report
 from ..lint import lint_bundle
 from ..models import lint_model_data
 from ..repository import check_settings, lint_setting_data
+from ..specs import load_rulebook
+from ..theme import THEME, neutral_theme
 
 
 def lint_and_settings(repo, bundle, m, prefix, settings):
@@ -19,6 +21,10 @@ def lint_and_settings(repo, bundle, m, prefix, settings):
     problems += lint_model_data(bundle)
     problems += lint_setting_data(bundle, defined, {f for _, f in m.always_on}
                                   | {f for _, _, files in m.skills for f in files})
+    load_rulebook(bundle, problems)
+    found = []
+    neutral_theme(bundle, found)
+    problems += [f"{THEME}: {p}; fix: correct the theme (UID-047)" for p in found]
     standards = [f for f in standard_files(bundle) if rel(bundle, f) != "README.md"]
     skills = m.skill_names()
     if settings:

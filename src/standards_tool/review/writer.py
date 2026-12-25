@@ -17,6 +17,8 @@ UNSEEN = ("\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b\u200e\u
           "\U0001bca0-\U0001bca3\U0001d173-\U0001d17a\U000e0000-\U000e0fff")
 HIDDEN = re.compile(rf"[{UNSEEN}]|(?<![^\x00-\u024f{UNSEEN}{JOINERS}])[{JOINERS}]"
                     rf"|(?<=[\u200c\u200d])[{JOINERS}]")
+ONLY_IMAGES = re.compile(r"(?:\s*!\[[^\[\]]*\]\([^()\s]+\))+\s*")
+ONE_IMAGE = re.compile(r"!\[([^\[\]]*)\]\(([^()\s]+)\)")
 MAX_LABEL = 100   # characters of a column name that each cell repeats
 CITATION = re.compile(r"[A-Z]{2,4}-[0-9]{3}")
 CODE_LINK_IMAGE = re.compile(
@@ -80,11 +82,13 @@ class Writer:
 
     cite(ID) gives the id of the definition on the page or None, and cite("#id")
     whether the page has that id; picture(path)
-    gives the HTML of a listed image or None; proof(ID) gives the HTML of the
+    gives the HTML of a listed image or None, and figure(path, alt) the one of a
+    listed view that stands alone;  proof(ID) gives the HTML of the
     cell Proof. With place, the IDs that the text defines get their id."""
 
-    def __init__(self, cite, picture, proof=None, place=None):
+    def __init__(self, cite, picture, proof=None, place=None, figure=None):
         self.cite, self.picture, self.proof, self.place = cite, picture, proof, place
+        self.figure = figure
 
     def link_ids(self, text):
         """Escaped text with a link for each ID that the page defines."""
@@ -170,6 +174,9 @@ class Writer:
                         rows.append(self.requirement(blocks[i:end], shift))
                         i = end
                     out.append(self.requirement_table(rows))
+                elif self.figure and ONLY_IMAGES.fullmatch(content[0]):
+                    out += [self.figure(path, alt) or f"<p>{self.inline(f'![{alt}]({path})')}</p>"
+                            for alt, path in ONE_IMAGE.findall(content[0])]
                 else:
                     out.append(f"<p>{self.inline(content[0])}</p>")
             elif sort == "table":

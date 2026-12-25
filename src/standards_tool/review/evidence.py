@@ -1,68 +1,23 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 projectious.work
-"""The parts that prove it: views, changes, tests, and the full contract."""
+"""The parts that prove it: the changes in the wording and the contract."""
 import difflib, re
 from collections import Counter
 from itertools import groupby
 
 from ..foundation import code_spans, level2_sections, read
 from ..specs import (
-    DIAGRAMS, RANGE, SUMMARY, VERIFICATION, unnumbered,
+    KNOWN_PARTS, PART_KINDS, PROMISES, PROSE, RANGE, SUMMARY, VERIFICATION, answers_of,
+    unnumbered,
 )
-from .approval import no_table, view_id
 from .blocks import text_blocks
 from .catalog import catalog_html
-from .writer import CITATION, english, escaped, escaped_lines, html_table
+from .essentials import earlier
+from .look import fold, views_html
+from .writer import CITATION, escaped, escaped_lines, html_table
 
 PAIR_LIMIT = 100000   # pairs of equal words before and after; above it no word is matched
 JOURNEY = re.compile(r"([A-Z]+[0-9]+)[ .:]+(.*)")
-
-
-def fold(label, lang, html):
-    return f"<details><summary>{escaped(label)}</summary><div{lang}>{html}</div></details>"
-
-
-# Views
-
-def view_html(page, v, n, entry, chosen=True):
-    title, alt = escaped(entry.get("title", "")), escaped(entry.get("alt", ""))
-    image, notice = page.writer(v).picture, ""
-    if entry["picture"]:
-        path = entry["picture"][0]
-        figure = f'<figure><div class="pic">{image(path)}</div></figure>'
-    elif entry["source"] is not None:
-        if entry.get("kind") in DIAGRAMS:
-            notice = '<p lang="en">No current drawing of this diagram. Its source:</p>'
-        figure = f'<pre tabindex="0">{escaped_lines(entry["source"])}</pre>'
-    else:
-        figure = ""
-    mark = "" if chosen else english("Not chosen:") + " "
-    return (f'<div id="{view_id(v, n)}"{page.lang(v)}><h4>{mark}{title}</h4>{notice}{figure}'
-            f'<p class="alt">{alt}</p></div>')
-
-
-def views_part(page):
-    out = []
-    for v in page.versions:
-        out.append(page.heading("views", v))
-        entries = list(enumerate(v["views"], 1))
-        if not entries:
-            out.append("<p>This version lists no diagrams or screens.</p>")
-        others = [(n, e) for n, e in entries if e.get("alternative") is True]
-        none = [e for _, e in entries if "none" in e]
-        out += [view_html(page, v, n, e) for n, e in entries
-                if "none" not in e and (n, e) not in others]
-        if others:
-            out.append("<h4>Alternatives that were not chosen</h4>")
-            out += [view_html(page, v, n, e, chosen=False)
-                    for n, e in others]
-        if none:
-            writer = page.writer(v)
-            out.append("<h4>Does not apply</h4>" + html_table(
-                ["Kind", "Reason"], [(None, page.lang(v), [
-                    [escaped(e.get("kind")), writer.inline(str(e["none"]))]
-                    for e in none])], "pair"))
-    return "".join(out)
 
 
 # Changes
@@ -121,13 +76,12 @@ def named_ids(text, defined):
     return named
 
 
-def changes_part(page):
+def wording_part(page):
     out = []
     for v in page.versions:
-        out.append(page.heading("changes", v))
         if v["previous"] is None:
-            out.append("<p>First version: everything is new.</p>")
             continue
+        out.append(page.group(v))
         out.append(difference(page, v))
         files = [[f"<code>{escaped(f)}</code>", state] for f, state in v["files"]]
         if files:
@@ -165,12 +119,50 @@ def difference(page, v):
             ("Added", ["ID", "Requirement"], added, "short"),
             ("Removed", ["ID", "Requirement"], removed, "short")):
         if rows:
-            out.append(f"<h4>{title}</h4>")
+            out.append(f"<{page.sub}>{title}</{page.sub}>")
             out.append(html_table(columns, [(None, page.lang(v), rows)], css))
     return "".join(out) or "<p>No requirement differs from the version before.</p>"
 
 
-# Tests
+# The answers
+
+def selection_part(page):
+    """Every question with its answer and the parts that follow from it."""
+    out = []
+    for v in page.versions:
+        out.append(page.group(v))
+        answers, rows = answers_of(v["meta"]), []
+        if not answers:
+            out.append(earlier(v))
+            continue
+        for question, text in page.book["questions"].items():
+            value = answers.get(question)
+            parts = [b["name"] for part, b in page.book["blocks"].items()
+                     if KNOWN_PARTS[part][1] == question]
+            if value is True:
+                answer = '<span class="badge good">Yes</span>'
+            elif question not in answers:
+                answer = '<span class="badge plain">not asked</span>'
+            else:
+                answer = '<span class="badge plain">No</span>'
+                if isinstance(value, str):
+                    answer += f" <span{page.lang(v)}>{page.writer(v).inline(value)}</span>"
+            rows.append((value is not True, [escaped(text), answer, escaped(", ".join(parts))]))
+        rows += [(True, [escaped(q), escaped(value if isinstance(value, str) else
+                                             "Yes" if value else "No"), ""])
+                 for q, value in answers.items() if q not in page.book["questions"]]
+        rows.sort(key=lambda r: r[0])
+        out.append(html_table(["Question to the contract", "Answer", "Parts of the page"],
+                              [(None, "", [r for _, r in rows])], "answers"))
+        follow = [f"<li>{escaped(page.book['blocks'][part]['name'])}: "
+                  f"{escaped(page.book['blocks'][why[1]]['name'])} needs it</li>"
+                  for part, why in v["parts"].items() if why[0] == "part"]
+        if follow:
+            out.append(f"<p>Also on the page:</p><ul>{''.join(follow)}</ul>")
+    return "".join(out)
+
+
+# The contract
 
 def journey_titles(v):
     found = (JOURNEY.fullmatch(h) for h, _, _ in level2_sections(v["texts"]["journeys.md"]))
@@ -185,35 +177,27 @@ def with_titles(text, titles):
     return re.sub(r"(?<![\w`.-])([A-Z]+[0-9]+)(?:\.[0-9]+)?(?![\w`-])", titled, text)
 
 
-def tests_part(page):
-    out = []
-    for v in page.versions:
-        text, writer, lang = v["texts"]["journeys.md"], page.writer(v), page.lang(v)
-        section = next((s for s in level2_sections(text)
-                        if unnumbered(s[0]) == "Verification"), None)
-        out.append(page.heading("tests", v))
-        if v["proofs"] is None:
-            out.append(no_table(v))
-        else:
-            titles, inner = journey_titles(v), []
-            for block in text_blocks(section[2]):
-                if block[0] == "table" and block[1] == list(VERIFICATION):
-                    rows = [[*(writer.inline(c) for c in cells[:2]),
-                             writer.inline(with_titles(cells[2], titles))]
-                            for cells in block[2]]
-                    inner.append(html_table(block[1], [(None, "", rows)], "proof"))
-                else:
-                    inner.append(writer.blocks([block], 2))
-            out.append(f"<div{lang}>{''.join(inner)}</div>")
-            lines = text.splitlines()
-            end = section[1] + len(section[2].splitlines())
-            text = "\n".join(lines[:section[1] - 1] + lines[end:])
-        out.append(fold("Acceptance journeys (journeys.md)", lang,
-                        writer.markdown(text, 3, steps=True)))
-    return "".join(out)
+def journeys_html(page, v):
+    """journeys.md: the proofs and the acceptance journeys."""
+    text, writer, titles = v["texts"]["journeys.md"], page.writer(v), journey_titles(v)
+    section = next((s for s in level2_sections(text)
+                    if unnumbered(s[0]) == "Verification"), None)
+    inner = []
+    if section and v["proofs"] is not None:
+        for block in text_blocks(section[2]):
+            if block[0] == "table" and block[1] == list(VERIFICATION):
+                rows = [[*(writer.inline(c) for c in cells[:2]),
+                         writer.inline(with_titles(cells[2], titles))] for cells in block[2]]
+                inner.append(html_table(block[1], [(None, "", rows)], "proof"))
+            else:
+                inner.append(writer.blocks([block], 2))
+        lines = text.splitlines()
+        end = section[1] + len(section[2].splitlines())
+        text = "\n".join(lines[:section[1] - 1] + lines[end:])
+    else:
+        inner.append(earlier(v))
+    return "".join(inner) + writer.markdown(text, 3, steps=True)
 
-
-# Full contract
 
 def requirements_html(page, v):
     """requirements.md with an id at each definition."""
@@ -231,16 +215,24 @@ def requirements_html(page, v):
             '<span lang="en">not stated</span>'
 
     writer = page.writer(v, proof, place)
-    html = writer.markdown(v["texts"]["requirements.md"], 3)
+    text = v["texts"]["requirements.md"]
+    sections, lines = level2_sections(text), text.splitlines()
+    out = [writer.markdown("\n".join(lines[:sections[0][1] - 1] if sections else lines), 3)]
+    out += [f'<h3 id="{page.place(v)}.{n}">{n}. {writer.inline(unnumbered(name))}</h3>'
+            f"{writer.markdown(body, 2)}" for n, (name, _, body) in enumerate(sections, 1)]
     anchors_left = "".join(f'<span id="{page.target(v, rid)}"></span>' for rid in waiting)
-    return f"<div{page.lang(v)}>{anchors_left}{html}</div>"
+    return f"<div{page.lang(v)}>{anchors_left}{''.join(out)}</div>"
 
 
 def files_table(v):
     """Every file the fingerprint covers, and how the page shows it."""
     ways = {"SPEC.toml": "in full"}
     for entry in v["views"]:
-        if entry["source"] is not None:
+        if entry["earlier"]:
+            ways[entry["earlier"][0]] = "as an image"
+        if entry["drawing"]:
+            ways[entry["file"]] = "as a drawing and a table"
+        elif entry["source"] is not None:
             ways[entry["file"]] = "in full"
         elif entry["picture"]:
             ways[entry["picture"][0]] = "as an image"
@@ -253,22 +245,82 @@ def files_table(v):
         ["File", "On this page"], [(None, "", rows)])
 
 
+def data_table(page, v):
+    """What identifies a version."""
+    def names(key):
+        value = v["meta"].get(key)
+        return ", ".join(map(escaped, value if isinstance(value, list) else [value]
+                             if value else [])) or "none"
+    rows = [["Name", page.name(v)], ["Status", escaped(v["status"])],
+            ["Fingerprint", f"<code>{v['digest']}</code><br>The fingerprint changes with every "
+             "letter of the contract. It shows later that exactly this text was approved."],
+            ["Supersedes", names("supersedes")], ["Basis", names("basis")],
+            ["Roadmap", names("roadmap")]]
+    return html_table(["Data", "Value"], [(None, "", rows)], "pair")
+
+
+def summary_section(v, name, translated=False):
+    """The body of a section of the summary by its English name, or None."""
+    for i, (heading, body) in enumerate(v["summary"]["sections"] if v["summary"] else ()):
+        if heading == name:
+            return v["translation"]["sections"][i][1] if translated else body
+    return None
+
+
+def told(page, v, translated=False):
+    """The prose of the contract and its promises."""
+    out, lang = [], page.lang(v, translated)
+    for name, css in ((PROSE, ""), (PROMISES, "promises")):
+        body = summary_section(v, name, translated)
+        out.append(f"<h3>{name}</h3>")
+        if body is None:
+            out.append(earlier(v))
+            continue
+        writer = page.writer(v)
+        parts = [html_table([writer.inline(c) for c in block[1]], [(None, "", [
+            [writer.inline(c) for c in row] for row in block[2]])], css)
+            if css and block[0] == "table" and len(block[1]) == 2
+            else writer.blocks([block], 2) for block in text_blocks(body)]
+        out.append(f"<div{lang}>{''.join(parts)}</div>")
+    return "".join(out)
+
+
+def other_views(page, v):
+    """The views that no part shows."""
+    shown_kinds = {PART_KINDS[p] for p in v["parts"] if p in PART_KINDS}
+    seen_files = page.seen[page.position(v)]
+    left = [(n, e) for n, e in enumerate(v["views"], 1) if e.get("kind") not in shown_kinds
+            and "none" not in e and (e.get("file") not in seen_files
+                                     or e.get("alternative") is True)]
+    none = [[escaped(e.get("kind")), page.writer(v).inline(str(e["none"]))]
+            for e in v["views"] if "none" in e and e.get("kind") not in shown_kinds]
+    out = views_html(page, v, left, "h4")
+    if none:
+        out += html_table(["Does not apply", "Reason"], [(None, page.lang(v), none)], "pair")
+    return f"<h3>Further pictures</h3>{out}" if out else ""
+
+
 def contract_part(page):
     out = []
     for v in page.versions:
         texts, writer, lang = v["texts"], page.writer(v), page.lang(v)
-        summary = [fold(f"Summary ({SUMMARY})", lang, writer.markdown(texts[SUMMARY], 3))] \
-            if v["summary"] else []
-        out.append(page.heading("contract", v))
-        out += summary if v["translation"] else []
-        out.append(requirements_html(page, v))
-        out += [fold(f"Interface catalog ({name})", lang,
-                     catalog_html(name, texts[name], writer.link_ids))
-                for name in v["catalogs"]]
-        out.append(fold("Background (overview.md)", lang,
-                        writer.markdown(texts["overview.md"], 3)))
-        out += [] if v["translation"] else summary
-        out.append(fold("Description (SPEC.toml)", "", f'<pre tabindex="0">'
-                        f'{escaped_lines(read(v["dir"] / "SPEC.toml"))}</pre>'))
-        out.append(files_table(v))
+        if v["translation"]:
+            out.append(page.translation_note(v) + told(page, v, True))
+        inner = [data_table(page, v), told(page, v), requirements_html(page, v),
+                 "<h3>How it is tested</h3>", f"<div{lang}>{journeys_html(page, v)}</div>",
+                 other_views(page, v), "<h3>Formats, decisions, and files</h3>"]
+        inner += [fold(f"Interface catalog ({name})", lang,
+                       catalog_html(name, texts[name], writer.link_ids))
+                  for name in v["catalogs"]]
+        inner.append(fold("Background (overview.md)", lang,
+                          writer.markdown(texts["overview.md"], 3)))
+        if v["summary"] and (v["translation"] or not answers_of(v["meta"])):
+            inner.append(fold(f"Summary ({SUMMARY})", lang, writer.markdown(texts[SUMMARY], 3)))
+        inner.append(fold("Description (SPEC.toml)", "", f'<pre tabindex="0">'
+                          f'{escaped_lines(read(v["dir"] / "SPEC.toml"))}</pre>'))
+        inner.append(files_table(v))
+        out.append(f'<div class="bound" id="{page.place(v)}"><p class="edge-of"><b>The contract '
+                   f'begins here</b> <span>{page.name(v)}</span></p><div class="inside">'
+                   f'{"".join(inner)}</div><p class="edge-of"><b>The contract ends here</b>'
+                   "</p></div>")
     return "".join(out)

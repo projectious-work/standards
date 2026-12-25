@@ -1,0 +1,203 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 projectious.work
+"""How each part of the rulebook is shown."""
+import re
+
+from ..foundation import split_code, strip_fences
+from ..specs import (
+    APPROVE, KNOWN_PARTS, LEVELS, OPEN_POINTS, PART_COLUMNS, PART_KINDS, RISKS, answers_of,
+    options_in,
+)
+from .blocks import text_blocks
+from .look import fold, views_html
+from .writer import ONE_IMAGE, ONLY_IMAGES, escaped, html_table
+
+LEVEL_SIGNS = {"high": "\u25b2", "medium": "\u25c6", "low": "\u25cf"}
+LEVEL_CSS = {"high": "bad", "medium": "warn", "low": "plain"}
+STATE_CSS = {"done": "good", "in progress": "new", "stopped": "bad"}
+MAIN_RISKS = 5
+MAIN_PARTS = tuple(p for p, (area, _) in KNOWN_PARTS.items() if area == "essentials")
+EARLIER = "<p>{} was frozen before this part was required.</p>"
+
+
+def earlier(v):
+    return EARLIER.format(escaped(v["ref"]))
+
+
+def without_images(text):
+    return "\n\n".join(part for part in re.split(r"\n\s*\n", text)
+                       if not ONLY_IMAGES.fullmatch(part))
+
+
+def shown_body(v, part, book):
+    """The text of a part as shown: the translation, else the original."""
+    if v["summary"] is None:
+        return None
+    names = {book["blocks"][part]["name"]} | ({APPROVE} if part == "decide" else set())
+    place = next((i for i, s in enumerate(v["summary"]["sections"]) if s[0] in names), None)
+    if place is None:
+        return None
+    body = (v["translation"] or v["summary"])["sections"][place][1]
+    return body if answers_of(v["meta"]) else without_images(body)   # look shows them
+
+
+def blocks_with(page, v, body, part, make):
+    """The blocks of a text; make(rows, columns) draws the table of the part. In a
+    translation it is the first table with as many columns."""
+    writer, columns, out, waiting = page.writer(v), list(PART_COLUMNS[part]), [], True
+    for block in text_blocks(body):
+        if waiting and block[0] == "table" and (
+                block[1] == columns or v["translation"] and len(block[1]) == len(columns)):
+            waiting = False
+            rows = [[writer.inline(c) for c in cells] for cells in block[2]]
+            out.append(make(rows, [writer.inline(c) for c in block[1]]))
+        else:
+            out.append(writer.blocks([block], 2))
+    return "".join(out)
+
+
+def table_as(css):
+    return lambda rows, columns: html_table(columns, [(None, "", rows)], css)
+
+
+def figure_cards(rows, _):
+    cells = "".join(f"<li><b>{figure}</b><span>{words}</span></li>" for figure, words in rows)
+    return f'<ul class="figures">{cells}</ul>'
+
+
+def decision_list(rows, _):
+    return '<ol class="decisions">' + "".join(
+        f"<li><div><b>{point}</b><div>{words}</div></div></li>" for point, words in rows) + "</ol>"
+
+
+def time_line(rows, _):
+    return '<ol class="time">' + "".join(
+        f'<li><span class="when">{when}</span><div><b>{step}</b><p>{result}</p></div></li>'
+        for step, result, when in rows) + "</ol>"
+
+
+def state_table(rows, columns):
+    rows = [[step, f'<span class="badge {STATE_CSS.get(state, "plain")}">{state}</span>', rest]
+            for step, state, rest in rows]
+    return html_table(columns, [(None, "", rows)], "states")
+
+
+TABLES = {"changes": table_as("compare"), "decide": decision_list, "figures": figure_cards,
+          "milestones": time_line, "status": state_table, "incident": table_as("pair"),
+          "data": table_as("free"), "tests": table_as("pair"),
+          "migration": table_as("pair"), "costs": table_as("costs")}
+
+
+def options_html(page, v, body):
+    """The options side by side."""
+    if v["translation"]:
+        return page.writer(v).markdown(body, 2)
+    writer, cards = page.writer(v), []
+    intro = re.split(r"(?m)^ {0,3}### ", body, maxsplit=1)[0]
+    for o in options_in(body):
+        def points(title, css, texts):
+            items = "".join(f"<li>{writer.inline(t)}</li>" for t in texts)
+            return f'<div class="{css}"><b>{title}</b><ul>{items}</ul></div>'
+        chosen = '<span class="badge new">Recommended</span>' if o["recommended"] else ""
+        pictures = "".join(page.figure(v, path, "") or "" for path in o["images"])
+        criteria = "".join(f"<div><dt>{writer.inline(k)}</dt><dd>{writer.inline(t)}</dd></div>"
+                           for k, t in o["criteria"])
+        cards.append(
+            f'<div class="option{" chosen" if chosen else ""}"><div>{chosen}'
+            f'<{page.sub}>{writer.inline(o["name"])}</{page.sub}></div>'
+            f'<div>{writer.markdown(o["text"], 3)}{pictures}</div>'
+            f'{points("For", "for", o["for"])}{points("Against", "against", o["against"])}'
+            f'<dl>{criteria}</dl></div>')
+    return f'{writer.markdown(intro, 2)}<div class="options">{"".join(cards)}</div>'
+
+
+def look_html(page, v, body):
+    """The part look; for an earlier version the images of its summary."""
+    if body is None:
+        prose, _ = split_code(strip_fences(v["summary"]["text"] if v["summary"] else ""))
+        return "".join(page.figure(v, path, "") or f"<p>{escaped(alt)}</p>"
+                       for alt, path in ONE_IMAGE.findall(prose)) or earlier(v)
+    return page.writer(v).markdown(body, 2)
+
+
+def views_of(v, kind):
+    return [(n, e) for n, e in enumerate(v["views"], 1) if e.get("kind") == kind]
+
+
+def part_html(page, v, part):
+    """One part for one version."""
+    body, lang = shown_body(v, part, page.book), page.lang(v, True)
+    note = page.translation_note(v) if body is not None else ""
+    if part == "look":
+        return f"{note}<div{lang}>{look_html(page, v, body)}</div>"
+    out = []
+    if part in PART_KINDS:
+        entries = views_of(v, PART_KINDS[part])
+        out += [f"<p{page.lang(v)}>{page.writer(v).inline(str(e['none']))}</p>"
+                for _, e in entries if "none" in e]
+        out.append(views_html(page, v, [(n, e) for n, e in entries if "none" not in e],
+                              page.sub))
+    if body is None:
+        return "".join(out) if part in PART_KINDS else earlier(v)
+    if part == "options":
+        text = options_html(page, v, body)
+    elif part in TABLES:
+        text = blocks_with(page, v, body, part, TABLES[part])
+    else:
+        text = page.writer(v).markdown(body, 2)
+    return f"{''.join(out)}{note}<div{lang}>{text}</div>"
+
+
+# Risks and open points: one table over all versions
+
+def said(page, v, text):
+    return f"<span{page.lang(v)}>{text}</span>"
+
+
+def texts_instead(page, key):
+    """What stands in place of a table: the text of a None, or a notice."""
+    out = []
+    for v in page.versions:
+        if v[key] is None:
+            out.append(earlier(v))
+        elif isinstance(v[key], str):
+            head = f"<h3>{page.name(v)}</h3>" if page.several else ""
+            out.append(f"{head}<div{page.lang(v)}>{page.writer(v).markdown(v[key], 3)}</div>")
+    return "".join(out)
+
+
+def risks_html(page):
+    rows = []
+    for v in page.versions:
+        writer = page.writer(v)
+        for risk, level, response in v["risks"] if isinstance(v["risks"], list) else ():
+            sign = f"{LEVEL_SIGNS[level]} " if level in LEVELS else ""
+            row = [said(page, v, writer.inline(risk)),
+                   f'<span class="badge {LEVEL_CSS.get(level, "plain")}">{sign}'
+                   f"{escaped(level)}</span>", said(page, v, writer.inline(response))]
+            rows.append((LEVELS.index(level) if level in LEVELS else len(LEVELS), level,
+                         [*row, page.name(v)] if page.several else row))
+    rows.sort(key=lambda r: r[0])
+    columns = [*RISKS, "Contract"] if page.several else list(RISKS)
+    counts = ", ".join(f"{sum(r[1] == k for r in rows)} {k}" for k in LEVELS)
+    out = [f'<p class="intro">Risks: {counts}.</p>']
+    if rows:
+        out.append(html_table(columns, [(None, "", [r[2] for r in rows[:MAIN_RISKS]])], "risks"))
+    if len(rows) > MAIN_RISKS:
+        out.append(fold(f"All {len(rows)} risks", "", html_table(
+            columns, [(None, "", [r[2] for r in rows])], "risks")))
+    return "".join(out) + texts_instead(page, "risks")
+
+
+def open_html(page):
+    rows = []
+    for v in page.versions:
+        writer = page.writer(v)
+        for cells in v["open_points"] if isinstance(v["open_points"], list) else ():
+            row = [said(page, v, writer.inline(c)) for c in cells]
+            rows.append([*row, page.name(v)] if page.several else row)
+    columns = [*OPEN_POINTS, "Contract"] if page.several else list(OPEN_POINTS)
+    count = f"{len(rows)} open point{'' if len(rows) == 1 else 's'}."
+    table = html_table(columns, [(None, "", rows)], "open") if rows else ""
+    return f'<p class="intro">{count}</p>{table}{texts_instead(page, "open_points")}'
+
