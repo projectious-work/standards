@@ -1,0 +1,32 @@
+slug = "standards-contract-review"
+kind = "feature"
+version = 4
+status = "frozen"
+supersedes = "standards-contract-review@v3"
+basis = ["standards-architecture@v13"]
+roadmap = ["RM-55"]
+decisions = []
+
+[answers]
+figures = false
+options = false
+plan = false
+concept = true
+incident = false
+running = false
+architecture = "What the page may run stays as in standards-architecture@v13."
+module = "No module is added or removed."
+network = "No connection is added. One that a malicious prototype could open is closed."
+data = "Nothing is stored."
+process = "No step changes: the page and the approval work as in version 3."
+messages = "Nobody exchanges other messages than in version 3."
+code = false
+breaking = "Version 3 was never in a release, and its parts and formats stay."
+costs = false
+
+[[view]]
+kind = "screen"
+title = "Your choices as text"
+file = "design/choices.txt"
+caption = "A column without a task says nothing, as a word"
+alt = "The text with the choices of an invented contract. The order of work has four columns; the column Not has no task and shows the word nothing."

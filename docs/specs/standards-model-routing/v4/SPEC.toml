@@ -1,0 +1,29 @@
+slug = "standards-model-routing"
+kind = "feature"
+version = 4
+status = "frozen"
+supersedes = "standards-model-routing@v3"
+basis = ["standards-architecture@v12"]
+roadmap = ["RM-56"]
+decisions = []
+
+[answers]
+figures = false
+options = true
+plan = false
+concept = false
+incident = false
+running = false
+architecture = "One more name in a data file; no part is added."
+module = "No module is added or removed."
+network = "The command still opens no connection."
+data = "The list of providers exists; it gets one more name."
+process = "The steps of a refresh stay the same."
+messages = "Nobody new takes part."
+code = false
+breaking = "Nothing stops working, and existing charts stay up to date."
+costs = false
+
+[[view]]
+kind = "screen"
+none = "No view is new or changed; the page and the charts look as in v3."
