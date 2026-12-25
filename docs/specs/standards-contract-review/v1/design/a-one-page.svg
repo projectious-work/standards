@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 1330" width="1100" height="1330" font-family="system-ui, sans-serif"><title>The review page</title><rect width="1100" height="1330" fill="#e4e8ed"/>
+<rect width="1100" height="1330" fill="#fff"/>
+<rect width="1100" height="196" fill="#123c3a"/>
+<text x="50" y="46" font-size="14" fill="#fff" text-anchor="start">Contract for approval · draft · RM-31</text>
+<text x="50" y="92" font-size="34" font-weight="700" fill="#fff" font-family="Charter, Cambria, Georgia, serif">Customers can ask for a refund themselves</text>
+<path d="M50 116L1050 116" stroke="#7d9694" stroke-width="1"/>
+<text x="50" y="150" font-size="26" fill="#fff" text-anchor="start" font-weight="700">4</text>
+<text x="72" y="150" font-size="14" fill="#fff" text-anchor="start">requirements new</text>
+<text x="50" y="174" font-size="14" fill="#fff" text-anchor="start">1 changed, 0 removed</text>
+<text x="300" y="150" font-size="26" fill="#fff" text-anchor="start" font-weight="700">1</text>
+<text x="322" y="150" font-size="14" fill="#fff" text-anchor="start">high risk</text>
+<text x="300" y="174" font-size="14" fill="#fff" text-anchor="start">0 medium, 1 low</text>
+<text x="550" y="150" font-size="26" fill="#fff" text-anchor="start" font-weight="700">0</text>
+<text x="572" y="150" font-size="14" fill="#fff" text-anchor="start">open points</text>
+<text x="550" y="174" font-size="14" fill="#fff" text-anchor="start"></text>
+<text x="800" y="150" font-size="26" fill="#fff" text-anchor="start" font-weight="700">12</text>
+<text x="840" y="150" font-size="14" fill="#fff" text-anchor="start">of 12 with a proof</text>
+<text x="800" y="174" font-size="14" fill="#fff" text-anchor="start"></text>
+<text x="50" y="246" font-size="14" fill="#1c2430" text-anchor="start" font-weight="700">Summary</text>
+<path d="M50 251L99 251" stroke="#1c2430" stroke-width="0.7"/>
+<text x="50" y="278" font-size="14" fill="#1c2430" text-anchor="start">Risks and open points</text>
+<path d="M50 283L197 283" stroke="#1c2430" stroke-width="0.7"/>
+<text x="50" y="310" font-size="14" fill="#1c2430" text-anchor="start">Review findings</text>
+<path d="M50 315L155 315" stroke="#1c2430" stroke-width="0.7"/>
+<text x="50" y="342" font-size="14" fill="#1c2430" text-anchor="start">The contract in prose</text>
+<path d="M50 347L197 347" stroke="#1c2430" stroke-width="0.7"/>
+<text x="50" y="374" font-size="14" fill="#1c2430" text-anchor="start">Diagrams and screens</text>
+<path d="M50 379L190 379" stroke="#1c2430" stroke-width="0.7"/>
+<text x="50" y="406" font-size="14" fill="#1c2430" text-anchor="start">What changed</text>
+<path d="M50 411L134 411" stroke="#1c2430" stroke-width="0.7"/>
+<text x="50" y="438" font-size="14" fill="#1c2430" text-anchor="start">How it is tested</text>
+<path d="M50 443L162 443" stroke="#1c2430" stroke-width="0.7"/>
+<text x="50" y="470" font-size="14" fill="#1c2430" text-anchor="start">Full contract</text>
+<path d="M50 475L141 475" stroke="#1c2430" stroke-width="0.7"/>
+<text x="270" y="250" font-size="26" font-weight="700" fill="#1c2430" font-family="Charter, Cambria, Georgia, serif">Summary</text>
+<text x="270" y="284" font-size="18" fill="#1c2430" text-anchor="start">Customers ask for a refund in the app and see its state. Until now they had</text>
+<text x="270" y="309" font-size="18" fill="#1c2430" text-anchor="start">to write an e-mail, and someone typed the request in by hand.</text>
+<text x="270" y="352" font-size="20" font-weight="700" fill="#1c2430" font-family="Charter, Cambria, Georgia, serif">What changes</text>
+<text x="270" y="382" font-size="13" fill="#5a6572" text-anchor="start" font-weight="700">Topic</text>
+<text x="490" y="382" font-size="13" fill="#5a6572" text-anchor="start" font-weight="700">Before</text>
+<text x="770" y="382" font-size="13" fill="#5a6572" text-anchor="start" font-weight="700">After</text>
+<path d="M270 392L1050 392" stroke="#c9d0d8" stroke-width="2"/>
+<rect x="270" y="392" width="780" height="32" rx="0" fill="#dfe9e6" stroke="none"/>
+<text x="280" y="413" font-size="15" fill="#1c2430" text-anchor="start" font-weight="700">Feature</text>
+<text x="354" y="413" font-size="13" fill="#5a6572" text-anchor="start">payments-api@v2</text>
+<text x="270" y="447" font-size="15" fill="#1c2430" text-anchor="start" font-weight="700">Refund</text>
+<text x="490" y="447" font-size="15" fill="#1c2430" text-anchor="start">By e-mail</text>
+<text x="770" y="447" font-size="15" fill="#1c2430" text-anchor="start">One button in the app</text>
+<path d="M270 458L1050 458" stroke="#c9d0d8" stroke-width="1"/>
+<text x="270" y="479" font-size="15" fill="#1c2430" text-anchor="start" font-weight="700">State</text>
+<text x="490" y="479" font-size="15" fill="#1c2430" text-anchor="start">Unknown</text>
+<text x="770" y="479" font-size="15" fill="#1c2430" text-anchor="start">Visible in the list of orders</text>
+<path d="M270 490L1050 490" stroke="#c9d0d8" stroke-width="1"/>
+<rect x="270" y="510" width="380" height="274" rx="4" fill="#fff" stroke="#c9d0d8"/>
+<rect x="385" y="522" width="150" height="250" rx="12" fill="#fff" stroke="#1c2430"/>
+<text x="401" y="552" font-size="14" fill="#1c2430" text-anchor="start" font-weight="700">Your orders</text>
+<rect x="397" y="568" width="126" height="42" rx="4" fill="#f3f5f8" stroke="#c9d0d8"/>
+<text x="405" y="586" font-size="12" fill="#1c2430" text-anchor="start" font-weight="700">Order 1042</text>
+<text x="405" y="602" font-size="11" fill="#5a6572" text-anchor="start">Sent</text>
+<rect x="397" y="620" width="126" height="42" rx="4" fill="#f3f5f8" stroke="#c9d0d8"/>
+<text x="405" y="638" font-size="12" fill="#1c2430" text-anchor="start" font-weight="700">Order 1041</text>
+<text x="405" y="654" font-size="11" fill="#5a6572" text-anchor="start">Paid</text>
+<rect x="397" y="672" width="126" height="42" rx="4" fill="#f3f5f8" stroke="#c9d0d8"/>
+<text x="405" y="690" font-size="12" fill="#1c2430" text-anchor="start" font-weight="700">Order 1038</text>
+<text x="405" y="706" font-size="11" fill="#5a6572" text-anchor="start">Refund open</text>
+<rect x="397" y="728" width="126" height="30" rx="4" fill="#0b5cad" stroke="#0b5cad"/>
+<text x="460" y="748" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">Ask for a refund</text>
+<rect x="670" y="510" width="380" height="274" rx="4" fill="#fff" stroke="#c9d0d8"/>
+<rect x="704" y="626" width="88" height="40" rx="4" fill="#fff" stroke="#1c2430"/>
+<text x="748" y="651" font-size="12" fill="#1c2430" text-anchor="middle">Request</text>
+<rect x="816" y="626" width="88" height="40" rx="4" fill="#fff" stroke="#1c2430"/>
+<text x="860" y="651" font-size="12" fill="#1c2430" text-anchor="middle">Check</text>
+<path d="M792 646L812 646" stroke="#1c2430" stroke-width="1.5"/>
+<path d="M816 646l-7 -4v8z" fill="#1c2430"/>
+<rect x="928" y="626" width="88" height="40" rx="4" fill="#fff" stroke="#1c2430"/>
+<text x="972" y="651" font-size="12" fill="#1c2430" text-anchor="middle">Pay back</text>
+<path d="M904 646L924 646" stroke="#1c2430" stroke-width="1.5"/>
+<path d="M928 646l-7 -4v8z" fill="#1c2430"/>
+<text x="270" y="804" font-size="12" fill="#5a6572" text-anchor="start">List of orders with the refund button</text>
+<text x="670" y="804" font-size="12" fill="#5a6572" text-anchor="start">How a refund runs</text>
+<rect x="270" y="824" width="780" height="206" rx="4" fill="#ffe9a8" stroke="#ffe9a8"/>
+<text x="292" y="856" font-size="20" font-weight="700" fill="#1c2430" font-family="Charter, Cambria, Georgia, serif">To approve</text>
+<text x="292" y="884" font-size="13" fill="#1c2430" text-anchor="start" font-weight="700">Point</text>
+<text x="482" y="884" font-size="13" fill="#1c2430" text-anchor="start" font-weight="700">What it means</text>
+<path d="M292 894L1028 894" stroke="#d9bf6a" stroke-width="2"/>
+<rect x="292" y="894" width="736" height="32" rx="0" fill="#ecd68f" stroke="none"/>
+<text x="302" y="915" font-size="15" fill="#1c2430" text-anchor="start" font-weight="700">Feature</text>
+<text x="376" y="915" font-size="13" fill="#1c2430" text-anchor="start">payments-api@v2</text>
+<text x="292" y="949" font-size="15" fill="#1c2430" text-anchor="start" font-weight="700">No check</text>
+<text x="482" y="949" font-size="15" fill="#1c2430" text-anchor="start">Refunds up to 50 euros are paid without a check by a person.</text>
+<path d="M292 960L1028 960" stroke="#d9bf6a" stroke-width="1"/>
+<text x="292" y="981" font-size="15" fill="#1c2430" text-anchor="start" font-weight="700">Cost</text>
+<text x="482" y="981" font-size="15" fill="#1c2430" text-anchor="start">The payment provider charges 0.20 euros for each refund.</text>
+<path d="M292 992L1028 992" stroke="#d9bf6a" stroke-width="1"/>
+<text x="292" y="1013" font-size="15" fill="#1c2430" text-anchor="start" font-weight="700">Old app</text>
+<text x="482" y="1013" font-size="15" fill="#1c2430" text-anchor="start">Old versions no longer work. Customers have to update.</text>
+<path d="M292 1024L1028 1024" stroke="#d9bf6a" stroke-width="1"/>
+<text x="270" y="1066" font-size="20" font-weight="700" fill="#1c2430" font-family="Charter, Cambria, Georgia, serif">Promises</text>
+<text x="270" y="1094" font-size="13" fill="#5a6572" text-anchor="start" font-weight="700">Promise</text>
+<text x="870" y="1094" font-size="13" fill="#5a6572" text-anchor="start" font-weight="700">Kept by</text>
+<path d="M270 1104L1050 1104" stroke="#c9d0d8" stroke-width="2"/>
+<rect x="270" y="1104" width="780" height="32" rx="0" fill="#dfe9e6" stroke="none"/>
+<text x="280" y="1125" font-size="15" fill="#1c2430" text-anchor="start" font-weight="700">Feature</text>
+<text x="354" y="1125" font-size="13" fill="#5a6572" text-anchor="start">payments-api@v2</text>
+<text x="270" y="1159" font-size="15" fill="#1c2430" text-anchor="start">A customer sees the state of a refund at any time.</text>
+<text x="870" y="1159" font-size="13" fill="#0b655d" text-anchor="start" font-family="ui-monospace, monospace">PAY-012</text>
+<path d="M270 1170L1050 1170" stroke="#c9d0d8" stroke-width="1"/>
+<text x="270" y="1191" font-size="15" fill="#1c2430" text-anchor="start">Nobody is refunded twice.</text>
+<text x="870" y="1191" font-size="13" fill="#0b655d" text-anchor="start" font-family="ui-monospace, monospace">PAY-015</text>
+<path d="M270 1202L1050 1202" stroke="#c9d0d8" stroke-width="1"/>
+<text x="270" y="1236" font-size="26" font-weight="700" fill="#1c2430" font-family="Charter, Cambria, Georgia, serif">Risks and open points</text>
+<text x="270" y="1266" font-size="13" fill="#5a6572" text-anchor="start" font-weight="700">Level</text>
+<text x="380" y="1266" font-size="13" fill="#5a6572" text-anchor="start" font-weight="700">Risk</text>
+<text x="710" y="1266" font-size="13" fill="#5a6572" text-anchor="start" font-weight="700">Response</text>
+<path d="M270 1276L1050 1276" stroke="#c9d0d8" stroke-width="2"/>
+<text x="270" y="1300" font-size="15" fill="#a3232b" text-anchor="start" font-weight="700">▲ high</text>
+<text x="380" y="1300" font-size="15" fill="#1c2430" text-anchor="start">Someone asks for refunds they are not owed</text>
+<text x="710" y="1300" font-size="15" fill="#1c2430" text-anchor="start">Limit of 50 euros, one refund per order</text>
+<path d="M270 1312L1050 1312" stroke="#c9d0d8" stroke-width="1"/>
+</svg>
