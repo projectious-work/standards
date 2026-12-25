@@ -1,0 +1,163 @@
+# Interface catalog of standards-git-graph@v2: the inputs, the marks, and the texts of the page.
+
+[[input]]
+id = "pull-reference"
+name = "refs/pull/<n>/head"
+hosts = ["GitHub", "Gitea", "Forgejo"]
+fetch = "git fetch origin '+refs/pull/*/head:refs/pull/*/head'"
+requirements = ["STG-002", "STG-015"]
+
+[[input]]
+id = "title"
+pattern = '\(#([1-9][0-9]{0,8})\)$'
+requirements = ["STG-001"]
+
+[[input]]
+id = "theme"
+name = "the file that theme.file in standards.toml of the shown repository names, else standards/theme.toml of the bundle"
+read_by = "load_theme of standards.py beside the script"
+requirements = ["STG-019", "STG-024"]
+
+[[command]]
+id = "git-graph"
+usage = "git-graph.py [--repo PATH] [--output FILE|-] [--max-commits N] [--all | --branch REF ...]"
+change = "no new option; needs standards.py beside it; --branch also loads the pull requests of its squash merges; --help names the fetch command; commits of pull requests count towards --max-commits"
+requirements = ["STG-006", "STG-015", "STG-024"]
+
+[[mark]]
+id = "mark.squash"
+shape = "square"
+title = "squash merge, lane <n>"
+requirements = ["STG-007"]
+
+[[mark]]
+id = "mark.line"
+shape = "dashed line in the color of other branches"
+requirements = ["STG-007"]
+
+[[mark]]
+id = "mark.badge"
+text = "pull/<n>"
+shape = "dotted border"
+requirements = ["STG-009"]
+
+[[text]]
+id = "text.legend"
+entries = ["Commit (dot)", "Merge (diamond)", "Squash merge (square)", "Cherry-pick (ring)", "First commit (triangle)", "Main line (line)", "Other branch (line)", "From a squash merge to the commits of its pull request (dashed line)"]
+requirements = ["STG-010"]
+
+[[text]]
+id = "text.pull"
+label = "Pull request"
+text = "<n>"
+requirements = ["STG-011"]
+
+[[text]]
+id = "text.commits"
+label = "Squashed commits"
+text = "<count>, newest first"
+more = "<count> more; follow the dashed line in the graph."
+requirements = ["STG-011", "STG-012"]
+
+[[text]]
+id = "text.incomplete"
+label = "Squashed commits"
+text = "<count>, newest first (the history here is incomplete, so commits from before the branch may be listed)"
+requirements = ["STG-013"]
+
+[[text]]
+id = "text.squash-of-head"
+label = "Squash-merged as"
+text = "button with <short hash> <title>; one entry per squash merge"
+requirements = ["STG-014"]
+
+[[text]]
+id = "text.fetch"
+place = "above the graph"
+text = "Commit titles that end in a number without a pull request in this repository: <count>. If these are pull requests, this command fetches their commits; then create the page again: git fetch origin '+refs/pull/*/head:refs/pull/*/head'"
+requirements = ["STG-015"]
+
+[[text]]
+id = "text.no-pull"
+label = "Number in title"
+text = "<n>; no commits of a pull request <n> in this repository"
+requirements = ["STG-015"]
+
+[[text]]
+id = "text.not-loaded"
+label = "Pull request"
+text = "<n>; its commits are not in this view"
+requirements = ["STG-015"]
+
+[limit]
+list = 100      # commits in the details (limit.list)
+requirements = ["STG-012"]
+
+# Added in v2: the look.
+
+[[color]]
+id = "color.main"
+role = "series-1"      # role of the theme
+requirements = ["STG-020", "STG-021"]
+
+[[color]]
+id = "color.other"
+role = "series-3"
+requirements = ["STG-020"]
+
+[[text]]
+id = "text.title"
+text = "How <repository> came about"
+requirements = ["STG-023"]
+
+[[text]]
+id = "text.filter"
+text = "Filter and copy"
+requirements = ["STG-022"]
+
+[[text]]
+id = "text.help"
+label = "Keyboard and selection"
+requirements = ["STG-023"]
+
+[[text]]
+id = "text.look"
+place = "end of the page"
+text = "Theme: <name of the theme>, <path of the theme>, SHA-256 <digest of the theme>"
+requirements = ["STG-019"]
+
+# Messages on stderr in three lines: "git-graph: error: <error>", "  location: <location>", "  fix: <fix>".
+[[message]]
+id = "error.no-tool"
+error = "standards.py is missing"
+location = "directory <path of the script>"
+fix = "install the standards; an install brings git-graph.py and standards.py"
+requirements = ["STG-024"]
+
+[[message]]
+id = "error.tool"
+error = "standards.py does not fit this git-graph.py"
+location = "file <path>"
+fix = "install one release of the standards, which brings both"
+requirements = ["STG-024"]
+
+[[message]]
+id = "error.settings"
+error = "standards.toml: theme.file cannot be read"
+location = "the theme of the page"
+fix = "correct the settings (UID-047)"
+requirements = ["STG-024"]
+
+[[message]]
+id = "error.theme"
+error = "<theme file>: <cause as in repo.theme>"
+location = "the theme of the page"
+fix = "<fix as in repo.theme>"
+requirements = ["STG-024"]
+
+[[message]]
+id = "error.no-theme"
+error = "<path of the bundle>/theme.toml is missing"
+location = "the theme of the page"
+fix = "install the standards, or name a theme in standards.toml"
+requirements = ["STG-024"]
