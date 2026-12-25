@@ -58,7 +58,7 @@
   title does not state a result.
 - **Model charts:** the title is a question, and the table of contents fills the first
   screen. Both pages carry their own colors.
-- **Not changed here:** the code of both commands. Another change to the git graph (RM-39)
+- **Not changed here:** the code of both commands; that is RM-51. Another change to the git graph (RM-39)
   is waiting, and where a repository names its theme is decided with RM-47. A sample of
   the git graph in the look of the owner's brand exists outside this repository.
 - **Checked:** all 534 unit tests and `sync --check` pass. The new frame was opened

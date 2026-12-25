@@ -69,7 +69,7 @@ def cmd_check_specs(root, base):
             if v["status"] == "draft" or base and not at_base.get(key, {}).get("frozen"):
                 check_readable(v, errors, warnings)
         require_tag = not base or at_base.get(key, {}).get("frozen", False)
-        check_frozen_state(root, v, require_tag, errors)
+        check_frozen_state(root, v, require_tag, errors, warnings)
         check_changes(v, errors)
     if base:
         check_against_base(root, base, at_base, errors)

@@ -386,9 +386,12 @@ It fails on:
   a promise, a required section, a proof, or a view that is missing or breaks its
   format (`SPL-052` to `SPL-063`). Too many words and a diagram without an image
   are warnings;
-- a frozen version whose files do not match `FREEZE.sha256`, or whose tag is
-  missing or differs from its content (with `--base`, only for versions
-  already frozen there, since the tag follows the merge);
+- a frozen version whose files do not match `FREEZE.sha256`, or whose tag
+  differs from its content;
+- on a release commit (`GIT-035`), a frozen version without its tag. On other
+  commits this is a warning, so that a tag that a person has yet to set does not
+  stop other changes. With `--base`, the tag is checked only for versions already
+  frozen there, since it follows the merge;
 - a draft or frozen status that contradicts the presence of `FREEZE.sha256`;
 - `CHANGES.md` missing, or not listing exactly the files that differ from the
   previous version;
