@@ -266,7 +266,8 @@ One run of the skill is a refresh. It works through the steps below in order.
 
 ### Draw
 
-- **MRT-014** After each change of the file, `standards.py model-charts` draws
+- **MRT-014** After each change of the file or of the theme
+  ([UID-047](user-interface-design.md)), `standards.py model-charts` draws
   `docs/models/index.html`, `pareto.svg`, and `matrix.svg` in the same
   directory. The change commits them; nobody edits them by hand. A chart shows
   either the cost of an accepted task or token prices, never both: a higher

@@ -15,11 +15,9 @@ PLAN_NOTE = ("Subscription: the token price only hints at how fast a model uses 
 LINE_NOTE = ("The solid line joins the efficient models with closed weights, the dashed "
              "line those with open weights. A hollow mark is a model that is not usable "
              "here; a ring marks a model in use.")
-COLORS = {  # role: (light, dark)
-    "bg": ("#ffffff", "#191919"), "ink": ("#191919", "#efefef"),
-    "soft": ("#5c5c5c", "#b4b4b4"), "line": ("#dedede", "#3a3a3a"),
-    "main": ("#257de0", "#338ced"), "open": ("#1b7f4d", "#4fbf86"), "rest": ("#6f6f6f", "#a0a0a0"),
-    "used": ("#c2500f", "#f08a4b")}
+COLORS = {  # role in the rules below: role of the theme
+    "bg": "ground", "ink": "ink", "soft": "soft", "line": "line", "main": "series-1",
+    "open": "series-2", "rest": "series-3", "used": "accent"}
 COLOR_RULES = """\
 .mc .bg { fill: BG; }
 .mc text { fill: INK; }
@@ -33,25 +31,35 @@ COLOR_RULES = """\
 .mc .hollow, .mc .efficient.hollow { fill: BG; }
 .mc .fallback { fill: none; stroke: REST; }
 .mc .ring { fill: none; stroke: USED; }
-.mc .default { fill: MAIN; fill-opacity: .16; stroke: MAIN; }
+.mc .default { fill: MAIN; fill-opacity: .16; stroke: USED; }
 """
 
 
-def colored(mode):
+def colored(theme, mode):
     """The color rules of the light (0) or dark (1) appearance."""
-    return re.sub(r"[A-Z]{2,}", lambda m: COLORS[m[0].lower()][mode], COLOR_RULES)
+    return re.sub(r"[A-Z]{2,}", lambda m: theme["color"][COLORS[m[0].lower()]][mode],
+                  COLOR_RULES)
 
 
-SVG_STYLE = """\
-.mc { font: 13px system-ui, sans-serif; }
-.mc .title { font-size: 16px; font-weight: 600; }
-.mc .grid { stroke-width: 1; }
-.mc .front { stroke-width: 2; fill: none; opacity: .45; }
-.mc .front.open { stroke-dasharray: 7 5; }
-.mc .efficient, .mc .dominated, .mc .not-compared, .mc .default { stroke-width: 2; }
-.mc .ring { stroke-width: 2.5; }
-.mc .fallback { stroke-width: 1.5; }
-""" + colored(0) + "@media (prefers-color-scheme: dark) {\n" + colored(1) + "}\n"
+def svg_style(theme):
+    """The style of a drawing. Its colors are plain values and not variables, so that
+    the SVG files also work in programs that know no variables."""
+    def font(use):
+        return ", ".join(f'"{n}"' for n in theme["font"][use]) + ", system-ui, sans-serif"
+    return f"""\
+.mc {{ font: 13px {font("body")}; }}
+.mc .title {{ font: {theme["font"]["heading_weight"]} 17px {font("heading")}; }}
+.mc .grid {{ stroke-width: 1; }}
+.mc .front {{ stroke-width: 2; fill: none; }}
+.mc .front.open {{ stroke-dasharray: 7 5; }}
+.mc .efficient, .mc .dominated, .mc .not-compared, .mc .default {{ stroke-width: 2; }}
+.mc .ring {{ stroke-width: 2.5; }}
+.mc .fallback {{ stroke-width: 1.5; }}
+{colored(theme, 0)}@media (prefers-color-scheme: dark) {{
+{colored(theme, 1)}}}
+"""
+
+
 PLOT = {"left": 64, "top": 78, "width": 480, "height": 340, "legend": 590, "total": 1080}
 
 
@@ -339,11 +347,11 @@ def matrix_svg(choice):
 
 
 def cell_text(x, y, role, level, basis):
-    return "".join(svg_text(x, y + 15 + 15 * i, short(t, 14), css, "middle")
-                   for i, (t, css) in enumerate(((role, ""), (level, ""), (basis, "soft"))))
+    return "".join(svg_text(x, y + 15 + 15 * i, short(t, 14), "", "middle")
+                   for i, t in enumerate((role, level, basis)))
 
 
-def standalone(svg, mark):
+def standalone(svg, mark, theme):
     """An svg element as a file: the marker first, then its own style."""
     head, rest = svg.split("\n", 1)
-    return f"{head}\n{mark}\n<style>\n{SVG_STYLE}</style>\n{rest}\n"
+    return f"{head}\n{mark}\n<style>\n{svg_style(theme)}</style>\n{rest}\n"

@@ -5,6 +5,7 @@ import datetime
 
 from ..formats import load_toml
 from ..foundation import SETTINGS, read, read_inside
+from ..theme import load_theme
 from .data import (
     MODEL_DATA, MODEL_FILE, Choice, lint_model_data, load_model_file, printable,
     refresh_skill, same_text,
@@ -32,8 +33,9 @@ def check_models(repo, bundle, problems, warnings, today=None, charts=True):
             elif isinstance(value, list):
                 check_records(choice, declared, table, found)
         remind(choice, f"run {refresh_skill(bundle)}", today or datetime.date.today(), warned)
-        if charts and not found and charts_are_old(repo, choice):
-            warned.append("docs/models/ does not match models.toml; fix: run "
+        theme = load_theme(repo, bundle, []) if charts and not found else None
+        if theme and charts_are_old(repo, choice, theme):   # else reported by check_theme
+            warned.append("docs/models/ does not match models.toml or the theme; fix: run "
                           "standards.py model-charts (MRT-014)")
     problems += [f"{MODEL_FILE}: {printable(f)}" for f in found]
     warnings += [f"{MODEL_FILE}: {printable(w)}" for w in warned]

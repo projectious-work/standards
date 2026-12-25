@@ -2127,14 +2127,20 @@ def file_problem(base, path, types, place):
     return f"{path} has {size} bytes, limit {THEME_BYTES}" if size > THEME_BYTES else None
 
 
-def named_theme(repo):
-    """The value of theme.file in standards.toml, or None."""
+def named_theme(repo, errors):
+    """The value of theme.file in standards.toml, or None; settings from which it cannot
+    be read are an error, so that no page has the neutral look by mistake."""
+    if not ((repo / SETTINGS).exists() or (repo / SETTINGS).is_symlink()):
+        return None
     try:
-        table = load_toml(read_inside(repo, repo / SETTINGS)).get("theme")
+        table = load_toml(read_inside(repo, repo / SETTINGS)).get("theme", {})
+        path = table.get("file") if isinstance(table, dict) else 0
     except (OSError, ValueError):
-        return None   # reported by the check of the settings
-    path = table.get("file") if isinstance(table, dict) else None
-    return path if isinstance(path, str) else None
+        path = 0
+    if path is None or (path and isinstance(path, str)):
+        return path
+    errors.append(f"{SETTINGS}: theme.file cannot be read; fix: correct the settings (UID-047)")
+    return None
 
 
 def theme_at(base, path, place, errors):
@@ -2182,7 +2188,11 @@ def neutral_theme(bundle, errors):
 def load_theme(repo, bundle, errors):
     """The theme that applies to a repository, or None. Each error is a whole
     finding; there is none when neither the repository nor the bundle has a theme."""
-    path, found = named_theme(repo), []
+    unread, found = [], []
+    path = named_theme(repo, unread)
+    if unread:
+        errors += unread
+        return None
     theme = neutral_theme(bundle, found) if path is None else \
         theme_at(repo, path, "the repository", found)
     errors += [f"{path or f'{bundle.name}/{THEME}'}: {p}; fix: correct the theme (UID-047)"
@@ -2192,7 +2202,7 @@ def load_theme(repo, bundle, errors):
 
 def check_theme(repo, bundle, problems):
     """Report a theme of the repository that cannot be used."""
-    if named_theme(repo) is not None:
+    if named_theme(repo, []) is not None:   # unreadable settings have their own check
         load_theme(repo, bundle, problems)
 
 
@@ -2641,11 +2651,9 @@ PLAN_NOTE = ("Subscription: the token price only hints at how fast a model uses 
 LINE_NOTE = ("The solid line joins the efficient models with closed weights, the dashed "
              "line those with open weights. A hollow mark is a model that is not usable "
              "here; a ring marks a model in use.")
-COLORS = {  # role: (light, dark)
-    "bg": ("#ffffff", "#191919"), "ink": ("#191919", "#efefef"),
-    "soft": ("#5c5c5c", "#b4b4b4"), "line": ("#dedede", "#3a3a3a"),
-    "main": ("#257de0", "#338ced"), "open": ("#1b7f4d", "#4fbf86"), "rest": ("#6f6f6f", "#a0a0a0"),
-    "used": ("#c2500f", "#f08a4b")}
+COLORS = {  # role in the rules below: role of the theme
+    "bg": "ground", "ink": "ink", "soft": "soft", "line": "line", "main": "series-1",
+    "open": "series-2", "rest": "series-3", "used": "accent"}
 COLOR_RULES = """\
 .mc .bg { fill: BG; }
 .mc text { fill: INK; }
@@ -2659,25 +2667,35 @@ COLOR_RULES = """\
 .mc .hollow, .mc .efficient.hollow { fill: BG; }
 .mc .fallback { fill: none; stroke: REST; }
 .mc .ring { fill: none; stroke: USED; }
-.mc .default { fill: MAIN; fill-opacity: .16; stroke: MAIN; }
+.mc .default { fill: MAIN; fill-opacity: .16; stroke: USED; }
 """
 
 
-def colored(mode):
+def colored(theme, mode):
     """The color rules of the light (0) or dark (1) appearance."""
-    return re.sub(r"[A-Z]{2,}", lambda m: COLORS[m[0].lower()][mode], COLOR_RULES)
+    return re.sub(r"[A-Z]{2,}", lambda m: theme["color"][COLORS[m[0].lower()]][mode],
+                  COLOR_RULES)
 
 
-SVG_STYLE = """\
-.mc { font: 13px system-ui, sans-serif; }
-.mc .title { font-size: 16px; font-weight: 600; }
-.mc .grid { stroke-width: 1; }
-.mc .front { stroke-width: 2; fill: none; opacity: .45; }
-.mc .front.open { stroke-dasharray: 7 5; }
-.mc .efficient, .mc .dominated, .mc .not-compared, .mc .default { stroke-width: 2; }
-.mc .ring { stroke-width: 2.5; }
-.mc .fallback { stroke-width: 1.5; }
-""" + colored(0) + "@media (prefers-color-scheme: dark) {\n" + colored(1) + "}\n"
+def svg_style(theme):
+    """The style of a drawing. Its colors are plain values and not variables, so that
+    the SVG files also work in programs that know no variables."""
+    def font(use):
+        return ", ".join(f'"{n}"' for n in theme["font"][use]) + ", system-ui, sans-serif"
+    return f"""\
+.mc {{ font: 13px {font("body")}; }}
+.mc .title {{ font: {theme["font"]["heading_weight"]} 17px {font("heading")}; }}
+.mc .grid {{ stroke-width: 1; }}
+.mc .front {{ stroke-width: 2; fill: none; }}
+.mc .front.open {{ stroke-dasharray: 7 5; }}
+.mc .efficient, .mc .dominated, .mc .not-compared, .mc .default {{ stroke-width: 2; }}
+.mc .ring {{ stroke-width: 2.5; }}
+.mc .fallback {{ stroke-width: 1.5; }}
+{colored(theme, 0)}@media (prefers-color-scheme: dark) {{
+{colored(theme, 1)}}}
+"""
+
+
 PLOT = {"left": 64, "top": 78, "width": 480, "height": 340, "legend": 590, "total": 1080}
 
 
@@ -2965,14 +2983,60 @@ def matrix_svg(choice):
 
 
 def cell_text(x, y, role, level, basis):
-    return "".join(svg_text(x, y + 15 + 15 * i, short(t, 14), css, "middle")
-                   for i, (t, css) in enumerate(((role, ""), (level, ""), (basis, "soft"))))
+    return "".join(svg_text(x, y + 15 + 15 * i, short(t, 14), "", "middle")
+                   for i, t in enumerate((role, level, basis)))
 
 
-def standalone(svg, mark):
+def standalone(svg, mark, theme):
     """An svg element as a file: the marker first, then its own style."""
     head, rest = svg.split("\n", 1)
-    return f"{head}\n{mark}\n<style>\n{SVG_STYLE}</style>\n{rest}\n"
+    return f"{head}\n{mark}\n<style>\n{svg_style(theme)}</style>\n{rest}\n"
+
+
+# ---------- theme/css: A theme as style sheet and logo. Every value was checked before ----------
+
+FALLBACK = {"heading": "system-ui, sans-serif", "body": "system-ui, sans-serif",
+            "code": "ui-monospace, Menlo, Consolas, monospace"}
+SIGNS = {".svg": "svg+xml", ".png": "png"}
+
+
+def embedded(data):
+    return base64.b64encode(data).decode()
+
+
+def style_hash(text):
+    """The source of an inline block in a Content Security Policy."""
+    return "'sha256-" + embedded(hashlib.sha256(text.encode()).digest()) + "'"
+
+
+def theme_css(theme):
+    """The style sheet that sets the roles as custom properties."""
+    faces = "".join(
+        f'@font-face{{font-family:"{f["family"]}";font-weight:{f["weight"]};'
+        f'src:url(data:font/woff2;base64,{embedded(theme["files"][f["file"]])}) '
+        'format("woff2")}\n' for f in theme.get("typeface", []))
+    values = [f"--{role}:light-dark({light},{dark})"
+              for role, (light, dark) in theme["color"].items()]
+    values += [f"--font-{use}:" + ", ".join([*(f'"{n}"' for n in theme["font"][use]), rest])
+               for use, rest in FALLBACK.items()]
+    # Pictures keep a light ground, because many are drawn for one.
+    values += [f"--paper:{max(theme['color']['surface'], key=brightness)}", f"--radius:{theme['radius']}",
+               f"--heading-weight:{theme['font']['heading_weight']}"]
+    if faces:   # the page has the same content with every theme; only this one shows it
+        faces += ".plain-type.note{display:block}\n"
+    return f"{faces}:root{{color-scheme:light dark;{';'.join(values)}}}\n"
+
+
+def logo_html(theme):
+    """The logo for a light and a dark page, or nothing."""
+    logo = theme.get("logo")
+    if not logo:
+        return ""
+    alt = html.escape(logo["alt"], quote=True)
+    return "".join(
+        f'<img class="logo {mode}" alt="{alt}" src="data:image/'
+        f'{SIGNS[PurePosixPath(name).suffix]};base64,{embedded(theme["files"][name])}">'
+        for name, mode in zip(logo["file"], ("light", "dark")))
 
 
 # ---------- models/drawings: The generated files in docs/models/: the page and the two SVG files ----------
@@ -2982,21 +3046,37 @@ CHARTS_DIR = "docs/models"
 PAGE = f"{CHARTS_DIR}/index.html"
 VIEW_NAMES = {COST_VIEW: "Own results", PRICE_VIEW: "Benchmarks and token prices"}
 PAGE_STYLE = """\
-:root { color-scheme: light dark; --bg: #ffffff; --ink: #191919; --soft: #5c5c5c;
-  --line: #c8c8c8; --link: #1757ac; }
-@media (prefers-color-scheme: dark) {
-  :root { --bg: #191919; --ink: #efefef; --soft: #b4b4b4; --line: #4a4a4a; --link: #84b9f3; }
-}
-body { margin: 0 auto; max-width: 1140px; padding: 24px; background: var(--bg);
-  color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 1140px; padding: 32px 20px 64px; background: var(--ground);
+  color: var(--ink); font: 16px/1.55 var(--font-body); overflow-wrap: break-word; }
+h1, h2, h3 { font-family: var(--font-heading); font-weight: var(--heading-weight);
+  color: var(--heading); line-height: 1.2; }
+h1 { font-size: 2rem; margin: 8px 0 12px; max-width: 26em;
+  text-wrap: balance; }
+h2 { font-size: 1.5rem; margin: 56px 0 8px; } h3 { font-size: 1.125rem; margin: 28px 0 8px; }
+p, li { max-width: 72ch; }
 a { color: var(--link); }
-.soft { color: var(--soft); }
-.scroll { overflow-x: auto; }
-.scroll:focus-visible, a:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
-table { border-collapse: collapse; margin: 12px 0; font-size: 14px; }
-caption { text-align: left; font-weight: 600; padding: 4px 0; }
-th, td { border-bottom: 1px solid var(--line); padding: 6px 10px; text-align: left;
+code { font-family: var(--font-code); font-size: .9375em; }
+.logo { height: 40px; width: auto; max-width: 100%; object-fit: contain;
+  object-position: left; } .logo.dark { display: none; }
+@media (prefers-color-scheme: dark) { .logo.light { display: none; }
+  .logo.dark { display: block; } }
+.soft, footer { color: var(--soft); }
+footer { font-size: .875rem; margin-top: 56px; overflow-wrap: anywhere; }
+nav ul { display: flex; flex-wrap: wrap; gap: 0 20px; list-style: none; padding: 8px 0;
+  margin: 24px 0; border-block: 1px solid var(--line); }
+nav a { display: inline-block; padding: 6px 0; }
+.scroll { overflow-x: auto; margin: 12px 0 20px; }
+.scroll:focus-visible, a:focus-visible, summary:focus-visible {
+  outline: 3px solid var(--link); outline-offset: 2px; }
+summary { cursor: pointer; min-height: 32px; }
+table { border-collapse: collapse; font-size: .9375rem; min-width: 34rem; }
+caption { text-align: left; font-weight: 600; padding: 4px 0; color: var(--heading); }
+th, td { border-bottom: 1px solid var(--line); padding: 8px 14px 8px 0; text-align: left;
   vertical-align: top; }
+thead th { color: var(--soft); }
+tr > :first-child:not([colspan]) { position: sticky; left: 0; max-width: 40vw;
+  background: var(--ground); }
 td.n { text-align: right; font-variant-numeric: tabular-nums; }
 """
 
@@ -3083,10 +3163,36 @@ def matrix_table(choice):
     return table("Which model does which task: role, reasoning level, basis", head, rows)
 
 
-def reason_table(choice):
-    rows = [(cell(choice.titles[t]), cell(choice.routes[t]["reason"]))
-            for t in choice.weights() if t in choice.routes]
-    return table("Why this model", ("Task type", "Reason"), rows)
+def headline(choice):
+    """The main result as a sentence: which model is the default most often."""
+    tasks = list(choice.weights())
+    used = [choice.routes[t]["model"] for t in tasks if t in choice.routes]
+    if not used:
+        return "No task type has a recommended model yet"
+    most = max(map(used.count, used))
+    first = [choice.by_id[m]["name"] for m in dict.fromkeys(used) if used.count(m) == most]
+    if len(first) == 1:
+        return f"{first[0]} is the default for {most} of {len(tasks)} task types"
+    who = " and ".join(first) if len(first) == 2 else f"{len(first)} models"
+    return f"{who} are each the default for {most} of {len(tasks)} task types"
+
+
+def route_table(choice):
+    """The recommendation of each task type with its reason."""
+    rows = []
+    for task in choice.weights():
+        route = choice.routes.get(task)
+        if not route:
+            rows.append((cell(choice.titles[task]),
+                         '<td colspan="3">no recommendation</td>'))
+            continue
+        second = label(choice, (route["fallback-model"], route["fallback-level"])) \
+            if "fallback-model" in route else "none"
+        rows.append((cell(choice.titles[task]),
+                     cell(label(choice, (route["model"], route["level"]))), cell(second),
+                     cell(route["reason"])))
+    return table("Recommendation for each task type",
+                 ("Task type", "Default", "Fallback", "Why"), rows)
 
 
 def data_tables(choice):
@@ -3122,24 +3228,31 @@ def data_tables(choice):
             cell(e["match"]), cell(e["reason"])) for e in data.get("exclude", [])])]
 
 
-def page_html(choice, charts):
+def page_html(choice, charts, theme):
     tasks = list(dict.fromkeys(c.task for c in charts if c.task != OVERALL and c.points))
     links = [("matrix", "Matrix"), (OVERALL, "All task types")]
     links += [(t, choice.titles[t]) for t in tasks] + [("data", "Data and sources")]
+    look, layout, title = theme_css(theme), PAGE_STYLE + svg_style(theme), headline(choice)
+    policy = "default-src 'none'; " + ("img-src data:; " if "logo" in theme else "") \
+        + ("font-src data:; " if "typeface" in theme else "") \
+        + f"style-src {style_hash(look)} {style_hash(layout)}; base-uri 'none'; form-action 'none'"
     out = ["<!doctype html>", CHARTS_MARK, '<html lang="en">', "<head>",
-           '<meta charset="utf-8">', '<meta http-equiv="Content-Security-Policy" '
-           'content="default-src \'none\'; style-src \'unsafe-inline\'">',
+           '<meta charset="utf-8">',
+           f'<meta http-equiv="Content-Security-Policy" content="{policy}">',
            '<meta name="viewport" content="width=device-width, initial-scale=1">',
-           "<title>Which model does which task</title>",
-           f"<style>\n{PAGE_STYLE}{SVG_STYLE}</style>", "</head>", "<body>", "<main>",
-           "<h1>Which model does which task</h1>",
-           f"<p>Refreshed {esc(choice.data['refreshed'])}. Focus: "
+           f"<title>{esc(title)}</title>",
+           f'<style id="theme">{look}</style>', f'<style id="layout">{layout}</style>',
+           "</head>", "<body>", logo_html(theme), "<main>", f"<h1>{esc(title)}</h1>",
+           f'<p class="soft">Refreshed {esc(choice.data["refreshed"])}. Focus: '
            f"{esc(choice.data['selection']['focus'])}. Drawn from <code>models.toml</code>.</p>",
+           route_table(choice),
            '<nav aria-label="Sections"><ul>',
            *(f'<li><a href="#{i}">{esc(t)}</a></li>' for i, t in links), "</ul></nav>",
            '<h2 id="matrix">Matrix</h2>',
-           scroll("Which model does which task", matrix_svg(choice)), matrix_table(choice), reason_table(choice),
-           f'<h2 id="{OVERALL}">All task types</h2>']
+           "<p>Which model does which task, the heaviest task types first.</p>",
+           scroll("Which model does which task", matrix_svg(choice)), matrix_table(choice),
+           f'<h2 id="{OVERALL}">All task types</h2>',
+           "<p>What each model gives for its price, over the task types with data.</p>"]
     overall = [c for c in charts if c.task == OVERALL]
     if not overall:
         out.append("<p>No task type has a benchmark score or an own result yet.</p>")
@@ -3151,7 +3264,8 @@ def page_html(choice, charts):
             if chart.task == task and chart.points:
                 out += chart_section(choice, chart, "h3")
     out += ['<h2 id="data">Data and sources</h2>', *data_tables(choice),
-            "</main>", "</body>", "</html>"]
+            "</main>", f"<footer>Theme: {esc(theme['name'])}, {esc(theme['path'])}, SHA-256 "
+            f"<code>{theme['digest']}</code></footer>", "</body>", "</html>"]
     return "\n".join(o for o in out if o) + "\n"
 
 
@@ -3161,14 +3275,14 @@ def empty_svg():
                       svg_text(16, 44, text), "</svg>"])
 
 
-def draw_all(choice):
+def draw_all(choice, theme):
     """{path in the repository: text} of the three files."""
     charts = all_charts(choice)
     first = next((c for c in charts if c.task == OVERALL and c.points), None)
-    return {PAGE: page_html(choice, charts),
+    return {PAGE: page_html(choice, charts, theme),
             f"{CHARTS_DIR}/pareto.svg": standalone(
-                pareto_svg(choice, first) if first else empty_svg(), CHARTS_MARK),
-            f"{CHARTS_DIR}/matrix.svg": standalone(matrix_svg(choice), CHARTS_MARK)}
+                pareto_svg(choice, first) if first else empty_svg(), CHARTS_MARK, theme),
+            f"{CHARTS_DIR}/matrix.svg": standalone(matrix_svg(choice), CHARTS_MARK, theme)}
 
 
 def drawn(repo, name):
@@ -3179,10 +3293,10 @@ def drawn(repo, name):
         return None
 
 
-def charts_are_old(repo, choice):
-    """True when the page exists and a file differs from models.toml (STR-032)."""
+def charts_are_old(repo, choice, theme):
+    """True when the page exists and a file differs from what the command draws (STR-032)."""
     return (repo / PAGE).is_file() and "refreshed" in choice.data and any(
-        drawn(repo, name) != text for name, text in draw_all(choice).items())
+        drawn(repo, name) != text for name, text in draw_all(choice, theme).items())
 
 
 # ---------- models/check: The checks of models.toml in a repository ----------
@@ -3206,8 +3320,9 @@ def check_models(repo, bundle, problems, warnings, today=None, charts=True):
             elif isinstance(value, list):
                 check_records(choice, declared, table, found)
         remind(choice, f"run {refresh_skill(bundle)}", today or datetime.date.today(), warned)
-        if charts and not found and charts_are_old(repo, choice):
-            warned.append("docs/models/ does not match models.toml; fix: run "
+        theme = load_theme(repo, bundle, []) if charts and not found else None
+        if theme and charts_are_old(repo, choice, theme):   # else reported by check_theme
+            warned.append("docs/models/ does not match models.toml or the theme; fix: run "
                           "standards.py model-charts (MRT-014)")
     problems += [f"{MODEL_FILE}: {printable(f)}" for f in found]
     warnings += [f"{MODEL_FILE}: {printable(w)}" for w in warned]
@@ -3391,12 +3506,18 @@ def cmd_model_charts(repo, bundle, check):
     if "refreshed" not in choice.data:
         finding_exit([f"{MODEL_FILE}: never refreshed, so there is nothing to draw; "
                       f"fix: run {refresh_skill(bundle)}"])
-    files = draw_all(choice)
+    theme = load_theme(repo, bundle, problems)
+    if problems:
+        finding_exit(problems)
+    if theme is None:
+        finding_exit([f"model-charts: {bundle.name}/theme.toml is missing in this bundle; "
+                      "fix: add the file"])
+    files = draw_all(choice, theme)
     changed = [n for n, text in files.items() if drawn(repo, n) != text]
     if check:
         if changed:
-            finding_exit([f"{n}: does not match {MODEL_FILE}; fix: run standards.py "
-                          "model-charts" for n in changed])
+            finding_exit([f"{n}: does not match {MODEL_FILE} or the theme; fix: run "
+                          "standards.py model-charts" for n in changed])
         return
     unsafe = [n for n in files if unsafe_target(repo, repo / n)]
     if unsafe:
@@ -7637,47 +7758,6 @@ details::details-content{content-visibility:visible;block-size:auto}}
 """
 
 
-# ---------- theme/css: A theme as style sheet and logo. Every value was checked before ----------
-
-FALLBACK = {"heading": "system-ui, sans-serif", "body": "system-ui, sans-serif",
-            "code": "ui-monospace, Menlo, Consolas, monospace"}
-SIGNS = {".svg": "svg+xml", ".png": "png"}
-
-
-def embedded(data):
-    return base64.b64encode(data).decode()
-
-
-def theme_css(theme):
-    """The style sheet that sets the roles as custom properties."""
-    faces = "".join(
-        f'@font-face{{font-family:"{f["family"]}";font-weight:{f["weight"]};'
-        f'src:url(data:font/woff2;base64,{embedded(theme["files"][f["file"]])}) '
-        'format("woff2")}\n' for f in theme.get("typeface", []))
-    values = [f"--{role}:light-dark({light},{dark})"
-              for role, (light, dark) in theme["color"].items()]
-    values += [f"--font-{use}:" + ", ".join([*(f'"{n}"' for n in theme["font"][use]), rest])
-               for use, rest in FALLBACK.items()]
-    # Pictures keep a light ground, because many are drawn for one.
-    values += [f"--paper:{max(theme['color']['surface'], key=brightness)}", f"--radius:{theme['radius']}",
-               f"--heading-weight:{theme['font']['heading_weight']}"]
-    if faces:   # the page has the same content with every theme; only this one shows it
-        faces += ".plain-type.note{display:block}\n"
-    return f"{faces}:root{{color-scheme:light dark;{';'.join(values)}}}\n"
-
-
-def logo_html(theme):
-    """The logo for a light and a dark page, or nothing."""
-    logo = theme.get("logo")
-    if not logo:
-        return ""
-    alt = html.escape(logo["alt"], quote=True)
-    return "".join(
-        f'<img class="logo {mode}" alt="{alt}" src="data:image/'
-        f'{SIGNS[PurePosixPath(name).suffix]};base64,{embedded(theme["files"][name])}">'
-        for name, mode in zip(logo["file"], ("light", "dark")))
-
-
 # ---------- review/page: The page as a whole: which parts it has, what they share, and its frame ----------
 
 ARCHITECTURE = ("context", "containers", "components", "network", "data", "flow", "sequence")
@@ -7823,10 +7903,6 @@ def section_html(part, name, number, body):
     css = ' class="decide"' if part == "decide" else ""
     return (f'<section id="{part}"{css}><h2><span class="num">{number}</span> {escaped(name)}'
             f"</h2>{body}</section>\n")
-
-
-def style_hash(text):
-    return "'sha256-" + base64.b64encode(hashlib.sha256(text.encode()).digest()).decode() + "'"
 
 
 def review_html(page):

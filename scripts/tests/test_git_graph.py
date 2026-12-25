@@ -513,15 +513,16 @@ class PageTests(unittest.TestCase):
         self.assertNotIn("innerHTML", page)
         self.assertNotIn("http://", page.replace("http://www.w3.org/2000/svg", ""))
         self.assertNotRegex(page, r"https?://(?!www\.w3\.org)")
-        self.assertIn("prefers-color-scheme:dark", page)
+        self.assertIn("prefers-color-scheme", page)
         self.assertIn("prefers-reduced-motion", page)
         csp = next(m["content"] for m in parser.metas if m.get("http-equiv") == "Content-Security-Policy")
         js = next(t for a, t in parser.scripts if not a)
-        css = page.split("<style>")[1].split("</style>")[0]
-        for block, directive in ((js, "script-src"), (css, "style-src")):
+        styles = re.findall(r"<style[^>]*>(.*?)</style>", page, re.S)
+        self.assertEqual(len(styles), 2)
+        for block, directive in ((js, "script-src"), *((s, "style-src") for s in styles)):
             import base64, hashlib
             digest = base64.b64encode(hashlib.sha256(block.encode()).digest()).decode()
-            self.assertRegex(csp, rf"{directive} 'sha256-{re.escape(digest)}'")
+            self.assertRegex(csp, rf"{directive} [^;]*'sha256-{re.escape(digest)}'")
         self.assertIn("default-src 'none'", csp)
 
     def test_js_syntax_if_node_available(self):
@@ -555,6 +556,123 @@ class PageTests(unittest.TestCase):
         width = gg.layout(commits)
         self.assertLess(time.time() - t, 10)
         self.assertGreaterEqual(width, 2)
+
+
+class LookTests(unittest.TestCase):
+    """standards-git-graph@v2, journey G6."""
+
+    def setUp(self):
+        self.r = Repo()
+        self.addCleanup(self.r.cleanup)
+        self.r.commit("feat: hello")
+
+    def theme(self, old="", new="", extra=""):
+        text = (SCRIPT.parents[1] / "standards" / "theme.toml").read_text(encoding="utf-8")
+        self.assertIn(old, text)
+        self.r.write("look.toml", text.replace(old, new) + extra)
+        self.r.write("standards.toml", 'schema = 1\n[theme]\nfile = "look.toml"\n')
+
+    def test_neutral_and_company_look(self):
+        page, _ = generate(self.r)
+        self.assertRegex(page, r"<footer>Theme: Neutral, \S+theme\.toml, SHA-256 <code>\w{64}<")
+        self.assertNotIn("data:", page.split("<body>")[0])
+        self.r.write("logo.svg", '<svg xmlns="http://www.w3.org/2000/svg"/>')
+        Path(self.r.path, "font.woff2").write_bytes(b"wOF2" + bytes(60))
+        self.theme("#2f5d62", "#5c1351", '[logo]\nfile = ["logo.svg", "logo.svg"]\n'
+                   'alt = "Sample"\n[[typeface]]\nfamily = "Sample"\nweight = "400"\nfile = "font.woff2"\n')
+        page, _ = generate(self.r)
+        self.assertIn("#5c1351", page)
+        self.assertNotIn("#2f5d62", page)
+        self.assertIn("font-src data:; img-src data:", page)
+        self.assertIn('alt="Sample"', page)
+        self.assertIn(", look.toml, SHA-256 <code>", page)
+
+    def test_only_theme_colors(self):
+        self.assertNotRegex(gg.CSS + gg.TEMPLATE + gg.marks_html(), r"#[0-9a-fA-F]{3,8}\b(?!:)")
+
+    def test_errors_without_a_page(self):
+        with tempfile.TemporaryDirectory() as lone:
+            copy = Path(lone, "git-graph.py")
+            copy.write_bytes(SCRIPT.read_bytes())
+            self.r.write("standards.py", "raise SystemExit('ran code of the repository')")
+            p = subprocess.run([sys.executable, str(copy), "--repo", self.r.path, "--output", "-"],
+                               capture_output=True, text=True, cwd=self.r.path, check=False)
+        self.assertEqual((p.returncode, p.stdout), (1, ""))
+        self.assertIn("standards.py is missing", p.stderr)
+        self.assertIn("fix: install the standards", p.stderr)
+        self.theme("#33352f", "#f0f0f0")
+        p = run("--repo", self.r.path, "--output", "-")
+        self.assertEqual((p.returncode, p.stdout), (1, ""))
+        self.assertIn("look.toml", p.stderr)
+        self.assertRegex(p.stderr, r"fix: \S")
+
+    def test_main_line_with_an_old_local_copy(self):
+        first = self.r.git("rev-parse", "HEAD")
+        self.r.git("checkout", "-q", "-b", "side")
+        side = self.r.commit("feat: side", "s.txt")
+        self.r.git("checkout", "-q", "main")
+        line = [first] + [self.r.commit(f"feat: {n}") for n in range(4)]
+        self.r.git("update-ref", "refs/remotes/origin/main", line[-1])
+        self.r.git("reset", "-q", "--hard", line[1])
+        self.r.git("checkout", "-q", "side")
+        data = generate(self.r)[1]
+        place = {c["h"]: tuple(c["g"][:2]) for c in data["commits"]}
+        self.assertEqual(len({place[h] for h in line}), 1)
+        self.assertEqual(place[first][1], gg.MAIN)
+        self.assertEqual(place[side][1], gg.OTHER)
+
+    def test_main_line_never_splits(self):
+        first = self.r.git("rev-parse", "HEAD")
+        here = self.r.commit("feat: here", "h.txt")
+        self.r.git("checkout", "-q", "--detach", first)
+        there = self.r.commit("feat: there", "t.txt")
+        self.r.git("update-ref", "refs/remotes/origin/main", there)
+        self.r.git("checkout", "-q", "-b", "side", first)
+        side = self.r.commit("feat: side", "s.txt")
+        for branch in ((), ("--branch", "side")):   # main itself is not loaded with --branch
+            color = {c["h"]: c["g"][1] for c in generate(self.r, *branch)[1]["commits"]}
+            self.assertEqual((color[first], color[side]), (gg.MAIN, gg.OTHER))
+        color = {c["h"]: c["g"][1] for c in generate(self.r)[1]["commits"]}
+        self.assertEqual((color[here], color[there]), (gg.MAIN, gg.OTHER))
+
+    def test_unreadable_settings_and_control_characters(self):
+        for text in ("[theme", "[theme]\nfile = 5\n", "theme = 1\n", '[theme]\nfile = ""\n'):
+            self.r.write("standards.toml", text)
+            p = run("--repo", self.r.path, "--output", "-")
+            self.assertEqual((p.returncode, p.stdout), (1, ""), text)
+            self.assertIn("standards.toml: theme.file cannot be read", p.stderr)
+        forged = '[theme]\nfile = "a; fix: x\\n  fix: y.toml"\n'
+        self.r.write("standards.toml", forged)
+        p = run("--repo", self.r.path, "--output", "-")
+        self.assertEqual(len(p.stderr.splitlines()), 3, p.stderr)
+        self.assertEqual(p.stderr.splitlines()[2], "  fix: correct the theme (UID-047)")
+        self.r.write("standards.toml", '[theme]\nfile = "\\u001b]0;x\\u0007.toml"\n')
+        p = run("--repo", self.r.path, "--output", "-")
+        self.assertEqual(p.returncode, 1)
+        self.assertNotIn("\x1b", p.stderr)
+        self.assertIn(r"\x1b]0;x", p.stderr)
+
+    def test_other_tool_and_missing_theme(self):
+        lone = Path(self.r.path, "copy")
+        lone.mkdir()
+        for name in ("git-graph.py", "standards.py"):
+            Path(lone, name).write_bytes((SCRIPT.parent / name).read_bytes())
+        call = [sys.executable, str(lone / "git-graph.py"), "--repo", self.r.path, "--output", "-"]
+        p = subprocess.run(call, capture_output=True, text=True, check=False)
+        self.assertEqual((p.returncode, p.stdout), (1, ""))
+        self.assertRegex(p.stderr, r"theme\.toml is missing\n.*\n  fix: install the standards")
+        for text in ("VERSION = 1\n", "def broken(:\n", "raise SystemExit(0)\n"):
+            Path(lone, "standards.py").write_text(text)
+            p = subprocess.run(call, capture_output=True, text=True, check=False)
+            self.assertEqual((p.returncode, p.stdout), (1, ""), text)
+            self.assertTrue(p.stderr.startswith("git-graph: error: standards.py does not fit"))
+
+    def test_legend_is_drawn(self):
+        page, _ = generate(self.r)
+        for text in ("Commit", "Merge", "Squash merge", "Cherry-pick", "First commit", "Main line",
+                     "Other branch", "From a squash merge to the commits of its pull request"):
+            self.assertRegex(page, rf"</svg>\s*(?:<[^>]+>)?{text}<")
+        self.assertIn("`How ${D.repo} came about`", page)
 
 
 class CliTests(unittest.TestCase):

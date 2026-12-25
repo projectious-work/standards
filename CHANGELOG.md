@@ -51,6 +51,18 @@ All notable changes to the standards are listed here. The format follows
 
 ### Changed
 
+- `git-graph.py` and `standards.py model-charts` take colors, typefaces, and logo from
+  the theme that `theme.file` in `standards.toml` names, else from the neutral one
+  (`UID-044`), and name it on the page. The git graph shows the main line in one color
+  and all other branches in a second one, explains its marks with drawings, and gives
+  each commit two lines on a phone. The page of the model charts begins with its main
+  result and a table of the recommendations with their reasons.
+  **After the update,** run `model-charts` once in a repository with `docs/models/`;
+  until then `check` warns. `git-graph.py` now needs the `standards.py` beside it: if
+  you copied it alone, install the release. If `standards.toml` is not readable or
+  `theme.file` is not a text, `spec-page`, `model-charts`, and `git-graph.py` stop
+  instead of using the neutral look. Specifications: `standards-architecture@v12`,
+  `standards-git-graph@v2`, `standards-model-routing@v3`. Roadmap: RM-51.
 - The description of the skill `s-agent-building` names the review of external skills,
   because the sample tasks showed that agents looked for it elsewhere. Roadmap: RM-52.
 - `SSC-008` lists Unlicense, BlueOak-1.0.0, and Unicode-DFS-2016 as permissive; until now

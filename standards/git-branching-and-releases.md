@@ -390,7 +390,9 @@ writes one self-contained HTML page with three tabs: **History** (the commit
 graph bottom to top, one commit per line with details, filters, multi-select,
 and copy as text; it works for any merge strategy), **Releases** (all release
 tags), and **Specifications** (every specification slug with its kind,
-versions, and freeze tags).
+versions, and freeze tags). The page has the look of the theme that `theme.file` in
+`standards.toml` names, else the neutral one. The tool reads the theme with the
+`standards.py` beside it, so both files stay together.
 
 On GitHub, Gitea, and Forgejo the page also shows the commits behind each squash
 merge, even after the branch was deleted. The tool never fetches; get the commits

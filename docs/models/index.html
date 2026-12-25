@@ -3,68 +3,102 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-LT+Z1Y7TtpENT83G84mM3PTs8jV/IG4GLK/Qft5vf5I=' 'sha256-Y6175rj+4sWW8xHVG0jgFiK0rB6R1+8Sz5lY4OXaXFE='; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Which model does which task</title>
-<style>
-:root { color-scheme: light dark; --bg: #ffffff; --ink: #191919; --soft: #5c5c5c;
-  --line: #c8c8c8; --link: #1757ac; }
-@media (prefers-color-scheme: dark) {
-  :root { --bg: #191919; --ink: #efefef; --soft: #b4b4b4; --line: #4a4a4a; --link: #84b9f3; }
-}
-body { margin: 0 auto; max-width: 1140px; padding: 24px; background: var(--bg);
-  color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+<title>Claude Sonnet 5.6 is the default for 5 of 12 task types</title>
+<style id="theme">:root{color-scheme:light dark;--ground:light-dark(#fafaf8,#161716);--surface:light-dark(#ffffff,#1f2120);--ink:light-dark(#33352f,#dcddd8);--heading:light-dark(#141512,#f3f4ef);--soft:light-dark(#62655c,#a9aca3);--line:light-dark(#d2d3cb,#3b3e39);--accent:light-dark(#2f5d62,#8fc4c9);--accent-soft:light-dark(#e1ecec,#223b3d);--on-accent-soft:light-dark(#1c3f43,#d3ebed);--good:light-dark(#17734c,#6cc090);--good-soft:light-dark(#d1ebe0,#16302a);--warn:light-dark(#8f4207,#eda44a);--warn-soft:light-dark(#fff1e0,#3a2611);--bad:light-dark(#b3261e,#f08b80);--bad-soft:light-dark(#fce8e8,#3a1c19);--code-ground:light-dark(#1b1d22,#0d0e10);--code-ink:light-dark(#e6e8ec,#dfe2e6);--link:light-dark(#2f5d62,#8fc4c9);--series-1:light-dark(#2f5d62,#8fc4c9);--series-2:light-dark(#a4622a,#dda06b);--series-3:light-dark(#62655c,#a9aca3);--font-heading:"Georgia", "Cambria", system-ui, sans-serif;--font-body:"Segoe UI", "Roboto", system-ui, sans-serif;--font-code:"Menlo", "Consolas", ui-monospace, Menlo, Consolas, monospace;--paper:#ffffff;--radius:10px;--heading-weight:500}
+</style>
+<style id="layout">* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 1140px; padding: 32px 20px 64px; background: var(--ground);
+  color: var(--ink); font: 16px/1.55 var(--font-body); overflow-wrap: break-word; }
+h1, h2, h3 { font-family: var(--font-heading); font-weight: var(--heading-weight);
+  color: var(--heading); line-height: 1.2; }
+h1 { font-size: 2rem; margin: 8px 0 12px; max-width: 26em;
+  text-wrap: balance; }
+h2 { font-size: 1.5rem; margin: 56px 0 8px; } h3 { font-size: 1.125rem; margin: 28px 0 8px; }
+p, li { max-width: 72ch; }
 a { color: var(--link); }
-.soft { color: var(--soft); }
-.scroll { overflow-x: auto; }
-.scroll:focus-visible, a:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
-table { border-collapse: collapse; margin: 12px 0; font-size: 14px; }
-caption { text-align: left; font-weight: 600; padding: 4px 0; }
-th, td { border-bottom: 1px solid var(--line); padding: 6px 10px; text-align: left;
+code { font-family: var(--font-code); font-size: .9375em; }
+.logo { height: 40px; width: auto; max-width: 100%; object-fit: contain;
+  object-position: left; } .logo.dark { display: none; }
+@media (prefers-color-scheme: dark) { .logo.light { display: none; }
+  .logo.dark { display: block; } }
+.soft, footer { color: var(--soft); }
+footer { font-size: .875rem; margin-top: 56px; overflow-wrap: anywhere; }
+nav ul { display: flex; flex-wrap: wrap; gap: 0 20px; list-style: none; padding: 8px 0;
+  margin: 24px 0; border-block: 1px solid var(--line); }
+nav a { display: inline-block; padding: 6px 0; }
+.scroll { overflow-x: auto; margin: 12px 0 20px; }
+.scroll:focus-visible, a:focus-visible, summary:focus-visible {
+  outline: 3px solid var(--link); outline-offset: 2px; }
+summary { cursor: pointer; min-height: 32px; }
+table { border-collapse: collapse; font-size: .9375rem; min-width: 34rem; }
+caption { text-align: left; font-weight: 600; padding: 4px 0; color: var(--heading); }
+th, td { border-bottom: 1px solid var(--line); padding: 8px 14px 8px 0; text-align: left;
   vertical-align: top; }
+thead th { color: var(--soft); }
+tr > :first-child:not([colspan]) { position: sticky; left: 0; max-width: 40vw;
+  background: var(--ground); }
 td.n { text-align: right; font-variant-numeric: tabular-nums; }
-.mc { font: 13px system-ui, sans-serif; }
-.mc .title { font-size: 16px; font-weight: 600; }
+.mc { font: 13px "Segoe UI", "Roboto", system-ui, sans-serif; }
+.mc .title { font: 500 17px "Georgia", "Cambria", system-ui, sans-serif; }
 .mc .grid { stroke-width: 1; }
-.mc .front { stroke-width: 2; fill: none; opacity: .45; }
+.mc .front { stroke-width: 2; fill: none; }
 .mc .front.open { stroke-dasharray: 7 5; }
 .mc .efficient, .mc .dominated, .mc .not-compared, .mc .default { stroke-width: 2; }
 .mc .ring { stroke-width: 2.5; }
 .mc .fallback { stroke-width: 1.5; }
-.mc .bg { fill: #ffffff; }
-.mc text { fill: #191919; }
-.mc .soft { fill: #5c5c5c; }
-.mc .grid { stroke: #dedede; }
-.mc .front { stroke: #257de0; }
-.mc .front.open { stroke: #1b7f4d; }
-.mc .efficient { fill: #257de0; stroke: #257de0; }
-.mc .efficient.open { fill: #1b7f4d; stroke: #1b7f4d; }
-.mc .dominated, .mc .not-compared { fill: #6f6f6f; stroke: #6f6f6f; }
-.mc .hollow, .mc .efficient.hollow { fill: #ffffff; }
-.mc .fallback { fill: none; stroke: #6f6f6f; }
-.mc .ring { fill: none; stroke: #c2500f; }
-.mc .default { fill: #257de0; fill-opacity: .16; stroke: #257de0; }
+.mc .bg { fill: #fafaf8; }
+.mc text { fill: #33352f; }
+.mc .soft { fill: #62655c; }
+.mc .grid { stroke: #d2d3cb; }
+.mc .front { stroke: #2f5d62; }
+.mc .front.open { stroke: #a4622a; }
+.mc .efficient { fill: #2f5d62; stroke: #2f5d62; }
+.mc .efficient.open { fill: #a4622a; stroke: #a4622a; }
+.mc .dominated, .mc .not-compared { fill: #62655c; stroke: #62655c; }
+.mc .hollow, .mc .efficient.hollow { fill: #fafaf8; }
+.mc .fallback { fill: none; stroke: #62655c; }
+.mc .ring { fill: none; stroke: #2f5d62; }
+.mc .default { fill: #2f5d62; fill-opacity: .16; stroke: #2f5d62; }
 @media (prefers-color-scheme: dark) {
-.mc .bg { fill: #191919; }
-.mc text { fill: #efefef; }
-.mc .soft { fill: #b4b4b4; }
-.mc .grid { stroke: #3a3a3a; }
-.mc .front { stroke: #338ced; }
-.mc .front.open { stroke: #4fbf86; }
-.mc .efficient { fill: #338ced; stroke: #338ced; }
-.mc .efficient.open { fill: #4fbf86; stroke: #4fbf86; }
-.mc .dominated, .mc .not-compared { fill: #a0a0a0; stroke: #a0a0a0; }
-.mc .hollow, .mc .efficient.hollow { fill: #191919; }
-.mc .fallback { fill: none; stroke: #a0a0a0; }
-.mc .ring { fill: none; stroke: #f08a4b; }
-.mc .default { fill: #338ced; fill-opacity: .16; stroke: #338ced; }
+.mc .bg { fill: #161716; }
+.mc text { fill: #dcddd8; }
+.mc .soft { fill: #a9aca3; }
+.mc .grid { stroke: #3b3e39; }
+.mc .front { stroke: #8fc4c9; }
+.mc .front.open { stroke: #dda06b; }
+.mc .efficient { fill: #8fc4c9; stroke: #8fc4c9; }
+.mc .efficient.open { fill: #dda06b; stroke: #dda06b; }
+.mc .dominated, .mc .not-compared { fill: #a9aca3; stroke: #a9aca3; }
+.mc .hollow, .mc .efficient.hollow { fill: #161716; }
+.mc .fallback { fill: none; stroke: #a9aca3; }
+.mc .ring { fill: none; stroke: #8fc4c9; }
+.mc .default { fill: #8fc4c9; fill-opacity: .16; stroke: #8fc4c9; }
 }
 </style>
 </head>
 <body>
 <main>
-<h1>Which model does which task</h1>
-<p>Refreshed 2026-12-22. Focus: software. Drawn from <code>models.toml</code>.</p>
+<h1>Claude Sonnet 5.6 is the default for 5 of 12 task types</h1>
+<p class="soft">Refreshed 2026-12-22. Focus: software. Drawn from <code>models.toml</code>.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="Recommendation for each task type"><table>
+<caption>Recommendation for each task type</caption>
+<thead><tr><th scope="col">Task type</th><th scope="col">Default</th><th scope="col">Fallback</th><th scope="col">Why</th></tr></thead>
+<tbody>
+<tr><td>Planning and architecture</td><td colspan="3">no recommendation</td></tr>
+<tr><td>Coding</td><td>Claude Sonnet 5.6 (xhigh)</td><td>Claude Opus 5.6 (xhigh)</td><td>90% of the best score at half its token price.</td></tr>
+<tr><td>Debugging</td><td>Claude Sonnet 5.6 (max)</td><td>Claude Opus 5.6 (max)</td><td>99% of the best score at half its token price.</td></tr>
+<tr><td>Review and security</td><td>Claude Sonnet 5.6 (max)</td><td>Claude Opus 5.6 (max)</td><td>94% of the best score at half its token price. Measured with safeguards off; a refusal goes to the fallback or a person.</td></tr>
+<tr><td>Front end</td><td colspan="3">no recommendation</td></tr>
+<tr><td>Documentation</td><td colspan="3">no recommendation</td></tr>
+<tr><td>Research</td><td>Claude Sonnet 5.6 (max)</td><td>Claude Opus 5.6 (max)</td><td>93% of the best score at half its token price.</td></tr>
+<tr><td>Coordination and operations</td><td>Claude Opus 5.6 (high)</td><td>Claude Opus 5.6 (max)</td><td>94% of the best score at the same token price; no cheaper model reaches 90%.</td></tr>
+<tr><td>2D design</td><td colspan="3">no recommendation</td></tr>
+<tr><td>3D design</td><td>Claude Opus 5.6 (max)</td><td>none</td><td>The best score; the next cheaper model stays just below 90% of it.</td></tr>
+<tr><td>Physics and simulation</td><td>Claude Sonnet 5.6 (max)</td><td>Claude Opus 5.6 (max)</td><td>99% of the best score at half its token price.</td></tr>
+<tr><td>Presentations and office documents</td><td colspan="3">no recommendation</td></tr>
+</tbody></table></div>
 <nav aria-label="Sections"><ul>
 <li><a href="#matrix">Matrix</a></li>
 <li><a href="#overall">All task types</a></li>
@@ -78,6 +112,7 @@ td.n { text-align: right; font-variant-numeric: tabular-nums; }
 <li><a href="#data">Data and sources</a></li>
 </ul></nav>
 <h2 id="matrix">Matrix</h2>
+<p>Which model does which task, the heaviest task types first.</p>
 <div class="scroll" role="region" tabindex="0" aria-label="Which model does which task"><svg xmlns="http://www.w3.org/2000/svg" class="mc" role="img" aria-label="Which model does which task" viewBox="0 0 1024 1010" width="1024" height="1010">
 <rect class="bg" width="100%" height="100%"/>
 <text x="16.0" y="30.0" text-anchor="start" class="title">Which model does which task</text>
@@ -93,16 +128,16 @@ td.n { text-align: right; font-variant-numeric: tabular-nums; }
 <text x="298.0" y="243.0" text-anchor="start" class="soft">no recommendation</text>
 <line class="grid" x1="16" x2="1008" y1="268" y2="268"/>
 <text x="16.0" y="301.0" text-anchor="start">Coding</text>
-<g data-task="coding" data-model="claude-opus-5-6" data-role="fallback" data-level="xhigh" data-basis="benchmark"><title>Coding: fallback Claude Opus 5.6 (xhigh), basis benchmark</title><rect class="fallback" x="399" y="273" width="94" height="48" rx="4"/><text x="446.0" y="287.0" text-anchor="middle">fallback</text><text x="446.0" y="302.0" text-anchor="middle">xhigh</text><text x="446.0" y="317.0" text-anchor="middle" class="soft">benchmark</text></g>
-<g data-task="coding" data-model="claude-sonnet-5-6" data-role="default" data-level="xhigh" data-basis="benchmark"><title>Coding: default Claude Sonnet 5.6 (xhigh), basis benchmark</title><rect class="default" x="503" y="273" width="94" height="48" rx="4"/><text x="550.0" y="287.0" text-anchor="middle">default</text><text x="550.0" y="302.0" text-anchor="middle">xhigh</text><text x="550.0" y="317.0" text-anchor="middle" class="soft">benchmark</text></g>
+<g data-task="coding" data-model="claude-opus-5-6" data-role="fallback" data-level="xhigh" data-basis="benchmark"><title>Coding: fallback Claude Opus 5.6 (xhigh), basis benchmark</title><rect class="fallback" x="399" y="273" width="94" height="48" rx="4"/><text x="446.0" y="287.0" text-anchor="middle">fallback</text><text x="446.0" y="302.0" text-anchor="middle">xhigh</text><text x="446.0" y="317.0" text-anchor="middle">benchmark</text></g>
+<g data-task="coding" data-model="claude-sonnet-5-6" data-role="default" data-level="xhigh" data-basis="benchmark"><title>Coding: default Claude Sonnet 5.6 (xhigh), basis benchmark</title><rect class="default" x="503" y="273" width="94" height="48" rx="4"/><text x="550.0" y="287.0" text-anchor="middle">default</text><text x="550.0" y="302.0" text-anchor="middle">xhigh</text><text x="550.0" y="317.0" text-anchor="middle">benchmark</text></g>
 <line class="grid" x1="16" x2="1008" y1="326" y2="326"/>
 <text x="16.0" y="359.0" text-anchor="start">Debugging</text>
-<g data-task="debugging" data-model="claude-opus-5-6" data-role="fallback" data-level="max" data-basis="benchmark"><title>Debugging: fallback Claude Opus 5.6 (max), basis benchmark</title><rect class="fallback" x="399" y="331" width="94" height="48" rx="4"/><text x="446.0" y="345.0" text-anchor="middle">fallback</text><text x="446.0" y="360.0" text-anchor="middle">max</text><text x="446.0" y="375.0" text-anchor="middle" class="soft">benchmark</text></g>
-<g data-task="debugging" data-model="claude-sonnet-5-6" data-role="default" data-level="max" data-basis="benchmark"><title>Debugging: default Claude Sonnet 5.6 (max), basis benchmark</title><rect class="default" x="503" y="331" width="94" height="48" rx="4"/><text x="550.0" y="345.0" text-anchor="middle">default</text><text x="550.0" y="360.0" text-anchor="middle">max</text><text x="550.0" y="375.0" text-anchor="middle" class="soft">benchmark</text></g>
+<g data-task="debugging" data-model="claude-opus-5-6" data-role="fallback" data-level="max" data-basis="benchmark"><title>Debugging: fallback Claude Opus 5.6 (max), basis benchmark</title><rect class="fallback" x="399" y="331" width="94" height="48" rx="4"/><text x="446.0" y="345.0" text-anchor="middle">fallback</text><text x="446.0" y="360.0" text-anchor="middle">max</text><text x="446.0" y="375.0" text-anchor="middle">benchmark</text></g>
+<g data-task="debugging" data-model="claude-sonnet-5-6" data-role="default" data-level="max" data-basis="benchmark"><title>Debugging: default Claude Sonnet 5.6 (max), basis benchmark</title><rect class="default" x="503" y="331" width="94" height="48" rx="4"/><text x="550.0" y="345.0" text-anchor="middle">default</text><text x="550.0" y="360.0" text-anchor="middle">max</text><text x="550.0" y="375.0" text-anchor="middle">benchmark</text></g>
 <line class="grid" x1="16" x2="1008" y1="384" y2="384"/>
 <text x="16.0" y="417.0" text-anchor="start">Review and security</text>
-<g data-task="review" data-model="claude-opus-5-6" data-role="fallback" data-level="max" data-basis="benchmark"><title>Review and security: fallback Claude Opus 5.6 (max), basis benchmark</title><rect class="fallback" x="399" y="389" width="94" height="48" rx="4"/><text x="446.0" y="403.0" text-anchor="middle">fallback</text><text x="446.0" y="418.0" text-anchor="middle">max</text><text x="446.0" y="433.0" text-anchor="middle" class="soft">benchmark</text></g>
-<g data-task="review" data-model="claude-sonnet-5-6" data-role="default" data-level="max" data-basis="benchmark"><title>Review and security: default Claude Sonnet 5.6 (max), basis benchmark</title><rect class="default" x="503" y="389" width="94" height="48" rx="4"/><text x="550.0" y="403.0" text-anchor="middle">default</text><text x="550.0" y="418.0" text-anchor="middle">max</text><text x="550.0" y="433.0" text-anchor="middle" class="soft">benchmark</text></g>
+<g data-task="review" data-model="claude-opus-5-6" data-role="fallback" data-level="max" data-basis="benchmark"><title>Review and security: fallback Claude Opus 5.6 (max), basis benchmark</title><rect class="fallback" x="399" y="389" width="94" height="48" rx="4"/><text x="446.0" y="403.0" text-anchor="middle">fallback</text><text x="446.0" y="418.0" text-anchor="middle">max</text><text x="446.0" y="433.0" text-anchor="middle">benchmark</text></g>
+<g data-task="review" data-model="claude-sonnet-5-6" data-role="default" data-level="max" data-basis="benchmark"><title>Review and security: default Claude Sonnet 5.6 (max), basis benchmark</title><rect class="default" x="503" y="389" width="94" height="48" rx="4"/><text x="550.0" y="403.0" text-anchor="middle">default</text><text x="550.0" y="418.0" text-anchor="middle">max</text><text x="550.0" y="433.0" text-anchor="middle">benchmark</text></g>
 <line class="grid" x1="16" x2="1008" y1="442" y2="442"/>
 <text x="16.0" y="475.0" text-anchor="start">Front end</text>
 <text x="298.0" y="475.0" text-anchor="start" class="soft">no recommendation</text>
@@ -111,22 +146,22 @@ td.n { text-align: right; font-variant-numeric: tabular-nums; }
 <text x="298.0" y="533.0" text-anchor="start" class="soft">no recommendation</text>
 <line class="grid" x1="16" x2="1008" y1="558" y2="558"/>
 <text x="16.0" y="591.0" text-anchor="start">Research</text>
-<g data-task="research" data-model="claude-opus-5-6" data-role="fallback" data-level="max" data-basis="benchmark"><title>Research: fallback Claude Opus 5.6 (max), basis benchmark</title><rect class="fallback" x="399" y="563" width="94" height="48" rx="4"/><text x="446.0" y="577.0" text-anchor="middle">fallback</text><text x="446.0" y="592.0" text-anchor="middle">max</text><text x="446.0" y="607.0" text-anchor="middle" class="soft">benchmark</text></g>
-<g data-task="research" data-model="claude-sonnet-5-6" data-role="default" data-level="max" data-basis="benchmark"><title>Research: default Claude Sonnet 5.6 (max), basis benchmark</title><rect class="default" x="503" y="563" width="94" height="48" rx="4"/><text x="550.0" y="577.0" text-anchor="middle">default</text><text x="550.0" y="592.0" text-anchor="middle">max</text><text x="550.0" y="607.0" text-anchor="middle" class="soft">benchmark</text></g>
+<g data-task="research" data-model="claude-opus-5-6" data-role="fallback" data-level="max" data-basis="benchmark"><title>Research: fallback Claude Opus 5.6 (max), basis benchmark</title><rect class="fallback" x="399" y="563" width="94" height="48" rx="4"/><text x="446.0" y="577.0" text-anchor="middle">fallback</text><text x="446.0" y="592.0" text-anchor="middle">max</text><text x="446.0" y="607.0" text-anchor="middle">benchmark</text></g>
+<g data-task="research" data-model="claude-sonnet-5-6" data-role="default" data-level="max" data-basis="benchmark"><title>Research: default Claude Sonnet 5.6 (max), basis benchmark</title><rect class="default" x="503" y="563" width="94" height="48" rx="4"/><text x="550.0" y="577.0" text-anchor="middle">default</text><text x="550.0" y="592.0" text-anchor="middle">max</text><text x="550.0" y="607.0" text-anchor="middle">benchmark</text></g>
 <line class="grid" x1="16" x2="1008" y1="616" y2="616"/>
 <text x="16.0" y="649.0" text-anchor="start">Coordination and operations</text>
-<g data-task="operations" data-model="claude-opus-5-6" data-role="default" data-level="high" data-basis="benchmark"><title>Coordination and operations: default Claude Opus 5.6 (high), basis benchmark</title><rect class="default" x="399" y="621" width="94" height="48" rx="4"/><text x="446.0" y="635.0" text-anchor="middle">default</text><text x="446.0" y="650.0" text-anchor="middle">high</text><text x="446.0" y="665.0" text-anchor="middle" class="soft">benchmark</text></g>
-<g data-task="operations" data-model="claude-opus-5-6" data-role="fallback" data-level="max" data-basis="benchmark"><title>Coordination and operations: fallback Claude Opus 5.6 (max), basis benchmark</title><rect class="fallback" x="399" y="679" width="94" height="48" rx="4"/><text x="446.0" y="693.0" text-anchor="middle">fallback</text><text x="446.0" y="708.0" text-anchor="middle">max</text><text x="446.0" y="723.0" text-anchor="middle" class="soft">benchmark</text></g>
+<g data-task="operations" data-model="claude-opus-5-6" data-role="default" data-level="high" data-basis="benchmark"><title>Coordination and operations: default Claude Opus 5.6 (high), basis benchmark</title><rect class="default" x="399" y="621" width="94" height="48" rx="4"/><text x="446.0" y="635.0" text-anchor="middle">default</text><text x="446.0" y="650.0" text-anchor="middle">high</text><text x="446.0" y="665.0" text-anchor="middle">benchmark</text></g>
+<g data-task="operations" data-model="claude-opus-5-6" data-role="fallback" data-level="max" data-basis="benchmark"><title>Coordination and operations: fallback Claude Opus 5.6 (max), basis benchmark</title><rect class="fallback" x="399" y="679" width="94" height="48" rx="4"/><text x="446.0" y="693.0" text-anchor="middle">fallback</text><text x="446.0" y="708.0" text-anchor="middle">max</text><text x="446.0" y="723.0" text-anchor="middle">benchmark</text></g>
 <line class="grid" x1="16" x2="1008" y1="732" y2="732"/>
 <text x="16.0" y="765.0" text-anchor="start">2D design</text>
 <text x="298.0" y="765.0" text-anchor="start" class="soft">no recommendation</text>
 <line class="grid" x1="16" x2="1008" y1="790" y2="790"/>
 <text x="16.0" y="823.0" text-anchor="start">3D design</text>
-<g data-task="design-3d" data-model="claude-opus-5-6" data-role="default" data-level="max" data-basis="benchmark"><title>3D design: default Claude Opus 5.6 (max), basis benchmark</title><rect class="default" x="399" y="795" width="94" height="48" rx="4"/><text x="446.0" y="809.0" text-anchor="middle">default</text><text x="446.0" y="824.0" text-anchor="middle">max</text><text x="446.0" y="839.0" text-anchor="middle" class="soft">benchmark</text></g>
+<g data-task="design-3d" data-model="claude-opus-5-6" data-role="default" data-level="max" data-basis="benchmark"><title>3D design: default Claude Opus 5.6 (max), basis benchmark</title><rect class="default" x="399" y="795" width="94" height="48" rx="4"/><text x="446.0" y="809.0" text-anchor="middle">default</text><text x="446.0" y="824.0" text-anchor="middle">max</text><text x="446.0" y="839.0" text-anchor="middle">benchmark</text></g>
 <line class="grid" x1="16" x2="1008" y1="848" y2="848"/>
 <text x="16.0" y="881.0" text-anchor="start">Physics and simulation</text>
-<g data-task="physics" data-model="claude-opus-5-6" data-role="fallback" data-level="max" data-basis="benchmark"><title>Physics and simulation: fallback Claude Opus 5.6 (max), basis benchmark</title><rect class="fallback" x="399" y="853" width="94" height="48" rx="4"/><text x="446.0" y="867.0" text-anchor="middle">fallback</text><text x="446.0" y="882.0" text-anchor="middle">max</text><text x="446.0" y="897.0" text-anchor="middle" class="soft">benchmark</text></g>
-<g data-task="physics" data-model="claude-sonnet-5-6" data-role="default" data-level="max" data-basis="benchmark"><title>Physics and simulation: default Claude Sonnet 5.6 (max), basis benchmark</title><rect class="default" x="503" y="853" width="94" height="48" rx="4"/><text x="550.0" y="867.0" text-anchor="middle">default</text><text x="550.0" y="882.0" text-anchor="middle">max</text><text x="550.0" y="897.0" text-anchor="middle" class="soft">benchmark</text></g>
+<g data-task="physics" data-model="claude-opus-5-6" data-role="fallback" data-level="max" data-basis="benchmark"><title>Physics and simulation: fallback Claude Opus 5.6 (max), basis benchmark</title><rect class="fallback" x="399" y="853" width="94" height="48" rx="4"/><text x="446.0" y="867.0" text-anchor="middle">fallback</text><text x="446.0" y="882.0" text-anchor="middle">max</text><text x="446.0" y="897.0" text-anchor="middle">benchmark</text></g>
+<g data-task="physics" data-model="claude-sonnet-5-6" data-role="default" data-level="max" data-basis="benchmark"><title>Physics and simulation: default Claude Sonnet 5.6 (max), basis benchmark</title><rect class="default" x="503" y="853" width="94" height="48" rx="4"/><text x="550.0" y="867.0" text-anchor="middle">default</text><text x="550.0" y="882.0" text-anchor="middle">max</text><text x="550.0" y="897.0" text-anchor="middle">benchmark</text></g>
 <line class="grid" x1="16" x2="1008" y1="906" y2="906"/>
 <text x="16.0" y="939.0" text-anchor="start">Presentations and office documents</text>
 <text x="298.0" y="939.0" text-anchor="start" class="soft">no recommendation</text>
@@ -149,19 +184,8 @@ td.n { text-align: right; font-variant-numeric: tabular-nums; }
 <tr><th scope="row">Physics and simulation</th><td></td><td>fallback, max, benchmark</td><td>default, max, benchmark</td><td></td><td></td><td></td></tr>
 <tr><th scope="row">Presentations and office documents</th><td colspan="6">no recommendation</td></tr>
 </tbody></table></div>
-<div class="scroll" role="region" tabindex="0" aria-label="Why this model"><table>
-<caption>Why this model</caption>
-<thead><tr><th scope="col">Task type</th><th scope="col">Reason</th></tr></thead>
-<tbody>
-<tr><td>Coding</td><td>90% of the best score at half its token price.</td></tr>
-<tr><td>Debugging</td><td>99% of the best score at half its token price.</td></tr>
-<tr><td>Review and security</td><td>94% of the best score at half its token price. Measured with safeguards off; a refusal goes to the fallback or a person.</td></tr>
-<tr><td>Research</td><td>93% of the best score at half its token price.</td></tr>
-<tr><td>Coordination and operations</td><td>94% of the best score at the same token price; no cheaper model reaches 90%.</td></tr>
-<tr><td>3D design</td><td>The best score; the next cheaper model stays just below 90% of it.</td></tr>
-<tr><td>Physics and simulation</td><td>99% of the best score at half its token price.</td></tr>
-</tbody></table></div>
 <h2 id="overall">All task types</h2>
+<p>What each model gives for its price, over the task types with data.</p>
 <h3>Benchmarks and token prices</h3>
 <p>No model has a value for every covered task type. Covers Coding (weight 3), Debugging (weight 3), Review and security (weight 3), Research (weight 1), Coordination and operations (weight 1), 3D design (weight 1), Physics and simulation (weight 1).</p>
 <p>Price view: shows token prices, not the cost of a task. Higher reasoning levels use more tokens. Subscription: the token price only hints at how fast a model uses up the allowance; the provider&#x27;s limits decide.</p>
@@ -1014,5 +1038,6 @@ td.n { text-align: right; font-variant-numeric: tabular-nums; }
 <tr><td>GLM 5.4</td><td>max</td><td>Terminal-Bench 4.1</td><td class="n">44.2</td><td><a href="https://hub.harborframework.com/orgs/terminal-bench/datasets/terminal-bench/latest/leaderboard?leaderboard=4-1-0" rel="noreferrer">https://hub.harborframework.com/orgs/terminal-bench/datasets/terminal-bench/latest/leaderboard?leaderboard=4-1-0</a></td><td>2026-12-24</td></tr>
 </tbody></table></div>
 </main>
+<footer>Theme: Neutral, standards/theme.toml, SHA-256 <code>5826284f82dd120066844fa61d04290eebc5a69d1f5e5c23474488a6403dffc3</code></footer>
 </body>
 </html>

@@ -909,9 +909,10 @@ class WholeTextTest(ReviewTest):
     def test_settings_behind_a_link(self):
         self.put(self.tmp / "outside.toml", '[theme]\nfile = "secret-name.toml"\n')
         (self.repo / "standards.toml").symlink_to(self.tmp / "outside.toml")
-        self.assertIsNone(standards.named_theme(self.repo))
         self.version()
-        self.assertNotIn("secret-name", self.page("shop@v1"))
+        out = self.page("shop@v1", code=1)
+        self.assertIn("standards.toml: theme.file cannot be read", out)
+        self.assertNotIn("secret-name", out)
 
 
 class CatalogTest(unittest.TestCase):
