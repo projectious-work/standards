@@ -3,6 +3,7 @@
 """All repository checks, in order."""
 
 from ..models import check_models
+from ..theme import check_theme
 from .agents import check_agents_table, check_harness_pointers
 from .design import check_design
 from .flags import check_flags
@@ -38,5 +39,6 @@ def check_repository(repo, bundle, exclude, m):
     check_modules(repo, bundle, problems)
     check_flags(repo, bundle, problems, warnings)
     check_models(repo, bundle, problems, warnings)
+    check_theme(repo, bundle, problems)
     check_todos(repo, list(exclude) + generated_paths(repo, m), warnings)
     return problems, warnings

@@ -151,7 +151,8 @@ def cmd_new_bundle(root, rest):
         files[f"standards/{f}"] = render(text, values).encode("utf-8")
     for f in ("standards.toml", "ATTRIBUTION.md", "CHANGELOG.md"):
         files[f] = render(need(tdir / f).decode("utf-8"), values).encode("utf-8")
-    files[f"standards/{META_STANDARD}"] = need(src_bundle / META_STANDARD)
+    for f in (META_STANDARD, "review-parts.toml", "theme.toml"):   # the page of spec-page
+        files[f"standards/{f}"] = need(src_bundle / f)
     for f in BUNDLE_SCHEMAS:
         raw = need(src_bundle / "schemas" / f)
         files[f"standards/schemas/{f}"] = (

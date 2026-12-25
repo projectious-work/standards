@@ -4,7 +4,9 @@
 import datetime, json, sys
 
 from ..formats import load_toml
-from ..foundation import SETTINGS, finding_exit, read, shown, usage_error
+from ..foundation import (
+    OUTSIDE, SETTINGS, finding_exit, inside, read, shown, usage_error,
+)
 from .tunable import (
     list_findings, read_setting_list, resolve, settings_schema_errors,
 )
@@ -28,6 +30,8 @@ def settings_data(repo, bundle):
         print(f"warning: {SETTINGS}: missing, the defaults apply; fix: create it "
               "(PRF-001)", file=sys.stderr)
         return {}
+    if not inside(repo, path):
+        finding_exit([f"{SETTINGS}: {OUTSIDE}"])
     try:
         data = load_toml(read(path))
     except ValueError as e:

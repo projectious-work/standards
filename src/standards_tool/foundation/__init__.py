@@ -10,14 +10,16 @@ from .console import (
 )
 from .files import (
     NOT_UTF8, OUTSIDE, SYMLINK_CAUSE, SYMLINK_FIX, digest, inside, read,
-    symlink_finding, unsafe_target, write,
+    read_inside, symlink_finding, unsafe_target, write,
 )
 from .git import git
 from .markdown import (
-    anchors, line_of, section_lines, section_ranges, split_code, strip_fences,
+    anchors, code_spans, fence_count, find_table, heading_of, level2_sections, line_of,
+    rows_of, section_lines, section_ranges, split_code, strip_fences, table_at, tables,
 )
 from .names import (
     ADRS, DEV_NOTES, HANDOVER, INDEX_FILES, LEGACY_SKILL_PREFIXES, LOCK, MANIFEST,
     MANIFEST_SCHEMA, ROADMAP, SETTINGS, SETTINGS_SCHEMA, SKILL_PREFIX, SOURCE_PREFIX,
     SPEC_REF, SPEC_ROOT, TEMPLATES, VENDOR_DIR,
 )
+from .signs import seen

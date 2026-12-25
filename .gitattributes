@@ -1,0 +1,2 @@
+# Entries that two branches add to the changelog are both kept in a merge (RM-50).
+CHANGELOG.md merge=union

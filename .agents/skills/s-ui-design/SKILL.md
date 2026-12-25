@@ -32,4 +32,5 @@ Full standard: `standards/user-interface-design.md`. Sections:
 - Accessibility
 - Prohibited patterns
 - Generic AI look
+- Theme of generated pages
 - User-interface evidence

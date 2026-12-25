@@ -414,6 +414,19 @@ class CliTests(unittest.TestCase):
             self.assertEqual(p.stdout, "")
             self.assertTrue(Path(d, "git-graph.html").read_text(encoding="utf-8").startswith("<!doctype html>"))
 
+    def test_default_output_is_not_written_through_a_symlink(self):
+        r = Repo()
+        self.addCleanup(r.cleanup)
+        r.commit("feat: x")
+        with tempfile.TemporaryDirectory() as d:
+            victim, link = Path(d, "victim"), Path(d, "git-graph.html")
+            victim.write_text("keep")
+            link.symlink_to(victim)
+            p = run("--repo", r.path, cwd=d)
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("the default output is a symlink", p.stderr)
+            self.assertEqual(victim.read_text(), "keep")
+
     def test_unwritable_output(self):
         r = Repo()
         self.addCleanup(r.cleanup)

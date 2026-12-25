@@ -381,45 +381,25 @@ class ManifestTest(Base):
         self.assertFinding(self.check(), "standards/bundle.toml: file gone.md does not exist")
 
     def test_sau_011_company_manifest_equals_the_v3_constants(self):
-        """SAU-011: the manifest holds the v3.0.0 constants in order, plus the new procedure."""
+        """SAU-011: the manifest holds the v3.0.0 constants in order. Additions need no change here;
+        a removal does. Descriptions may be reworded, their limits are checked by the lint."""
         old, new = manifest_data(GOLDEN / "bundle.toml"), manifest_data()
-        # Added after v3.0.0 (RM-10, RM-11).
-        added = [s for s in new["skill"] if s["name"] in ("s-model-routing", "s-evidence")]
-        self.assertEqual([s["files"] for s in added],
-                         [["model-routing.md"], ["evidence-led-work.md"]])
-        new["skill"] = [s for s in new["skill"] if s not in added]
-        self.assertEqual((len(new["always_on"]), len(new["skill"]), len(new["procedure"])),
-                         (3, 16, 10))
-        self.assertEqual(new["always_on"], old["always_on"])
-        self.assertEqual(new["bundle"], old["bundle"])
-        self.assertEqual(new["anchors"], old["anchors"])
         # migrations.md was removed in v5.0.0 (RM-22).
         for sk in old["skill"]:
             if sk["name"] in ("s-git-branching", "s-roadmap", "s-spec-driven-development"):
                 sk["files"].remove("migrations.md")
-        old["on_demand"] = {"s-architecture": ["architecture-style-decisions.md",
-                                               "realtime-simulation.md"],
-                            **old["on_demand"]}
-        old["on_demand"]["s-security"] = ["iso-27001-control-mapping.md", "eu-obligations.md"]
-        self.assertEqual(new["on_demand"], old["on_demand"])
-        self.assertEqual([(s["name"], s["files"]) for s in new["skill"]],
-                         [(s["name"], s["files"]) for s in old["skill"]])
-        # Descriptions changed after v3.0.0 (ideas, diagrams, word budget).
-        reworded = {"s-roadmap", "s-architecture", "s-host-gated-release",
-                    "s-application-engineering", "s-pause", "s-resume",
-                    "s-security-test", "s-ui-design"}
-        for a, b in zip(new["skill"] + new["procedure"], old["skill"] + old["procedure"]):
-            if a["name"] not in reworded:
-                self.assertEqual(a["description"], b["description"], a["name"])
-        strip = lambda ps: [{k: v for k, v in p.items() if k != "description"} for p in ps]
-        self.assertEqual(strip(new["procedure"][:6]), strip(old["procedure"]))
-        added = {p["name"]: p for p in new["procedure"][6:]}
-        self.assertEqual(sorted(added), ["s-architecture-decision", "s-architecture-diagram",
-                                         "s-learn", "s-standard-design"])
-        self.assertEqual(added["s-standard-design"]["file"], "standard-design.md")
-        for p in added.values():
-            self.assertLessEqual(len(p["description"].split()), 40)
-            self.assertIn("Not for", p["description"])
+        for key in ("bundle", "anchors", "always_on"):
+            self.assertEqual(new[key], old[key], key)
+        for table in ("skill", "procedure"):
+            strip = lambda rows: [{k: v for k, v in r.items() if k != "description"}
+                                  for r in rows]
+            names = {r["name"] for r in old[table]}
+            self.assertEqual(strip(r for r in new[table] if r["name"] in names),
+                             strip(old[table]), table)
+        for skill, files in old["on_demand"].items():
+            kept = [f for f in new["on_demand"].get(skill, []) if f in files]
+            self.assertEqual(kept, files, skill)
+        self.assertIn("s-standard-design", [p["name"] for p in new["procedure"]])
         self.assertEqual({k: v for k, v in new["limits"].items() if k != "always_on_words"},
                          {k: v for k, v in old["limits"].items() if k != "always_on_words"})
         self.assertEqual((new["limits"]["always_on_words"], old["limits"]["always_on_words"]),
@@ -475,21 +455,24 @@ class ManifestTest(Base):
 
     def test_sau_014_current_skills_equal_the_v3_files_when_unchanged(self):
         """SAU-014: skills whose standards did not change since v3.0.0 are byte-identical."""
-        # s-release-engineering: its standard renamed a heading to Purpose and scope (SAU-070).
-        # s-spec-driven-development: migrations.md was removed (RM-22).
-        changed = {"s-roadmap", "s-public-docs", "s-standard-design", "s-release-engineering",
-                   "s-git-branching", "s-architecture", "s-architecture-diagram",
-                   "s-host-gated-release", "s-application-engineering", "s-pause",
-                   "s-resume", "s-architecture-decision", "s-repository-settings",
-                   "s-model-routing", "s-security", "s-spec-driven-development",
-                   "s-security-test", "s-ui-design", "s-agent-building",
-                   "s-agent-use", "s-learn", "s-evidence"}
-        for d in sorted((REPO / ".agents/skills").iterdir()):
-            if d.name in changed:
-                continue
-            self.assertEqual((d / "SKILL.md").read_text(),
-                             (GOLDEN / "source/.agents/skills" / d.name / "SKILL.md").read_text(),
-                             d.name)
+        def source(manifest, standards_dir):
+            """{skill: everything that its generated file is made of}"""
+            data, found = manifest_data(manifest), {}
+            for entry in data["skill"] + data["procedure"]:
+                name = entry["name"]
+                found[name] = (entry, data["on_demand"].get(name),
+                               [(standards_dir / f).read_bytes()
+                                for f in entry.get("files") or [entry["file"]]])
+            return found
+
+        old = source(GOLDEN / "bundle.toml", GOLDEN / "standards")
+        new = source(REPO / "standards/bundle.toml", REPO / "standards")
+        same = [name for name in new if new[name] == old.get(name)]
+        self.assertTrue(same, "no skill is unchanged since v3.0.0; fix: remove this part of the test")
+        for name in same:
+            self.assertEqual((REPO / ".agents/skills" / name / "SKILL.md").read_text(),
+                             (GOLDEN / "source/.agents/skills" / name / "SKILL.md").read_text(),
+                             name)
 
 
 # ---------- failure cases (interfaces.toml [[case]]) ----------
@@ -931,6 +914,7 @@ BUNDLE_FILES = sorted("""
 AGENTS.md ATTRIBUTION.md CHANGELOG.md LICENSE-CODE standards.toml scripts/standards.py
 standards/README.md standards/bundle.toml standards/git-and-releases.md
 standards/specification-chain.md standards/standard-design.md standards/verification.md
+standards/review-parts.toml standards/theme.toml
 standards/schemas/bundle-v1.schema.json standards/schemas/repository-settings-v1.schema.json
 standards/schemas/roadmap-v1.schema.json
 templates/standards/practice.md templates/standards/process.md templates/standards/layout.md

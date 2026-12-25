@@ -143,6 +143,9 @@ class ImpactTest(unittest.TestCase):
         d = json.loads(r.stdout)
         self.assertEqual(d["file"], ".standards/agent-use.md")
         self.assertEqual(d["files"], [{"file": "own.md", "line": 1}])
+        r = run(target / ".standards/standards.py", "spec-page", "shop@v1", cwd=target)
+        self.assertEqual((r.returncode, r.stdout), (1, "error: spec-page: shop@v1 does not "
+                         "exist; fix: name a version in docs/specs/\n"))
 
     def test_outside_a_git_repository(self):
         """STI-012."""
