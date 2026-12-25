@@ -108,6 +108,7 @@ it, such as a timeline or a drawing. The content decides which views the page ha
   | Architecture diagram | `s-architecture-diagram` | `context`, `containers`, `components`, `network`, `data`, `flow`, `sequence` |
   | Interface drafts and look review | `s-ui-design` | `look`, `options`, `prototype`, `review` |
   | Security review or test | `s-security-review`, `s-security-test` | `figures`, `review`, `risks`, `tests` |
+  | Evidence audit for ISO 27001 | `s-iso-audit` | `figures`, `review`, `open`, `decide` |
   | Learning run | `s-learn` | `figures`, `review`, `priority`, `decide` |
   | Evidence-led result | `s-evidence` | `changes` (reference beside result), `review`, `open` |
   | Proof of a change or a release | `s-release-engineering` | `walkthrough`, `tests`, `migration` |
