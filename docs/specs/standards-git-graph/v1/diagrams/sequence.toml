@@ -51,7 +51,7 @@ source = "STG-001, STG-002, STG-016"
 [[message]]
 from = "script"
 to = "script"
-text = "links squash merges"
+text = "links commits"
 new = true
 source = "STG-003, STG-004, STG-005"
 
