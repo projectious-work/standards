@@ -17,11 +17,6 @@ groups:
         release: v3.3.0
         devNote: docs/dev-notes/RM-6-manifest-placeholders.md
         specs: [standards-architecture@v3, standards-authoring@v3]
-      - id: RM-47
-        title: Contracts that a person can read and approve quickly
-        summary: Whoever approves a specification sees in plain words what it is about, what changes, and what to approve, with the important screens and diagrams on one HTML page.
-        status: planned
-        specs: []
   - id: agent-work
     title: How agents work
     items:
