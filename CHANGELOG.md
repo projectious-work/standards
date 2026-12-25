@@ -35,6 +35,12 @@ All notable changes to the standards are listed here. The format follows
 - Skill `s-iso-audit` with `ISO-006` to `ISO-016`: an evidence audit for ISO/IEC 27001
   shows for one repository which evidence exists, which is missing, and which controls
   the organization has to cover itself. It never claims conformity. Roadmap: RM-36.
+- `git-graph.py` shows the commits behind squash merges: a squash merge is a square
+  with a dashed line to the commits of its pull request, and its details list
+  them. Fetch them once with `git fetch origin '+refs/pull/*/head:refs/pull/*/head'`
+  (GitHub, Gitea, Forgejo); without them the page shows this command. The lines of
+  the graph no longer have gaps, and details are readable on narrow screens.
+  Specification: `standards-git-graph@v1`. Roadmap: RM-39.
 
 ### Changed
 

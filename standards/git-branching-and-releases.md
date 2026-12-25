@@ -392,6 +392,10 @@ and copy as text; it works for any merge strategy), **Releases** (all release
 tags), and **Specifications** (every specification slug with its kind,
 versions, and freeze tags).
 
+On GitHub, Gitea, and Forgejo the page also shows the commits behind each squash
+merge, even after the branch was deleted. The tool never fetches; get the commits
+first with `git fetch origin '+refs/pull/*/head:refs/pull/*/head'`.
+
 ## Authoritative references
 
 - [GitHub flow](https://docs.github.com/en/get-started/using-github/github-flow).
