@@ -153,8 +153,8 @@ Each journey is observable and cites requirement IDs; messages are in `interface
 
 1. A prototype that tries to read the page, storage, and cookies, to open a window, to leave the page, to send a form, to
    load a file, a picture, and a frame, to connect, also with WebRTC and from a frame inside its frame, to write to the
-   clipboard after a click, and to open an address in its own frame: no request and no packet arrives, and the page, the
-   clipboard, and the choices stay as they are; the same with `--hosted` (`STV-074`, `STV-081`). Announcing an address
+   clipboard after a click in both ways that browsers offer, and to open an address in its own frame: no request and no packet arrives, and the page, the
+   clipboard, and the choices stay as they are; the same with `--hosted` (`STV-074`, `STV-081`). The same if the program declares functions named `Document`, `navigator`, and `clientInformation`. Announcing an address
    (`preconnect`) and a link to a name may cause an empty connection or a lookup; the test records in which browser.
 2. It sends messages to the page: nothing happens (`STV-073`).
 3. A page without an operated part contains no `script` element (`STV-030`). Two pages with different versions hold
@@ -171,7 +171,8 @@ Each journey is observable and cites requirement IDs; messages are in `interface
 2. `tuning = true` without `values.toml`; a start value outside its limits; a value that no example uses; the file
    although the answer is no: `specs.values` each (`STV-076`, `STV-056`).
 3. A version without an answer to the four optional questions: no finding, and the list of answers says *not answered*
-   (`STV-054`, `STV-067`). A file `values.toml` in it is not read (`STV-076`).
+   (`STV-054`, `STV-067`). A file `values.toml` in it has no effect, and the
+   contract on the page says so (`STV-024`).
 4. A bundle whose rulebook has the 15 questions of version 2 only: everything works as before; `flags = true` is an
    unknown question there (`STV-053`).
 

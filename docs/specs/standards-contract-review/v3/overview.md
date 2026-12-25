@@ -84,8 +84,9 @@ checks, and the page.
   its own and few rights except to run its program. Trials on 2026-12-25 in Chromium, Firefox 140, and WebKitGTK 2.52 tried
   to get out. No way led to the page. Three gaps came up. A frame can open an address by itself, so `policy.hosted` keeps the
   rule for frames. A program could send data by WebRTC and write to the clipboard, so a prefix takes both
-  away, which held in the trials. In Firefox and WebKit a program can announce an address, and the browser connects to it or
-  looks up its name; nothing found prevents this, so it is an accepted risk.
+  away. This held in the trials: WebRTC in Chromium and Firefox, the clipboard in all three. WebKitGTK has no WebRTC, so for
+  Safari that is open until the tests before the release. In Firefox and WebKit a program can announce an address, and the
+  browser connects to it; Firefox also looks up the names of links. Nothing found prevents this, so it is an accepted risk.
 - **The known gap is accepted, not hidden.** Giving prototypes no values was rejected: they could not show what the reader sets.
   Searching the program for forbidden words was rejected as a protection: whoever wants to can write them differently.
 - **The prototype starts by hand.** Nothing moves unasked, a print shows the picture, and a faulty program does not

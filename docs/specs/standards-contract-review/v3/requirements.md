@@ -238,7 +238,7 @@ formats, the limits, the output, and the messages; this file cites their `id`s.
 - **STV-024** The contract of each version SHALL begin and end with a visible mark that says so, and
   `notice.approval` SHALL say what the approval covers. It SHALL hold, in this order: the data of `STV-020`,
   `The contract in prose`, `Promises`, the requirements with one numbered section for each section of
-  `requirements.md`, the journeys, the interface catalog, the file `values.toml` if the part `tuner` is there, the program of a prototype as text, folded, and
+  `requirements.md`, the journeys, the interface catalog, the file `values.toml` if there is one, with `notice.values-unused` if the part `tuner` is not there, the program of a prototype as text, folded, and
   `overview.md`. Together with the parts this SHALL
   be the whole text of the version; nothing SHALL be left out.
 - **STV-068** A citation of a requirement on the page SHALL link to its definition where the page holds it. Each

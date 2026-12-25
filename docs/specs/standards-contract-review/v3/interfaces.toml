@@ -531,9 +531,10 @@ sandbox = "allow-scripts"          # exactly this; so no same origin, no forms, 
 content = "srcdoc: a document with policy.frame, a viewport, the style sheet, the elements, and one script element with the prefix, directly followed by the program; its hash covers both, so the program cannot run without the prefix, not even in a frame inside the frame"
 prefix = """
 for (const name of ["RTCPeerConnection", "webkitRTCPeerConnection", "mozRTCPeerConnection"]) delete window[name];
-delete Document.prototype.execCommand;
+delete document.__proto__.__proto__.execCommand;
+for (const n of [window.navigator, window.clientInformation]) if (n) delete n.__proto__.clipboard;
 """
-prefix_reason = "the policy does not cover data channels between browsers (WebRTC), and a click in the frame would allow writing to the clipboard"
+prefix_reason = "the policy does not cover data channels between browsers (WebRTC), and after a click in the frame a program could write to the clipboard; functions of the program exist before the prefix runs, so the prefix uses no name that a program can declare anew, such as Document"
 notice = "The prototype runs in a sealed frame: it can neither read nor change this page, and the browser stops it from loading or sending files. Some browsers still let it contact an address, so a reviewer has to read its program first. It explains the contract; where they differ, the contract applies."
 requirements = ["STV-073", "STV-074"]
 
@@ -555,7 +556,7 @@ requirements = ["STV-075"]
 
 [[format]]
 id = "values"
-file = "values.toml in the version, read only if the part tuner is there; with tuning = false it is an error, and without an answer it has no meaning"
+file = "values.toml in the version, checked and used only if the part tuner is there; with tuning = false it is an error; without an answer it has no effect, and the contract on the page shows it with notice.values-unused"
 top = ["schema = 1", "[[value]], one to eight", "[[example]], one to eight"]
 value = [
   "id: [a-z][a-z0-9-]*, at most 40 characters, unique; required",
@@ -827,6 +828,11 @@ text = "The browser did not allow copying. The text is selected: copy it with th
 requirements = ["STV-078"]
 
 [[notice]]
+id = "notice.values-unused"
+text = "This file has no effect: the question 'tuning' is not answered with yes."
+requirements = ["STV-024"]
+
+[[notice]]
 id = "notice.draft"
 text = "This is a draft. Nothing is approved yet."
 requirements = ["STV-066"]
@@ -856,7 +862,7 @@ requirements = ["STV-025", "STV-026"]
 
 [[message]]
 id = "page.translation"
-text = "error: spec-page: <file>: <version has no summary | no title | <n> sections instead of <m> | an empty section | other images than the original | <n> rows instead of <m> in section <k> | <n> columns instead of <m> in section <k> | an empty cell in section <k> | other citations in promise <n> | another key, start value, or column of the board than the original in section <k>>; fix: translate summary.md section by section and keep its images and citations"
+text = "error: spec-page: <file>: <version has no summary | no title | <n> sections instead of <m> | an empty section | other images than the original | <n> rows instead of <m> in section <k> | <n> columns instead of <m> in section <k> | an empty cell in section <k> | other citations in promise <n> | another key, start value, label of an item, or column of the board than the original in section <k>>; fix: translate summary.md section by section and keep its images and citations"
 exit = 1
 requirements = ["STV-026"]
 
@@ -874,7 +880,7 @@ requirements = ["STV-054", "STV-055", "STV-032"]
 
 [[message]]
 id = "specs.summary"
-text = "error: <version>/summary.md: <the file is missing | no title | section '<section>' is missing, because <the part is always there | question '<id>' is answered with yes | part '<id>' needs it> | section '<section>' is there, but question '<id>' is answered with no | section '<section>' is empty | section '<section>' is in the wrong place | unexpected section '<section>' | section '<section>' has no table with the columns <list> | section '<section>' has no row | section '<section>' has an empty cell | <n> key figures, two to four are needed | row <n>: unknown state '<x>' | the table '<columns>' has no row '<Cause | Effect>' | place '<heading>' <does not end with :<line> | has no fenced code | has no text> | <n> images, one to three are needed, or without a screen one example as fenced code | <image> is not the file of a listed view | <image> is an alternative | no image of a screen | <n> options, two to four are needed | option '<name>': <no paragraph | no list | no point for | no point against | other criteria than the first option> | <n> recommended options, one is needed | <n> switches, one to eight are needed | switch '<name>': <no paragraph | <n> images, two are needed | item '<x>' is missing or in the wrong place | '<x>' is no key | key '<x>' is there twice | 'Starts' is not on or off> | <n> tasks, five to twenty are needed | row <n>: unknown column '<x>' | task '<x>' is there twice>; fix: follow the format of summary.md (<rule>)"
+text = "error: <version>/summary.md: <the file is missing | no title | section '<section>' is missing, because <the part is always there | question '<id>' is answered with yes | part '<id>' needs it> | section '<section>' is there, but question '<id>' is <answered with no | not answered> | section '<section>' is empty | section '<section>' is in the wrong place | unexpected section '<section>' | section '<section>' has no table with the columns <list> | section '<section>' has no row | section '<section>' has an empty cell | <n> key figures, two to four are needed | row <n>: unknown state '<x>' | the table '<columns>' has no row '<Cause | Effect>' | place '<heading>' <does not end with :<line> | has no fenced code | has no text> | <n> images, one to three are needed, or without a screen one example as fenced code | <image> is not the file of a listed view | <image> is an alternative | no image of a screen | <n> options, two to four are needed | option '<name>': <no paragraph | no list | no point for | no point against | other criteria than the first option> | <n> recommended options, one is needed | <n> switches, one to eight are needed | switch '<name>': <no paragraph | <n> images, two are needed | item '<x>' is missing or in the wrong place | '<x>' is no key | key '<x>' is there twice | 'Starts' is not on or off> | <n> tasks, five to twenty are needed | row <n>: unknown column '<x>' | task '<x>' is there twice>; fix: follow the format of summary.md (<rule>)"
 exit = 1
 requirements = ["STV-001", "STV-003", "STV-010", "STV-032", "STV-056", "STV-058", "STV-075", "STV-077"]
 
@@ -904,7 +910,7 @@ requirements = ["STV-042", "STV-032"]
 
 [[message]]
 id = "specs.views"
-text = "error: <version>/SPEC.toml: <no view of kind <kind>, because <question '<id>' is answered with yes | part '<id>' needs it | a feature needs it or a reason> | a view of kind <kind> is there, but question '<id>' is answered with no | kind <kind> has a none entry and <a view | a second one | a yes to '<id>'> | kind <kind> allows no none entry | <n> views of kind prototype, one is allowed>; fix: correct the view or the answer (<rule>)"
+text = "error: <version>/SPEC.toml: <no view of kind <kind>, because <question '<id>' is answered with yes | part '<id>' needs it | a feature needs it or a reason> | a view of kind <kind> is there, but question '<id>' is <answered with no | not answered> | kind <kind> has a none entry and <a view | a second one | a yes to '<id>'> | kind <kind> allows no none entry | <n> views of kind prototype, one is allowed>; fix: correct the view or the answer (<rule>)"
 exit = 1
 requirements = ["STV-006", "STV-032"]
 
