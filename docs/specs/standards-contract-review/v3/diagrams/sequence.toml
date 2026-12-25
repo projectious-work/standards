@@ -1,0 +1,76 @@
+[[participant]]
+id = "agent"
+name = "Agent"
+
+[[participant]]
+id = "you"
+name = "You"
+role = "person"
+
+[[participant]]
+id = "page"
+name = "Approval page"
+role = "main"
+
+[[participant]]
+id = "proto"
+name = "Prototype"
+type = "sealed frame"
+new = true
+
+[[message]]
+from = "agent"
+to = "you"
+text = "hands over the page"
+source = "STV-013"
+
+[[message]]
+from = "you"
+to = "page"
+text = "chooses Start"
+new = true
+source = "STV-073"
+
+[[message]]
+from = "page"
+to = "proto"
+text = "starts it with the values"
+new = true
+source = "STV-074, STV-073"
+
+[[message]]
+from = "you"
+to = "page"
+text = "sets a value"
+new = true
+source = "STV-076"
+
+[[message]]
+from = "page"
+to = "proto"
+text = "new value"
+new = true
+source = "STV-073"
+
+[[message]]
+from = "page"
+to = "you"
+text = "text with the choices"
+new = true
+reply = true
+source = "STV-078"
+
+[[message]]
+from = "you"
+to = "agent"
+text = "hands over the text"
+new = true
+source = "STV-080"
+
+[[message]]
+from = "agent"
+to = "you"
+text = "new page with the change"
+new = true
+source = "STV-080"
+

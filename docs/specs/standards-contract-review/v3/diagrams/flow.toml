@@ -1,0 +1,108 @@
+[[node]]
+id = "page"
+name = "Get the page"
+column = 0
+row = 0
+type = "you"
+role = "person"
+text = "it shows the proposal"
+source = "STV-013"
+
+[[node]]
+id = "try"
+name = "Try and set"
+column = 1
+row = 0
+type = "you"
+role = "person"
+new = true
+text = "prototype, switches, values, order"
+source = "STV-072"
+
+[[node]]
+id = "changed"
+name = "Changed anything?"
+column = 1
+row = 1
+role = "decision"
+new = true
+text = "the page says it"
+source = "STV-078"
+
+[[node]]
+id = "approve"
+name = "Approve"
+column = 2
+row = 1
+type = "you"
+role = "person"
+text = "exactly this text"
+source = "STV-015, STV-016"
+
+[[node]]
+id = "review"
+name = "Check again"
+column = 0
+row = 1
+type = "second agent"
+text = "finds errors: back to the agent"
+source = "STV-012"
+
+[[node]]
+id = "adapt"
+name = "Adapt the contract"
+column = 0
+row = 2
+type = "agent"
+new = true
+text = "your choices are the new proposal"
+source = "STV-080"
+
+[[node]]
+id = "copy"
+name = "Copy the text"
+column = 1
+row = 2
+type = "you"
+role = "person"
+new = true
+text = "into your reply"
+source = "STV-078"
+
+[[link]]
+from = "page"
+to = "try"
+text = "open"
+
+[[link]]
+from = "try"
+to = "changed"
+text = "done"
+
+[[link]]
+from = "changed"
+to = "approve"
+text = "no"
+
+[[link]]
+from = "changed"
+to = "copy"
+text = "yes"
+new = true
+
+[[link]]
+from = "copy"
+to = "adapt"
+text = "hand over"
+new = true
+
+[[link]]
+from = "adapt"
+to = "review"
+text = "new draft"
+
+[[link]]
+from = "review"
+to = "page"
+text = "new page"
+
