@@ -1,0 +1,24 @@
+$ python3 .standards/standards.py release-tag v1.1.0 \
+    --approved refs/pull/7/head --approver Dana --channel "review of pull request 7"
+release: v1.1.0, commit e379a813bbc36665efae62bb16ef23fc636de23b on main
+  squash commit: ok
+  version line: does not apply
+  approved tree: ok
+  version order: ok
+  changelog: ok
+  version metadata: does not apply
+  release content: ok
+  release candidate: does not apply
+  approver: ok
+v1.1.0: tag set in this clone
+next: git push origin refs/tags/v1.1.0
+
+$ git tag -l --format='%(contents)' v1.1.0
+v1.1.0
+
+Release-line: main
+Approved-commit: 7511b84c06703be26469487563991023d47bbbec
+Approved-tree: 2b36a333f6a7107a092cd1160afb39dc8bfb1a08
+Approved-by: Dana
+Approval-mode: owner
+Approval-channel: review of pull request 7
