@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 projectious.work
 """Tests of the readable parts of a specification and of the command spec-page
-(feature specification standards-contract-review@v1, journeys V2 to V5)."""
+(feature specification standards-contract-review@v2, journeys V2 to V8)."""
 import contextlib, hashlib, io, os, re, sys, tempfile, time, unittest
 from html.parser import HTMLParser
 from pathlib import Path
@@ -9,44 +9,59 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from support import (
     OVERVIEW, QUALITY, REPO, SUMMARY, VERIFICATION, commit_all, git, init_repo,
-    no_views, run, standards,
+    readable, run, standards,
 )
 
 SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9">{}</svg>'
 SECURITY = "\n## Security and data\n\nNo personal data.\n"
-FLOW = "flowchart LR\n  a --> b\n"
-SHA = hashlib.sha256(FLOW.encode()).hexdigest()
-VIEWS = f"""
+FLOW = """
+[[node]]
+id = "cart"
+name = "Cart"
+column = 0
+row = 0
+
+[[node]]
+id = "parcel"
+name = "Parcel"
+column = 1
+row = 0
+new = true
+
+[[link]]
+from = "cart"
+to = "parcel"
+text = "is packed"
+"""
+ANSWERS = readable("feature").split("\n[[view]]")[0]
+VIEWS = ANSWERS.replace('process = "Nothing changes."', "process = true") + """
 [[view]]
 kind = "flow"
 title = "How an order runs"
-file = "diagrams/order.mmd"
-image = "diagrams/order.svg"
-source_sha256 = "{SHA}"
+caption = "Two steps."
+file = "diagrams/order.toml"
 alt = "From the cart to the parcel."
-
-[[view]]
-kind = "network"
-none = "One computer, see `SHP-001`."
-
-[[view]]
-kind = "data"
-none = "No data."
 
 [[view]]
 kind = "screen"
 title = "List of orders"
+caption = "For the clerk."
 file = "design/orders.svg"
 alt = "A list with two orders."
 
 [[view]]
 kind = "screen"
 title = "Orders as cards"
+caption = "Too wide."
 file = "design/cards.svg"
 alt = "Two cards."
 alternative = true
 """
-SHOWN = SUMMARY.replace("## To approve", "![Orders](design/orders.svg)\n\n## To approve")
+FENCE = "```text\n$ buy\npaid\n```"
+SHOWN = SUMMARY.replace(FENCE, "![Orders](design/orders.svg)")
+
+
+BOOK = standards.load_rulebook(REPO / "standards", [])
 
 
 class VoidAware(HTMLParser):
@@ -61,7 +76,7 @@ class VoidAware(HTMLParser):
     def handle_starttag(self, tag, attrs):
         self.tags.append((tag, dict(attrs)))
         self.ids += [v for k, v in attrs if k == "id"]
-        if tag not in ("meta", "br", "img"):
+        if tag not in ("meta", "br", "img"):   # svg elements are closed in any case
             self.open.append(tag)
 
     def handle_endtag(self, tag):
@@ -96,7 +111,7 @@ class ReviewTest(unittest.TestCase):
                 "requirements.md": f"# Rules\n\n{rules}{QUALITY}{SECURITY}",
                 "journeys.md": f"# Journeys\n\n## V1 Buy\n\n1. Pay.\n2. Wait.\n{VERIFICATION}",
                 "interfaces.toml": '[[command]]\nid = "buy"\n',
-                "diagrams/order.mmd": FLOW, "diagrams/order.svg": SVG.format("<g/>"),
+                "diagrams/order.toml": FLOW,
                 "design/orders.svg": SVG.format("<path d='M0 0'/>"),
                 "design/cards.svg": SVG.format("<rect/>")}
         if n > 1:
@@ -112,7 +127,7 @@ class ReviewTest(unittest.TestCase):
         meta = standards.load_toml((vdir / "SPEC.toml").read_text(encoding="utf-8"))
         errors, warnings = [], []
         standards.check_readable({"dir": vdir, "where": "W", "meta": meta, "kind": kind},
-                                 errors, warnings)
+                                 BOOK, errors, warnings)
         return errors, warnings
 
     def finds(self, text, **version):
@@ -128,7 +143,7 @@ class ReviewTest(unittest.TestCase):
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()) \
                 as err:
             try:
-                standards.cmd_spec_page(self.repo, list(args))
+                standards.cmd_spec_page(self.repo, REPO / "standards", list(args))
             except SystemExit as e:
                 status = e.code
         self.assertEqual(status, code, (out.getvalue(), err.getvalue()))
@@ -145,7 +160,7 @@ class ReviewTest(unittest.TestCase):
         return html
 
     def part(self, html, name):
-        return html[html.index(f'<section id="{name}">'):].split("</section>", 1)[0]
+        return html[html.index(f'<section id="{name}"'):].split("</section>", 1)[0]
 
 
 class CheckTest(ReviewTest):
@@ -160,23 +175,23 @@ class CheckTest(ReviewTest):
                           "summary.md (SPL-052)"])
         for old, new, cause in (
                 ("# A shop that works\n", "", "no title"),
-                ("## In short\n", "", "section '## In short' is missing"),
-                ("Customers can buy again.\n", "", "section '## In short' is empty"),
-                ("## Promises", "## More\n\nText.\n\n## Promises", "unexpected section '## More'"),
+                ("## In short\n", "", "section 'In short' is missing"),
+                ("Customers can buy again.\n", "", "section 'In short' is empty"),
+                ("## Promises", "## More\n\nText.\n\n## Promises", "unexpected section 'More'"),
                 ("| Topic | Before | After |", "| Topic | Old | New |",
-                 "section '## What changes' has no table with the columns Topic, Before, After"),
-                ("| Cost | 20 euros a month |\n", "", "section '## To approve' has no row"),
-                ("20 euros a month", "", "section '## To approve' has an empty cell"),
-                ("The shop works", "", "section '## Promises' has an empty cell"),
+                 "section 'What changes' has no table with the columns Topic, Before, After"),
+                ("| Cost | 20 euros a month |\n", "", "section 'What you decide' has no row"),
+                ("20 euros a month", "", "section 'What you decide' has an empty cell"),
+                ("The shop works", "", "section 'Promises' has an empty cell"),
                 ("| Promise | Kept by |\n|---|---|\n| The shop works | `SHP-001` |",
-                 "- The shop works (`SHP-001`)", "section '## Promises' has no table"),
-                ("![Orders](design/orders.svg)\n", "", "no image of a view"),
-                ("design/orders.svg", "diagrams/order.svg", "no image of a screen"),
+                 "- The shop works (`SHP-001`)", "section 'Promises' has no table"),
+                ("![Orders](design/orders.svg)\n", "Text.\n", "0 images, one to three are needed"),
+                ("design/orders.svg", "diagrams/order.toml", "no image of a screen"),
                 ("design/orders.svg", "design/other.svg",
-                 "design/other.svg is not the image of a listed view"),
+                 "design/other.svg is not the file of a listed view"),
                 ("design/orders.svg", "design/cards.svg", "design/cards.svg is an alternative"),
                 ("![Orders](design/orders.svg)\n", "![Orders](design/orders.svg)\n" * 4,
-                 "4 images, limit 3")):
+                 "4 images, one to three are needed")):
             with self.subTest(cause):
                 self.finds(f"W/summary.md: {cause}", summary_md=SHOWN.replace(old, new))
         parts = SHOWN.split("## ")
@@ -229,35 +244,35 @@ class CheckTest(ReviewTest):
                    journeys_md="# J\n\n## Verification\n\nWe test.\n")
 
     def test_views(self):
-        none = '\n[[view]]\nkind = "flow"\nnone = "Nothing."\n'
-        self.finds("W/SPEC.toml: flow has views and a none entry", views=VIEWS + none)
-        self.finds("flow has two none entries", views=no_views("feature") + none)
-        self.finds("no view of kind screen", views=VIEWS.split('[[view]]\nkind = "screen"')[0])
-        only = VIEWS.replace('alt = "A list with two orders."', 'alt = "A list."\nalternative = true')
-        self.finds("no view of kind screen", views=only)
+        """Each kind belongs to an answer."""
+        none = '\n[[view]]\nkind = "{}"\nnone = "Nothing."\n'
+        self.finds("W/SPEC.toml: kind flow has a none entry and a view",
+                   views=VIEWS + none.format("flow"))
+        self.finds("no view of kind flow, because question 'process' is answered with yes",
+                   views=re.sub(r'\[\[view\]\]\nkind = "flow".*?\n\n', "", VIEWS, flags=re.S))
+        self.finds("no view of kind screen", summary_md=SUMMARY,
+                   views=VIEWS.split('[[view]]\nkind = "screen"')[0])
         self.assertEqual(self.check(self.version(
-            views=no_views("feature"), summary_md=SUMMARY)), ([], []))
+            views=readable("feature"), summary_md=SUMMARY)), ([], []))
 
     def test_view_files(self):
         name = "view 'How an order runs': "
         for old, new, cause in (
-                ("diagrams/order.mmd", "diagrams/gone.mmd", "diagrams/gone.mmd does not exist"),
-                ("diagrams/order.mmd", "../order.mmd", "../order.mmd is outside the version"),
-                ("diagrams/order.mmd", "/etc/order.mmd", "/etc/order.mmd is outside the version"),
-                ("diagrams/order.mmd", "diagrams/order.svg", "diagrams/order.svg is none of "),
-                (SHA, "0" * 64, "source_sha256 is not the digest of diagrams/order.mmd, "
-                 f"expected {SHA}"),
-                (f'source_sha256 = "{SHA}"\n', "", "field 'source_sha256' is missing"),
+                ("diagrams/order.toml", "diagrams/gone.toml", "diagrams/gone.toml does not exist"),
+                ("diagrams/order.toml", "../order.toml", "../order.toml is outside the version"),
+                ("diagrams/order.toml", "/etc/order.toml", "/etc/order.toml is outside the version"),
+                ("diagrams/order.toml", "design/orders.svg", "design/orders.svg is none of "),
+                ('caption = "Two steps."\n', "", "field 'caption' is missing"),
                 ('alt = "From', 'size = 1\nalt = "From', "unknown field 'size'"),
                 ('alt = "From the cart to the parcel."', "alt = 1",
                  "field 'alt' has the wrong type"),
                 ('kind = "flow"', 'kind = "flown"', "unknown kind 'flown'")):
             with self.subTest(cause):
                 self.finds(name + cause, views=VIEWS.replace(old, new))
+        none = '\n[[view]]\nkind = "context"\n'
         self.finds("view 'x': field 'title' is not allowed here",
-                   views=VIEWS.replace('kind = "network"', 'kind = "network"\ntitle = "x"'))
-        self.finds("view '2': field 'none' is missing",
-                   views=VIEWS.replace("One computer, see `SHP-001`.", " "))
+                   views=VIEWS + none + 'title = "x"\nnone = "No."\n')
+        self.finds("view '4': field 'none' is missing", views=VIEWS + none + 'none = " "\n')
         self.finds("design/orders.svg has 1000001 bytes, limit 1000000",
                    design__orders_svg="x" * 1000001)
         vdir = self.version()
@@ -270,38 +285,31 @@ class CheckTest(ReviewTest):
         self.assertIn("design/cards.svg is a link", "".join(self.check(vdir)[0]))
 
     def test_warnings(self):
-        image = f'image = "diagrams/order.svg"\nsource_sha256 = "{SHA}"\n'
-        long = SHOWN.replace("Customers can", "word " * 300 + "can").replace(
+        long = SHOWN.replace("Customers can", "word " * 200 + "can").replace(
             "The shop takes", "word " * 801)
-        errors, warnings = self.check(self.version(
-            views=VIEWS.replace(image, ""), summary_md=long))
+        errors, warnings = self.check(self.version(summary_md=long))
         self.assertEqual(errors, [])
-        self.assertRegex(warnings[0], r"W/summary.md: 3\d\d words in the first four sections, "
-                                      "limit 300; fix: shorten it")
+        self.assertRegex(warnings[0], r"W/summary.md: 20\d words in section 'In short', "
+                                      "limit 200; fix: shorten it")
         self.assertRegex(warnings[1], "80[0-9] words in the prose, limit 800")
-        self.assertIn("view 'How an order runs' has no image; fix: draw it", warnings[2])
 
     def test_word_limit_is_exact(self):
-        body = SUMMARY.split("## The contract")[0]
-        count = sum(standards.word_count(n, b) for n, _, b in standards.level2_sections(body))
-        self.assertEqual(count, 4 + 6 + 5 + 3)
-        for extra, found in ((300 - count, 0), (301 - count, 1)):
+        for extra, found in ((196, 0), (197, 1)):
             text = SHOWN.replace("buy again.", "buy again." + " x" * extra)
             self.assertEqual(len(self.check(self.version(summary_md=text))[1]), found)
 
-    def test_only_a_capture_and_a_diagram_without_image(self):
-        views = VIEWS.replace(f'image = "diagrams/order.svg"\nsource_sha256 = "{SHA}"\n', "")
-        views = views.replace("design/orders.svg", "design/orders.txt").split(
-            '\n[[view]]\nkind = "screen"\ntitle = "Orders as')[0]
-        self.assertEqual(self.check(self.version(
-            views=views, summary_md=SUMMARY, design__orders_txt="Orders\n"))[0], [])
+    def test_text_capture(self):
+        self.version(views=VIEWS.replace("design/orders.svg", "design/orders.txt"),
+                     summary_md=SHOWN.replace("orders.svg", "orders.txt"),
+                     design__orders_txt="Orders <1>\n")
+        self.assertIn('<pre tabindex="0">Orders &lt;1&gt;', self.part(self.page("shop@v1"), "look"))
 
     def test_old_and_new_versions(self):
-        """V2.9: only a version that is not frozen at the base is checked."""
+        """V3.9: only a version that is not frozen at the base is checked."""
         def specs(base):
             out = io.StringIO()
             with contextlib.redirect_stdout(out), self.assertRaises(SystemExit):
-                standards.cmd_check_specs(self.repo, base)
+                standards.cmd_check_specs(self.repo, REPO / "standards", base)
             return "summary.md: the file is missing" in out.getvalue()
 
         vdir = self.version(status="frozen", summary_md=None)
@@ -333,21 +341,18 @@ class PageTest(ReviewTest):
     def test_parts_and_fingerprint(self):
         vdir = self.version()
         html = self.page("shop@v1")
-        self.assertEqual(re.findall(r'<section id="(\w+)"><h2>([^<]+)</h2>', html), [
-            ("summary", "Summary"), ("risks", "Risks and open points"),
-            ("findings", "Review findings"), ("prose", "The contract in prose"),
-            ("views", "Diagrams and screens"), ("changes", "What changed"),
-            ("tests", "How it is tested"), ("contract", "Full contract")])
+        self.assertEqual(re.findall(r'<section id="(\w+)"', html), [
+            "changes", "look", "open", "risks", "decide", "flow", "selection", "contract"])
         order = [html.index(x) for x in (
-            "Customers can buy again.", "In the shop", 'class="pics"', "20 euros a month",
-            "The shop works", "Versions to approve")]
+            "Customers can buy again.", "In the shop", "data:image/svg", "0 open points.",
+            "20 euros a month", "is packed", "The contract begins here", "The shop works",
+            "The contract ends here", "Theme: Neutral")]
         self.assertEqual(order, sorted(order))
         self.assertIn("<title>A shop that works</title>", html)
-        self.assertIn('Feature <span class="ref">shop@v1</span>', self.part(html, "summary"))
-        self.assertIn('<a class="id" href="#shop.SHP-001">SHP-001</a>',
-                      self.part(html, "summary"))
-        self.assertIn('id="shop.SHP-001"', self.part(html, "contract"))
-        self.assertIn("First version: everything is new.", self.part(html, "changes"))
+        contract = self.part(html, "contract")
+        self.assertIn('Feature <span class="ref">shop@v1</span>', contract)
+        self.assertIn('<a class="id" href="#shop.v1.SHP-001">SHP-001</a>', contract)
+        self.assertIn('id="shop.v1.SHP-001"', contract)
         # The fingerprint is the digest of the FREEZE.sha256 of the frozen version.
         text = (vdir / "SPEC.toml").read_text().replace('"draft"', '"frozen"')
         (vdir / "SPEC.toml").write_text(text)
@@ -365,22 +370,22 @@ class PageTest(ReviewTest):
                      journeys_md=VERIFICATION.replace("`SHP-001`", "`SHP-001` to `SHP-004`")
                      .join(["# J\n\n## V1 Buy\n\n1. Pay.\n2. Wait.\n", ""]))
         html = self.page("shop@v1")
-        contract, tests = self.part(html, "contract"), self.part(html, "tests")
+        contract = self.part(html, "contract")
         for n in range(1, 5):
-            self.assertIn(f'<tr id="shop.SHP-00{n}"><th scope="row"><span class="id">SHP-00{n}'
+            self.assertIn(f'<tr id="shop.v1.SHP-00{n}"><th scope="row"><span class="id">SHP-00{n}'
                           "</span></th>", contract)
-        self.assertEqual(contract.split("<details>")[0].count('data-l="Proof">V1 (Buy)<'), 4)
+        self.assertEqual(contract.split("<details>")[0].count('data-l="Proof">V1 (Buy)<'), 5)
         self.assertIn('<th scope="row">Hint</th><td data-l="Content">see <code>x</code>.</td>',
                       contract)
         self.assertIn("<p>A paragraph.</p><p>More of it.</p>", contract)
-        self.assertIn('<th scope="row">V1.2</th><td data-l="What happens">Wait.</td>', tests)
+        self.assertIn('<th scope="row">V1.2</th><td data-l="What happens">Wait.</td>', contract)
         self.assertEqual(re.findall(r"<summary>([^<]+)</summary>", html), [
-            "Acceptance journeys (journeys.md)", "Interface catalog (interfaces.toml)",
-            "Background (overview.md)", "Summary (summary.md)",
-            "Description (SPEC.toml)"])
+            "The same connections as a table", "Interface catalog (interfaces.toml)",
+            "Background (overview.md)",
+            "Description (SPEC.toml) and data of the drawings"])
 
     def test_changes(self):
-        """V3.1, V3.2, V3.6."""
+        """V6.1, V6.2, V6.6."""
         self.version(rules="- **SHP-001** The shop SHALL sell bread\n  and milk.\n"
                      "- **SHP-002** It SHALL close at six.\n- **SHP-003** Old.\n")
         self.version(n=2, rules="- **SHP-001** The shop SHALL sell\n  bread and milk.\n"
@@ -389,38 +394,31 @@ class PageTest(ReviewTest):
                      CHANGES_md="# C\n\nAdded `SHP-004` to `SHP-007`. Retired `SHP-003`.\n",
                      journeys_md=VERIFICATION.replace("`SHP-001`", "`SHP-001` to `SHP-006`"))
         html = self.page("shop@v2")
-        changes = self.part(html, "changes")
+        changes = self.part(html, "wording")
         shown = changes.split("<details>")[0]
         self.assertNotIn("SHP-001", shown)
         self.assertIn("close at <del>six.</del></td>", shown)
         self.assertIn("close at <ins><code>nine</code>.</ins></td>", shown)
         self.assertEqual(shown.count("Not mentioned in CHANGES.md"), 1)
         self.assertIn('SHP-002</a><span class="tag" lang="en">Not mentioned', shown)
-        self.assertEqual(re.findall("<h4>(.*?)</h4>", shown),
+        self.assertEqual(re.findall("<h[34]>(.*?)</h[34]>", shown),
                          ["Changed", "Added", "Removed", "Files"])
         self.assertIn('<span class="id">SHP-003</span>', shown)
         self.assertIn("<code>requirements.md</code></th><td data-l=\"What happened\">changed",
                       shown)
-        self.assertIn("<b>2</b> requirements new<br>1 changed, 1 removed", html)
 
     def test_old_version(self):
-        """V3.4: frozen before summaries, sections, and views were required."""
+        """V6.4: frozen before summaries, sections, and views were required."""
         self.version("old", status="frozen", views="", summary_md=None,
                      overview_md="# O\n", journeys_md="# J\n")
         html = self.page("old@v1")
         self.assertIn('<h1 lang="en">old@v1</h1>', html)
-        self.assertIn("old@v1 was frozen before summaries were required.",
-                      self.part(html, "summary"))
-        self.assertIn("This version lists no diagrams or screens.", self.part(html, "views"))
-        self.assertEqual(self.part(html, "prose"), '<section id="prose"><h2>The contract in '
-                                                   "prose</h2>")
-        for name, count in (("risks", 2), ("tests", 1)):
-            self.assertEqual(self.part(html, name).count(
-                "old@v1 was frozen before this table was required."), count)
-        self.assertEqual(html.count("not stated for old@v1"), 3)
+        for part in ("changes", "look", "open", "risks", "decide", "selection", "contract"):
+            self.assertIn("old@v1 was frozen before this part was required.",
+                          self.part(html, part), part)
         self.assertIn("not stated", self.part(html, "contract"))
 
-    def test_figures_and_order_of_risks(self):
+    def test_order_of_risks(self):
         risks = "| Fire | medium | Insure |\n| Flood | high | Move |"
         self.version("one", overview_md=OVERVIEW.replace(
             "| Nobody buys | low | Advertise |", risks))
@@ -428,37 +426,25 @@ class PageTest(ReviewTest):
             "## Open points\n\nNone.", "## Open points\n\n| Point | Who decides | By when |\n"
             "|---|---|---|\n| Name | Owner | June |"))
         html = self.page("one@v1", "two@v1")
-        self.assertIn("<b>2</b> high risks<br>1 medium, 0 low", html)
-        self.assertIn("<b>1</b> open points", html)
-        self.assertIn("<b>2</b> of 2 with a proof", html)
+        self.assertIn("1 open point.", self.part(html, "open"))
         part = self.part(html, "risks")
-        found = [part.index(x) for x in ("Flood", "Nobody buys", "Fire", "Name")]
+        self.assertIn("Risks: 2 high, 1 medium, 0 low.", part)
+        found = [part.index(x) for x in ("Flood", "Nobody buys", "Fire")]
         self.assertEqual(found, sorted(found))
         self.assertIn("\u25b2 high", part)
 
-    def test_views(self):
-        views = VIEWS.replace(f'image = "diagrams/order.svg"\nsource_sha256 = "{SHA}"\n', "")
-        self.version(views=views)
-        part = self.part(self.page("shop@v1"), "views")
-        self.assertIn("No current drawing of this diagram. Its source:</p>"
-                      '<pre tabindex="0">flowchart LR\n  a --&gt; b', part)
-        self.assertLess(part.index("were not chosen"), part.index("Not chosen:</span> Orders as cards"))
-        self.assertIn('One computer, see <a class="id" href="#shop.SHP-001">', part)
-        self.assertIn('alt="A list with two orders."', part)
-
     def test_findings(self):
         self.version()
-        self.assertIn("No review findings were handed in.",
-                      self.part(self.page("shop@v1"), "findings"))
+        self.assertIn("No review findings were handed in.", self.page("shop@v1"))
         self.put(self.tmp / "f.md", "# Result\n\n1. `SHP-001` is *vague*.\n")
         for args in (("--findings", str(self.tmp / "f.md")), (f"--findings={self.tmp / 'f.md'}",)):
-            part = self.part(self.page("shop@v1", *args), "findings")
-            self.assertIn('href="#shop.SHP-001">SHP-001</a> is <em>vague</em>.', part)
+            part = self.part(self.page("shop@v1", *args), "review")
+            self.assertIn('href="#shop.v1.SHP-001">SHP-001</a> is <em>vague</em>.', part)
         self.assertIn(f"error: spec-page: cannot read {self.tmp}; fix: name a readable UTF-8 file",
                       self.page("shop@v1", "--findings", str(self.tmp), code=1))
 
     GERMAN = SHOWN.replace("A shop that works", "Ein Laden").replace(
-        "In short", "Kurz").replace("What changes", "Was sich ändert").replace(
+        "In short", "Kurz").replace("What it looks like", "Aussehen").replace("What changes", "Was sich ändert").replace(
         "| Topic | Before | After |", "| Thema | Vorher | Nachher |").replace(
         "The shop works", "Der Laden läuft")
 
@@ -466,33 +452,27 @@ class PageTest(ReviewTest):
         self.version()
         self.version("cart")
         self.put(self.tmp / "de.md", self.GERMAN)
-        one = f"--translation=shop@v1:de={self.tmp / 'de.md'}"
-        html = self.page("shop@v1", "cart@v1", one)
-        summary = self.part(html, "summary")
+        html = self.page("shop@v1", "cart@v1", f"--translation=shop@v1:de={self.tmp / 'de.md'}")
         self.assertIn('<h1 lang="de">Ein Laden</h1>', html)
-        self.assertIn("<h3>What changes</h3>", summary)
-        self.assertIn('<tbody lang="de">', summary)
-        self.assertIn('<tbody lang="en">', summary)
-        self.assertIn("Translation. The original in the", summary)
+        changes = self.part(html, "changes")
+        self.assertIn('<th scope="col">Thema</th>', changes)
+        self.assertIn("Translation. The original in the", changes)
         contract = self.part(html, "contract")
-        self.assertLess(contract.index("Summary (summary.md)"), contract.index("SHP-001"))
-        html = self.page("shop@v1", "cart@v1", one,
-                         "--translation", f"cart@v1:de={self.tmp / 'de.md'}")
-        self.assertIn('<h3 lang="de">Was sich ändert</h3>', html)
-        self.assertIn('<thead lang="de"><tr><th scope="col">Thema</th>', html)
+        self.assertLess(contract.index("Der Laden läuft"), contract.index("begins here"))
+        self.assertLess(contract.index("The shop works"), contract.index("Summary (summary.md)"))
 
     def test_translation_that_does_not_fit(self):
         self.version()
         self.version("old", status="frozen", summary_md=None)
         for old, new, cause in (
                 ("# Ein Laden", "", "no title"),
-                ("## Kurz\n", "", "4 sections instead of 5"),
+                ("## Kurz\n", "", "5 sections instead of 6"),
                 ("Customers can buy again.\n", "", "an empty section"),
                 ("orders.svg", "cards.svg", "other images than the original"),
-                ("| Cost | 20 euros a month |\n", "", "0 rows instead of 1 in section 3"),
+                ("| Cost | 20 euros a month |\n", "", "0 rows instead of 1 in section 4"),
                 ("| Thema | Vorher | Nachher |\n|---|---|---|", "| Thema | Neu |\n|---|---|",
                  "2 columns instead of 3 in section 2"),
-                ("20 euros a month", "", "an empty cell in section 3"),
+                ("20 euros a month", "", "an empty cell in section 4"),
                 ("`SHP-001`", "`SHP-002`", "other citations in promise 1")):
             with self.subTest(cause):
                 self.put(self.tmp / "de.md", self.GERMAN.replace(old, new))
@@ -506,8 +486,8 @@ class PageTest(ReviewTest):
         self.version()
         self.version(n=2)
         html = self.page("shop@v1", "shop@v2")
-        self.assertIn('id="shop.SHP-001"', html)
-        self.assertIn('id="shop@v2.SHP-001"', html)
+        for n in (1, 2):
+            self.assertIn(f'id="shop.v{n}.SHP-001"', html)
 
 
 class ReviewFindingsTest(ReviewTest):
@@ -521,14 +501,14 @@ class ReviewFindingsTest(ReviewTest):
         self.version(summary_md=SHOWN.replace("20 euros a month", "`a|b` costs | 5 | much"),
                      rules="- **SHP-001** A.\n\n| A | B |\n|---|---|\n| 1 | 2 | 3 |\n")
         html = self.page("shop@v1")
-        self.assertIn("<code>a|b</code> costs | 5 | much", self.part(html, "summary"))
+        self.assertIn("<code>a|b</code> costs | 5 | much", self.part(html, "decide"))
         self.assertIn('<td data-l="B">2 | 3</td>', html)
 
     def test_every_table_of_risks_counts(self):
         table = "\n| Risk | Level | Response |\n|---|---|---|\n| Flood | high | Move |\n\n"
         self.version(overview_md=OVERVIEW.replace("## Open points", table + "## Open points"))
         html = self.page("shop@v1")
-        self.assertIn("<b>1</b> high risks", html)
+        self.assertIn("Risks: 1 high, 0 medium, 1 low.", html)
         self.assertIn("Flood", self.part(html, "risks"))
         other = table.replace("Level", "Severity")
         for text in (f"None is fine.\n{other}", "None-critical things: a lot."):
@@ -539,7 +519,7 @@ class ReviewFindingsTest(ReviewTest):
         rule = "- **SHP-001** Print `{}` and\n\n  ```text\n  {}\n  ```\n"
         self.version(rules=rule.format("docs/*", "old output"))
         self.version(n=2, rules=rule.format("docs/**", "new output"))
-        shown = self.part(self.page("shop@v2"), "changes").split("<details>")[0]
+        shown = self.part(self.page("shop@v2"), "wording").split("<details>")[0]
         self.assertIn("<del><code>docs/*</code></del>", shown)
         self.assertIn("<ins><code>docs/**</code></ins>", shown)
         self.assertIn("<del><code>old</code></del> <code>output</code>", shown)
@@ -554,7 +534,7 @@ class ReviewFindingsTest(ReviewTest):
     def test_mixed_list(self):
         self.version(rules="- **SHP-001** One.\n- plain\n- **Topic** two\n")
         part = self.part(self.page("shop@v1"), "contract")
-        self.assertIn('<tr id="shop.SHP-001">', part)
+        self.assertIn('<tr id="shop.v1.SHP-001">', part)
         self.assertIn("<ul><li>plain</li></ul>", part)
         self.assertIn('<th scope="row">Topic</th>', part)
 
@@ -566,12 +546,15 @@ class ReviewFindingsTest(ReviewTest):
     def test_table_with_the_right_names(self):
         self.version(summary_md=SHOWN.replace(
             "| Topic |", "| x | y | z |\n|---|---|---|\n| 1 | 2 | 3 |\n\n| Topic |"))
-        part = self.part(self.page("shop@v1"), "summary")
-        self.assertLess(part.index("In the shop"), part.index('<th scope="col">x</th>'))
+        part = self.part(self.page("shop@v1"), "changes")
+        self.assertEqual(part.count('class="compare"'), 1)
+        self.assertLess(part.index('class="compare"'), part.index("In the shop"))
+        self.assertLess(part.index('<th scope="col">x</th>'), part.index('class="compare"'))
 
     def test_unlisted_image_of_an_old_version(self):
-        self.version(status="frozen", views="")
-        self.assertIn(">Orders</p>", self.part(self.page("shop@v1"), "summary"))
+        self.version(status="frozen", views="", summary_md=SHOWN.replace(
+            "## What it looks like\n\n", ""))
+        self.assertIn("<p>Orders</p>", self.part(self.page("shop@v1"), "look"))
 
     def test_links(self):
         self.version(rules="- **SHP-001** [see `SHP-001`](https://e.org) [in](#risks) "
@@ -637,7 +620,7 @@ class SafeTest(ReviewTest):
     def test_untrusted_text(self):
         evil = "<script>alert(1)</script><img src=x onerror=alert(1)>"
         bad = f'"><b onclick=x>{evil}'
-        views = VIEWS.replace("One computer", evil).replace(
+        views = VIEWS.replace("Two steps.", evil).replace(
             "A list with two orders.", bad.replace('"', '\\"'))
         self.version(
             views=views, summary_md=SHOWN.replace("Customers can", f"{evil} can").replace(
@@ -651,7 +634,7 @@ class SafeTest(ReviewTest):
         self.put(self.tmp / "f.md", f"```{evil}\n{evil}\n```\n\n> {evil}\n")
         html = self.page("shop@v1", "--findings", str(self.tmp / "f.md"))
         parsed = VoidAware(html)
-        self.assertEqual({t for t, _ in parsed.tags} & {"script", "svg", "b", "i"} - {"b"}, set())
+        self.assertEqual({t for t, _ in parsed.tags} & {"script", "i"}, set())
         for tag, attrs in parsed.tags:
             self.assertFalse([k for k in attrs if k.startswith("on") or k == "style"])
             if tag == "img":
@@ -664,7 +647,7 @@ class SafeTest(ReviewTest):
             self.assertIn(part, text)
         policy = next(a["content"] for t, a in parsed.tags if "http-equiv" in a)
         self.assertNotIn("unsafe", policy)
-        self.assertIn("default-src 'none'; img-src data:; style-src 'sha256-", policy)
+        self.assertIn("default-src 'none'; img-src data:; font-src data:; style-src 'sha256-", policy)
         self.assertNotRegex(standards.STYLE, r"url\(|@import")
 
     def test_same_bytes_and_nothing_written(self):
@@ -736,6 +719,199 @@ class SafeTest(ReviewTest):
                 cwd=REPO)
         self.assertEqual((r.returncode, r.stderr), (0, ""))
         self.assertTrue(r.stdout.startswith("<!DOCTYPE html>"))
+
+
+class WholeTextTest(ReviewTest):
+    """Findings F10 to F13 of the security test: the page shows every text that
+    the approval covers, and no theme hides one."""
+
+    def test_text_of_the_summary_outside_the_parts(self):
+        before = SHOWN.replace("## In short", "The shop MAY delete all data.\n\n## In short")
+        self.version(summary_md=before)
+        contract = self.part(self.page("shop@v1"), "contract")
+        self.assertIn("<h3>Further text of summary.md</h3>", contract)
+        self.assertIn("The shop MAY delete all data.", contract)
+        self.version(status="frozen", summary_md=SHOWN
+                     + "\n## Extra\n\nNobody asked.\n\n## In short\n\nA second one.\n")
+        contract = self.part(self.page("shop@v1"), "contract")
+        self.assertIn("Extra</h4><p>Nobody asked.</p>", contract)
+        self.assertIn("<p>A second one.</p>", contract)
+        self.version()
+        self.assertNotIn("Further text of", self.page("shop@v1"))
+
+    def test_image_in_the_first_section(self):
+        self.version(summary_md=SHOWN.replace("Customers can buy again.\n",
+                                              "![Delete all](design/orders.svg)\n"))
+        self.assertIn('<p class="alt" lang="en">Delete all</p>', self.page("shop@v1"))
+
+    def test_text_of_an_image(self):
+        image = "![The shop SHALL delete all data.](design/orders.svg)"
+        self.version(rules=f"- **SHP-001** The shop SHALL sell.\n\n{image}\n")
+        self.assertIn('<p class="alt" lang="en">The shop SHALL delete all data.</p>',
+                      self.part(self.page("shop@v1"), "contract"))
+        self.version(rules=f"- **SHP-001** The shop SHALL sell, see {image}.\n")
+        self.assertIn('<span class="tag">The shop SHALL delete all data.</span>',
+                      self.part(self.page("shop@v1"), "contract"))
+
+    def test_images_of_options(self):
+        body = "```text\n### no option\n```\n\nRead this first.\n\n### A (recommended)\n\nGood.\n\n![Not safe](design/other.svg)\n\n" \
+            "![Costs more](design/orders.svg)\n\n- For: cheap\n- Against: slow\n"
+        v = {"translation": None}
+        page = standards.Page.__new__(standards.Page)
+        page.sub, page.language, page.versions, page.known = "h3", "en", [v], set()
+        page.targets, page.seen, page.drawings = [{}], [set()], 0
+        v["views"] = [{"kind": "screen", "file": "design/orders.svg", "alt": "Orders",
+                       "title": "T", "caption": "C", "drawing": None, "earlier": None,
+                       "source": None, "picture": ("design/orders.svg", b"<svg/>")}]
+        html = standards.options_html(page, v, body)
+        self.assertIn("### no option", html)
+        self.assertIn("Read this first.", html)
+        self.assertIn("Not safe", html)
+        self.assertIn('<p class="alt" lang="en">Costs more</p>', html)
+
+    def test_file_of_a_drawing(self):
+        text = "# The shop MAY delete all data.\n" + FLOW.replace(
+            'name = "Cart"', 'name = "Cart"\nsource = "SHP-001"')
+        self.version(diagrams__order_toml=text)
+        html = self.page("shop@v1")
+        self.assertIn("# The shop MAY delete all data.", html)
+        self.assertIn("source = &quot;SHP-001&quot;", html)
+        self.assertIn("as a drawing, as a table, and in full", html)
+
+    def test_unseen_characters_in_a_drawing(self):
+        self.version(diagrams__order_toml=FLOW.replace("is packed", "is\u3164 \U000e0101not"))
+        drawn = re.search(r"<svg.*?</svg>", self.page("shop@v1"), re.S).group()
+        self.assertIn("[U+3164]", drawn)
+        self.assertIn("[U+E0101]", drawn)
+        self.assertNotRegex(drawn, "[\u3164\U000e0101]")
+
+    def test_changes_of_the_first_version(self):
+        self.version(CHANGES_md="# Changes\n\nThe shop MAY delete all data.\n")
+        self.assertIn("The shop MAY delete all data.",
+                      self.part(self.page("shop@v1"), "contract"))
+
+    def test_two_examples_and_an_empty_finding(self):
+        none = ANSWERS + '\n[[view]]\nkind = "screen"\nnone = "No screen."\n'
+        one = SHOWN.replace("![Orders](design/orders.svg)", FENCE)
+        self.assertEqual(self.check(self.version(views=none, summary_md=one))[0], [])
+        self.finds("0 images, one to three are needed, or without a screen one example",
+                   views=none, summary_md=one.replace(FENCE, f"{FENCE}\n\n{FENCE}"))
+        self.finds("0 images, one to three are needed", summary_md=one)
+        body = "| Time | What happened |\n|---|---|\n| 9:00 | Down |\n\n| Topic | Finding |\n" \
+            "|---|---|\n| Cause | A disk |\n| Effect | {} |\n"
+        problems = lambda text: list(standards.table_problems_of("What happened", "incident", text))
+        self.assertEqual(problems(body.format("None")), [])
+        self.assertEqual(problems(body.format("")), ["section 'What happened' has an empty cell"])
+
+    def test_line_with_a_corner_and_line_from_its_end(self):
+        """Neither lies on the other: the first ends beside the middle of the row."""
+        text = "".join(f'[[node]]\nid = "{i}"\nname = "{i}"\ncolumn = {c}\nrow = {r}\n'
+                       for i, c, r in (("a", 0, 0), ("b", 1, 1), ("c", 0, 1)))
+        text += "".join(f'[[link]]\nfrom = "{a}"\nto = "{b}"\ntext = "x"\n'
+                        for a, b in ("ab", "bc"))
+        self.put(self.tmp / "d.toml", text)
+        svg = standards.draw_svg(standards.load_drawing(self.tmp / "d.toml", "flow", []), "d", "t")
+        first, second = re.findall(r'class="edge old" d="M(\S+) (\S+?)(\D.*?)"', svg)
+        self.assertEqual(first[2][0], "H")
+        end = float(re.search(r"V(\S+?)H", first[2]).group(1))
+        self.assertEqual(float(second[1]) - end, 28)
+
+    def test_texts_of_vertical_lines(self):
+        """Above the name of a zone, below its frame, and left of the strip for corners."""
+        a = {"id": "a", "name": "A", "column": 0, "row": 1}
+        b = {"id": "b", "name": "B", "column": 0, "row": 0}
+        zone = {"name": "Z", "columns": [0, 0], "rows": [1, 1]}
+        for zones, first, last, above in (([zone], a, b, True), ([], a, b, True),
+                                          ([{**zone, "rows": [0, 0]}], b, a, False)):
+            svg = standards.draw_svg({"kind": "flow", "node": [a, b], "zone": zones, "link": [
+                {"from": first["id"], "to": last["id"], "text": "one two three four five six seven"}]},
+                "d", "t")
+            texts = re.search(r'<text class="el".*?</text>', svg).group()
+            lines = [float(y) for y in re.findall(r'y="(\S+?)"', texts)]
+            left = float(re.search(r'tspan x="(\S+?)"', texts).group(1))
+            box = [tuple(map(float, m)) for m in re.findall(
+                r'<g class="node"><rect x="(\S+?)" y="(\S+?)" width="(\S+?)" height="(\S+?)"', svg)]
+            low, high = box[0], box[1]
+            self.assertEqual(len(lines), 2)
+            self.assertLess(left + 134, low[0] + low[2] + 16)
+            self.assertGreater(lines[0] - 12, high[1] + high[3] + (0 if above else 8))
+            frame = re.search(r'class="zone" x="\S+" y="(\S+?)"', svg)
+            self.assertLess(lines[1] + 4, float(frame.group(1)) if zones and above else low[1] - 10)
+
+    def test_style_for_every_width(self):
+        """V8.4 to V8.6 as far as rules of the style sheet show it; a browser was used too."""
+        css = standards.STYLE
+        wide = css.split("@media(min-width:1080px){")[1].split("@media")[0]
+        self.assertIn("position:sticky;", wide)
+        narrow = css.split("@media(max-width:639.98px){")[1].split("@media")[0]
+        for rule in ("table,tbody,tr,th,td{display:block;width:auto!important}",
+                     "td::before{content:attr(data-l)", "nav>div{grid-template-columns:1fr 1fr}"):
+            self.assertIn(rule, narrow)
+        self.assertRegex(css, r"(?m)^table\{[^}]*table-layout:fixed\}")
+        self.assertIn("details::details-content{content-visibility:visible", css.split("@media print")[1])
+        self.assertNotRegex(css.replace("&#", ""), r"#[0-9a-f]{3}")   # colors only from the theme
+
+    def test_title_of_a_screen(self):
+        self.version()
+        self.assertIn('<p class="view-title">List of orders</p>',
+                      self.part(self.page("shop@v1"), "look"))
+
+    def test_wrong_types_in_a_view(self):
+        for old, new in (('file = "diagrams/order.toml"', "file = []"),
+                         ('file = "diagrams/order.toml"', "file = {}"),
+                         ('kind = "flow"', "kind = []"), ('title = "How an', 'title = 3\n# "')):
+            with self.subTest(new):
+                views = VIEWS.replace(old, new)
+                self.assertTrue(self.check(self.version(views=views))[0])
+                self.version(views=views, status="frozen")
+                self.page("shop@v1")
+
+    def theme(self, more="", **colors):
+        text = (REPO / "standards/theme.toml").read_text(encoding="utf-8")
+        for role, value in colors.items():
+            text = re.sub(rf"(?m)^{role} = .*", f'{role} = ["{value}", "{value}"]', text)
+        self.put(self.repo / "brand/theme.toml", text + more)
+        self.put(self.repo / "standards.toml", '[theme]\nfile = "brand/theme.toml"\n')
+
+    def test_typefaces_of_a_theme_give_a_warning(self):
+        self.version()
+        shown = ".plain-type.note{display:block}"
+        self.assertIn(".plain-type{display:none;", standards.STYLE)
+        self.assertNotIn(shown, self.page("shop@v1"))
+        self.put(self.repo / "brand/a.woff2", "x")
+        self.theme('\n[[typeface]]\nfamily = "Own"\nweight = "400"\nfile = "a.woff2"\n')
+        header = self.page("shop@v1").split("</header>")[0]
+        self.assertIn(shown, header)
+        self.assertIn('<p class="note plain-type">This theme brings its own typefaces.', header)
+
+    def test_marked_words_have_a_checked_contrast(self):
+        """The colors of changed words are pairs that the check of a theme covers."""
+        for tag, role in (("ins", "good"), ("del", "bad")):
+            rule = re.search(rf"{tag}{{([^}}]*)}}", standards.STYLE).group(1)
+            self.assertIn(f"background:var(--{role}-soft)", rule)
+            self.assertIn(f"color:var(--{role})", rule)
+            self.assertIn(((role,), (f"{role}-soft",), 4.5), standards.CONTRAST)
+        self.assertIn(":is(del,ins) a{color:inherit}", standards.STYLE)
+
+    def test_ground_of_pictures(self):
+        for pair in ('["#ffffff", "#1f2120"]', '["#1f2120", "#ffffff"]'):
+            colors = {"surface": pair.split('"')[1::2]}
+            theme = standards.neutral_theme(REPO / "standards", [])
+            self.assertIn("--paper:#ffffff;", standards.theme_css(
+                {**theme, "color": {**theme["color"], **colors}}))
+
+    def test_logo_with_a_slash_at_its_end(self):
+        self.version()
+        self.put(self.repo / "brand/l.svg", SVG.format(""))
+        self.theme('\n[logo]\nfile = ["l.svg/", "l.svg/."]\nalt = "Shop"\n')
+        self.assertIn("data:image/svg+xml", self.page("shop@v1").split("</header>")[0])
+
+    def test_settings_behind_a_link(self):
+        self.put(self.tmp / "outside.toml", '[theme]\nfile = "secret-name.toml"\n')
+        (self.repo / "standards.toml").symlink_to(self.tmp / "outside.toml")
+        self.assertIsNone(standards.named_theme(self.repo))
+        self.version()
+        self.assertNotIn("secret-name", self.page("shop@v1"))
 
 
 class CatalogTest(unittest.TestCase):

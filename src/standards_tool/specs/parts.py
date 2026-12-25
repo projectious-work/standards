@@ -12,6 +12,8 @@ DEFINED = re.compile(rf"(\s*(?:[-*+]|[0-9]{{1,9}}[.)])\s+|\s*\|\s*| {{0,3}})"
 CITED = re.compile(rf"`({REQUIREMENT.pattern})`")
 RANGE = re.compile(rf"`({REQUIREMENT.pattern})`(?:\s+to\s+`({REQUIREMENT.pattern})`)?")
 
+OPEN_POINTS = ("Point", "Who decides", "By when")
+
 
 def unnumbered(heading):
     """The heading without a section number, as in '11. Risks'."""

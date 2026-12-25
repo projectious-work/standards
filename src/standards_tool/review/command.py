@@ -4,9 +4,10 @@
 import re, sys
 from pathlib import Path
 
-from ..foundation import finding_exit, read, shown, usage_error
+from ..foundation import finding_exit, qualify, read, shown, usage_error
 from ..repository import writing_language
-from ..specs import load_reviewed
+from ..specs import load_reviewed, load_rulebook
+from ..theme import load_theme
 from .page import Page, review_html
 from .translation import translated_summary
 
@@ -77,13 +78,22 @@ def named_text(name):
                   "file"])
 
 
-def cmd_spec_page(root, rest):
+def cmd_spec_page(root, bundle, rest):
     """Print the page for the approval of the named versions."""
     names, findings_file, translations = parse_page(rest)
-    versions, errors = [], []
+    versions, errors, found = [], [], []
+    book = load_rulebook(bundle, found)
+    errors += qualify(found, f"{bundle.name}/")
+    theme = load_theme(root, bundle, errors)
+    if errors:
+        finding_exit(errors)
+    for data, file in ((book, "review-parts.toml"), (theme, "theme.toml")):
+        if data is None:
+            finding_exit([f"spec-page: standards/{file} is missing in this bundle; fix: "
+                          "add the file"])
     for slug, n in names:
         found = []
-        version = load_reviewed(root, slug, n, found)
+        version = load_reviewed(root, book, slug, n, found)
         if version is None and not found:
             found = [f"spec-page: {slug}@v{n} does not exist; fix: name a version in "
                      "docs/specs/"]
@@ -102,7 +112,7 @@ def cmd_spec_page(root, rest):
             except ValueError as e:
                 finding_exit([f"spec-page: {shown(file)}: {e}; fix: translate summary.md "
                               "section by section and keep its images and citations"])
-    page = review_html(Page(versions, findings, writing_language(root)))
+    page = review_html(Page(versions, findings, writing_language(root), book, theme))
     sys.stdout.flush()
     sys.stdout.buffer.write(page.encode("utf-8", "replace"))
     sys.stdout.buffer.flush()

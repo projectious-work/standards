@@ -41,6 +41,47 @@
   the page shows it, and leaves out files that Git ignores. It no longer reads a previous
   version through a symlink. Wide tables and long runs of backticks take linear time.
 
+## 2026-12-25 Redesign after the first reading test
+
+- **Why:** the owner read a page of version 1 and found it long, the diagrams hard to read, and
+  the start of the contract unclear. Specifications: `standards-architecture@v10`,
+  `standards-contract-review@v2`.
+- **Rulebook:** `standards/review-parts.toml` holds names, order, questions, and dependencies.
+  How a part is shown stands in `src/standards_tool/review/essentials.py`.
+- **Drawings:** module `src/standards_tool/drawing/`. The first sizes gave text that was too small
+  at the width of the page; the sizes in the contract come from a trial with the largest
+  allowed drawing.
+- **Theme:** module `src/standards_tool/theme/`; a page names the theme with its digest.
+- **Left out on purpose:** parts that a reader operates, such as a prototype. They need program
+  code in the page and come with their own specification.
+- **Acceptance tests** (`scripts/tests/test_review_acceptance.py`): rewritten for the journeys of
+  version 2 by the author of the implementation, not by a second agent as `SDD-035` asks.
+  The specification pages of this repository were made with the tool and looked at in light and
+  dark, at 1,280 and 390 pixels. axe-core found nothing in WCAG 2.2 AA at 360 and 1,280 pixels.
+  Not tried: Firefox, Safari, and a screen reader.
+
+- **Security test of the redesign** (`SCT-022`, by another agent): no foreign code ran and
+  nothing was loaded. Two medium findings (F10, F11) and two low ones (F12, F13), all fixed,
+  each with a test. F10: some text that the approval covers was missing on the page, such as
+  text before the first section of `summary.md`, the text of an image, and comments in the data
+  of a drawing. F11: a theme could hide changed words by its colors, and an embedded typeface
+  can show other letters than the text has. Changed words now use pairs of colors that the check
+  of a theme covers. For typefaces, a named residual risk of the contract, the page
+  shows a warning in a typeface of the system.
+  The retest found one more case of F10, a code block before the first option, also fixed.
+
+- **Independent review** (`SDD-043`, by an agent that wrote none of the code): 6 blockers and ten
+  minor findings against the frozen contract. Fixed: a line with a corner could lie on another
+  line, texts beside vertical lines could touch the name of a zone or another line, a translation
+  lost the options side by side, `SPL-054` named a wrong column, lines of text were longer than 80
+  characters, and the titles of screens were missing. The minor ones are fixed too, except four
+  messages that the contract does not list: they stay, because without them an author would not
+  learn the cause; the next version of the contract should list them.
+- **Strength of the tests:** the reviewer broke the code in more than 20 places, and no test
+  noticed it. After new tests, each of these errors that was tried again makes at least one test fail. Widths,
+  the contents beside the text, and the print view are checked through the rules of the style
+  sheet, and were looked at in Chromium.
+
 ## 2026-12-25 Open: trial with two people
 
 `STV-048` asks for a trial before the first release with this feature: two people who do not

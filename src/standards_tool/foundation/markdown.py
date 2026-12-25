@@ -30,6 +30,18 @@ def strip_fences(text, unclosed=None):
     return "".join(out)
 
 
+def fence_count(text):
+    """The number of fenced code blocks."""
+    count, fence = 0, None
+    for line in text.splitlines():
+        m = FENCE.match(line)
+        if fence is None and m:
+            count, fence = count + 1, m.group(1)
+        elif m and m.group(1).startswith(fence) and not line.strip().lstrip(fence[0]):
+            fence = None
+    return count
+
+
 def code_spans(text):
     """[(start, end, content)] of the code spans: a run of backticks and the next
     run of the same length in the paragraph. Linear, also for many runs."""
