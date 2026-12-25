@@ -114,7 +114,7 @@ id = "catalog"
 groups = "one table per top-level key of a TOML or JSON catalog, in the order of the file, with the key as its heading; a list of tables below a key is a table of its own, headed <key>.<key>"
 columns = ["Entry", "Content"]
 entry = "for a list of tables: the field id, else name, else the number of the entry from 1; for a table: the key; for a single value: the key itself"
-content = "every other field as <field>: <value>, one per line, in the order of the file"
+content = "for a list of tables: every other field as <field>: <value>, one per line, in the order of the file, without a list of tables that has its own table; for a table or a single value: the value; values are written as in the file"
 source = "below the tables the unchanged text of the file as preformatted text, comments included; a catalog in another format, or one that cannot be parsed, appears only this way"
 requirements = ["STV-024", "STV-049"]
 

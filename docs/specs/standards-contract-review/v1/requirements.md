@@ -122,7 +122,7 @@ output, and the messages; this file cites their `id`s.
   part SHALL be those of the format `summary`; if every named version has a translation into the same
   language, they SHALL be those of the translation of the first version. A translated text SHALL carry its
   language as `lang`, and `notice.translation` SHALL stand beside the name of its version. The mockup leaves
-  out the table of the versions.
+  out the table of the versions and the column Version of the part `risks`.
 - **STV-044** The header SHALL show `output.glance`: figures that the command counts itself, each with a link
   to its part. The part `risks` SHALL show the risks of all versions in one table with the columns Level,
   Risk, Response, and Version, highest level first, and the open points in one table with their columns and
@@ -173,9 +173,9 @@ output, and the messages; this file cites their `id`s.
 - **STV-026** With `--translation <slug>@v<N>:<language>=<file>` the page SHALL show the translated summary in
   place of the original in the parts `summary` and `prose`, marked with `notice.translation`, and the original
   at the start of the part `contract`. A translation SHALL have a title and five level-2 sections in the order
-  of the format, with headings of its own language, the same images, and in each table the same number of
-  rows, with the same citations. Otherwise, or if the version has no summary, the command SHALL report
-  `page.translation`.
+  of the format, with headings of its own language, the same images, and in each table the same number of rows
+  and columns, no empty cell, and the same citations. Otherwise, or if the version has no summary, the command
+  SHALL report `page.translation`.
 - **STV-027** The page SHALL show Markdown of the subset `markdown`. Everything else, HTML included, SHALL
   appear as plain text, never be left out.
 - **STV-028** The page SHALL meet *WCAG 2.2 AA*, have a light and a dark appearance, be usable from 320 CSS
