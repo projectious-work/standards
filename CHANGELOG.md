@@ -11,6 +11,12 @@ All notable changes to the standards are listed here. The format follows
 - `UID-041` to `UID-043`: a recommended design procedure in seven steps, from the
   brief through content, reference, variants, and choice to build and review.
   Roadmap: RM-37.
+- `ABL-054` and `ABL-055`: sample tasks show whether an agent finds the right skill, and
+  a grader is first run on a known good and a known bad result. This repository has a
+  set of sample tasks and the script `scripts/tests/skill_choice.py`. Roadmap: RM-52.
+- `UID-048` to `UID-053`: when a form checks its fields, input that survives an error,
+  the submit button, unsaved changes, and undo instead of confirmation. Roadmap: RM-53.
+- `EVD-018`: a visual result is also laid over its reference. Roadmap: RM-54.
 - [HTML result pages](standards/html-result-pages.md) (`HTM-001` to `HTM-034`) and
   its skill `s-html-pages`: when a result of work is worth an HTML page, which views
   its content calls for, how the page is built in one file with an exchangeable theme
