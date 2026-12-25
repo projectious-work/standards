@@ -25,7 +25,7 @@ This version covers the squash merges only. The rest of the page has no specific
   that lie on a cycle or between two cycles, and only these. Every commit SHALL still appear once.
 - **STG-006** When `--branch` is given, the script SHALL also load the commits of the pull requests whose
   number a commit of these branches has, and no others. The commits of pull requests SHALL count towards
-  `--max-commits`.
+  `--max-commits`, so fewer commits of the branches can appear.
 
 ## History
 
@@ -39,7 +39,8 @@ This version covers the squash merges only. The rest of the page has no specific
 ## Details of a commit
 
 - **STG-011** The details of a squash merge SHALL show the number and the commits that are reachable from the
-  head but not from the parent of the squash merge, with their count, newest first. Each SHALL have its short
+  head but not from the parent of the squash merge, with their count, newest first by
+  commit time. Each SHALL have its short
   hash, title, author, and date, and a button that leads to its row.
 - **STG-012** Above the limit `limit.list` the details SHALL list the newest commits up to the limit and say
   how many more there are.
@@ -58,7 +59,8 @@ This version covers the squash merges only. The rest of the page has no specific
 ## Quality
 
 - **STG-017** Performance efficiency: linking and arranging 5,000 squash merges with one commit each SHALL
-  take at most 10 seconds on a computer that is at most five years old, whatever the order of the commits.
+  take at most 10 seconds on a computer that is at most five years old, whatever the order of the commits,
+  with up to 500 branches side by side.
 - **STG-018** Usability: everything of `STG-007` and `STG-011` to `STG-015` SHALL be readable in the light and
   the dark appearance and at a width of 360 CSS pixels without cut-off text in the details. The buttons SHALL
   work with the keyboard.
@@ -72,9 +74,9 @@ This version covers the squash merges only. The rest of the page has no specific
   missing files by itself, and change nothing in the repository. A changelog missing for this reason SHALL
   count as absent. The script SHALL escape the new text for its place in the page, whose Content Security
   Policy SHALL stay as strict as before: only its own script and style sheet, by hash.
-- **STRIDE:** spoofing: a title can name the number of another pull request. Someone who can only open pull
-  requests cannot create a link (`STG-003`). Whoever writes the title of a commit on a branch can; the page
-  shows title and commits, so a reader can see it. Tampering,
+- **STRIDE:** spoofing: a title can name the number of another pull request. A title in a pull request creates
+  no link (`STG-003`). A title on a branch can, also when the pull request with its number is opened later by
+  someone else; the page shows title and commits, so a reader can see it. Tampering,
   repudiation: nothing is changed. Information disclosure: the page now also holds the commits of pull
   requests that the user fetched, which can contain more than the main line; it has the class of the
   repository. Denial of service: `--max-commits` limits the number of commits, `STG-005` ends every cycle.

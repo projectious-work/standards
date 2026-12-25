@@ -48,6 +48,9 @@ In scope: the link from a squash merge to the commits of its pull request, on th
 - **Only commits on a branch or tag can be squash merges.** Otherwise anyone who opens a pull request could
   take a link away from the main line. The price: a squash merge into a branch that was deleted is not linked.
 
+- **No fetch in partial clones.** Until now git could fetch missing changelogs in the background. The page then
+  lacks them now, but the promise to work offline holds.
+
 ## Risks
 
 | Risk | Level | Response |
