@@ -1,6 +1,6 @@
 # standards-git-graph: overview (feature, v1)
 
-Non-normative. Basis: `standards-architecture@v9`. Roadmap item RM-39; idea
+Non-normative. Basis: `standards-architecture@v10`. Roadmap item RM-39; idea
 `docs/ideas/2026-12-24-git-graph-squash-merges.md`.
 
 ## Goal
@@ -29,7 +29,7 @@ In scope: the link from a squash merge to the commits of its pull request, on th
 
 - The host keeps `refs/pull/<n>/head` after the merge and ends the title of a squash merge with the number.
   GitHub does both by default; a person can change the title.
-- `standards-architecture@v9` is frozen. The script stays one file beside `standards.py`.
+- `standards-architecture@v10` is frozen. The script stays one file beside `standards.py`.
 
 ## Decisions and alternatives
 
@@ -65,7 +65,8 @@ None.
 
 ## Release and rollback
 
-Nobody has to act. Without a fetch, the page looks as before, apart from the note and the legend. With this
+Nobody has to act, except users of a partial clone who want the changelogs on the page: they create it in a full
+clone. Without a fetch, the page looks as before, apart from the note and the legend. With this
 version the lines of the graph also lose their gaps between the rows. It is a minor version. To
 take it back, install the previous release; to remove the fetched references, delete `refs/pull/` with git.
 

@@ -2,28 +2,39 @@ slug = "standards-git-graph"
 kind = "feature"
 version = 1
 status = "draft"
-basis = ["standards-architecture@v9"]
+basis = ["standards-architecture@v10"]
 roadmap = ["RM-39"]
 decisions = []
 
+[answers]
+figures = false
+options = false
+plan = false
+concept = false
+incident = false
+running = false
+architecture = "It stays one script beside the tool, and it talks to nothing new."
+module = "The change stays inside the existing script git-graph.py."
+network = "The script opens no connection. The user fetches the commits with git."
+data = "Nothing is stored except the page, as before."
+process = true
+messages = "Only the user, git, and the script take part, and the script only reads."
+code = false
+breaking = true
+costs = false
+
 [[view]]
 kind = "screen"
-title = "History with the branches behind squash merges"
+title = "The history before and after"
 file = "design/history.png"
+caption = "An invented shop: each squash merge now has its branch beside it"
 alt = "The tab History of an invented shop. Three squash merges on the main line are squares. A dashed line leads from each square to the last commit of its pull request, and the commits of the branch stand below it on a line of their own. The details of pull request 42 are open and list its three commits as buttons."
+before = "design/history-before.png"
+before_alt = "The same shop before: four single dots on one line. The details of pull request 42 show only its own data and text."
 
 [[view]]
 kind = "flow"
-title = "How a commit is linked to its pull request"
-file = "diagrams/flow.mmd"
-image = "diagrams/flow.svg"
-source_sha256 = "aa0b19dc48741b58087cf44e912c9d8d15504a5648ac9f3ba1f032c3403a1a11"
-alt = "If the title of a commit does not end in a number, it is shown as before. If it does, but the commits of that pull request were not fetched, the page shows the command that fetches them. If they were fetched and the commit is the squash merge of this pull request, it becomes a square with a dashed line to the commits of the branch. Otherwise it is shown as before."
-
-[[view]]
-kind = "network"
-none = "The script opens no connection; the user fetches with git (STG-016)."
-
-[[view]]
-kind = "data"
-none = "The script stores nothing but the page; it reads commits and references of the repository."
+title = "When a commit gets its branch"
+file = "diagrams/flow.toml"
+caption = "Only a commit that fits its pull request is linked."
+alt = "If the title of a commit does not end in a number, it stays an ordinary dot. If it does, but the commits of that pull request were not fetched, it stays a dot and the page names the command. If they were fetched, but the number means something else, it stays a dot. Otherwise it becomes a square with a dashed line to its branch."

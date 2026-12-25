@@ -1,7 +1,7 @@
 # standards-git-graph: requirements (feature, v1)
 
 Normative, *EARS* style. IDs `STG-NNN` are unique in this slug, never reused. Basis:
-`standards-architecture@v9` (`STA-NNN`). Terms of the basis apply. Additional terms: **script** =
+`standards-architecture@v10` (`STA-NNN`). Terms of the basis apply. Additional terms: **script** =
 `git-graph.py`; **page** = the HTML file it writes; **number** = `n` in a title that ends in `(#n)`, with at
 most nine digits and without leading zeros; **head** = the commit that the reference `refs/pull/<n>/head` names; **loaded** = selected by
 the options of the script and within `--max-commits`; **squash merge** = a commit that is linked under
