@@ -3,14 +3,16 @@
 """The content of one version, read for the page of a review."""
 import hashlib, re
 
+from ..drawing import load_drawing
 from ..foundation import SPEC_ROOT, digest, level2_sections, read, rows_of
 from .freeze import freeze_lines
-from .parts import requirement_blocks
+from .parts import OPEN_POINTS, requirement_blocks
 from .pictures import (
-    DIAGRAM_FILES, SCREEN_FILES, image_path, image_problem, path_problem, view_entries,
+    DRAWING_FILES, EARLIER_FILES, PICTURE_FILES, SCREEN_FILES, image_path, image_problem,
+    path_problem, view_entries,
 )
 from .readable import (
-    OPEN_POINTS, RISKS, check_readable, proofs, says_none, section_body,
+    RISKS, check_readable, proofs, says_none, section_body,
     text_problems,
 )
 from .summary import SUMMARY, summary_title
@@ -42,17 +44,27 @@ def rows_or_note(text, name, columns):
 
 
 def view_content(vdir, entry):
-    """A view as shown: its entry, the bytes of its picture or None, and the
-    text of its source or capture or None."""
-    screen = entry.get("kind") == "screen"
-    file, picture, source = entry.get("file"), None, None
-    if image_path(entry) and not image_problem(vdir, entry):
+    """A view as shown: its entry, its drawing, the bytes of its picture and of
+    the one before, and the text of its source or capture; None for each that
+    it does not have. A value of a wrong type, which only a version frozen before
+    the check can have, is shown as text."""
+    entry = {k: x if isinstance(x, (str, bool)) else str(x) for k, x in entry.items()}
+    screen, file = entry.get("kind") == "screen", entry.get("file")
+    drawing = picture = before = source = None
+    if isinstance(file, str) and not screen and \
+            not path_problem(vdir, file, DRAWING_FILES):
+        drawing = load_drawing(vdir / file, entry.get("kind"), [])
+    elif image_path(entry) and not image_problem(vdir, entry):
         picture = image_path(entry), (vdir / image_path(entry)).read_bytes()
-    if picture is None and isinstance(file, str) and \
-            (not screen or file.endswith(".txt")) and \
-            not path_problem(vdir, file, SCREEN_FILES if screen else DIAGRAM_FILES):
+    if isinstance(entry.get("before"), str) and \
+            not path_problem(vdir, entry["before"], PICTURE_FILES):
+        before = entry["before"], (vdir / entry["before"]).read_bytes()
+    if drawing is None and picture is None and isinstance(file, str) and \
+            (not screen or file.endswith(".txt")) and not path_problem(
+                vdir, file, SCREEN_FILES if screen else (*EARLIER_FILES, *DRAWING_FILES)):
         source = (vdir / file).read_text(encoding="utf-8", errors="replace")
-    return {**entry, "picture": picture, "source": source}
+    return {**entry, "drawing": drawing, "picture": picture, "earlier": before,
+            "source": source}
 
 
 def changed_files(old, new):
@@ -65,7 +77,7 @@ def changed_files(old, new):
     return list(states.items())
 
 
-def load_reviewed(root, slug, n, errors):
+def load_reviewed(root, book, slug, n, errors):
     """Everything the page shows of a version. None when it does not exist, or
     with the findings of check-specs in errors when it cannot be shown."""
     where, found = f"{SPEC_ROOT}/{slug}/v{n}", []
@@ -100,7 +112,7 @@ def load_reviewed(root, slug, n, errors):
     v = {"slug": slug, "n": n, "dir": vdir, "where": where, "meta": meta,
          "status": meta.get("status"), "kind": meta.get("kind", "feature")}
     if v["status"] == "draft":
-        check_readable(v, errors, [])
+        check_readable(v, book, errors, [])
         if errors:
             return None
     texts = {f: read(vdir / f) for f in names if (vdir / f).is_file()}

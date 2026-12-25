@@ -6,10 +6,20 @@ All notable changes to the standards are listed here. The format follows
 
 ## [Unreleased]
 
-The next release is a major version: agents repair failing checks instead of
-asking for approval, and only deletions and releases always need a person. New
-specifications start with a summary, and each approval comes with one page. Four
-recommendations become mandatory, and the migrations to v3.0.0 are removed.
+### Added
+
+- `ANI-073`: a new MCP server in Python should start from the
+  [MCP server template](https://github.com/projectious-work/mcp-server-template), a
+  small working server with tests, evaluation, and packaging. Roadmap: RM-35.
+
+## [5.0.0] - 2026-12-25
+
+Major release: agents repair failing checks instead of asking for approval, and
+only deletions and releases always need a person. New specifications start with a
+summary, and each approval comes with one page. Security rules cover products
+with an AI model and a penetration test before each release. Four recommendations
+become mandatory, and the migrations to v3.0.0 are removed. Follow the steps
+under Migration.
 
 ### Added
 
@@ -77,6 +87,8 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
   rules, specifications, and files that cite it. `STD-026` recommends it before a rule
   changes. Specifications: `standards@v7`, `standards-architecture@v8`,
   `standards-rule-impact@v1`. Roadmap: RM-45.
+- `GIT-078`: an approval may also cover later revisions that only merge the target
+  branch and resolve conflicts, if the request for approval said so. Roadmap: RM-50.
 - `AUS-028`: a recommendation to sort tasks into assist, automate, and avoid before
   agents get them. Roadmap: RM-46.
 - `SEC-038` to `SEC-046`: security rules for products with an AI model, such as
@@ -99,22 +111,25 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
   weights, also compare models the project cannot use, and say what a token price
   means for a subscription. Run `model-charts` once after the upgrade. Roadmap:
   RM-34.
-- `SPL-052` to `SPL-064`: each new specification version starts with a summary in plain
-  words (`summary.md`), names its risks, open points, and a proof for each requirement,
-  and lists the diagrams and screen designs of its kind, or why one does not apply.
-  `check-specs` reports what is missing. Versions that are already frozen stay valid.
-  **Breaking.** Roadmap: RM-47. Spec: standards-contract-review@v1.
+- `SPL-052` to `SPL-068`: each new specification version answers 15 yes-or-no questions
+  in `SPEC.toml`. The answers decide which parts its summary (`summary.md`) has, such as
+  options, a plan, or costs, and which diagrams it needs. It also names its risks, open
+  points, and a proof for each requirement. `check-specs` reports what is missing. Versions
+  that are already frozen stay valid. **Breaking.** Roadmap: RM-47. Spec:
+  standards-contract-review@v2.
 - `standards.py spec-page <slug>@v<N>...` prints one HTML page for the person who
-  approves specifications: summary first, then risks, diagrams, and screens, what
-  changed, tests, and the full contract. It shows a fingerprint of the content.
-  `SDD-051` to `SDD-055` require the page with each request for approval.
-  **Breaking.** Specifications: `standards@v8`, `standards-architecture@v9`,
-  `standards-contract-review@v1`. Roadmap: RM-47.
+  approves specifications: first what changes, how it looks, what is open, the risks, and
+  what to decide, then details, then the contract between two marks. It shows a
+  fingerprint of the content. `SDD-051` to `SDD-055` require the page with each request
+  for approval. **Breaking.** Specifications: `standards@v8`, `standards-architecture@v10`,
+  `standards-contract-review@v2`. Roadmap: RM-47.
+- `ARC-080`: a diagram of a specification is data, and the tool draws it as SVG. Mermaid is
+  no longer accepted in new specification versions; elsewhere it stays the default.
+  **Breaking.** Roadmap: RM-47.
+- `UID-044` to `UID-047`: the look of generated pages is one theme file. The setting
+  `theme.file` names that of a company; without it a neutral one applies. Roadmap: RM-47.
 - `ARC-052`: the diagram rules name two more views, `flow` and `network`. Roadmap:
   RM-47.
-- `ANI-073`: a new MCP server in Python should start from the
-  [MCP server template](https://github.com/projectious-work/mcp-server-template), a
-  small working server with tests, evaluation, and packaging. Roadmap: RM-35.
 
 ### Changed
 
@@ -144,6 +159,9 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
 - **Breaking:** `BUD-013` is replaced by `BUD-022` and `BUD-023`. Changes that
   fail for the same outside cause share one repair ticket, and the owner gets one
   summary of parked changes instead of one report each. Roadmap: RM-15.
+- `check-specs` reports a missing tag of a frozen specification as a warning, and as
+  an error only on a release commit (`SPL-042`). The message also names `git fetch
+  --tags`. Roadmap: RM-50.
 
 ### Removed
 
@@ -213,9 +231,12 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
 18. Run `check-specs` and hold the first specification review (`SPL-050`).
 19. For work that must match or describe something existing, have agents follow
     `EVD-001` to `EVD-017`. Results finished earlier need no labels.
-20. Add `summary.md`, the required sections, and the views to each specification version
-    that is not frozen yet, until `check-specs --base main` finds nothing. Frozen versions
-    need no change.
+20. Add the answers, `summary.md`, the required sections, and the views to each
+    specification version that is not frozen yet, until `check-specs --base main` finds
+    nothing. Frozen versions need no change.
+21. If generated pages should have the look of your company, add a theme file and name it
+    in `theme.file` (`UID-045`). A bundle of your own needs `review-parts.toml` and
+    `theme.toml`.
 
 ## [4.2.0] - 2026-12-24
 

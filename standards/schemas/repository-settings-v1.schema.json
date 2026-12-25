@@ -112,6 +112,21 @@
         }
       }
     },
+    "theme": {
+      "description": "The look of generated pages (user-interface-design.md, UID-046). Without this table the neutral theme of the standards applies.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file"
+      ],
+      "properties": {
+        "file": {
+          "description": "Path of the theme in this repository.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
     "writing": {
       "description": "Natural language of human-facing text. Code identifiers are always English.",
       "type": "object",

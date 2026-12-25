@@ -4,8 +4,9 @@
 import re
 
 from ..foundation import find_table, level2_sections, read, rows_of, tables
-from .parts import RANGE, ids_of_range, requirement_blocks, unnumbered
+from .parts import OPEN_POINTS, RANGE, ids_of_range, requirement_blocks, unnumbered
 from .pictures import check_views
+from .rulebook import check_answers
 from .summary import SUMMARY, check_summary
 
 REQUIRED_SECTIONS = {
@@ -16,7 +17,6 @@ REQUIRED_SECTIONS = {
     "journeys.md": ("Verification",)}
 RISKS = ("Risk", "Level", "Response")
 LEVELS = ("high", "medium", "low")
-OPEN_POINTS = ("Point", "Who decides", "By when")
 VERIFICATION = ("Requirements", "Method", "Proof")
 METHODS = ("test", "analysis", "inspection", "demonstration")
 OR_NONE = {"Risks": RISKS, "Open points": OPEN_POINTS}
@@ -145,12 +145,13 @@ def text_problems(vdir, where, files=(SUMMARY, *REQUIRED_SECTIONS)):
     return found
 
 
-def check_readable(v, errors, warnings):
+def check_readable(v, book, errors, warnings):
     """Everything a person needs to read and approve a new version."""
     unreadable = text_problems(v["dir"], v["where"])
     errors.extend(unreadable)
+    check_answers(v, book, errors)
     if not unreadable:
-        check_summary(v, errors, warnings)
+        check_summary(v, book, errors, warnings)
         check_sections(v, errors)
         check_verification(v, errors)
-    check_views(v, errors, warnings)
+    check_views(v, book, errors)

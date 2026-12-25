@@ -30,8 +30,8 @@ cycle. The agent:
    `v1`, if none exists) on its own `spec/` branch and freezes it; the owner's
    request approves its content, the squash merge follows the
    [Git standard](git-branching-and-releases.md#approval-and-merge-authority),
-   and the version must still be test-ready. The author compares its summary with
-   the contract (`SDD-051`), and the page accompanies the request to merge
+   and the version must still be test-ready. The author compares its answers and
+   summary with the contract (`SDD-051`), and the page accompanies the request to merge
    (`SDD-052`);
 2. implements the change against that version, with the affected tests, on a
    `feat/` or `fix/` branch;
@@ -106,7 +106,8 @@ For changes to the product concept or architecture, see `SPL-006`.
 during implementation. While drafting, the agent asks why each requested attribute
 matters until the owner's goal is clear (*Laddering (Interview Technique)*),
 batching the questions per round, and records that goal under `Goal` in
-`overview.md`.
+`overview.md`. The options that were weighed and the plan stand in the summary, if the
+answers bring them (`SPL-066`).
 
 **SDD-018** A specification version that is not **test-ready**, as the
 [layout standard](specification-layout-and-lifecycle.md#lifecycle) defines it,
@@ -186,9 +187,13 @@ routing is recorded the same way.
 **SDD-029** The reviewer also confirms that every specification version in
 the baseline is test-ready.
 
-**SDD-051** The reviewer compares the summary and the views with the contract: every
-promise is kept by the requirements it cites, `To approve` is complete (`SPL-054`), and
-nothing in the summary goes beyond the contract.
+**SDD-051** The reviewer compares the answers, the summary, and the views with the
+contract: every answer is right, every promise is kept by the requirements it cites,
+`What you decide` is complete (`SPL-054`), pictures of the state before and of the options
+are there where they are needed (`SPL-057`, `SPL-067`), and nothing goes beyond the
+contract. A wrong no hides a part from the person who approves; it blocks the freeze. A
+change of a theme (`UID-044`) is reviewed like a change of a contract, its typefaces and
+its logo included.
 
 **SDD-030** Each normative requirement is classified:
 

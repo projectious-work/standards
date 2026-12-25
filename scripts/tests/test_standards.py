@@ -403,7 +403,10 @@ class SpecsTest(TempDir):
             lines.append(f'supersedes = "{slug}@v{n - 1}"')
         if basis is not None:
             lines.append("basis = [" + ", ".join(f'"{b}"' for b in basis) + "]")
-        put(vdir / "SPEC.toml", "\n".join(lines) + "\n" + extra + support.no_views(kind))
+        put(vdir / "SPEC.toml", "\n".join(lines) + "\n" + extra + support.readable(kind))
+        if kind == "architecture":
+            for name in ("context", "container"):
+                put(vdir / f"diagrams/{name}.toml", support.DRAWING)
         own = f"X{slug[0]}{slug[-1]}-001".upper()   # each slug has its own prefix
         put(vdir / "summary.md", support.SUMMARY.replace("SHP-001", own))
         req = f"# Requirements\n\n- **{own}** The system shall work.\n" + support.QUALITY
@@ -420,8 +423,9 @@ class SpecsTest(TempDir):
 
     def run_check(self, base=None):
         out = io.StringIO()
-        with contextlib.redirect_stdout(out), self.assertRaises(SystemExit) as cm:
-            standards.cmd_check_specs(self.repo, base)
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out), \
+                self.assertRaises(SystemExit) as cm:
+            standards.cmd_check_specs(self.repo, REPO / "standards", base)
         return cm.exception.code, out.getvalue()
 
     def assertFails(self, text, base=None):
@@ -576,6 +580,20 @@ class SpecsTest(TempDir):
         code, out = self.run_check()
         self.assertIn("files do not match FREEZE.sha256", out)
         self.assertIn("tag spec/shop-concept/v1 is missing", out)
+
+    def test_missing_tag_stops_only_a_release_commit(self):
+        self.version("shop-concept", 1, "concept", status="frozen")
+        commit_all(self.repo, "docs(spec): freeze shop-concept@v1 (#1)")
+        code, out = self.run_check()
+        self.assertEqual(code, 0, out)
+        self.assertRegex(out, r"warning: .*tag spec/shop-concept/v1 is missing; "
+                              r"fix: run `git fetch --tags`")
+        put(self.repo / "CHANGELOG.md", "# Changelog\n")
+        commit_all(self.repo, "chore(release): v1.0.0")
+        self.assertFails("error: docs/specs/shop-concept/v1: tag "
+                         "spec/shop-concept/v1 is missing")
+        self.tag("shop-concept", 1)
+        self.assertPasses()
 
     def concept_and_feature_frozen(self):
         self.version("shop-concept", 1, "concept", status="frozen")
@@ -1477,7 +1495,7 @@ class RecordsTest(TempDir):
         put(self.repo / "docs/dev-notes/notes.md", "# N\n")
         out = io.StringIO()
         with contextlib.redirect_stdout(out), self.assertRaises(SystemExit) as cm:
-            standards.cmd_check_specs(self.repo, None)
+            standards.cmd_check_specs(self.repo, REPO / "standards", None)
         self.assertEqual(cm.exception.code, 1)
         self.assertIn("docs/dev-notes/notes.md: not named", out.getvalue())
 

@@ -1,0 +1,67 @@
+[[participant]]
+id = "agent"
+name = "Agent"
+
+[[participant]]
+id = "review"
+name = "review"
+type = "module"
+role = "main"
+
+[[participant]]
+id = "look"
+name = "theme"
+type = "module"
+new = true
+
+[[participant]]
+id = "drawing"
+name = "drawing"
+type = "module"
+new = true
+
+[[message]]
+from = "agent"
+to = "review"
+text = "asks for the page"
+source = "STA-066"
+
+[[message]]
+from = "review"
+to = "review"
+text = "loads and checks both versions"
+source = "STA-067"
+
+[[message]]
+from = "review"
+to = "look"
+text = "load the look"
+new = true
+source = "STA-071"
+
+[[message]]
+from = "look"
+to = "review"
+text = "style sheet, or errors"
+reply = true
+new = true
+
+[[message]]
+from = "review"
+to = "drawing"
+text = "draw each picture"
+new = true
+source = "STA-070"
+
+[[message]]
+from = "drawing"
+to = "review"
+text = "picture"
+reply = true
+new = true
+
+[[message]]
+from = "review"
+to = "agent"
+text = "page, or only the errors"
+reply = true

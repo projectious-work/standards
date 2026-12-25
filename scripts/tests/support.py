@@ -144,10 +144,16 @@ def tree_hash(root):
     return out
 
 
-VIEW_KINDS = {"concept": ("context", "flow"),
-              "architecture": ("context", "container", "sequence", "deployment",
-                               "network", "data"),
-              "feature": ("flow", "network", "data", "screen")}
+QUESTIONS = ("figures", "options", "plan", "concept", "incident", "running", "architecture",
+             "module", "network", "data", "process", "messages", "code", "breaking", "costs")
+REASONS = ("architecture", "module", "network", "data", "process", "messages", "breaking")
+DRAWING = """\
+[[node]]
+id = "shop"
+name = "Shop"
+column = 0
+row = 0
+"""
 SUMMARY = """\
 # A shop that works
 
@@ -161,7 +167,14 @@ Customers can buy again.
 |---|---|---|
 | Order | By e-mail | In the shop |
 
-## To approve
+## What it looks like
+
+```text
+$ buy
+paid
+```
+
+## What you decide
 
 | Point | What it means |
 |---|---|
@@ -222,7 +235,13 @@ VERIFICATION = """
 """
 
 
-def no_views(kind):
-    """SPEC.toml entries that say why each required view does not apply."""
-    return "".join(f'\n[[view]]\nkind = "{k}"\nnone = "Nothing to draw."\n'
-                   for k in VIEW_KINDS.get(kind, ()))
+def readable(kind):
+    """The end of SPEC.toml of a small version: each answer, and the views they need."""
+    answers = {q: '"Nothing changes."' if q in REASONS else "false" for q in QUESTIONS}
+    views = '\n[[view]]\nkind = "screen"\nnone = "Nobody sees it."\n'
+    if kind == "architecture":
+        answers["architecture"] = "true"
+        views += "".join(f'\n[[view]]\nkind = "{k}"\ntitle = "The {k}"\ncaption = "One box."\n'
+                         f'file = "diagrams/{k}.toml"\nalt = "The shop."\n'
+                         for k in ("context", "container"))
+    return "\n[answers]\n" + "".join(f"{q} = {v}\n" for q, v in answers.items()) + views

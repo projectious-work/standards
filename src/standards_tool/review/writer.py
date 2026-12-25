@@ -3,20 +3,11 @@
 """HTML of one text: escaped characters, links, citations, and tables."""
 import html, re
 
-from ..foundation import code_spans
+from ..foundation import code_spans, seen
 from .blocks import text_blocks
 
-FORBIDDEN = re.compile(r"[\x01-\x08\x0b-\x1f\x7f-\x9f]")   # in HTML
-# Characters that nobody sees, or that turn the direction of a text around: they could
-# make a person approve something else than an agent reads. Joiners and variation
-# selectors stay where emojis and some scripts need them: single, after a character
-# that is not Latin.
-JOINERS = "\u200c\u200d\ufe0e\ufe0f"
-UNSEEN = ("\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b\u200e\u200f"
-          "\u2028-\u202e\u2060-\u206f\u2800\u3164\ufe00-\ufe0d\ufeff\uffa0\ufff0-\ufffb"
-          "\U0001bca0-\U0001bca3\U0001d173-\U0001d17a\U000e0000-\U000e0fff")
-HIDDEN = re.compile(rf"[{UNSEEN}]|(?<![^\x00-\u024f{UNSEEN}{JOINERS}])[{JOINERS}]"
-                    rf"|(?<=[\u200c\u200d])[{JOINERS}]")
+ONLY_IMAGES = re.compile(r"(?:\s*!\[[^\[\]]*\]\([^()\s]+\))+\s*")
+ONE_IMAGE = re.compile(r"!\[([^\[\]]*)\]\(([^()\s]+)\)")
 MAX_LABEL = 100   # characters of a column name that each cell repeats
 CITATION = re.compile(r"[A-Z]{2,4}-[0-9]{3}")
 CODE_LINK_IMAGE = re.compile(
@@ -28,11 +19,6 @@ STRONG = re.compile(r"\*\*(?=\S)((?:[^*]|\*(?!\*))+?)(?<=\S)\*\*")
 EMPHASIS = re.compile(r"(?<![\w*])\*(?=[^\s*])([^*]+?)(?<=\S)\*(?![\w*])"
                     r"|(?<!\w)_(?=[^\s_])([^_]+?)(?<=\S)_(?!\w)")
 BOLD_START = re.compile(r"\*\*(?=\S)((?:[^*]|\*(?!\*))+?)(?<=\S)\*\*:?\s*(.*)", re.S)
-
-
-def seen(text):
-    """The text with a visible sign for each character that nobody sees."""
-    return HIDDEN.sub(lambda m: f"[U+{ord(m.group()):04X}]", FORBIDDEN.sub("\ufffd", text))
 
 
 def escaped(text):
@@ -80,11 +66,13 @@ class Writer:
 
     cite(ID) gives the id of the definition on the page or None, and cite("#id")
     whether the page has that id; picture(path)
-    gives the HTML of a listed image or None; proof(ID) gives the HTML of the
+    gives the HTML of a listed image or None, and figure(path, alt) the one of a
+    listed view that stands alone;  proof(ID) gives the HTML of the
     cell Proof. With place, the IDs that the text defines get their id."""
 
-    def __init__(self, cite, picture, proof=None, place=None):
+    def __init__(self, cite, picture, proof=None, place=None, figure=None):
         self.cite, self.picture, self.proof, self.place = cite, picture, proof, place
+        self.figure = figure
 
     def link_ids(self, text):
         """Escaped text with a link for each ID that the page defines."""
@@ -111,7 +99,7 @@ class Writer:
                             else f"<code>{escaped(code)}</code>")
             if m.group(4):
                 image, alt = self.picture(m.group(4)), escaped(m.group(3).strip())
-                if image and alt not in image:
+                if image and alt and alt != image and f'alt="{alt}"' not in image:
                     image += f' <span class="tag">{alt}</span>'
                 return hold(image or escaped(m.group()))
             label, target = self.inline(m.group(5), links=False), m.group(6)
@@ -170,6 +158,9 @@ class Writer:
                         rows.append(self.requirement(blocks[i:end], shift))
                         i = end
                     out.append(self.requirement_table(rows))
+                elif self.figure and ONLY_IMAGES.fullmatch(content[0]):
+                    out += [self.figure(path, alt) or f"<p>{self.inline(f'![{alt}]({path})')}</p>"
+                            for alt, path in ONE_IMAGE.findall(content[0])]
                 else:
                     out.append(f"<p>{self.inline(content[0])}</p>")
             elif sort == "table":
