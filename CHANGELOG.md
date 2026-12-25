@@ -98,6 +98,11 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
   weights, also compare models the project cannot use, and say what a token price
   means for a subscription. Run `model-charts` once after the upgrade. Roadmap:
   RM-34.
+- `standards.py release-tag <version>` checks a merged release or release candidate
+  against the approved commit, the changelog, the version, and its last candidate,
+  and sets the annotated tag with a record of the approval. It never pushes.
+  `GIT-077` recommends it. Specifications: `standards@v9`,
+  `standards-architecture@v10`, `standards-release-tag@v1`. Roadmap: RM-38.
 
 ### Changed
 

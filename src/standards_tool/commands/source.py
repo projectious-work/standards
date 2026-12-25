@@ -12,6 +12,7 @@ from ..lint import (
     resolve_ref,
 )
 from ..models import cmd_model_charts
+from ..releases import cmd_release_tag
 from ..repository import check_repository, cmd_config, setting_notes
 from ..scaffold import cmd_new_bundle, cmd_new_standard
 from ..specs import cmd_check_specs
@@ -66,6 +67,8 @@ def source_main(root, cmd, rest):
         return cmd_model_charts(root, root / "standards", parse_charts(rest))
     if cmd == "config":
         return cmd_config(root, root / "standards", rest)
+    if cmd == "release-tag":
+        return cmd_release_tag(root, rest)
     if cmd == "sync":
         return cmd_sync(root, *parse_sync(rest))
     if cmd == "new-standard":

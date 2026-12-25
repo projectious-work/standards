@@ -21,3 +21,4 @@ from .names import (
     MANIFEST_SCHEMA, ROADMAP, SETTINGS, SETTINGS_SCHEMA, SKILL_PREFIX, SOURCE_PREFIX,
     SPEC_REF, SPEC_ROOT, TEMPLATES, VENDOR_DIR,
 )
+from .options import parse_options

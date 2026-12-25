@@ -11,6 +11,7 @@ row, open that directory's `__init__.py`, then only the file you need.
 | `scaffold/` | `new-standard` and `new-bundle`. |
 | `lint/` | Checks of the bundle's text: rule IDs, briefings, links, skills, placeholders, changes against a ref. |
 | `impact/` | `impact`: every place that cites a rule. |
+| `releases/` | `release-tag`: checks of a merged release and its tag; form and order of release tags. |
 | `views/` | Generated skills, links, and the `AGENTS.md` block. |
 | `repository/` | Checks of a repository, and `config`: `standards.toml` with its layers, `roadmap.yaml`, `DESIGN.md`, harness files, TODO markers. |
 | `models/` | `models.toml`: its checks, quality and cost values, Pareto fronts, and the charts of `model-charts`. |

@@ -6,12 +6,11 @@ from pathlib import Path
 
 from ..bundle import MemSrc, parse_manifest, require_manifest
 from ..foundation import (
-    SOURCE_PREFIX, SYMLINK_CAUSE, SYMLINK_FIX, TEMPLATES, fail, finding_exit, qualify,
-    shown, usage_error,
+    SOURCE_PREFIX, SYMLINK_CAUSE, SYMLINK_FIX, TEMPLATES, fail, finding_exit,
+    parse_options, qualify, shown, usage_error,
 )
 from ..views import expected_outputs, link_dest
 from .journal import Journal
-from .options import parse_options
 from .texts import (
     NAME_RE, PLACEHOLDER_SOURCE, TEXT_MAX, md_escape, one_line, render, toml_escape,
 )
