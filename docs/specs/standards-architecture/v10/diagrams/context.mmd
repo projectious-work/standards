@@ -1,0 +1,9 @@
+flowchart LR
+  accTitle: Context of the standards product
+  %% Sources: P STA-001; O STA-018, STA-022; M STA-041, STA-044; A STA-066, STA-067; X STA-022; G STA-052; H STA-002
+  O("Standards owner<br/>[Person]") -- "new-standard, new-bundle,<br/>sync, check-specs" --> P["Standards product<br/>[System]<br/>bundle, standards.py, templates"]
+  M("Consumer maintainer<br/>[Person]") -- "install, check" --> P
+  A("AI agent<br/>[Person]") -- "reads AGENTS.md, skills, .standards/;<br/>runs check-specs, spec-page, release-tag" --> P
+  X("Other organisation<br/>[Person]") -- "new-bundle" --> P
+  P -- "subprocess with argument list" --> G["git<br/>[External system]<br/>history, tags, base refs"]
+  H["Git host<br/>[External system]<br/>pull requests, approval;<br/>not contacted by the tool"]

@@ -1,0 +1,48 @@
+slug = "standards-architecture"
+kind = "architecture"
+version = 10
+status = "draft"
+supersedes = "standards-architecture@v9"
+basis = ["standards@v9"]
+roadmap = ["RM-38"]
+decisions = []
+
+[[view]]
+kind = "context"
+title = "Context of the standards product"
+file = "diagrams/context.mmd"
+image = "diagrams/context.svg"
+source_sha256 = "263dd487bacecbc29305c5807b265a632783d33dc7420ce5dfaafcd9b4bc444c"
+alt = "The owner, consumer maintainers, AI agents, and other organisations use the standards product. The product calls git on the same computer. The git host is not contacted."
+
+[[view]]
+kind = "container"
+title = "Building blocks of the standards product"
+file = "diagrams/container.mmd"
+image = "diagrams/container.svg"
+source_sha256 = "acdc8929fca6f43395beeaee59ab0ba1235096b9823d8b6276a1632add42d110"
+alt = "In the standards repository, the tool standards.py reads the bundle and the templates. In a consumer repository it writes the installed copy and the generated views. The maintainer there runs the installed copy."
+
+[[view]]
+kind = "sequence"
+title = "How a release tag is set"
+file = "diagrams/release-tag.mmd"
+image = "diagrams/release-tag.svg"
+source_sha256 = "e62a6f68771b98e2e997b6432332870998e86725d97a022ef782a56f143f2e26"
+alt = "A person approves a release and it is merged. An agent updates its clone and calls release-tag. The module releases reads the release commit, the trees, the tags, and the changelog from git. If a check fails, the agent gets the findings and there is no tag. If all pass, git sets the annotated tag with hooks switched off, and the agent gets the push command. The agent pushes the tag or asks the person to do it."
+
+[[view]]
+kind = "deployment"
+title = "Where the parts are"
+file = "diagrams/deployment.mmd"
+image = "diagrams/deployment.svg"
+source_sha256 = "0d43e49210f4609a12d405ffb54591226ddf609770ef99b5330dbbd03853eb98"
+alt = "On one computer there are the standards repository in source mode and a consumer repository in consumer mode. Install copies a release from the first to the second. Both need only Python and git."
+
+[[view]]
+kind = "network"
+none = "The tool opens no connection and has no listener (STA-002)."
+
+[[view]]
+kind = "data"
+none = "There is no data store besides the files of the repository; interfaces.toml lists their formats."
