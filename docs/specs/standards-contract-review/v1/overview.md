@@ -20,10 +20,10 @@ In scope: the readable parts of a specification, the sections it must have, thei
 
 ## Success criteria
 
-- Two people who do not know a contract can say after three minutes what it is about, what changes, and what is
-  to be approved (`STV-048`).
-- In the first five approvals after the release, nobody asks back what exactly is being approved. The
-  comments and messages of these approvals show it.
+- Two people who do not know a contract can say after three minutes what it is about, what changes, and what
+  is to be approved (`STV-048`).
+- In the first five approvals after the release, nobody asks back what exactly is being approved. The comments
+  and messages of these approvals show it.
 
 ## Assumptions and dependencies
 
@@ -52,26 +52,26 @@ In scope: the readable parts of a specification, the sections it must have, thei
 - **The summary is a file of the version.** It is reviewed and frozen with the contract. A summary written
   only for the page could say something else than the contract. It is a separate file, not the start of
   `overview.md`, so that a check can find its sections.
-- **Fixed English headings in the source.** The tool finds the sections by them, as it does with
-  `## Security and data`. A translation has headings of its own.
+- **Fixed English headings in the source.** The tool finds the sections by them, as it does with `## Security
+  and data`. A translation has headings of its own.
 - **A missing view is written down.** A rule such as "where necessary" is easy to overlook; an entry with a
   reason is not.
 - **The page is generated and not committed.** It repeats the version, so a committed copy could only become
   outdated. The command prints it, and the caller decides where it goes.
-- **The tool draws no diagrams.** Drawing Mermaid needs a browser, and the tool uses only the Python
-  standard library (`STA-001`). The agent draws the SVG, and a digest shows when it is out of date. This is a
-  surface that cannot render the source, as `ARC-051` requires for a committed image.
+- **The tool draws no diagrams.** Drawing Mermaid needs a browser, and the tool uses only the Python standard
+  library (`STA-001`). The agent draws the SVG, and a digest shows when it is out of date. This is a surface
+  that cannot render the source, as `ARC-051` requires for a committed image.
 - **The fingerprint equals the hash of the later freeze file.** The approval then fits the frozen version
   without another file or format.
-- **No script, and only background is folded.** The page can hold text from anyone who changes the repository, so
-  it runs nothing. Links lead to requirements, and links into folded text depend on the browser, so
-  requirements stay open. Folding the rest makes the page about half as long.
-- **One summary for the whole request.** Three summaries one after the other repeat themselves. One set of tables
-  with the rows grouped by version is read once.
-- **Tables on the page, lists in `requirements.md`.** The owner asked for tables wherever an ID and a text stand
-  together. In Markdown a table row is one line, so a changed word in a long requirement would mark the whole line
-  in each comparison, and frozen versions use lists. The command turns the lists into tables. The short parts of
-  `summary.md` are tables in the source too.
+- **No script, and only background is folded.** The page can hold text from anyone who changes the repository,
+  so it runs nothing. Links lead to requirements, and links into folded text depend on the browser, so
+  requirements stay open. Folding the rest makes the page much shorter.
+- **One summary for the whole request.** Three summaries one after the other repeat themselves. One set of
+  tables with the rows grouped by version is read once.
+- **Tables on the page, lists in `requirements.md`.** The owner asked for tables wherever an ID and a text
+  stand together. In Markdown a table row is one line, so a changed word in a long requirement would mark the
+  whole line in each comparison, and frozen versions use lists. The command turns the lists into tables. The
+  short parts of `summary.md` are tables in the source too.
 - **The required sections come from established templates** (section "Sources"). They go into the files that
   exist. A file for each section would scatter the contract, and one new file for all would repeat the
   overview.
@@ -129,23 +129,24 @@ Read on 2026-12-25. The sections were compared with these templates; no text or 
 | Verification | ISO/IEC/IEEE 29148:2018 (9.6.19), KEP ("Test Plan") |
 | Release and rollback | KEP ("Rollout, Upgrade and Rollback Planning") |
 
-- [ISO/IEC/IEEE 29148:2018, table of contents](https://www.din.de/de/mitwirken/normenausschuesse/nia/veroeffentlichungen/wdc-beuth:din21:299567544/toc-3025650/download)
+- [ISO/IEC/IEEE 29148:2018, table of
+  contents](https://www.din.de/de/mitwirken/normenausschuesse/nia/veroeffentlichungen/wdc-beuth:din21:299567544/toc-3025650/download)
 - [KEP template](https://github.com/kubernetes/enhancements/blob/master/keps/NNNN-kep-template/README.md)
 - [Spec Kit template](https://github.com/github/spec-kit/blob/main/templates/spec-template.md)
 - [Rust RFC template](https://github.com/rust-lang/rfcs/blob/master/0000-template.md)
 - [Design docs at Google](https://www.industrialempathy.com/posts/design-docs-at-google/)
 - [arc42 overview](https://arc42.org/overview)
-- For the layout of the page: the example "Implementation plan", "PR writeup
-  for reviewers", and "Weekly status" of [The unreasonable effectiveness of HTML](https://thariqs.github.io/html-effectiveness/) (one short
-  summary for the whole page, a strip of figures, before and after, tables with short cells, risks with level, open
-  questions with who decides, details behind a fold) and
-  [artifacts in Claude Code](https://code.claude.com/docs/en/artifacts) (comments on a page).
+- For the layout of the page: the examples "Implementation plan", "PR writeup for reviewers", and "Weekly
+  status" of [The unreasonable effectiveness of HTML](https://thariqs.github.io/html-effectiveness/) (one
+  short summary for the whole page, a strip of figures, before and after, tables with short cells, risks with
+  level, open questions with who decides, details behind a fold) and [artifacts in Claude
+  Code](https://code.claude.com/docs/en/artifacts) (comments on a page).
 
 ## Trace: architecture requirements to feature requirements
 
 | STA | STV |
 |---|---|
-| `STA-066` | `STV-017` to `STV-030`, `STV-036` to `STV-038`, `STV-044` to `STV-046`, `STV-049` to `STV-051` |
+| `STA-066` | `STV-017` to `STV-030`, `STV-036` to `STV-038`, `STV-044` to `STV-046`, `STV-049` to `STV-052` |
 | `STA-067` | `STV-001` to `STV-011`, `STV-031` to `STV-034`, `STV-039` to `STV-043` |
 | `STA-040`, `STA-046` | messages in `interfaces.toml` |
 | `STS-049`, `STS-050` (concept) | `STV-001` to `STV-016`, `STV-035`, `STV-039` to `STV-043`, `STV-047`, `STV-048` |

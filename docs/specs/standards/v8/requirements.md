@@ -124,12 +124,12 @@ Normative, *EARS* style. IDs `STS-NNN` are unique in this slug, never reused.
 
 ## Product capabilities: contracts that people can approve
 
-- **STS-049** Each new specification version SHALL start with a summary in plain words (what it is about,
-  what changes, what is to be approved, what it promises, and the contract in prose) and SHALL show the
-  diagrams and screen designs that fit its kind, or give the reason why one does not apply. It SHALL state its goal, limits, success
-  criteria, assumptions, decisions, risks, open points, quality, and way back, and for each requirement how it
-  is verified. The check of
-  specifications SHALL fail when one is missing. Versions frozen before SHALL stay valid.
+- **STS-049** Each new specification version SHALL start with a summary in plain words (what it is about, what
+  changes, what is to be approved, what it promises, and the contract in prose) and SHALL show the diagrams
+  and screen designs that fit its kind, or give the reason why one does not apply. It SHALL state its goal,
+  limits, success criteria, assumptions, decisions, risks, open points, quality, and way back, and for each
+  requirement how it is verified. The check of specifications SHALL fail when one is missing. Versions frozen
+  before SHALL stay valid.
 - **STS-050** People and agents SHALL be able to have the tool make, offline, one readable HTML page of the
   specification versions a person is asked to approve. It SHALL start with the summaries, show what
   changed, and identify the exact content that the approval covers. An agent that asks a person to review

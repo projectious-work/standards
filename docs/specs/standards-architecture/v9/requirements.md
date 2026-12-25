@@ -194,11 +194,10 @@ and crosscutting rules; this file cites their `id`s.
   repository, in both modes, and SHALL print it. It SHALL write nothing, use only the files of the
   repository and the files named as arguments, and embed images instead of drawing them. The page SHALL
   load nothing and contain no script.
-- **STA-067** `check-specs` SHALL also check the summary, the required sections, and the views of each version that is a draft or,
-  with `--base`, not yet frozen at the base (errors `specs.summary`, `specs.promise`, `specs.sections`,
-  `specs.verification`, `specs.views`,
-  `specs.view-file`; warnings `specs.summary-long`, `specs.view-image`). A version frozen before SHALL get
-  no finding from them.
+- **STA-067** `check-specs` SHALL also check the summary, the required sections, and the views of each version
+  that is a draft or, with `--base`, not yet frozen at the base (errors `specs.summary`, `specs.promise`,
+  `specs.sections`, `specs.verification`, `specs.views`, `specs.view-file`; warnings `specs.summary-long`,
+  `specs.view-image`). A version frozen before SHALL get no finding from them.
 - **STA-045** Apart from `STA-067`, `check-specs` SHALL keep validating as `SPL-042` defines.
 
 ## Quality

@@ -35,16 +35,16 @@ makes the readable page, and a check that the readable parts are there.
 
 ## The contract in prose
 
-The standards product consists of texts and one tool. The texts are data: which rules, guides, and limits exist
-is written in files, not in the program. The tool reads them, creates the guides for agents, installs a release
-in another repository, and checks both. It is written as a tree of small modules and delivered as one
+The standards product consists of texts and one tool. The texts are data: which rules, guides, and limits
+exist is written in files, not in the program. The tool reads them, creates the guides for agents, installs a
+release in another repository, and checks both. It is written as a tree of small modules and delivered as one
 file, so that a repository only has to copy it.
 
-It never opens a connection, never runs content of a repository, and never writes outside the place it was asked
-to work on. The same input always gives the same output. Each error says where it is, what causes it, and how to
-repair it.
+It never opens a connection, never runs content of a repository, and never writes outside the place it was
+asked to work on. The same input always gives the same output. Each error says where it is, what causes it,
+and how to repair it.
 
-The new page follows the same principles. The command reads the named versions, runs the checks, compares
-each version with the one before, and prints an HTML document. If something is missing, it prints the
-error and no page. Everything on the page counts as untrusted, because anyone who changes the repository can
-write it. So the text is made harmless, images are only shown, and the browser is told to run and load nothing.
+The new page follows the same principles. The command reads the named versions, runs the checks, compares each
+version with the one before, and prints an HTML document. If something is missing, it prints the error and no
+page. Everything on the page counts as untrusted, because anyone who changes the repository can write it. So
+the text is made harmless, images are only shown, and the browser is told to run and load nothing.

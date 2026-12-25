@@ -2,8 +2,8 @@
 
 ## In short
 
-The standards are the common rules for all projectious.work projects, for people and for AI agents. They get one
-more ability: a person who has to approve a contract understands it quickly.
+The standards are the common rules for all projectious.work projects, for people and for AI agents. They get
+one more ability: a person who has to approve a contract understands it quickly.
 
 ## What changes
 
@@ -21,7 +21,8 @@ more ability: a person who has to approve a contract understands it quickly.
 |---|---|
 | Two new abilities | Nothing is removed. Contracts approved earlier stay as they are. |
 | Projects have to act | They write the new parts for each new contract. So the next release is a major version. |
-| Open decisions and risks | None new. The tool makes the page on your own computer. |
+| New risk | The new parts can slow down small changes. For a part that does not apply, one sentence is enough. |
+| Open decisions | None. |
 
 ## Promises
 
@@ -38,11 +39,9 @@ same rules from one place. A project installs a released version and gets three 
 guides that agents load when they need them, and a small block that is always loaded. A tool checks that
 nothing was changed by hand and that specifications are complete.
 
-The product guides, it does not police. It runs no service, needs no network, and contains no third-party
-text without its source. Projects can tune selected values, choose their models per task, and ask what
-depends on a rule before they change it. An organisation outside the company can start its own rules
-from it.
+The product guides, it does not police. It runs no service, needs no network, and contains no third-party text
+without its source. Projects can tune selected values, choose their models per task, and ask what depends on a
+rule before they change it. An organisation outside the company can start its own rules from it.
 
 New in this version is the view of the person who approves. Contracts were complete but hard to read. Now each
-new one carries its own summary and pictures, and the tool turns them into a page that starts with the
-result.
+new one carries its own summary and pictures, and the tool turns them into a page that starts with the result.
