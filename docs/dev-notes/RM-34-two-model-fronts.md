@@ -20,3 +20,10 @@
   provider's page could not be read. This was not a full refresh; `refreshed` stays.
 - **Tests:** two new ones for the two lines and for retired models. The page was
   looked at in a browser, light and dark.
+
+## 2026-12-25 Released in v5.0.0
+
+- **Roadmap item:** RM-34, released in v5.0.0 (release commit 1b430b6).
+- **Checks on the release content:** 568 tests under Python 3.11, 3.12, and 3.13, all
+  passed; sample repositories upgraded from v3.4.0, v4.0.0, and v4.2.0. The published
+  tag was cloned, installed in an empty repository, and checked.
