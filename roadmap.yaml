@@ -17,6 +17,12 @@ groups:
         release: v3.3.0
         devNote: docs/dev-notes/RM-6-manifest-placeholders.md
         specs: [standards-architecture@v3, standards-authoring@v3]
+      - id: RM-47
+        title: Contracts that a person can read and approve quickly
+        summary: Whoever approves a specification sees in plain words what it is about, what changes, and what to approve, with the important screens and diagrams on one HTML page.
+        status: in_progress
+        specs: [standards@v8, standards-architecture@v10, standards-contract-review@v2]
+        devNote: docs/dev-notes/RM-47-readable-contracts.md
   - id: agent-work
     title: How agents work
     items:
@@ -222,6 +228,12 @@ groups:
         status: done
         specs: []
         devNote: docs/dev-notes/RM-46-tasks-without-ai.md
+      - id: RM-50
+        title: Parallel changes do not stop each other
+        summary: Several people and agents change a repository at the same time without waiting for tags, repeated approvals, or changelog conflicts.
+        status: in_progress
+        specs: []
+        devNote: docs/dev-notes/RM-50-parallel-changes.md
   - id: product-assurance
     title: Security, design, and specifications of products
     items:
@@ -278,5 +290,10 @@ groups:
       - id: RM-39
         title: Git graph that shows the branches behind squash merges
         summary: The git graph shows which branch and commits a squash merge came from.
+        status: planned
+        specs: []
+      - id: RM-48
+        title: Specifications say only what holds today
+        summary: Readers of the specifications find each promise once and no outdated statement, because the findings of the first review are corrected.
         status: planned
         specs: []

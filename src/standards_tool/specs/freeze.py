@@ -121,7 +121,13 @@ def frozen_before_architecture(root, slug, n):
     return True
 
 
-def check_frozen_state(root, v, require_tag, errors):
+def at_release_commit(root):
+    """True on a release commit (GIT-035), where every tag must exist."""
+    title = git(root, "log", "-1", "--format=%s") or ""
+    return title.startswith("chore(release):")
+
+
+def check_frozen_state(root, v, require_tag, errors, warnings):
     where, vdir, slug, n = v["where"], v["dir"], v["slug"], v["n"]
     freeze = vdir / "FREEZE.sha256"
     if v["status"] == "draft" and freeze.exists():
@@ -136,8 +142,10 @@ def check_frozen_state(root, v, require_tag, errors):
     if not require_tag:
         return
     if git(root, "rev-parse", "-q", "--verify", f"refs/tags/{tag}") is None:
-        errors.append(f"{where}: tag {tag} is missing; fix: tag the freeze "
-                      "squash commit")
+        found = errors if at_release_commit(root) else warnings
+        found.append(f"{where}: tag {tag} is missing; fix: run `git fetch "
+                     "--tags`; if the tag does not exist, tag the freeze "
+                     "squash commit before the next release")
         return
     stored = stored_version(root, tag, slug, n)
     if stored is None:

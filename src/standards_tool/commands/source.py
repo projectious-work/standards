@@ -13,6 +13,7 @@ from ..lint import (
 )
 from ..models import cmd_model_charts
 from ..repository import check_repository, cmd_config, setting_notes
+from ..review import cmd_spec_page
 from ..scaffold import cmd_new_bundle, cmd_new_standard
 from ..specs import cmd_check_specs
 from ..views import apply
@@ -59,7 +60,9 @@ def source_main(root, cmd, rest):
         return cmd_install(root, Path(operands[0]).resolve(),
                            "--allow-unreleased" in opts)
     if cmd == "check-specs":
-        return cmd_check_specs(root, parse_base(rest))
+        return cmd_check_specs(root, root / "standards", parse_base(rest))
+    if cmd == "spec-page":
+        return cmd_spec_page(root, root / "standards", rest)
     if cmd == "impact":
         return cmd_impact(root, root / "standards", SOURCE_PREFIX, rest)
     if cmd == "model-charts":
