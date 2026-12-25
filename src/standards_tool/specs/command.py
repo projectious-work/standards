@@ -3,7 +3,7 @@
 """The check-specs command."""
 import sys
 
-from ..foundation import SPEC_ROOT, report
+from ..foundation import SPEC_ROOT, qualify, report
 from .content import SECURITY_HEADING, check_basis, check_fields, has_security_section
 from .freeze import (
     base_versions, check_against_base, check_changes, check_frozen_state,
@@ -14,11 +14,14 @@ from .readable import check_readable
 from .records import (
     adr_numbers, check_decisions, check_dev_notes, check_handover, roadmap_ids,
 )
+from .rulebook import load_rulebook
 from .versions import LEGACY_SPEC_ROOT, legacy_spec_dirs, load_version, scan_specs
 
 
-def cmd_check_specs(root, base):
-    errors = []
+def cmd_check_specs(root, bundle, base):
+    errors, found = [], []
+    book = load_rulebook(bundle, found)
+    errors += qualify(found, f"{bundle.name}/")
     legacy = legacy_spec_dirs(root)
     if legacy:
         errors.append(f"{LEGACY_SPEC_ROOT}/: specifications {legacy} live outside "
@@ -66,8 +69,9 @@ def cmd_check_specs(root, base):
                 errors.append(f"{v['where']}/requirements.md: no non-empty "
                               f"'{SECURITY_HEADING}' section; fix: add it "
                               "(SPL-029)")
-            if v["status"] == "draft" or base and not at_base.get(key, {}).get("frozen"):
-                check_readable(v, errors, warnings)
+            if book and (v["status"] == "draft" or base and
+                         not at_base.get(key, {}).get("frozen")):
+                check_readable(v, book, errors, warnings)
         require_tag = not base or at_base.get(key, {}).get("frozen", False)
         check_frozen_state(root, v, require_tag, errors, warnings)
         check_changes(v, errors)

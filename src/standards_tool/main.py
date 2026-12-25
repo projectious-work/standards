@@ -70,7 +70,7 @@ table, color literals in the design file, and TODO/FIXME markers without a
 ticket.
 `check-specs` validates `docs/specs/<slug>/v<N>/` as the specification layout
 standard defines, in each version that is new against `--base` or a draft also its
-summary, required sections, proofs, and views; ADR names and SPEC.toml decision references, development
+answers, summary, required sections, proofs, views, and drawings; ADR names and SPEC.toml decision references, development
 note names and dated headings, and that `.agents/handover.md` never reaches
 main.
 
@@ -81,10 +81,11 @@ policy. A value that is weaker than its policy allows does not apply; `config`
 warns, and `check` fails.
 
 `spec-page`, here and in a consumer repository, prints one HTML page of the named
-versions for the person who approves them: one summary first, then risks and open
-points, the findings of the review, prose, diagrams and screens, the differences
-from the version before, tests, and the full contract. The page loads nothing and
-contains no script. The command writes no file; an error goes to stdout too, with
+versions for the person who approves them. The answers in SPEC.toml and the rulebook
+`review-parts.toml` of the bundle decide its parts: first what changes, how it looks,
+what is open, the risks, and what to decide, then details, then the full contract. The
+look comes from the theme that `theme.file` in `standards.toml` names, else from
+`theme.toml` of the bundle. The page loads nothing and contains no script. The command writes no file; an error goes to stdout too, with
 exit code 1.
 
 `impact`, here and in a consumer repository, lists what depends on a rule: the

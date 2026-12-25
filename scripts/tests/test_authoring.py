@@ -914,6 +914,7 @@ BUNDLE_FILES = sorted("""
 AGENTS.md ATTRIBUTION.md CHANGELOG.md LICENSE-CODE standards.toml scripts/standards.py
 standards/README.md standards/bundle.toml standards/git-and-releases.md
 standards/specification-chain.md standards/standard-design.md standards/verification.md
+standards/review-parts.toml standards/theme.toml
 standards/schemas/bundle-v1.schema.json standards/schemas/repository-settings-v1.schema.json
 standards/schemas/roadmap-v1.schema.json
 templates/standards/practice.md templates/standards/process.md templates/standards/layout.md

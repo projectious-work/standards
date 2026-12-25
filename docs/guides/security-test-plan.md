@@ -12,6 +12,7 @@ repositories. No test needs a network, an account, or real data.
 | Injection into commands, paths, queries | Unit tests: git options as `--base`, symlinks at each write target; `bandit -r src scripts` | change and release |
 | Parsers of untrusted input (TOML, YAML, Markdown, JSON) | Unit tests with broken, deeply nested, and hostile long texts; time limit for the search in a specification | change and release |
 | Output encoding | Unit tests: control characters in messages; markup in `git-graph.html`, `docs/models/`, and the page of `spec-page` | change and release |
+| Themes and drawings of the approval page | Unit tests: values outside the format, contrast, paths, symlinks, wrong types | change and release |
 | Secrets | Secret scan of the files git tracks | release |
 | Dependencies and licences | None to scan: the scripts use the Python standard library and git; PyYAML is optional | release |
 | Cryptography | Review: SHA-256 for `lock.json` and `FREEZE.sha256` only | release |

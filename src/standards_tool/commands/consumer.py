@@ -76,11 +76,11 @@ def consumer_main(cmd, rest):
     if cmd == "config":
         return cmd_config(target, bundle, rest)
     if cmd == "spec-page":
-        return cmd_spec_page(target, rest)
+        return cmd_spec_page(target, bundle, rest)
     if cmd == "impact":
         return cmd_impact(target, bundle, prefix, rest)
     if cmd == "model-charts":
         return cmd_model_charts(target, bundle, parse_charts(rest))
     if cmd == "check-specs":
-        return cmd_check_specs(target, parse_base(rest))
+        return cmd_check_specs(target, bundle, parse_base(rest))
     usage_error(f"unknown command or arguments: {' '.join([cmd, *rest]).strip()}")

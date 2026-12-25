@@ -39,11 +39,11 @@ Full standard: `standards/spec-driven-development-cycle.md`. Sections:
 ## Specification layout and lifecycle standard
 
 Kinds: `concept` → `architecture` → `feature`, linked by `basis` in `SPEC.toml`; a change
-starts at the highest. Self-sufficient `docs/specs/<slug>/vN/`: `summary.md` for the approver
-(In short, What changes, To approve, Promises, The contract in prose), *EARS* requirements with
-one owner, interface catalog, journeys, a proof per requirement, risks, open points, required
-views. Freeze = approval, `FREEZE.sha256`, squash merge, tag; any change is `vN+1`. Cite `Spec:
-<slug>@vN`. Review all before a major release.
+starts at the highest. Self-sufficient `docs/specs/<slug>/vN/`: `[answers]` to the questions
+of `SPL-066` decide the parts of `summary.md` for the approver and the drawings (data, no
+Mermaid); *EARS* requirements with one owner, interface catalog, journeys, a proof per
+requirement, risks, open points. Freeze = approval, `FREEZE.sha256`, squash merge, tag; any
+change is `vN+1`. Cite `Spec: <slug>@vN`. Review all before a major release.
 
 Full standard: `standards/specification-layout-and-lifecycle.md`. Sections:
 
