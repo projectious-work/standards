@@ -14,7 +14,8 @@ from .files import (
 )
 from .git import git
 from .markdown import (
-    anchors, line_of, section_lines, section_ranges, split_code, strip_fences,
+    anchors, find_table, heading_of, level2_sections, line_of, section_lines,
+    section_ranges, split_code, strip_fences, table_at, tables,
 )
 from .names import (
     ADRS, DEV_NOTES, HANDOVER, INDEX_FILES, LEGACY_SKILL_PREFIXES, LOCK, MANIFEST,

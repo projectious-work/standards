@@ -1,10 +1,12 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 projectious.work
-"""Markdown: fences, code spans, sections, and heading anchors."""
+"""Markdown: fences, code spans, sections, tables, and heading anchors."""
 import re
 
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 CODE_SPAN = re.compile(r"(?<!`)(`+)(?!`)((?:(?!\n[ \t]*\n).)+?)(?<!`)\1(?!`)", re.S)
+TABLE_CELL_RULE = re.compile(r":?-+:?")  # use fullmatch
+CELL_END = re.compile(r"(?<!\\)\|")
 
 
 def strip_fences(text, unclosed=None):
@@ -74,3 +76,65 @@ def anchors(text):
         out.add(slug if n == 0 else f"{slug}-{n}")
     out |= set(re.findall(r"""<a\s+(?:id|name)=["']([^"']+)["']""", text))
     return out
+
+
+def heading_of(line):
+    """(level, text) of a line that is a heading with '#', else None."""
+    m = re.fullmatch(r" {0,3}(#{1,6})(?:[ \t](.*))?", line)
+    if not m:
+        return None
+    text = (m.group(2) or "").strip()
+    bare = text.rstrip("#")
+    return len(m.group(1)), bare.strip() if not bare or bare[-1] in " \t" else text
+
+
+def level2_sections(text):
+    """[(heading, line number, body)] of the level-2 sections."""
+    lines, plain = text.splitlines(), strip_fences(text).splitlines()
+    heads = [(i, h[1]) for i, line in enumerate(plain)
+             if (h := heading_of(line)) and h[0] == 2]
+    ends = [i for i, _ in heads[1:]] + [len(lines)]
+    return [(name, i + 1, "\n".join(lines[i + 1:end]))
+            for (i, name), end in zip(heads, ends)]
+
+
+def split_row(line):
+    line = line.strip()
+    line = line[1:] if line.startswith("|") else line
+    cells = CELL_END.split(line)
+    if len(cells) > 1 and not cells[-1].strip():
+        cells.pop()
+    return [c.strip().replace("\\|", "|") for c in cells]
+
+
+def table_at(lines, i):
+    """(columns, [cells], index after it) of the table that starts at line i,
+    or None. Each row gets as many cells as the table has columns."""
+    if i + 1 >= len(lines) or "|" not in lines[i] or "-" not in lines[i + 1]:
+        return None
+    columns, rows, end = split_row(lines[i]), [], i + 2
+    rule = split_row(lines[i + 1])
+    if len(rule) != len(columns) or \
+            not all(TABLE_CELL_RULE.fullmatch(c) for c in rule):
+        return None
+    while end < len(lines) and "|" in lines[end]:
+        cells = split_row(lines[end])[:len(columns)]
+        rows.append(cells + [""] * (len(columns) - len(cells)))
+        end += 1
+    return columns, rows, end
+
+
+def tables(text):
+    """[(line index of the header, columns, [(line index, cells)])]."""
+    lines, found, i = strip_fences(text).splitlines(), [], 0
+    while i < len(lines):
+        table = table_at(lines, i)
+        if table:
+            found.append((i, table[0], list(enumerate(table[1], i + 2))))
+        i = table[2] if table else i + 1
+    return found
+
+
+def find_table(text, columns):
+    """The first table with exactly these columns, or None."""
+    return next((t for t in tables(text) if t[1] == list(columns)), None)

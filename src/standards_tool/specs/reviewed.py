@@ -1,0 +1,110 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 projectious.work
+"""The content of one version, read for the page of a review."""
+import hashlib, re
+
+from ..foundation import SPEC_ROOT, digest, find_table, level2_sections, read
+from .freeze import freeze_lines
+from .parts import requirement_blocks
+from .pictures import (
+    DIAGRAM_FILES, SCREEN_FILES, image_path, image_problem, path_problem, view_entries,
+)
+from .readable import (
+    OPEN_POINTS, RISKS, check_readable, proofs, section_body, text_problems,
+)
+from .summary import SUMMARY, summary_title
+from .versions import (
+    CATALOG_SUFFIXES, SPEC_REQUIRED, load_version, scan_specs, spec_files,
+)
+
+
+def freeze_digest(vdir):
+    """SHA-256 of the FREEZE.sha256 that a freeze of this content writes."""
+    lines = freeze_lines(vdir)
+    raw = (vdir / "SPEC.toml").read_bytes()
+    frozen = re.sub(rb"""(?m)^status[ \t]*=[ \t]*(?:"draft"|'draft')""",
+                    b'status = "frozen"', raw, count=1)
+    old = f"{hashlib.sha256(raw).hexdigest()}  SPEC.toml\n"
+    new = f"{hashlib.sha256(frozen).hexdigest()}  SPEC.toml\n"
+    return hashlib.sha256(lines.replace(old, new).encode("utf-8")).hexdigest()
+
+
+def rows_or_note(text, name, columns):
+    """The rows of a table as a list, the text of a section that says None as
+    a string, or None when the section or its table is missing."""
+    body = section_body(text, name)
+    table = body and find_table(body, columns)
+    if table:
+        return [cells for _, cells in table[2]]
+    return body.strip() if body and re.match(r"\W*None\b", body) else None
+
+
+def view_content(vdir, entry):
+    """A view as shown: its entry, the bytes of its picture or None, and the
+    text of its source or capture or None."""
+    screen = entry.get("kind") == "screen"
+    file, picture, source = entry.get("file"), None, None
+    if image_path(entry) and not image_problem(vdir, entry):
+        picture = image_path(entry), (vdir / image_path(entry)).read_bytes()
+    if picture is None and isinstance(file, str) and \
+            (not screen or file.endswith(".txt")) and \
+            not path_problem(vdir, file, SCREEN_FILES if screen else DIAGRAM_FILES):
+        source = (vdir / file).read_text(encoding="utf-8", errors="replace")
+    return {**entry, "picture": picture, "source": source}
+
+
+def changed_files(old, new):
+    """[(file, what happened)] between two version directories."""
+    before = {f: digest(old / f) for f in spec_files(old)}
+    after = {f: digest(new / f) for f in spec_files(new)}
+    states = {f: "removed" if f not in after else "added" if f not in before
+              else "changed" for f in sorted({*before, *after})
+              if before.get(f) != after.get(f)}
+    return list(states.items())
+
+
+def load_reviewed(root, slug, n, errors):
+    """Everything the page shows of a version. None when it does not exist, or
+    with the findings of check-specs in errors when it cannot be shown."""
+    where, found = f"{SPEC_ROOT}/{slug}/v{n}", []
+    exists = n in scan_specs(root, found).get(slug, [])
+    places = (where, f"{SPEC_ROOT}/{slug}/v{n - 1}")
+    problems = [f for f in found if f.startswith(tuple(f"{p}/" for p in places))
+                or f.startswith(f"{SPEC_ROOT}/{slug}: is a symlink")]
+    if not exists:
+        errors.extend(problems)
+        return None
+    vdir = root / where
+    meta = load_version(vdir, where, problems)
+    catalogs = sorted(p.name for p in vdir.glob("interfaces.*")
+                      if p.is_file() and p.suffix in CATALOG_SUFFIXES)
+    names = [*SPEC_REQUIRED[1:], SUMMARY, "CHANGES.md", *catalogs]
+    old = vdir.parent / f"v{n - 1}"
+    problems += text_problems(vdir, where, names)
+    problems += text_problems(old, places[1], ["requirements.md"])
+    if n > 1 and not (old / "requirements.md").is_file():
+        problems.append(f"{places[1]}: missing requirements.md")
+    if problems:
+        errors.extend(problems)
+        return None
+    v = {"slug": slug, "n": n, "dir": vdir, "where": where, "meta": meta,
+         "status": meta.get("status"), "kind": meta.get("kind", "feature")}
+    if v["status"] == "draft":
+        check_readable(v, errors, [])
+        if errors:
+            return None
+    texts = {f: read(vdir / f) for f in names if (vdir / f).is_file()}
+    text = texts.get(SUMMARY)
+    v.update(
+        texts=texts, catalogs=catalogs,
+        summary=None if text is None else
+        {"title": summary_title(text), "text": text,
+         "sections": [(name, body) for name, _, body in level2_sections(text)]},
+        requirements=requirement_blocks(texts["requirements.md"]),
+        previous=requirement_blocks(read(old / "requirements.md")) if n > 1 else None,
+        files=changed_files(old, vdir) if n > 1 else [],
+        risks=rows_or_note(texts["overview.md"], "Risks", RISKS),
+        open_points=rows_or_note(texts["overview.md"], "Open points", OPEN_POINTS),
+        proofs=proofs(vdir), views=[view_content(vdir, e) for e in view_entries(meta)],
+        digest=freeze_digest(vdir))
+    return v

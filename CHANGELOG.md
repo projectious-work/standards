@@ -7,7 +7,8 @@ All notable changes to the standards are listed here. The format follows
 ## [Unreleased]
 
 The next release is a major version: agents repair failing checks instead of
-asking for approval, and only deletions and releases always need a person. Four
+asking for approval, and only deletions and releases always need a person. New
+specifications start with a summary, and each approval comes with one page. Four
 recommendations become mandatory, and the migrations to v3.0.0 are removed.
 
 ### Added
@@ -98,6 +99,19 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
   weights, also compare models the project cannot use, and say what a token price
   means for a subscription. Run `model-charts` once after the upgrade. Roadmap:
   RM-34.
+- `SPL-052` to `SPL-064`: each new specification version starts with a summary in plain
+  words (`summary.md`), names its risks, open points, and a proof for each requirement,
+  and lists the diagrams and screen designs of its kind, or why one does not apply.
+  `check-specs` reports what is missing. Versions that are already frozen stay valid.
+  **Breaking.** Roadmap: RM-47. Spec: standards-contract-review@v1.
+- `standards.py spec-page <slug>@v<N>...` prints one HTML page for the person who
+  approves specifications: summary first, then risks, diagrams, and screens, what
+  changed, tests, and the full contract. It shows a fingerprint of the content.
+  `SDD-051` to `SDD-055` require the page with each request for approval.
+  **Breaking.** Specifications: `standards@v8`, `standards-architecture@v9`,
+  `standards-contract-review@v1`. Roadmap: RM-47.
+- `ARC-052`: the diagram rules name two more views, `flow` and `network`. Roadmap:
+  RM-47.
 
 ### Changed
 
@@ -172,6 +186,9 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
 18. Run `check-specs` and hold the first specification review (`SPL-050`).
 19. For work that must match or describe something existing, have agents follow
     `EVD-001` to `EVD-017`. Results finished earlier need no labels.
+20. Add `summary.md`, the required sections, and the views to each specification version
+    that is not frozen yet, until `check-specs --base main` finds nothing. Frozen versions
+    need no change.
 
 ## [4.2.0] - 2026-12-24
 
