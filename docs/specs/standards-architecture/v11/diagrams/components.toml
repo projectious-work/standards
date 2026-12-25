@@ -1,0 +1,54 @@
+[[node]]
+id = "commands"
+name = "commands"
+column = 0
+row = 0
+type = "module, changed"
+text = "starts a command"
+
+[[node]]
+id = "releases"
+name = "releases"
+column = 1
+row = 0
+new = true
+type = "module"
+role = "main"
+text = "finds and checks the release, sets the tag"
+source = "STA-072"
+
+[[node]]
+id = "formats"
+name = "formats"
+column = 2
+row = 0
+type = "module"
+text = "reads settings and version files"
+source = "STA-007"
+
+[[node]]
+id = "foundation"
+name = "foundation"
+column = 1
+row = 1
+type = "module"
+text = "the only place that starts git"
+source = "STA-052, STA-073"
+
+[[link]]
+from = "commands"
+to = "releases"
+text = "tag wanted"
+new = true
+
+[[link]]
+from = "releases"
+to = "formats"
+text = "read these"
+new = true
+
+[[link]]
+from = "releases"
+to = "foundation"
+text = "history, new tag"
+new = true

@@ -1,0 +1,70 @@
+[[node]]
+id = "approve"
+name = "Approve"
+column = 0
+row = 0
+role = "person"
+type = "you"
+text = "the release is merged"
+source = "STS-030"
+
+[[node]]
+id = "check"
+name = "Is all in order?"
+column = 1
+row = 0
+role = "decision"
+type = "tool"
+text = "merged release against the approved one"
+new = true
+source = "STS-051"
+
+[[node]]
+id = "tag"
+name = "Set the tag"
+column = 2
+row = 0
+type = "tool"
+text = "names who approved it"
+new = true
+source = "STS-051"
+
+[[node]]
+id = "repair"
+name = "Repair"
+column = 1
+row = 1
+type = "agent"
+text = "cause and repair are named, no tag"
+new = true
+
+[[node]]
+id = "publish"
+name = "Publish the tag"
+column = 2
+row = 1
+type = "whoever has the right"
+text = "with one more command"
+source = "STS-029"
+
+[[link]]
+from = "approve"
+to = "check"
+text = "done"
+
+[[link]]
+from = "check"
+to = "tag"
+text = "yes"
+new = true
+
+[[link]]
+from = "check"
+to = "repair"
+text = "no"
+new = true
+
+[[link]]
+from = "tag"
+to = "publish"
+text = "next"

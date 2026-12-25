@@ -1,0 +1,79 @@
+[[node]]
+id = "update"
+name = "Update the clone"
+column = 0
+row = 0
+type = "you or an agent"
+text = "the release is merged"
+source = "STL-016"
+
+[[node]]
+id = "find"
+name = "Is it there?"
+column = 1
+row = 0
+role = "decision"
+type = "tool"
+text = "looks for the merged release"
+source = "STL-004"
+
+[[node]]
+id = "checks"
+name = "Do all nine checks pass?"
+column = 2
+row = 0
+role = "decision"
+type = "tool"
+text = "all of them run"
+source = "STL-018"
+
+[[node]]
+id = "repair"
+name = "Repair"
+column = 1
+row = 1
+type = "you or an agent"
+text = "cause and repair are named, no tag"
+
+[[node]]
+id = "tag"
+name = "Set the tag"
+column = 2
+row = 1
+type = "tool"
+text = "only in this clone"
+source = "STL-015"
+
+[[node]]
+id = "publish"
+name = "Publish the tag"
+column = 2
+row = 2
+type = "whoever has the right"
+text = "the output shows the command"
+source = "STL-017"
+
+[[link]]
+from = "update"
+to = "find"
+text = "start"
+
+[[link]]
+from = "find"
+to = "checks"
+text = "yes"
+
+[[link]]
+from = "find"
+to = "repair"
+text = "no"
+
+[[link]]
+from = "checks"
+to = "tag"
+text = "yes"
+
+[[link]]
+from = "tag"
+to = "publish"
+text = "next"

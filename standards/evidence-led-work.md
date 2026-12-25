@@ -69,6 +69,11 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
 - **EVD-011** Before the work is called done, the result MUST be compared with
   its reference side by side, and the remaining differences listed. Where the
   reference can be run, both run on the same inputs, including edge cases.
+- **EVD-018** Where the result is visual, the comparison SHOULD also lay it over the
+  reference: same size, section, state, and for a scene the same camera, once
+  half transparent and once as a difference image. The eye misses small shifts
+  between two pictures side by side. An expected difference, such as another
+  rendering of fonts, is named, not counted as an error.
 - **EVD-012** Corrections change one group of related parts per round, followed
   by a new comparison, so that each effect has one cause.
 - **EVD-013** A tool written to measure the reference SHOULD first be tested on
