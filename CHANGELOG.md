@@ -136,6 +136,13 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
   `check-specs` still accepts frozen versions without `kind` and still reports a
   `spec/` directory. Roadmap: RM-22.
 
+### Fixed
+
+- Without PyYAML, `standards.py` misread some YAML in `roadmap.yaml` instead of
+  rejecting it: `[it's, b]` became one entry, a blank line inside a multi-line
+  text was lost, and a comment after an apostrophe became part of the text. The
+  reader now returns what PyYAML returns or reports the line it cannot read.
+
 ### Migration
 
 1. Replace references to `GIT-058` and `BUD-013` in your own documents.
