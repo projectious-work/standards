@@ -11,7 +11,7 @@ repositories. No test needs a network, an account, or real data.
 |---|---|---|
 | Injection into commands, paths, queries | Unit tests: git options as `--base`, symlinks at each write target; `bandit -r src scripts` | change and release |
 | Parsers of untrusted input (TOML, YAML, Markdown, JSON) | Unit tests with broken, deeply nested, and hostile long texts; time limit for the search in a specification | change and release |
-| Output encoding | Unit tests: control characters in messages; markup in `git-graph.html` and `docs/models/` | change and release |
+| Output encoding | Unit tests: control characters in messages; markup in `git-graph.html`, `docs/models/`, and the page of `spec-page` | change and release |
 | Secrets | Secret scan of the files git tracks | release |
 | Dependencies and licences | None to scan: the scripts use the Python standard library and git; PyYAML is optional | release |
 | Cryptography | Review: SHA-256 for `lock.json` and `FREEZE.sha256` only | release |
@@ -33,5 +33,6 @@ controls the content of the repository in which someone runs the tool.
 4. Run code in the browser that opens a generated page.
 5. Change what a terminal shows.
 6. Stop a check with a crash or make it run very long.
+7. Make a person approve something that the page of `spec-page` does not show.
 
 Results: development note of `RM-31`.
