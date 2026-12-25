@@ -37,18 +37,19 @@
 <text x="270" y="309" font-size="18" fill="#1c2430" text-anchor="start">to write an e-mail, and someone typed the request in by hand.</text>
 <text x="270" y="352" font-size="20" font-weight="700" fill="#1c2430" font-family="Charter, Cambria, Georgia, serif">What changes</text>
 <text x="270" y="382" font-size="13" fill="#5a6572" text-anchor="start" font-weight="700">Topic</text>
-<text x="460" y="382" font-size="13" fill="#5a6572" text-anchor="start" font-weight="700">Before</text>
-<text x="710" y="382" font-size="13" fill="#5a6572" text-anchor="start" font-weight="700">After</text>
+<text x="490" y="382" font-size="13" fill="#5a6572" text-anchor="start" font-weight="700">Before</text>
+<text x="770" y="382" font-size="13" fill="#5a6572" text-anchor="start" font-weight="700">After</text>
 <path d="M270 392L1050 392" stroke="#c9d0d8" stroke-width="2"/>
-<text x="270" y="418" font-size="13" fill="#0b655d" text-anchor="start" font-weight="700">Feature · payments-api@v2</text>
-<path d="M270 426L1050 426" stroke="#c9d0d8" stroke-width="1"/>
+<rect x="270" y="392" width="780" height="32" rx="0" fill="#dfe9e6" stroke="none"/>
+<text x="280" y="413" font-size="15" fill="#1c2430" text-anchor="start" font-weight="700">Feature</text>
+<text x="354" y="413" font-size="13" fill="#5a6572" text-anchor="start">payments-api@v2</text>
 <text x="270" y="447" font-size="15" fill="#1c2430" text-anchor="start" font-weight="700">Refund</text>
-<text x="460" y="447" font-size="15" fill="#1c2430" text-anchor="start">By e-mail</text>
-<text x="710" y="447" font-size="15" fill="#1c2430" text-anchor="start">One button in the app</text>
+<text x="490" y="447" font-size="15" fill="#1c2430" text-anchor="start">By e-mail</text>
+<text x="770" y="447" font-size="15" fill="#1c2430" text-anchor="start">One button in the app</text>
 <path d="M270 458L1050 458" stroke="#c9d0d8" stroke-width="1"/>
 <text x="270" y="479" font-size="15" fill="#1c2430" text-anchor="start" font-weight="700">State</text>
-<text x="460" y="479" font-size="15" fill="#1c2430" text-anchor="start">Unknown</text>
-<text x="710" y="479" font-size="15" fill="#1c2430" text-anchor="start">Visible in the list of orders</text>
+<text x="490" y="479" font-size="15" fill="#1c2430" text-anchor="start">Unknown</text>
+<text x="770" y="479" font-size="15" fill="#1c2430" text-anchor="start">Visible in the list of orders</text>
 <path d="M270 490L1050 490" stroke="#c9d0d8" stroke-width="1"/>
 <rect x="270" y="510" width="380" height="274" rx="4" fill="#fff" stroke="#c9d0d8"/>
 <rect x="385" y="522" width="150" height="250" rx="12" fill="#fff" stroke="#1c2430"/>
@@ -82,8 +83,9 @@
 <text x="292" y="884" font-size="13" fill="#1c2430" text-anchor="start" font-weight="700">Point</text>
 <text x="482" y="884" font-size="13" fill="#1c2430" text-anchor="start" font-weight="700">What it means</text>
 <path d="M292 894L1028 894" stroke="#d9bf6a" stroke-width="2"/>
-<text x="292" y="920" font-size="13" fill="#1c2430" text-anchor="start" font-weight="700">Feature · payments-api@v2</text>
-<path d="M292 928L1028 928" stroke="#d9bf6a" stroke-width="1"/>
+<rect x="292" y="894" width="736" height="32" rx="0" fill="#ecd68f" stroke="none"/>
+<text x="302" y="915" font-size="15" fill="#1c2430" text-anchor="start" font-weight="700">Feature</text>
+<text x="376" y="915" font-size="13" fill="#1c2430" text-anchor="start">payments-api@v2</text>
 <text x="292" y="949" font-size="15" fill="#1c2430" text-anchor="start" font-weight="700">No check</text>
 <text x="482" y="949" font-size="15" fill="#1c2430" text-anchor="start">Refunds up to 50 euros are paid without a check by a person.</text>
 <path d="M292 960L1028 960" stroke="#d9bf6a" stroke-width="1"/>
@@ -97,8 +99,9 @@
 <text x="270" y="1094" font-size="13" fill="#5a6572" text-anchor="start" font-weight="700">Promise</text>
 <text x="870" y="1094" font-size="13" fill="#5a6572" text-anchor="start" font-weight="700">Kept by</text>
 <path d="M270 1104L1050 1104" stroke="#c9d0d8" stroke-width="2"/>
-<text x="270" y="1130" font-size="13" fill="#0b655d" text-anchor="start" font-weight="700">Feature · payments-api@v2</text>
-<path d="M270 1138L1050 1138" stroke="#c9d0d8" stroke-width="1"/>
+<rect x="270" y="1104" width="780" height="32" rx="0" fill="#dfe9e6" stroke="none"/>
+<text x="280" y="1125" font-size="15" fill="#1c2430" text-anchor="start" font-weight="700">Feature</text>
+<text x="354" y="1125" font-size="13" fill="#5a6572" text-anchor="start">payments-api@v2</text>
 <text x="270" y="1159" font-size="15" fill="#1c2430" text-anchor="start">A customer sees the state of a refund at any time.</text>
 <text x="870" y="1159" font-size="13" fill="#0b655d" text-anchor="start" font-family="ui-monospace, monospace">PAY-012</text>
 <path d="M270 1170L1050 1170" stroke="#c9d0d8" stroke-width="1"/>

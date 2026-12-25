@@ -128,10 +128,12 @@ output, and the messages; this file cites their `id`s.
   the reader scrolls; below that they SHALL stand under the header. Text lines SHALL hold at most 80
   characters. In the old and the new text of a requirement, changed words SHALL be marked by more than color.
 - **STV-049** The page SHALL show as a table, with one row per entry: the requirements, with the columns ID,
-  requirement, and proof from `Verification`, a cited journey with its title; the changed requirements, with the
-  columns ID, before, and now; the entries of the interface catalog; the numbered steps of the journeys; and every
-  other list whose items all begin with bold text, with that text in the first column. The source files keep their
-  form.
+  requirement, and proof from `Verification`, a cited journey with its title; the changed requirements, with
+  the columns ID, before, and now; the entries of the interface catalog; the numbered steps of the journeys;
+  and every other list whose items all begin with bold text, with that text in the first column. The source
+  files keep their form. Columns that are compared with each other, such as before and after, SHALL have the
+  same width. The heading of a group of rows SHALL differ from the first column by a background of its own,
+  not by weight or color of the text alone.
 - **STV-050** Below 640 CSS pixels each table row SHALL become a block in which each cell after the first carries the
   name of its column, so that no table needs scrolling sideways because of its columns.
 - **STV-051** The page SHALL fold only what `output.page` marks as folded, with the HTML element `details` and a label
