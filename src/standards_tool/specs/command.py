@@ -10,6 +10,7 @@ from .freeze import (
     frozen_before_architecture,
 )
 from .landscape import check_landscape
+from .readable import check_readable
 from .records import (
     adr_numbers, check_decisions, check_dev_notes, check_handover, roadmap_ids,
 )
@@ -51,7 +52,7 @@ def cmd_check_specs(root, base):
                           f"({', '.join(sorted(map(str, kinds)))}); fix: keep "
                           "one kind per slug")
     has_arch = any(v["kind"] == "architecture" for v in versions.values())
-    adrs = adr_numbers(root, errors)
+    adrs, warnings = adr_numbers(root, errors), []
     for key in sorted(versions):
         v = versions[key]
         check_fields(v, errors)
@@ -65,6 +66,8 @@ def cmd_check_specs(root, base):
                 errors.append(f"{v['where']}/requirements.md: no non-empty "
                               f"'{SECURITY_HEADING}' section; fix: add it "
                               "(SPL-029)")
+            if v["status"] == "draft" or base and not at_base.get(key, {}).get("frozen"):
+                check_readable(v, errors, warnings)
         require_tag = not base or at_base.get(key, {}).get("frozen", False)
         check_frozen_state(root, v, require_tag, errors)
         check_changes(v, errors)
@@ -76,7 +79,6 @@ def cmd_check_specs(root, base):
     elif not checked:
         errors.append(f"{SPEC_ROOT}/: no version was checked; fix: add a version "
                       "or remove the empty directory")
-    warnings = []
     check_landscape(root, versions, errors, warnings)
     check_dev_notes(root, roadmap_ids(root), errors)
     check_handover(root, base, errors, warnings)

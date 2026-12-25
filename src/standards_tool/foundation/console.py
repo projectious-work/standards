@@ -10,6 +10,8 @@ usage (standards repository):
   standards.py check-specs [--base <ref>]
   standards.py config [<key>] [--explain] [--json]
   standards.py impact <rule ID> [--json]
+  standards.py spec-page <slug>@v<N>... [--findings <file>]
+                         [--translation <slug>@v<N>:<language>=<file>]...
   standards.py model-charts [--check]
   standards.py new-standard --file <name> --prefix <PFX> --kind <kind> --title <text>
                             [--skill <name> | --on-demand <skill>]
@@ -20,7 +22,9 @@ USAGE_CONSUMER = """\
 usage (consumer repository, as .standards/standards.py):
   standards.py check | sync | check-specs [--base <ref>] |
                config [<key>] [--explain] [--json] |
-               impact <rule ID> [--json] | model-charts [--check]
+               impact <rule ID> [--json] | model-charts [--check] |
+               spec-page <slug>@v<N>... [--findings <file>]
+                         [--translation <slug>@v<N>:<language>=<file>]...
 options: -h, --help   show this help; --version   print the bundle version"""
 
 EXAMPLES_SOURCE = """\
@@ -36,6 +40,7 @@ examples:
   python3 .standards/standards.py check                 # in a consumer repository
   python3 .standards/standards.py check-specs --base main
   python3 .standards/standards.py config agents.review_rounds
+  python3 .standards/standards.py spec-page payments-api@v2 --findings review.md > review.html
 """
 
 CONSUMER_MODE = False   # set by main(): lock.json beside the script

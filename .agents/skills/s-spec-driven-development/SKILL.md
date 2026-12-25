@@ -11,12 +11,12 @@ Binding company standard. The rules below are the summary; the linked file is au
 
 ## Spec-driven development cycle standard
 
-Baseline frozen, test-ready feature versions and their `basis`; concept or
-architecture changes come first. Map each normative requirement, plan, and
-review independently. For user-facing behavior, write acceptance tests in a
-fresh session from the specifications only; implement in parallel without
-seeing them; loop until all pass. Verify against the same baseline. No
-requirement changes silently; small changes first freeze the next version.
+Baseline frozen, test-ready feature versions and their `basis`; concept or architecture first.
+Map each requirement, plan, and review independently. Ask for approval with one page from
+`spec-page` and the fingerprints. For user-facing behavior, write acceptance tests in a fresh
+session from the specifications only; implement in parallel without seeing them; loop until all
+pass. Verify against the same baseline. No requirement changes silently; small changes first
+freeze the next version.
 
 Full standard: `standards/spec-driven-development-cycle.md`. Sections:
 
@@ -38,12 +38,12 @@ Full standard: `standards/spec-driven-development-cycle.md`. Sections:
 
 ## Specification layout and lifecycle standard
 
-Kinds: `concept` → `architecture` → `feature`, linked by `basis` in `SPEC.toml`; a
-change starts at the highest affected kind. Versions live in self-sufficient
-`docs/specs/<slug>/vN/` (*EARS* requirements with `## Security and data`, interface
-catalog, journeys). Freeze = approval, `FREEZE.sha256`, squash merge, tag; frozen
-versions never change, any change is `vN+1`. Read the latest frozen version; cite
-`Spec: <slug>@vN`. One owner per requirement; review all before a major release.
+Kinds: `concept` → `architecture` → `feature`, linked by `basis` in `SPEC.toml`; a change
+starts at the highest. Self-sufficient `docs/specs/<slug>/vN/`: `summary.md` for the approver
+(In short, What changes, To approve, Promises, The contract in prose), *EARS* requirements with
+one owner, interface catalog, journeys, a proof per requirement, risks, open points, required
+views. Freeze = approval, `FREEZE.sha256`, squash merge, tag; any change is `vN+1`. Cite `Spec:
+<slug>@vN`. Review all before a major release.
 
 Full standard: `standards/specification-layout-and-lifecycle.md`. Sections:
 

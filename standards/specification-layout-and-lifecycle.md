@@ -91,20 +91,23 @@ or on any other document; documents it cites, such as decision records
 ```text
 docs/specs/<slug>/v<N>/
   SPEC.toml         required  slug, kind, version, status, supersedes, basis,
-                              roadmap, issues, decisions
+                              roadmap, issues, decisions, views
+  summary.md        required  non-normative summary for the person who approves
   requirements.md   required  normative EARS requirements with stable IDs,
                               including the security and data section
   interfaces.*      required  machine-readable interface catalog (TOML, YAML,
                               or JSON), validated with the specification
-  journeys.md       required  acceptance journeys citing requirement IDs
-  overview.md       required  non-normative context, rationale, boundaries
+  journeys.md       required  acceptance journeys citing requirement IDs, and
+                              the proof of each requirement
+  overview.md       required  non-normative goal, scope, decisions, risks,
+                              open points, release
   CHANGES.md        N > 1     delta to v<N-1>
   FREEZE.sha256     frozen    hash manifest of every other file
   schemas/          optional  schemas referenced by the interface catalog
   fixtures/         optional  test data and golden output
   examples/         optional  maintained, runnable examples
-  diagrams/         optional  diagram sources; rendered images only if needed
-  design/           optional  user-facing alternatives and mockups
+  diagrams/         per kind  diagram sources, each with its drawing as SVG
+  design/           per kind  screen designs, chosen and rejected
   artifacts.toml    optional  large binaries by reference
 ```
 
@@ -112,7 +115,8 @@ docs/specs/<slug>/v<N>/
 content follows the kind: a `concept` catalogs the product's public surfaces
 and journeys at user level; an `architecture` catalogs its containers,
 module interfaces, and crosscutting rules; a `feature` catalogs what it makes
-observable.
+observable. The required sections (`SPL-058`) are the same for every kind; the
+required views depend on it (`SPL-062`).
 
 `SPEC.toml`:
 
@@ -126,6 +130,18 @@ basis = ["shop-architecture@v3"]
 roadmap = ["RM-31"]
 issues = ["123"]
 decisions = ["ADR-0007"]
+
+[[view]]
+kind = "flow"
+title = "How a refund runs"
+file = "diagrams/refund.mmd"
+image = "diagrams/refund.svg"
+source_sha256 = "<SHA-256 of diagrams/refund.mmd>"
+alt = "The customer asks, the shop checks the amount, the bank pays back."
+
+[[view]]
+kind = "network"
+none = "No new connection."
 ```
 
 | ID | Field | Rule |
@@ -161,6 +177,120 @@ decisions = ["ADR-0007"]
   a specification; they live in the repository's source, test, and evidence
   locations.
 
+### Summary
+
+`summary.md` is the first thing a person reads who has to approve the version.
+
+```markdown
+# Customers can ask for a refund themselves
+
+## In short
+
+One paragraph: what it is about and why.
+
+## What changes
+
+| Topic | Before | After |
+|---|---|---|
+| Refund | By e-mail | One button in the app |
+
+![List of orders with the refund button](design/orders.svg)
+
+## To approve
+
+| Point | What it means |
+|---|---|
+| Cost | The payment provider charges 0.20 euros for each refund. |
+
+## Promises
+
+| Promise | Kept by |
+|---|---|
+| Nobody is refunded twice. | `PAY-015` |
+
+## The contract in prose
+
+The whole contract told as a text.
+```
+
+- **SPL-052** Every version contains `summary.md` with a title and these five
+  sections in this order, none empty. The first four together SHOULD have at most
+  300 words, the last one at most 800.
+- **SPL-053** The first four sections are written for a reader who does not know the
+  code. They explain each technical term they cannot avoid and name no rule or
+  requirement ID except in the column `Kept by`. An image shown there suits the same
+  reader and shows no ID of the repository; the sources of a diagram (`ARC-055`) then
+  stand in comments of its file.
+- **SPL-054** `What changes` is a table `Topic`, `Before`, `After` with one row per topic;
+  in a `v1`, before is the situation without the specification. `To approve` is a table
+  `Point`, `What it means` that names every
+  breaking change, cost, accepted risk, and rejected main alternative that the
+  version adds, and every decision still open; if there is none, one row says so.
+- **SPL-055** `Promises` is a table `Promise`, `Kept by` of what the user of the result
+  can rely on, with at least one row. Each row cites
+  at least one requirement that `requirements.md` of the version defines.
+- **SPL-056** `summary.md` is non-normative. Where it contradicts `requirements.md` or
+  the interface catalog, those apply, and the contradiction blocks the freeze.
+- **SPL-057** The first four sections show one to three views (`SPL-062`) as Markdown
+  images, none of them a rejected alternative, and at least one screen if the version
+  has screens in an image format. A version in which no view has an image shows none.
+
+### Required sections
+
+**SPL-058** Every version has these level-2 sections, each with content. One that does
+not apply says why in one sentence. Their names, columns, levels, methods, and the word
+`None` are English in every `writing.language`; other sections MAY stand beside them.
+
+| File | Section | Content |
+|---|---|---|
+| `overview.md` | `Goal` | the owner's goal (`SDD-017`) |
+| `overview.md` | `Scope and non-goals` | also what a reader could expect and does not get |
+| `overview.md` | `Success criteria` | results that can be measured or observed after the release, and how |
+| `overview.md` | `Assumptions and dependencies` | what has to be true or present |
+| `overview.md` | `Decisions and alternatives` | the choice, the rejected options, and why |
+| `overview.md` | `Risks` | table `Risk`, `Level`, `Response` (`SPL-059`) |
+| `overview.md` | `Open points` | table `Point`, `Who decides`, `By when` (`SPL-059`) |
+| `overview.md` | `Release and rollback` | what existing users have to do, and how the change is taken back |
+| `requirements.md` | `Quality` | see `SPL-061` |
+| `requirements.md` | `Security and data` | see `SPL-029` |
+| `journeys.md` | `Verification` | table `Requirements`, `Method`, `Proof` (`SPL-060`) |
+
+- **SPL-059** `Risks` and `Open points` hold one table each, or text that starts with the
+  word `None`. The level of a risk is `high`, `medium`, or `low`, as it remains after the
+  response. An open point that could change a requirement blocks the freeze
+  (`SDD-011`); any other names who decides and by when.
+- **SPL-060** `Verification` names for each requirement a method and the proof: an
+  acceptance journey, a test layer, or a review step. Methods are `test` (run with
+  expected results), `analysis` (calculation, static check, or model), `inspection`
+  (someone reads), and `demonstration` (a person uses it). The first column holds IDs in
+  backticks, separated by commas; `` `PAY-001` to `PAY-009` `` covers the IDs between. The
+  journeys cover the normal case, the limits, and the failures of what the version adds.
+- **SPL-061** `Quality` states each quality requirement with a measurable value, under
+  its *ISO/IEC 25010* characteristic (`SDD-019`).
+
+### Views
+
+- **SPL-062** A view is a diagram or a screen design. `SPEC.toml` lists the views of the
+  version as `[[view]]`. For each required kind it has at least one view that was chosen,
+  or exactly one entry with `none` and the reason. Every other kind is used where it helps
+  (`ARC-052`).
+
+  | Kind of the version | Required views |
+  |---|---|
+  | `concept` | `context`, `flow` |
+  | `architecture` | `context`, `container`, `sequence`, `deployment`, `network`, `data` |
+  | `feature` | `flow`, `network`, `data`, `screen` |
+
+- **SPL-063** A view has `kind`, `title`, `alt` (the text alternative), and `file`: the
+  source of a diagram in `diagrams/` (`.mmd` or `.dsl`), or a screen in `design/` (`.svg`,
+  `.png`, `.jpg`, `.webp`, or a text capture `.txt`). A diagram SHOULD have `image`, an SVG
+  drawn from its source, and then has `source_sha256`, the SHA-256 of that source. No file
+  of a view is larger than 1,000,000 bytes, a link, or outside the version.
+- **SPL-064** A `feature` version that changes what a person sees has a screen design of
+  each new or changed view, terminal output included; `none` is allowed for `screen` only
+  where no person sees the result. A design that was not chosen (`SDD-013`) has
+  `alternative = true`. Screens show invented data only.
+
 ## Lifecycle
 
 1. **SPL-035** **Draft.** Create `docs/specs/<slug>/v<N>/` with
@@ -170,13 +300,16 @@ decisions = ["ADR-0007"]
    author who reads only this version and its `basis` versions can derive
    every acceptance test without reading code and without inventing an
    identifier, option, default, result field, error code, or supported
-   target, and its security and data section is complete. The review follows
+   target, and its security and data section is complete. Its summary, its
+   sections, and its views agree with the requirements (`SDD-051`). The review
+   follows
    the
    [spec-driven cycle](spec-driven-development-cycle.md#4-review-the-plan-against-the-complete-baseline);
    on its small-change path, the owner's request replaces the review, but the
    version must still be test-ready.
 3. **SPL-037** **Freeze.** After the owner approves the content (`SDD-032`),
-   the last commit on the branch sets `status = "frozen"` and adds
+   the last commit on the branch sets the line `status = "frozen"`, without a
+   comment, and adds
    `FREEZE.sha256`. The branch is squash-merged into `main` with the title
    `docs(spec): freeze <slug>@v<N>`, and the squash commit is tagged
    `spec/<slug>/v<N>` by the agent or person who merged it. The frozen
@@ -249,6 +382,10 @@ It fails on:
   directories in a slug directory, missing required files, or an invalid
   `SPEC.toml`, including `kind` and `basis` violations;
 - a `requirements.md` without a non-empty `## Security and data` section;
+- in a draft, and with `--base` in a version that is not frozen there: a summary,
+  a promise, a required section, a proof, or a view that is missing or breaks its
+  format (`SPL-052` to `SPL-063`). Too many words and a diagram without an image
+  are warnings;
 - a frozen version whose files do not match `FREEZE.sha256`, or whose tag is
   missing or differs from its content (with `--base`, only for versions
   already frozen there, since the tag follows the merge);
@@ -266,7 +403,8 @@ reference or an ID defined twice is an error in a draft. Everything else is a
 warning, because a frozen version changes only through the next one.
 
 **SPL-046** A frozen version stays valid under the rules it was frozen with. A
-version without `kind`, frozen before v3.0.0 of these standards, reads as a
+version frozen before v5.0.0 needs no summary, no views, and only the sections of
+that time. A version without `kind`, frozen before v3.0.0 of these standards, reads as a
 `feature` with an empty `basis` and needs no security and data section. A tag
 that stored a version under `spec/<slug>/v<N>/` is compared by content. Every
 new version meets all rules of this standard.
@@ -282,9 +420,9 @@ new version meets all rules of this standard.
 
 ## Agent briefing
 
-> Kinds: `concept` → `architecture` → `feature`, linked by `basis` in `SPEC.toml`; a
-> change starts at the highest affected kind. Versions live in self-sufficient
-> `docs/specs/<slug>/vN/` (*EARS* requirements with `## Security and data`, interface
-> catalog, journeys). Freeze = approval, `FREEZE.sha256`, squash merge, tag; frozen
-> versions never change, any change is `vN+1`. Read the latest frozen version; cite
-> `Spec: <slug>@vN`. One owner per requirement; review all before a major release.
+> Kinds: `concept` → `architecture` → `feature`, linked by `basis` in `SPEC.toml`; a change
+> starts at the highest. Self-sufficient `docs/specs/<slug>/vN/`: `summary.md` for the approver
+> (In short, What changes, To approve, Promises, The contract in prose), *EARS* requirements with
+> one owner, interface catalog, journeys, a proof per requirement, risks, open points, required
+> views. Freeze = approval, `FREEZE.sha256`, squash merge, tag; any change is `vN+1`. Cite `Spec:
+> <slug>@vN`. Review all before a major release.

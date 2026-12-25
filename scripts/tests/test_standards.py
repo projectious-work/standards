@@ -403,14 +403,17 @@ class SpecsTest(TempDir):
             lines.append(f'supersedes = "{slug}@v{n - 1}"')
         if basis is not None:
             lines.append("basis = [" + ", ".join(f'"{b}"' for b in basis) + "]")
-        put(vdir / "SPEC.toml", "\n".join(lines) + "\n" + extra)
-        req = "# Requirements\n\n- R-001 The system shall work.\n"
+        put(vdir / "SPEC.toml", "\n".join(lines) + "\n" + extra + support.no_views(kind))
+        own = f"X{slug[0]}{slug[-1]}-001".upper()   # each slug has its own prefix
+        put(vdir / "summary.md", support.SUMMARY.replace("SHP-001", own))
+        req = f"# Requirements\n\n- **{own}** The system shall work.\n" + support.QUALITY
         if security:
             req += "\n## Security and data\n\nHandles no secrets or data.\n"
         put(vdir / "requirements.md", req)
         put(vdir / "interfaces.toml", "[operations]\n")
-        put(vdir / "journeys.md", "# Journeys\n")
-        put(vdir / "overview.md", f"# {slug} v{n}\n")
+        put(vdir / "journeys.md", "# Journeys\n\n## V1 Buy\n"
+            + support.VERIFICATION.replace("SHP-001", own))
+        put(vdir / "overview.md", f"# {slug} v{n}\n" + support.OVERVIEW)
         if status == "frozen":
             put(vdir / "FREEZE.sha256", standards.freeze_lines(vdir))
         return vdir
@@ -756,7 +759,7 @@ class SpecsTest(TempDir):
         errors, warnings = self.findings()
         self.assertEqual(warnings, [])
         self.assertEqual(len(errors), 1, errors)    # ABL is no specification prefix
-        self.assertIn("docs/specs/shop/v1/requirements.md:9: SHP-009 is not defined", errors[0])
+        self.assertIn("docs/specs/shop/v1/requirements.md:13: SHP-009 is not defined", errors[0])
         self.assertFails("SHP-009 is not defined")
 
     def test_frozen_version_with_broken_reference_only_warns(self):
@@ -822,10 +825,10 @@ class SpecsTest(TempDir):
         self.assertEqual(self.findings(), ([], []))
 
     def test_size_limits(self):
-        rules = "\n".join(f"- **SHP-{i:03}** Rule {i}." for i in range(1, 81))
+        rules = "\n".join(f"- **SHP-{i:03}** Rule {i}." for i in range(1, 80))
         self.landscape("shop", rules)
         self.assertEqual(self.findings(), ([], []))
-        self.landscape("shop", rules + "\n- **SHP-081** One more.\n" + "word " * 8000)
+        self.landscape("shop", rules + "\n- **SHP-080** One more.\n" + "word " * 8000)
         errors, warnings = self.findings()
         self.assertEqual((errors, len(warnings)), ([], 2))
         self.assertIn("81 requirements, limit 80", warnings[0])

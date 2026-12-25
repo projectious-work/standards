@@ -88,6 +88,18 @@ def resolve(entry, data, today):
     return value, SETTINGS, None
 
 
+def writing_language(repo):
+    """The language of the texts for people: writing.language of standards.toml,
+    else the company default."""
+    path = repo / SETTINGS
+    try:
+        value = lookup(load_toml(read_inside(repo, path)), "writing.language") \
+            if path.is_file() else None
+    except ValueError:
+        value = None
+    return value if isinstance(value, str) and value else "en"
+
+
 def policy_findings(bundle, data, today):
     """(key path, cause, fix) of each value that is weaker than allowed."""
     found = [resolve(e, data, today)[2] for e in load_setting_list(bundle)]

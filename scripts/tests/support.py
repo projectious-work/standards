@@ -142,3 +142,87 @@ def tree_hash(root):
         elif p.is_file():
             out[r] = p.read_bytes()
     return out
+
+
+VIEW_KINDS = {"concept": ("context", "flow"),
+              "architecture": ("context", "container", "sequence", "deployment",
+                               "network", "data"),
+              "feature": ("flow", "network", "data", "screen")}
+SUMMARY = """\
+# A shop that works
+
+## In short
+
+Customers can buy again.
+
+## What changes
+
+| Topic | Before | After |
+|---|---|---|
+| Order | By e-mail | In the shop |
+
+## To approve
+
+| Point | What it means |
+|---|---|
+| Cost | 20 euros a month |
+
+## Promises
+
+| Promise | Kept by |
+|---|---|
+| The shop works | `SHP-001` |
+
+## The contract in prose
+
+The shop takes orders.
+"""
+OVERVIEW = """
+## Goal
+
+Sell.
+
+## Scope and non-goals
+
+No refunds.
+
+## Success criteria
+
+Ten orders a day.
+
+## Assumptions and dependencies
+
+None.
+
+## Decisions and alternatives
+
+None.
+
+## Risks
+
+| Risk | Level | Response |
+|---|---|---|
+| Nobody buys | low | Advertise |
+
+## Open points
+
+None.
+
+## Release and rollback
+
+Switch it on, switch it off.
+"""
+QUALITY = "\n## Quality\n\nReliability: one failure a year.\n"
+VERIFICATION = """
+## Verification
+
+| Requirements | Method | Proof |
+|---|---|---|
+| `SHP-001` | test | V1 |
+"""
+
+
+def no_views(kind):
+    """SPEC.toml entries that say why each required view does not apply."""
+    return "".join(f'\n[[view]]\nkind = "{k}"\nnone = "Nothing to draw."\n'
+                   for k in VIEW_KINDS.get(kind, ()))

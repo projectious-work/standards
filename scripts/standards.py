@@ -41,6 +41,9 @@ Usage inside a consumer repository:
                                             # what cites a rule
     python3 .standards/standards.py model-charts [--check]
                                             # draw docs/models/ from models.toml
+    python3 .standards/standards.py spec-page <slug>@v<N>... [--findings <file>]
+            [--translation <slug>@v<N>:<language>=<file>]... > review.html
+                                            # HTML page for an approval
 
 Every command accepts -h/--help; --version prints the bundle version; `--`
 ends option parsing. Exit codes: 0 success, 1 check failures or operational
@@ -69,7 +72,8 @@ warnings for overdue feature flags, an old choice of models, a missing `[agents]
 table, color literals in the design file, and TODO/FIXME markers without a
 ticket.
 `check-specs` validates `docs/specs/<slug>/v<N>/` as the specification layout
-standard defines, ADR names and SPEC.toml decision references, development
+standard defines, in each version that is new against `--base` or a draft also its
+summary, required sections, proofs, and views; ADR names and SPEC.toml decision references, development
 note names and dated headings, and that `.agents/handover.md` never reaches
 main.
 
@@ -78,6 +82,13 @@ setting of `settings.toml`: from `standards.toml`, else the default of a declare
 profile, else the company default. `--explain` adds the origin, the rule, and the
 policy. A value that is weaker than its policy allows does not apply; `config`
 warns, and `check` fails.
+
+`spec-page`, here and in a consumer repository, prints one HTML page of the named
+versions for the person who approves them: one summary first, then risks and open
+points, the findings of the review, prose, diagrams and screens, the differences
+from the version before, tests, and the full contract. The page loads nothing and
+contains no script. The command writes no file; an error goes to stdout too, with
+exit code 1.
 
 `impact`, here and in a consumer repository, lists what depends on a rule: the
 skills that carry its standard, the rules that cite it, and each other place in
@@ -90,9 +101,13 @@ the matrix of `models.toml` to `docs/models/`; `--check` only compares.
 Never edit `.standards/` or the generated views by hand: change the standard
 upstream, release it, and install the new version.
 """
-import contextlib, datetime, graphlib, hashlib, html, importlib, io, json, math, os, re, shutil, subprocess, sys
+import base64, contextlib, datetime, difflib, graphlib, hashlib, html, importlib, io, json, math, os, re, shutil, subprocess, sys
+from collections import Counter
 from fractions import Fraction
+from itertools import groupby
+from itertools import zip_longest
 from pathlib import Path
+from pathlib import PurePosixPath
 
 
 # ---------- foundation/files: Reading, writing, and confining file access to a root ----------
@@ -159,6 +174,8 @@ usage (standards repository):
   standards.py check-specs [--base <ref>]
   standards.py config [<key>] [--explain] [--json]
   standards.py impact <rule ID> [--json]
+  standards.py spec-page <slug>@v<N>... [--findings <file>]
+                         [--translation <slug>@v<N>:<language>=<file>]...
   standards.py model-charts [--check]
   standards.py new-standard --file <name> --prefix <PFX> --kind <kind> --title <text>
                             [--skill <name> | --on-demand <skill>]
@@ -169,7 +186,9 @@ USAGE_CONSUMER = """\
 usage (consumer repository, as .standards/standards.py):
   standards.py check | sync | check-specs [--base <ref>] |
                config [<key>] [--explain] [--json] |
-               impact <rule ID> [--json] | model-charts [--check]
+               impact <rule ID> [--json] | model-charts [--check] |
+               spec-page <slug>@v<N>... [--findings <file>]
+                         [--translation <slug>@v<N>:<language>=<file>]...
 options: -h, --help   show this help; --version   print the bundle version"""
 
 EXAMPLES_SOURCE = """\
@@ -185,6 +204,7 @@ examples:
   python3 .standards/standards.py check                 # in a consumer repository
   python3 .standards/standards.py check-specs --base main
   python3 .standards/standards.py config agents.review_rounds
+  python3 .standards/standards.py spec-page payments-api@v2 --findings review.md > review.html
 """
 
 CONSUMER_MODE = False   # set by main(): lock.json beside the script
@@ -863,10 +883,12 @@ def split_operands(rest):
     return opts, [a for a in before if not a.startswith("-")] + after
 
 
-# ---------- foundation/markdown: Markdown: fences, code spans, sections, and heading anchors ----------
+# ---------- foundation/markdown: Markdown: fences, code spans, sections, tables, and heading anchors ----------
 
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
-CODE_SPAN = re.compile(r"(?<!`)(`+)(?!`)((?:(?!\n[ \t]*\n).)+?)(?<!`)\1(?!`)", re.S)
+WIDE_TABLE = 10   # columns; short rows of a wider table are not filled up
+TABLE_CELL_RULE = re.compile(r":?-+:?")  # use fullmatch
+CELL_END = re.compile(r"(?<!\\)\|")
 
 
 def strip_fences(text, unclosed=None):
@@ -890,13 +912,37 @@ def strip_fences(text, unclosed=None):
     return "".join(out)
 
 
+def code_spans(text):
+    """[(start, end, content)] of the code spans: a run of backticks and the next
+    run of the same length in the paragraph. Linear, also for many runs."""
+    spans, start = [], 0
+    for gap in [*re.finditer(r"\n(?=[ \t]*\n)", text), None]:
+        end = gap.start() if gap else len(text)
+        runs = [m.span() for m in re.compile("`+").finditer(text, start, end)]
+        later, closers = {}, {}
+        for run in reversed(runs):
+            closers[run] = later.get(run[1] - run[0])
+            later[run[1] - run[0]] = run
+        done = start
+        for run in runs:
+            closer = closers[run]
+            if run[0] >= done and closer:
+                spans.append((run[0], closer[1], text[run[1]:closer[0]]))
+                done = closer[1]
+        start = end
+    return spans
+
+
 def split_code(text):
     """Return (prose with code spans blanked, [(line, span content)])."""
-    spans = [(text.count("\n", 0, m.start()) + 1,
-              " ".join(m.group(2).split()))
-             for m in CODE_SPAN.finditer(text)]
-    prose = CODE_SPAN.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), text)
-    return prose, spans
+    spans, prose, last, line = [], [], 0, 1
+    for start, end, content in code_spans(text):
+        line += text.count("\n", last, start)
+        spans.append((line, " ".join(content.split())))
+        line += text.count("\n", start, end)
+        prose += [text[last:start], re.sub(r"[^\n]", " ", text[start:end])]
+        last = end
+    return "".join([*prose, text[last:]]), spans
 
 
 def line_of(text, pos):
@@ -936,6 +982,79 @@ def anchors(text):
         out.add(slug if n == 0 else f"{slug}-{n}")
     out |= set(re.findall(r"""<a\s+(?:id|name)=["']([^"']+)["']""", text))
     return out
+
+
+def heading_of(line):
+    """(level, text) of a line that is a heading with '#', else None."""
+    m = re.fullmatch(r" {0,3}(#{1,6})(?:[ \t](.*))?", line)
+    if not m:
+        return None
+    text = (m.group(2) or "").strip()
+    bare = text.rstrip("#")
+    return len(m.group(1)), bare.strip() if not bare or bare[-1] in " \t" else text
+
+
+def level2_sections(text):
+    """[(heading, line number, body)] of the level-2 sections."""
+    lines, plain = text.splitlines(), strip_fences(text).splitlines()
+    heads = [(i, h[1]) for i, line in enumerate(plain)
+             if (h := heading_of(line)) and h[0] == 2]
+    ends = [i for i, _ in heads[1:]] + [len(lines)]
+    return [(name, i + 1, "\n".join(lines[i + 1:end]))
+            for (i, name), end in zip(heads, ends)]
+
+
+def split_row(line, count=None):
+    """The cells of a table row. What follows the last of `count` columns
+    stays in that cell, so that no text is lost."""
+    line = line.strip()
+    line = line[1:] if line.startswith("|") else line
+    cells = CELL_END.split(line)
+    if len(cells) > 1 and not cells[-1].strip():
+        cells.pop()
+    if count and len(cells) > count:
+        cells[count - 1:] = ["|".join(cells[count - 1:])]
+    return [c.strip().replace("\\|", "|") for c in cells]
+
+
+def table_at(lines, i):
+    """(columns, [cells], index after it) of the table that starts at line i,
+    or None. A row that is too short gets empty cells, except in a wide table."""
+    if i + 1 >= len(lines) or "|" not in lines[i] or "-" not in lines[i + 1]:
+        return None
+    columns, rows, end = split_row(lines[i]), [], i + 2
+    rule = split_row(lines[i + 1])
+    if len(rule) != len(columns) or \
+            not all(TABLE_CELL_RULE.fullmatch(c) for c in rule):
+        return None
+    while end < len(lines) and "|" in lines[end]:
+        cells = split_row(lines[end], len(columns))
+        missing = len(columns) - len(cells) if len(columns) <= WIDE_TABLE else 0
+        rows.append(cells + [""] * missing)
+        end += 1
+    return columns, rows, end
+
+
+def tables(text):
+    """[(line index of the header, columns, [(line index, cells)])]."""
+    lines, found, i = strip_fences(text).splitlines(), [], 0
+    while i < len(lines):
+        table = table_at(lines, i)
+        if table:
+            found.append((i, table[0], list(enumerate(table[1], i + 2))))
+        i = table[2] if table else i + 1
+    return found
+
+
+def find_table(text, columns):
+    """The first table with exactly these columns, or None."""
+    return next((t for t in tables(text) if t[1] == list(columns)), None)
+
+
+def rows_of(text, columns):
+    """The rows of all tables with exactly these columns, or None without one."""
+    found = [t for t in tables(text) if t[1] == list(columns)]
+    return [cells for t in found for _, cells in t[2]] if found else None
 
 
 # ---------- lint/links: Relative links between standards ----------
@@ -1541,6 +1660,18 @@ def resolve(entry, data, today):
                 f"{entry['rule']} (PRF-040)")
         return value, f"{SETTINGS}, exception to {entry['rule']}", None
     return value, SETTINGS, None
+
+
+def writing_language(repo):
+    """The language of the texts for people: writing.language of standards.toml,
+    else the company default."""
+    path = repo / SETTINGS
+    try:
+        value = lookup(load_toml(read_inside(repo, path)), "writing.language") \
+            if path.is_file() else None
+    except ValueError:
+        value = None
+    return value if isinstance(value, str) and value else "en"
 
 
 def policy_findings(bundle, data, today):
@@ -3815,98 +3946,390 @@ def cmd_config(repo, bundle, rest, today=None):
             print(shown(row["value"]) if isinstance(row["value"], str) else value)
 
 
-# ---------- specs/content: SPEC.toml fields, basis, and required sections ----------
+# ---------- review/blocks: The Markdown subset of the page: which blocks a text consists of ----------
 
-KINDS = ("concept", "architecture", "feature")
-SECURITY_HEADING = "## Security and data"
-
-
-def has_security_section(path):
-    if not path.is_file():
-        return True  # reported as a missing file
-    lines = read(path).splitlines()
-    for i, line in enumerate(lines):
-        if line.rstrip() == SECURITY_HEADING:
-            for nxt in lines[i + 1:]:
-                if nxt.startswith("## "):
-                    return False
-                if nxt.strip():
-                    return True
-            return False
-    return False
+BLOCK_FENCE = re.compile(r"( {0,3})(`{3,}|~{3,})(.*)")
+BLOCK_QUOTE = re.compile(r" {0,3}> ?(.*)")
+BLOCK_ITEM = re.compile(r"( {0,3})([-*+]|[0-9]{1,9}[.)])([ \t]+)(\S.*)")
+MAX_DEPTH = 20   # deeper lists and quotes stay plain text
 
 
-def check_fields(v, errors):
-    where, meta, slug, n = v["where"] + "/SPEC.toml", v["meta"], v["slug"], v["n"]
-    version = meta.get("version")
-    if meta.get("slug") != slug or not (
-            isinstance(version, int) and not isinstance(version, bool)
-            and version == n):
-        errors.append(f"{where}: slug/version must be {slug!r}/{n} "
-                      "(the directory names)")
-    expected = f"{slug}@v{n - 1}" if n > 1 else None
-    if meta.get("supersedes") != expected:
-        errors.append(f"{where}: supersedes must be "
-                      + (f"{expected!r}" if expected else "omitted for v1"))
-    if v["status"] not in ("draft", "frozen"):
-        errors.append(f"{where}: status must be 'draft' or 'frozen'")
-    if not v["legacy"] and v["kind"] not in KINDS:
-        errors.append(f"{where}: kind {meta.get('kind')!r} must be one of "
-                      + ", ".join(KINDS))
-    for key in ("roadmap", "issues", "decisions"):
-        value = meta.get(key, [])
-        if not (isinstance(value, list) and all(isinstance(x, str) for x in value)):
-            errors.append(f"{where}: {key} must be a list of strings")
+def text_blocks(text, depth=0):
+    """The blocks of a text, each a tuple that starts with its sort:
+    ("heading", level, text), ("text", text), ("table", columns, rows),
+    ("code", text, words behind the opening fence), ("quote", blocks), ("list", first number or None, items);
+    an item is a list of blocks. What the subset does not know is text."""
+    lines, blocks, i = text.expandtabs(4).splitlines(), [], 0
+    while i < len(lines):
+        if not lines[i].strip():
+            i += 1
+            continue
+        block, i = next_block(lines, i, depth)
+        blocks.append(block)
+    return blocks
 
 
-def check_basis(v, versions, has_arch, errors, settled=False):
-    """Check `basis` against the kind rules of the specification standard.
-    A settled version (frozen, or with --base frozen at base) keeps the basis
-    it was frozen with: a feature on exactly one concept stays valid after
-    the repository gains an architecture specification."""
-    where, kind, basis = v["where"] + "/SPEC.toml", v["kind"], v["meta"].get("basis")
-    if basis is None:
-        errors.append(f"{where}: basis is required (a list, empty for a concept)")
-        return
-    if not (isinstance(basis, list) and all(isinstance(x, str) for x in basis)):
-        errors.append(f"{where}: basis must be a list of '<slug>@v<N>' strings")
-        return
-    kinds = []
-    for ref in basis:
-        m = SPEC_REF.fullmatch(ref)
-        target = versions.get((m.group(1), int(m.group(2)))) if m else None
-        if not m:
-            errors.append(f"{where}: basis entry {ref!r} is not '<slug>@v<N>'")
-        elif m.group(1) == v["slug"]:
-            errors.append(f"{where}: basis entry {ref!r} names its own slug")
-        elif target is None:
-            errors.append(f"{where}: basis entry {ref!r} does not resolve to "
-                          f"an existing {SPEC_ROOT}/<slug>/v<N>")
-        else:
-            kinds.append((ref, target["kind"]))
-            if v["status"] == "frozen" and target["status"] != "frozen":
-                errors.append(f"{where}: basis entry {ref!r} is not frozen; "
-                              "fix: freeze it first")
-    if len(kinds) != len(basis) or kind not in KINDS:
-        return
-    wrong = [f"{r} is a {k}" for r, k in kinds]
-    if kind == "concept" and basis:
-        errors.append(f"{where}: a concept has an empty basis")
-    elif kind == "architecture" and (len(kinds) > 1 or any(
-            k != "concept" for _, k in kinds)):
-        errors.append(f"{where}: an architecture names at most one concept "
-                      f"in basis ({'; '.join(wrong)})")
-    elif kind == "feature" and settled and [k for _, k in kinds] == ["concept"]:
-        pass
-    elif kind == "feature" and has_arch and (not kinds or any(
-            k != "architecture" for _, k in kinds)):
-        errors.append(f"{where}: a feature names one or more architecture "
-                      "versions in basis"
-                      + (f" ({'; '.join(wrong)})" if wrong else ""))
-    elif kind == "feature" and not has_arch and [k for _, k in kinds] != ["concept"]:
-        errors.append(f"{where}: a feature in a repository without an "
-                      "architecture specification names exactly one concept "
-                      "in basis" + (f" ({'; '.join(wrong)})" if wrong else ""))
+def next_block(lines, i, depth):
+    line = lines[i]
+    if fence := BLOCK_FENCE.fullmatch(line):
+        return code_block(lines, i, fence)
+    if heading := heading_of(line):
+        return ("heading", *heading), i + 1
+    if table := table_at(lines, i):
+        return ("table", table[0], table[1]), table[2]
+    if depth < MAX_DEPTH and BLOCK_QUOTE.fullmatch(line):
+        inner = []
+        while i < len(lines) and (m := BLOCK_QUOTE.fullmatch(lines[i])):
+            inner.append(m.group(1))
+            i += 1
+        return ("quote", text_blocks("\n".join(inner), depth + 1)), i
+    if depth < MAX_DEPTH and BLOCK_ITEM.fullmatch(line):
+        return list_block(lines, i, depth)
+    start = i
+    i += 1
+    while i < len(lines) and lines[i].strip() and not starts_block(lines, i):
+        i += 1
+    return ("text", "\n".join(part.strip() for part in lines[start:i])), i
+
+
+def starts_block(lines, i):
+    """Whether line i ends the paragraph before it."""
+    item = BLOCK_ITEM.fullmatch(lines[i])
+    return bool(BLOCK_FENCE.fullmatch(lines[i]) or heading_of(lines[i])
+                or BLOCK_QUOTE.fullmatch(lines[i]) or table_at(lines, i)
+                or item and item.group(2)[:-1] in ("", "1"))
+
+
+def code_block(lines, i, fence):
+    indent, mark, inner = len(fence.group(1)), fence.group(2), []
+    i += 1
+    while i < len(lines):
+        end = lines[i].strip()
+        if len(end) >= len(mark) and not end.strip(mark[0]):
+            i += 1
+            break
+        line = lines[i]
+        inner.append(line[min(indent, len(line) - len(line.lstrip())):])
+        i += 1
+    return ("code", "\n".join(inner), fence.group(3).strip()), i
+
+
+def list_block(lines, i, depth):
+    first = BLOCK_ITEM.fullmatch(lines[i])
+    sort, items = first.group(2)[-1], []
+    while i < len(lines) and (m := BLOCK_ITEM.fullmatch(lines[i])) and \
+            m.group(2)[-1] == sort:
+        space = m.group(3) if len(m.group(3)) < 5 else " "
+        width = len(m.group(1) + m.group(2) + space)
+        part = [lines[i][width:]]
+        i += 1
+        while i < len(lines):
+            line = lines[i]
+            if not line.strip():
+                end = i
+                while end < len(lines) and not lines[end].strip():
+                    end += 1
+                if end == len(lines) or not lines[end].startswith(" " * width):
+                    break
+                part += [""] * (end - i)
+                i = end
+                continue
+            if line.startswith(" " * width):
+                part.append(line[width:])
+            elif part[-1].strip() and not starts_block(lines, i) and \
+                    not BLOCK_ITEM.fullmatch(line):
+                part.append(line)   # the paragraph goes on without its indent
+            else:
+                break
+            i += 1
+        items.append(text_blocks("\n".join(part), depth + 1))
+        while i < len(lines) and not lines[i].strip():
+            i += 1
+    number = first.group(2)[:-1]
+    return ("list", int(number) if number else None, items), i
+
+
+# ---------- review/writer: HTML of one text: escaped characters, links, citations, and tables ----------
+
+FORBIDDEN = re.compile(r"[\x01-\x08\x0b-\x1f\x7f-\x9f]")   # in HTML
+# Characters that nobody sees, or that turn the direction of a text around: they could
+# make a person approve something else than an agent reads. Joiners and variation
+# selectors stay where emojis and some scripts need them: single, after a character
+# that is not Latin.
+JOINERS = "\u200c\u200d\ufe0e\ufe0f"
+UNSEEN = ("\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b\u200e\u200f"
+          "\u2028-\u202e\u2060-\u206f\u2800\u3164\ufe00-\ufe0d\ufeff\uffa0\ufff0-\ufffb"
+          "\U0001bca0-\U0001bca3\U0001d173-\U0001d17a\U000e0000-\U000e0fff")
+HIDDEN = re.compile(rf"[{UNSEEN}]|(?<![^\x00-\u024f{UNSEEN}{JOINERS}])[{JOINERS}]"
+                    rf"|(?<=[\u200c\u200d])[{JOINERS}]")
+MAX_LABEL = 100   # characters of a column name that each cell repeats
+CITATION = re.compile(r"[A-Z]{2,4}-[0-9]{3}")
+CODE_LINK_IMAGE = re.compile(
+    r"\\([!-/:-@\[-`{-~])"
+    r"|(`+)"
+    r"|!\[([^\[\]]*)\]\(([^()\s]+)\)"
+    r"|\[((?:[^\[\]\\]|\\.)+)\]\(([^()\s]*(?:\([^()\s]*\)[^()\s]*)*)\)", re.S)
+STRONG = re.compile(r"\*\*(?=\S)((?:[^*]|\*(?!\*))+?)(?<=\S)\*\*")
+EMPHASIS = re.compile(r"(?<![\w*])\*(?=[^\s*])([^*]+?)(?<=\S)\*(?![\w*])"
+                    r"|(?<!\w)_(?=[^\s_])([^_]+?)(?<=\S)_(?!\w)")
+BOLD_START = re.compile(r"\*\*(?=\S)((?:[^*]|\*(?!\*))+?)(?<=\S)\*\*:?\s*(.*)", re.S)
+
+
+def seen(text):
+    """The text with a visible sign for each character that nobody sees."""
+    return HIDDEN.sub(lambda m: f"[U+{ord(m.group()):04X}]", FORBIDDEN.sub("\ufffd", text))
+
+
+def escaped(text):
+    """Text for an element or an attribute."""
+    return html.escape(seen(str(text).replace("\0", "\ufffd")))
+
+
+def lang_of(language):
+    return f' lang="{escaped(language)}"'
+
+
+def html_table(columns, groups, css="", wide=False):
+    """A table with one row per entry. groups: [(heading or None, lang, rows)];
+    a row is a list of HTML cells, or (attributes, cells). Each cell carries
+    the name of its column for narrow screens."""
+    names = [html.unescape(re.sub(r"<[^>]*>", "", c)) for c in columns]
+    names = [escaped(n if len(n) <= MAX_LABEL else n[:MAX_LABEL] + "\u2026") for n in names]
+    focus = ' tabindex="0"' if wide else ""
+    out = [f'<div class="scroll"{focus}><table class="{css or "free"}">'
+           "<thead><tr>",
+           *(f'<th scope="col">{c}</th>' for c in columns), "</tr></thead>"]
+    for heading, lang, rows in groups:
+        if not rows:
+            continue
+        out.append(f"<tbody{lang}>")
+        if heading:
+            out.append(f'<tr class="g"><th scope="colgroup" colspan="{len(columns)}">'
+                       f"{heading}</th></tr>")
+        for row in rows:
+            attributes, cells = row if isinstance(row, tuple) else ("", row)
+            out.append(f'<tr{attributes}><th scope="row">{cells[0]}</th>')
+            out += [f'<td data-l="{n}">{c}</td>' for n, c in zip(names[1:], cells[1:])]
+            out.append("</tr>")
+        out.append("</tbody>")
+    return "".join(out) + "</table></div>"
+
+
+def english(text):
+    """A word of the page itself between the text of a version."""
+    return f'<span lang="en">{text}</span>'
+
+
+class Writer:
+    """Turns the Markdown of one version into HTML.
+
+    cite(ID) gives the id of the definition on the page or None, and cite("#id")
+    whether the page has that id; picture(path)
+    gives the HTML of a listed image or None; proof(ID) gives the HTML of the
+    cell Proof. With place, the IDs that the text defines get their id."""
+
+    def __init__(self, cite, picture, proof=None, place=None):
+        self.cite, self.picture, self.proof, self.place = cite, picture, proof, place
+
+    def link_ids(self, text):
+        """Escaped text with a link for each ID that the page defines."""
+        def link(m):
+            target = self.cite(m.group())
+            return f'<a href="#{target}">{m.group()}</a>' if target else m.group()
+        return re.sub(rf"(?<![\w-]){CITATION.pattern}(?![\w-])", link, escaped(text))
+
+    def inline(self, text, links=True):
+        """HTML of a text without blocks; the label of a link has no links."""
+        held = []
+
+        def hold(result):
+            held.append(result)
+            return f"\0{len(held) - 1}\0"
+
+        def special(m):
+            if m.group(1):
+                return hold(escaped(m.group(1)))
+            if m.group(2):
+                code = " ".join(codes[m.start()][1].split())
+                target = self.cite(code) if links and CITATION.fullmatch(code) else None
+                return hold(f'<a class="id" href="#{target}">{code}</a>' if target
+                            else f"<code>{escaped(code)}</code>")
+            if m.group(4):
+                image, alt = self.picture(m.group(4)), escaped(m.group(3).strip())
+                if image and alt not in image:
+                    image += f' <span class="tag">{alt}</span>'
+                return hold(image or escaped(m.group()))
+            label, target = self.inline(m.group(5), links=False), m.group(6)
+            if target.startswith("#") and self.cite(target):
+                return hold(f'<a href="{escaped(target)}">{label}</a>')
+            if re.match(r"https:[^\x00-\x20]", target, re.I):
+                return hold(f'<a href="{escaped(target)}" rel="noreferrer">{label}</a>')
+            return hold(f"{label} ({escaped(target)})")
+
+        def styled(m):
+            return hold(f"<strong>{EMPHASIS.sub(italic, m.group(1))}</strong>")
+
+        def italic(m):
+            return hold(f"<em>{m.group(1) or m.group(2)}</em>")
+
+        text = text.replace("\0", "\ufffd")
+        codes = {start: (end, code) for start, end, code in code_spans(text)}
+        out, last, pos = [], 0, 0
+        while m := CODE_LINK_IMAGE.search(text, pos):
+            pos = m.end()
+            if m.group(2) and m.start() not in codes:
+                continue
+            pos = codes[m.start()][0] if m.group(2) else pos
+            out += [text[last:m.start()], special(m)]
+            last = pos
+        text = html.escape(seen("".join(out) + text[last:]))
+        text = EMPHASIS.sub(italic, STRONG.sub(styled, text))
+        while held and "\0" in text:
+            text = re.sub(r"\0([0-9]+)\0", lambda m: held[int(m.group(1))], text)
+        return text
+
+    def markdown(self, text, shift, steps=False):
+        """HTML of a Markdown text; its headings go `shift` levels down. With
+        steps, numbered lists are the steps of the journey above them."""
+        return self.blocks(text_blocks(text), shift, steps)
+
+    def blocks(self, blocks, shift, steps=False):
+        out, journey, i = [], "", 0
+        while i < len(blocks):
+            sort, *content = blocks[i]
+            i += 1
+            if sort == "heading":
+                level = min(6, content[0] + shift)
+                m = re.match(r"([A-Z]+[0-9]+)\b", content[1])
+                journey = m.group(1) if m else journey if content[0] > 2 else ""
+                out.append(f"<h{level}>{self.inline(content[1])}</h{level}>")
+            elif sort == "text":
+                rows = []
+                if self.place and self.defined(content[0]):
+                    i -= 1
+                    while i < len(blocks) and blocks[i][0] == "text" and \
+                            self.defined(blocks[i][1]):
+                        end = i + 1
+                        while end < len(blocks) and self.belongs(blocks[end]):
+                            end += 1
+                        rows.append(self.requirement(blocks[i:end], shift))
+                        i = end
+                    out.append(self.requirement_table(rows))
+                else:
+                    out.append(f"<p>{self.inline(content[0])}</p>")
+            elif sort == "table":
+                out.append(self.table(*content))
+            elif sort == "code":
+                info = f'<p class="tag">{escaped(content[1])}</p>' if content[1] else ""
+                out.append(f'{info}<pre tabindex="0">{escaped_lines(content[0])}</pre>')
+            elif sort == "quote":
+                out.append(f"<blockquote>{self.blocks(content[0], shift)}</blockquote>")
+            else:
+                out.append(self.list(*content, shift, journey if steps else None))
+        return "".join(out)
+
+    def item(self, blocks, shift):
+        """The inside of a list item or a cell: a single paragraph stands bare."""
+        if len(blocks) == 1 and blocks[0][0] == "text":
+            return self.inline(blocks[0][1])
+        return self.blocks(blocks, shift)
+
+    # Lists
+
+    def list(self, number, items, shift, journey):
+        if number is not None and journey is not None:
+            rows = [[f"{journey}.{n}" if journey else str(n), self.item(item, shift)]
+                    for n, item in enumerate(items, number)]
+            return html_table([english("Step"), english("What happens")], [(None, "", rows)], "short")
+        tops = [item and item[0][0] == "text" and BOLD_START.match(item[0][1])
+                for item in items]
+        ids = [bool(self.place and top and self.defined(item[0][1]))
+               for item, top in zip(items, tops)]
+        if not items or not all(tops) and not any(ids):
+            return self.plain_list(number, items, shift)
+        out, start = [], 0
+        sorts = ["id" if rid else "topic" if top else "plain" for rid, top in zip(ids, tops)]
+        for end in range(1, len(items) + 1):
+            if end == len(items) or sorts[end] != sorts[start]:
+                first = None if number is None else number + start
+                out.append(self.run(sorts[start], first, items[start:end], tops[start:end],
+                                    shift))
+                start = end
+        return "".join(out)
+
+    def plain_list(self, number, items, shift):
+        tag = "ul" if number is None else "ol"
+        start = f' start="{number}"' if number not in (None, 1) else ""
+        inside = "".join(f"<li>{self.item(item, shift)}</li>" for item in items)
+        return f"<{tag}{start}>{inside}</{tag}>"
+
+    def run(self, sort, number, items, tops, shift):
+        """Neighbours of one sort in a list: requirements, topics, or others."""
+        if sort == "plain":
+            return self.plain_list(number, items, shift)
+        if sort == "id":
+            return self.requirement_table([self.requirement(i, shift) for i in items])
+        rows = []
+        for item, top in zip(items, tops):
+            rest = [("text", top.group(2)), *item[1:]] if top.group(2) else item[1:]
+            rows.append([self.inline(top.group(1).rstrip(":.")), self.item(rest, shift)])
+        return html_table([english("Topic"), english("Content")], [(None, "", rows)], "pair")
+
+    # Requirements
+
+    def defined(self, text):
+        m = BOLD_START.match(text)
+        return m.group(1) if m and CITATION.fullmatch(m.group(1)) and \
+            text.startswith(f"**{m.group(1)}**") else None
+
+    def belongs(self, block):
+        """Whether a block continues the requirement in the paragraph above."""
+        if block[0] == "text":
+            return not self.defined(block[1])
+        if block[0] == "list":
+            return not any(item and item[0][0] == "text" and self.defined(item[0][1])
+                           for item in block[2])
+        return block[0] in ("code", "quote") or block[0] == "table" and not any(
+            self.defined(row[0]) for row in block[2])
+
+    def requirement(self, blocks, shift):
+        rid = self.defined(blocks[0][1])
+        rest = blocks[0][1][len(f"**{rid}**"):].strip()
+        body = [("text", rest), *blocks[1:]] if rest else blocks[1:]
+        return self.row(rid, [self.item(body, shift)])
+
+    def row(self, rid, cells):
+        target = self.place(rid)
+        return (f' id="{target}"' if target else "",
+                [f'<span class="id">{rid}</span>', *cells, self.proof(rid)])
+
+    def requirement_table(self, rows):
+        return html_table([*map(english, ("ID", "Requirement", "Proof"))], [(None, "", rows)], "req")
+
+    def table(self, columns, rows):
+        """A table of the source; with IDs in its first column it lists
+        requirements and gets the column Proof."""
+        ids = [self.defined(row[0]) if self.place else None for row in rows]
+        names = [self.inline(c) for c in columns]
+        if not any(ids):
+            cells = [[self.inline(c) for c in row] for row in rows]
+            return html_table(names, [(None, "", cells)], wide=len(columns) > 4)
+        out = []
+        for rid, row in zip(ids, rows):
+            if rid is None:
+                out.append([*(self.inline(c) for c in row), ""])
+                continue
+            extra = row[0].strip()[len(f"**{rid}**"):].strip()
+            attributes, cells = self.row(rid, [self.inline(c) for c in row[1:]])
+            cells[0] += f" {self.inline(extra)}" if extra else ""
+            out.append((attributes, cells))
+        return html_table([*names, english("Proof")], [(None, "", out)], wide=len(columns) > 3)
+
+
+def escaped_lines(text):
+    """Preformatted text: HTML drops a first line break, so it is doubled."""
+    return ("\n" if text.startswith("\n") else "") + "\n".join(
+        escaped(line) for line in text.split("\n"))
 
 
 # ---------- specs/versions: Specification directories and their files ----------
@@ -4042,6 +4465,1634 @@ def load_version(vdir, where, errors):
     except (OSError, ValueError) as e:
         errors.append(f"{where}/SPEC.toml: cannot read ({e})")
         return None
+
+
+# ---------- specs/pictures: The views of a version: its diagrams and screen designs in SPEC.toml ----------
+
+DIAGRAMS = ("context", "container", "component", "flow", "sequence", "state",
+            "deployment", "network", "data")
+REQUIRED_VIEWS = {
+    "concept": ("context", "flow"),
+    "architecture": ("context", "container", "sequence", "deployment", "network",
+                     "data"),
+    "feature": ("flow", "network", "data", "screen")}
+VIEW_FIELDS = {"kind": str, "none": str, "title": str, "file": str, "alt": str,
+               "image": str, "source_sha256": str, "alternative": bool}
+DIAGRAM_FILES = ("diagrams/*.mmd", "diagrams/*.dsl")
+SCREEN_FILES = ("design/*.svg", "design/*.png", "design/*.jpg", "design/*.webp",
+                "design/*.txt")
+VIEW_BYTES = 1000000
+
+
+def view_entries(meta):
+    """The [[view]] tables of SPEC.toml."""
+    entries = meta.get("view", [])
+    return [e for e in entries if isinstance(e, dict)] \
+        if isinstance(entries, list) else []
+
+
+def image_path(entry):
+    """The path of the picture of a view, or None: a diagram without an
+    image and a text capture have none."""
+    path = entry.get("file" if entry.get("kind") == "screen" else "image")
+    return path if isinstance(path, str) and not path.endswith(".txt") else None
+
+
+def path_problem(vdir, path, types):
+    """Why a file of a view cannot be used, or None."""
+    pure = PurePosixPath(path)
+    if pure.is_absolute() or ".." in pure.parts or "\\" in path or ":" in path:
+        return f"{path} is outside the version"
+    here, link = vdir / pure, False
+    try:
+        link = any(vdir.joinpath(*pure.parts[:i + 1]).is_symlink()
+                   for i in range(len(pure.parts)))
+        # A file that git ignores would not reach the reader of the repository.
+        size = here.stat().st_size if here.is_file() and \
+            pure.as_posix() in version_files(vdir) else None
+    except (OSError, ValueError):
+        size = None
+    if link:
+        return f"{path} is a link"
+    if not any(pure.parts[:1] == PurePosixPath(t).parts[:1]
+               and pure.suffix == PurePosixPath(t).suffix for t in types):
+        return f"{path} is none of {', '.join(types)}"
+    if size is None:
+        return f"{path} does not exist"
+    return f"{path} has {size} bytes, limit {VIEW_BYTES}" if size > VIEW_BYTES else None
+
+
+def image_problem(vdir, entry):
+    """Why the picture of a view cannot be shown, or None."""
+    screen = entry.get("kind") == "screen"
+    problem = path_problem(vdir, image_path(entry),
+                           SCREEN_FILES if screen else ("diagrams/*.svg",))
+    if problem or screen:
+        return problem
+    file = entry.get("file")
+    if not isinstance(file, str) or path_problem(vdir, file, DIAGRAM_FILES):
+        return "the source is missing"
+    expected = digest(vdir / file)
+    return None if entry.get("source_sha256") == expected else \
+        f"source_sha256 is not the digest of {file}, expected {expected}"
+
+
+def field_problems(entry):
+    kind, none = entry.get("kind"), "none" in entry
+    for field, value in entry.items():
+        if field not in VIEW_FIELDS:
+            yield f"unknown field '{field}'"
+        elif type(value) is not VIEW_FIELDS[field]:
+            yield f"field '{field}' has the wrong type"
+        elif none and field not in ("kind", "none") or \
+                field == "image" and kind == "screen" or \
+                field == "source_sha256" and "image" not in entry:
+            yield f"field '{field}' is not allowed here"
+    needed = ["kind", *(["none"] if none else ["title", "file", "alt"])]
+    if "image" in entry and not none:
+        needed.append("source_sha256")
+    for field in needed:
+        if field not in entry or isinstance(entry[field], str) and \
+                not entry[field].strip():
+            yield f"field '{field}' is missing"
+    if isinstance(kind, str) and kind.strip() and kind not in (*DIAGRAMS, "screen"):
+        yield f"unknown kind '{kind}'"
+
+
+def check_views(v, errors, warnings):
+    """Report entries that break the format, and missing kinds."""
+    where, entries = f"{v['where']}/SPEC.toml", view_entries(v["meta"])
+    for n, entry in enumerate(entries, 1):
+        title = entry.get("title")
+        name = title if isinstance(title, str) and title.strip() else n
+        problems = list(field_problems(entry))
+        if not problems and "none" not in entry:
+            screen = entry["kind"] == "screen"
+            problem = path_problem(v["dir"], entry["file"],
+                                   SCREEN_FILES if screen else DIAGRAM_FILES)
+            if not problem and "image" in entry:
+                problem = image_problem(v["dir"], entry)
+            problems = [problem] if problem else []
+            if not screen and "image" not in entry:
+                warnings.append(f"{where}: view '{name}' has no image; fix: draw it "
+                                "as SVG and add image and source_sha256")
+        errors.extend(f"{where}: view '{name}': {p}; fix: correct the entry or the "
+                      "file (SPL-063)" for p in problems)
+    fix = "fix: list a view, or one entry with none and the reason (SPL-062)"
+    for kind in (*DIAGRAMS, "screen"):
+        of_kind = [e for e in entries if e.get("kind") == kind]
+        none = sum("none" in e for e in of_kind)
+        shown_views = [e for e in of_kind if "none" not in e]
+        if none and shown_views:
+            errors.append(f"{where}: {kind} has views and a none entry; {fix}")
+        elif none > 1:
+            errors.append(f"{where}: {kind} has two none entries; {fix}")
+        elif not none and kind in REQUIRED_VIEWS.get(str(v["kind"]), ()) and \
+                all(e.get("alternative") is True for e in shown_views):
+            errors.append(f"{where}: no view of kind {kind}; {fix}")
+
+
+# ---------- specs/landscape: The current specifications as a whole: references, overlaps, and size ----------
+
+REQUIREMENT = re.compile(r"[A-Z]{2,4}-[0-9]{3}")
+DEFINITION = re.compile(rf"\*\*({REQUIREMENT.pattern})\*\*")
+REFERENCE = re.compile(rf"(?<![\w-])({REQUIREMENT.pattern})(?![\w-])")
+# The limits keep the search linear in a hostile text.
+SPEC_LINK = re.compile(r"\]\(\s{0,9}<?([^)\s>]{1,1000}+)>?(?:\s{1,9}\"[^\"]{0,1000}+\")?\s{0,9}\)")
+ITEM = re.compile(r"(\s*)(?:[-*+]|[0-9]{1,9}[.)])\s")
+OVERLAP = 0.6           # shared word trigrams / trigrams of the shorter requirement
+MIN_TRIGRAMS = 8        # shorter requirements are too similar by chance
+MAX_REQUIREMENTS, MAX_WORDS, MAX_BASIS = 80, 8000, 3
+
+
+def requirement_texts(text):
+    """{ID: text} of the requirements defined in requirements.md. A requirement
+    in a list ends with its item."""
+    found, current, indent = {}, None, 0
+    for line in strip_fences(text).splitlines():
+        m = DEFINITION.search(line)
+        if m:
+            current = m.group(1)
+            found.setdefault(current, line)
+            item = ITEM.match(line)
+            indent = len(item.group(1)) if item else -1
+        elif line.startswith("#") or (
+                (item := ITEM.match(line)) and len(item.group(1)) <= indent):
+            current = None
+        elif current:
+            found[current] += " " + line
+    return found
+
+
+def trigrams(text):
+    words = re.findall(r"[a-z0-9]+", DEFINITION.sub("", text).lower())
+    return set(zip(words, words[1:], words[2:]))
+
+
+def content(vdir, name):
+    """The text of a file of a version, or '' when it cannot be read; other
+    checks report a missing or broken file."""
+    try:
+        return read(vdir / name)
+    except (OSError, ValueError):
+        return ""
+
+
+def broken_references(v, known, prefixes):
+    """IDs of a specification prefix that no current version defines. The
+    overview and CHANGES.md may name retired requirements."""
+    for name in spec_files(v["dir"]):
+        if name not in ("requirements.md", "journeys.md") and \
+                not name.startswith("interfaces."):
+            continue
+        text, seen = content(v["dir"], name), set()
+        for m in REFERENCE.finditer(text):
+            ref = m.group(1)
+            if ref in seen or ref in known or ref.split("-")[0] not in prefixes:
+                continue
+            seen.add(ref)
+            yield (f"{v['where']}/{name}:{line_of(text, m.start())}: {ref} is not "
+                   "defined in this version, its basis, or a current specification; "
+                   "fix: name an existing requirement (SPL-047)")
+
+
+def broken_links(root, v):
+    for name in spec_files(v["dir"]):
+        if not name.endswith(".md"):
+            continue
+        text, _ = split_code(strip_fences(content(v["dir"], name)))
+        for m in SPEC_LINK.finditer(text):
+            target = m.group(1).partition("#")[0]
+            if not target or re.match(r"[a-zA-Z][a-zA-Z0-9+.-]*:|//", target):
+                continue
+            place = ((v["dir"] / name).parent / target).resolve()
+            if not place.is_relative_to(root.resolve()) or not place.exists():
+                yield (f"{v['where']}/{name}:{line_of(text, m.start())}: link "
+                       f"{m.group(1)} points to nothing in the repository; fix: "
+                       "correct the path (SPL-047)")
+
+
+def overlaps(current, texts):
+    """Pairs of requirements of two slugs with one ID or nearly one text."""
+    items = [(v, rid, trigrams(text)) for v in current
+             for rid, text in texts[v["slug"], v["n"]].items()]
+    for i, (a, ra, ta) in enumerate(items):
+        for b, rb, tb in items[i + 1:]:
+            if a["slug"] == b["slug"]:
+                continue
+            if ra == rb:
+                yield b, (f"{b['where']}: requirement {rb} is also defined in "
+                          f"{a['where']}; fix: give each specification its own "
+                          "prefix (SPL-048)")
+            elif min(len(ta), len(tb)) >= MIN_TRIGRAMS and \
+                    len(ta & tb) >= OVERLAP * min(len(ta), len(tb)):
+                yield None, (f"{b['where']}: requirement {rb} repeats {ra} of "
+                             f"{a['where']}; fix: keep one owner and cite it (SPL-048)")
+
+
+def too_large(v, requirements):
+    words = len(content(v["dir"], "requirements.md").split())
+    basis = v["meta"].get("basis")
+    for count, limit, what in (
+            (len(requirements), MAX_REQUIREMENTS, "requirements"),
+            (words, MAX_WORDS, "words in requirements.md"),
+            (len(basis) if isinstance(basis, list) else 0, MAX_BASIS, "basis entries")):
+        if count > limit:
+            yield (f"{v['where']}: {count} {what}, limit {limit}; fix: split it, or "
+                   "record at the next specification review why it stays whole "
+                   "(SPL-049)")
+
+
+def check_landscape(root, versions, errors, warnings):
+    """Check the newest version of each slug. A finding that a draft can still
+    repair is an error; a frozen version only gets a warning."""
+    newest = {}
+    for slug, n in versions:
+        newest[slug] = max(n, newest.get(slug, 0))
+    current = [versions[key] for key in sorted(newest.items())]
+    texts = {key: requirement_texts(content(v["dir"], "requirements.md"))
+             for key, v in versions.items()}
+    prefixes = {rid.split("-")[0] for t in texts.values() for rid in t}
+    everywhere = {rid for v in current for rid in texts[v["slug"], v["n"]]}
+
+    def report(v, message):
+        (errors if v and v["status"] == "draft" else warnings).append(message)
+
+    for v in current:
+        known, basis = set(everywhere), v["meta"].get("basis")
+        for ref in basis if isinstance(basis, list) else []:
+            slug, _, n = str(ref).partition("@v")
+            known |= set(texts.get((slug, int(n) if n.isdecimal() else 0), ()))
+        for message in (*broken_references(v, known, prefixes), *broken_links(root, v)):
+            report(v, message)
+        warnings.extend(too_large(v, texts[v["slug"], v["n"]]))
+    for v, message in overlaps(current, texts):
+        report(v, message)
+
+
+# ---------- specs/parts: Requirements and their citations in the Markdown files of a version ----------
+
+LIST_ITEM = re.compile(r"(\s*)(?:[-*+]|[0-9]{1,9}[.)])\s+")
+DEFINED = re.compile(rf"(\s*(?:[-*+]|[0-9]{{1,9}}[.)])\s+|\s*\|\s*| {{0,3}})"
+                     rf"\*\*({REQUIREMENT.pattern})\*\*")
+CITED = re.compile(rf"`({REQUIREMENT.pattern})`")
+RANGE = re.compile(rf"`({REQUIREMENT.pattern})`(?:\s+to\s+`({REQUIREMENT.pattern})`)?")
+
+
+def unnumbered(heading):
+    """The heading without a section number, as in '11. Risks'."""
+    return re.sub(r"^[0-9]+(?:\.[0-9]+)*\.? +", "", heading)
+
+
+def requirement_blocks(text):
+    """{ID: text} of the requirements, each run of white space read as one
+    space. A definition is an ID in bold as the first text of a list item, a
+    paragraph, or a table row."""
+    found, current, indent, blank = {}, None, None, True
+    for line, source in zip(strip_fences(text).splitlines(), text.splitlines()):
+        m = DEFINED.match(line)
+        if m and not m.group(1).strip() and not blank:
+            m = None  # inside a paragraph
+        item = LIST_ITEM.match(line)
+        if m:
+            current = found.setdefault(m.group(2), [])
+            indent = len(item.group(1)) if item else None
+            current.append(line[m.end():])
+        elif heading_of(line):
+            current = None
+        elif current is not None and source.strip():
+            depth = len(source) - len(source.lstrip())
+            if indent is not None and depth <= indent and (blank or item):
+                current = None  # the list item has ended
+            else:
+                current.append(source)
+        blank = not line.strip() or line.lstrip().startswith("#")
+    return {rid: " ".join(" ".join(parts).split()) for rid, parts in found.items()}
+
+
+def ids_of_range(first, last, defined):
+    """The defined IDs from first to last, or None when it is no range."""
+    if first not in defined or last not in defined or first >= last or \
+            first.split("-")[0] != last.split("-")[0]:
+        return None
+    return [rid for rid in defined if len(rid) == len(first) and first <= rid <= last]
+
+
+# ---------- specs/summary: The file summary.md: its sections, tables, promises, and images ----------
+
+SUMMARY = "summary.md"
+SUMMARY_SECTIONS = ("In short", "What changes", "To approve", "Promises",
+                    "The contract in prose")
+SUMMARY_COLUMNS = {"What changes": ("Topic", "Before", "After"),
+                   "To approve": ("Point", "What it means"),
+                   "Promises": ("Promise", "Kept by")}
+SUMMARY_WORDS, PROSE_WORDS, SUMMARY_VIEWS = 300, 800, 3
+SUMMARY_RULE = {"In short": "SPL-052", "What changes": "SPL-054",
+                "To approve": "SPL-054", "Promises": "SPL-055",
+                "The contract in prose": "SPL-052"}
+IMAGE = re.compile(r"!\[([^\[\]]*)\]\(([^()\s]+)\)")
+
+
+def summary_title(text):
+    """The level-1 title before the first section, or None."""
+    for line in strip_fences(text).splitlines():
+        heading = heading_of(line)
+        if heading and heading[0] < 3:
+            return heading[1] or None if heading[0] == 1 else None
+    return None
+
+
+def images_in(text):
+    """Paths of the Markdown images outside code."""
+    prose, _ = split_code(strip_fences(text))
+    return [m.group(2) for m in IMAGE.finditer(prose)]
+
+
+def structure_problems(found):
+    names = [name for name, _, _ in found]
+    for name in SUMMARY_SECTIONS:
+        if name not in names:
+            yield f"section '## {name}' is missing", "SPL-052"
+    seen = []
+    for name, _, body in found:
+        if name not in SUMMARY_SECTIONS or name in seen:
+            yield f"unexpected section '## {name}'", "SPL-052"
+            continue
+        if any(SUMMARY_SECTIONS.index(s) > SUMMARY_SECTIONS.index(name) for s in seen):
+            yield f"section '## {name}' is in the wrong place", "SPL-052"
+        seen.append(name)
+        if not body.strip():
+            yield f"section '## {name}' is empty", "SPL-052"
+
+
+def table_problems(name, body):
+    columns, rule = SUMMARY_COLUMNS[name], SUMMARY_RULE[name]
+    table = find_table(body, columns)
+    if table is None:
+        yield (f"section '## {name}' has no table with the columns "
+               f"{', '.join(columns)}", rule)
+        return
+    rows = [cells[:1] if name == "Promises" else cells for _, cells in table[2]]
+    if not rows and name != "Promises":
+        yield f"section '## {name}' has no row", rule
+    if any(not cell for cells in rows for cell in cells):
+        yield f"section '## {name}' has an empty cell", rule
+
+
+def image_problems(images, entries):
+    listed = {image_path(e): e for e in entries if image_path(e)}
+    usable = [e for e in listed.values() if e.get("alternative") is not True]
+    if not images and usable:
+        yield "no image of a view"
+    if len(images) > SUMMARY_VIEWS:
+        yield f"{len(images)} images, limit {SUMMARY_VIEWS}"
+    for path in images:
+        if path not in listed:
+            yield f"{path} is not the image of a listed view"
+        elif listed[path].get("alternative") is True:
+            yield f"{path} is an alternative"
+    if images and any(e.get("kind") == "screen" for e in usable) and not any(
+            path in listed and listed[path].get("kind") == "screen" for path in images):
+        yield "no image of a screen"
+
+
+def promise_problems(start, body, defined):
+    """(line, cause) of the table of promises."""
+    table = find_table(body, SUMMARY_COLUMNS["Promises"])
+    if table is None:
+        return
+    if not table[2]:
+        yield start + table[0] + 1, "no row with a promise"
+    for i, cells in table[2]:
+        cited = CITED.findall(cells[1])
+        if not cited:
+            yield start + i + 1, "no citation"
+        for rid in cited:
+            if rid not in defined:
+                yield start + i + 1, f"{rid} is not defined in requirements.md"
+
+
+def word_count(name, body):
+    """Words without headings, column names, images, and the column Kept by."""
+    lines = IMAGE.sub("", body).splitlines()
+    for start, columns, rows in tables(IMAGE.sub("", body)):
+        lines[start] = lines[start + 1] = ""
+        if columns == list(SUMMARY_COLUMNS["Promises"]) and name == "Promises":
+            for i, cells in rows:
+                lines[i] = cells[0]
+    text = "\n".join(line for line in lines if not heading_of(line))
+    return sum(any(c.isalnum() for c in word) for word in text.split())
+
+
+def check_summary(v, errors, warnings):
+    path, where = v["dir"] / SUMMARY, f"{v['where']}/{SUMMARY}"
+
+    def report(cause, rule):
+        errors.append(f"{where}: {cause}; fix: follow the format of summary.md ({rule})")
+
+    if path.is_symlink() or not path.is_file():
+        return report("the file is missing", "SPL-052")
+    text = read(path)
+    if summary_title(text) is None:
+        report("no title", "SPL-052")
+    found = level2_sections(text)
+    for cause, rule in structure_problems(found):
+        report(cause, rule)
+    first = {}
+    for name, line, body in found:
+        first.setdefault(name, (line, body))
+    for name in SUMMARY_COLUMNS:
+        if name in first and first[name][1].strip():
+            for cause, rule in table_problems(name, first[name][1]):
+                report(cause, rule)
+    top = "\n\n".join(first[n][1] for n in SUMMARY_SECTIONS[:4] if n in first)
+    for cause in image_problems(images_in(top), view_entries(v["meta"])):
+        report(cause, "SPL-057")
+    if "Promises" in first:
+        defined = requirement_blocks(read(v["dir"] / "requirements.md")) \
+            if (v["dir"] / "requirements.md").is_file() else {}
+        for line, cause in promise_problems(*first["Promises"], defined):
+            errors.append(f"{where}:{line}: {cause}; fix: cite the requirement that "
+                          "keeps the promise (SPL-055)")
+    for names, limit, what in ((SUMMARY_SECTIONS[:4], SUMMARY_WORDS,
+                                "the first four sections"),
+                               (SUMMARY_SECTIONS[4:], PROSE_WORDS, "the prose")):
+        count = sum(word_count(n, first[n][1]) for n in names if n in first)
+        if count > limit:
+            warnings.append(f"{where}: {count} words in {what}, limit {limit}; "
+                            "fix: shorten it")
+
+
+# ---------- specs/readable: The sections every version has: risks, open points, verification, and more ----------
+
+REQUIRED_SECTIONS = {
+    "overview.md": ("Goal", "Scope and non-goals", "Success criteria",
+                    "Assumptions and dependencies", "Decisions and alternatives",
+                    "Risks", "Open points", "Release and rollback"),
+    "requirements.md": ("Quality", "Security and data"),
+    "journeys.md": ("Verification",)}
+RISKS = ("Risk", "Level", "Response")
+LEVELS = ("high", "medium", "low")
+OPEN_POINTS = ("Point", "Who decides", "By when")
+VERIFICATION = ("Requirements", "Method", "Proof")
+METHODS = ("test", "analysis", "inspection", "demonstration")
+OR_NONE = {"Risks": RISKS, "Open points": OPEN_POINTS}
+
+
+def section_body(text, name):
+    """The body of the first section with this name, or None."""
+    return next((body for heading, _, body in level2_sections(text)
+                 if unnumbered(heading) == name), None)
+
+
+def says_none(body):
+    """Whether the first word of a section is None."""
+    return bool(re.match(r"\W*None(?![\w-])", body))
+
+
+def section_problems(name, body):
+    """(cause, rule) of one section that exists."""
+    if not body.strip():
+        yield "is empty", "SPL-058"
+        return
+    columns = OR_NONE.get(name)
+    if columns is None:
+        return
+    rows = rows_of(body, columns)
+    if not rows:
+        if not says_none(body) or tables(body):
+            yield f"has no table with the columns {', '.join(columns)}", "SPL-059"
+        return
+    for n, cells in enumerate(rows, 1):
+        if not all(cells):
+            yield f"row {n}: empty cell", "SPL-059"
+        elif name == "Risks" and cells[1] not in LEVELS:
+            yield f"row {n}: unknown level '{cells[1]}'", "SPL-059"
+
+
+def check_sections(v, errors):
+    for file, names in REQUIRED_SECTIONS.items():
+        if not (v["dir"] / file).is_file():
+            continue  # reported as a missing file
+        found = [(unnumbered(h), body) for h, _, body in level2_sections(read(v["dir"] / file))]
+        for name in names:
+            bodies = [body for heading, body in found if heading == name]
+            problems = [("is missing", "SPL-058")] if not bodies else \
+                list(section_problems(name, bodies[0]))
+            if len(bodies) > 1:
+                problems.append(("is there twice", "SPL-058"))
+            errors.extend(
+                f"{v['where']}/{file}: section '{name}' {c}; fix: write the section, or say in "
+                f"one sentence why it does not apply ({rule})" for c, rule in problems)
+
+
+def covered(cell, defined):
+    """(IDs that a cell of the column Requirements names, problems)."""
+    ids, problems = [], []
+    for part in (p.strip() for p in cell.split(",")):
+        m = RANGE.fullmatch(part)
+        if not m:
+            problems.append(f"bad range '{part}'")
+        elif m.group(2):
+            within = ids_of_range(m.group(1), m.group(2), defined)
+            if within is None:
+                problems.append(f"bad range '{part}'")
+            ids += within or []
+        else:
+            ids.append(m.group(1))
+    return ids, problems
+
+
+def proofs(vdir):
+    """{ID: [proof]} of the table Verification, or None without the table."""
+    body = section_body(read(vdir / "journeys.md"), "Verification")
+    table = body and find_table(body, VERIFICATION)
+    if not table:
+        return None
+    defined, found = requirement_blocks(read(vdir / "requirements.md")), {}
+    for _, cells in table[2]:
+        for rid in covered(cells[0], defined)[0]:
+            found.setdefault(rid, []).append(cells[2])
+    return found
+
+
+def verification_problems(body, defined):
+    table = find_table(body, VERIFICATION)
+    if table is None:
+        yield f"no table with the columns {', '.join(VERIFICATION)}"
+        return
+    proven = []
+    for n, (_, cells) in enumerate(table[2], 1):
+        if not all(cells):
+            yield f"row {n}: empty cell"
+            continue
+        ids, problems = covered(cells[0], defined)
+        yield from (f"row {n}: {p}" for p in problems)
+        for method in (m.strip() for m in cells[1].split(",")):
+            if method not in METHODS:
+                yield f"row {n}: unknown method '{method}'"
+        yield from (f"{rid} is not defined in requirements.md" for rid in ids
+                    if rid not in defined)
+        proven += ids
+    yield from (f"{rid} has no proof" for rid in defined if rid not in proven)
+
+
+def check_verification(v, errors):
+    journeys, requirements = v["dir"] / "journeys.md", v["dir"] / "requirements.md"
+    if not journeys.is_file() or not requirements.is_file():
+        return
+    body = section_body(read(journeys), "Verification")
+    if not body or not body.strip():
+        return  # reported by check_sections
+    errors.extend(
+        f"{v['where']}/journeys.md: {cause}; fix: name a method and a proof for each "
+        "requirement (SPL-060)"
+        for cause in verification_problems(body, requirement_blocks(read(requirements))))
+
+
+def text_problems(vdir, where, files=(SUMMARY, *REQUIRED_SECTIONS)):
+    """A finding for each file that exists and is not UTF-8 text."""
+    found = []
+    for file in files:
+        try:
+            if (vdir / file).is_file():
+                read(vdir / file)
+        except (OSError, UnicodeDecodeError) as e:
+            found.append(f"{where}/{file}: cannot read ({e}); fix: save it as UTF-8")
+    return found
+
+
+def check_readable(v, errors, warnings):
+    """Everything a person needs to read and approve a new version."""
+    unreadable = text_problems(v["dir"], v["where"])
+    errors.extend(unreadable)
+    if not unreadable:
+        check_summary(v, errors, warnings)
+        check_sections(v, errors)
+        check_verification(v, errors)
+    check_views(v, errors, warnings)
+
+
+# ---------- review/approval: The parts a person reads to decide: summary, risks, findings, and prose ----------
+
+LEVEL_SIGNS = {"high": "\u25b2", "medium": "\u25c6", "low": "\u25cf"}
+TABLE_STYLES = {"What changes": "compare", "To approve": "pair", "Promises": "promises"}
+ONLY_IMAGES = re.compile(r"(?:\s*!\[[^\[\]]*\]\([^()\s]+\))+\s*")
+
+
+def no_summary(v):
+    return f"<p>{escaped(v['ref'])} was frozen before summaries were required.</p>"
+
+
+def no_table(v):
+    return f"<p>{escaped(v['ref'])} was frozen before this table was required.</p>"
+
+
+def shown_section(v, k):
+    """(heading, body) of section k of the summary as shown, or None: the
+    translation, else the section of the original with that name."""
+    if v["translation"]:
+        return v["translation"]["sections"][k]
+    if v["summary"] is None:
+        return None
+    return next((s for s in v["summary"]["sections"] if s[0] == SUMMARY_SECTIONS[k]), None)
+
+
+def summary_table(v, k, body):
+    """The table of section k that has the columns of the format; in a
+    translation the table at the same place."""
+    source = next((s[1] for s in (v["summary"] or {}).get("sections", ())
+                   if s[0] == SUMMARY_SECTIONS[k]), "")
+    columns = list(SUMMARY_COLUMNS[SUMMARY_SECTIONS[k]])
+    place = next((i for i, t in enumerate(tables(source)) if t[1] == columns), None)
+    return None if place is None else dict(enumerate(tables(body))).get(place)
+
+
+def joint_table(page, k):
+    """(heading, HTML) of one table over all versions. Text beside the table
+    of a version stands below."""
+    name = SUMMARY_SECTIONS[k]
+    columns, groups, beside = list(SUMMARY_COLUMNS[name]), [], []
+    for v in page.versions:
+        section = shown_section(v, k)
+        if section is None:
+            continue
+        writer, lang = page.writer(v), page.lang(v, True)
+        table = summary_table(v, k, section[1])
+        if table:
+            groups.append((page.name(v, True), lang,
+                           [[writer.inline(c) for c in cells] for _, cells in table[2]]))
+        rest, waiting = [], table and ("table", table[1], [c for _, c in table[2]])
+        for block in text_blocks(section[1]):
+            if block == waiting:
+                waiting = None
+            elif block[0] != "text" or not ONLY_IMAGES.fullmatch(block[1]):
+                rest.append(block)
+        if rest:
+            beside.append(f"<div{lang}>{writer.blocks(rest, 2)}</div>")
+    heading, first = name, page.versions[0]
+    if page.translated:
+        heading, body = first["translation"]["sections"][k]
+        found = summary_table(first, k, body)
+        columns = found[1] if found else columns
+    writer, lang = page.writer(first), page.lang(first, True) if page.translated else ""
+    names = [writer.inline(c) for c in columns]
+    html = html_table(names, groups, TABLE_STYLES[name]) if groups else ""
+    return (f"<h3{lang}>{writer.inline(heading)}</h3>", html.replace(
+        "<thead>", f"<thead{lang}>", 1) + "".join(beside))
+
+
+def summary_images(page):
+    """The images of the summaries, each a link to its view."""
+    out = []
+    for v in page.versions:
+        bodies = [s[1] for k in range(4) if (s := shown_section(v, k))]
+        for body, path in ((body, p) for body in bodies for p in images_in(body)):
+            if not any(image_path(e) == path for e in v["views"]):   # frozen versions only
+                alt = re.search(rf"!\[([^\[\]]*)\]\({re.escape(path)}\)", body).group(1)
+                out.append(f"<p{page.lang(v)}>{escaped(alt or path)}</p>")
+            for n, entry in enumerate(v["views"], 1):
+                if image_path(entry) == path:
+                    title = escaped(entry.get("title", path))
+                    image = page.writer(v).picture(path)
+                    out.append(f'<figure{page.lang(v)}><a class="pic" href="#'
+                               f'{view_id(v, n)}">{image}</a>'
+                               f"<figcaption>{title}</figcaption></figure>")
+                    break
+    return f'<div class="pics">{"".join(out)}</div>' if out else ""
+
+
+def view_id(v, n):
+    return f"view-{v['slug']}-v{v['n']}-{n}"
+
+
+def as_list(value):
+    return value if isinstance(value, list) else [value] if value else []
+
+
+def references(value):
+    return ", ".join(escaped(x) for x in as_list(value)) or "none"
+
+
+def version_table(page):
+    rows = []
+    for i, v in enumerate(page.versions):
+        section, meta = shown_section(v, 0), v["meta"]
+        about = "see above"
+        if i and section is None:
+            about = no_summary(v)
+        elif i:
+            text = page.writer(v).markdown(without_images(section[1]), 3)
+            about = f"<div{page.lang(v, True)}>{text}</div>"
+        rows.append((f' id="summary-{v["slug"]}-v{v["n"]}"', [
+            f'{page.name(v, True)}<span class="tag">{escaped(v["status"])}</span>', about,
+            f"<div>Supersedes: {references(meta.get('supersedes'))}</div>"
+            f"<div>Basis: {references(meta.get('basis'))}</div>"
+            f"<div>Roadmap: {references(meta.get('roadmap'))}</div>",
+            f"<code>{v['digest']}</code>"]))
+    return "<h3>Versions to approve</h3>" + html_table(
+        ["Version", "In short", "Relations", "Fingerprint"], [(None, "", rows)],
+        "versions")
+
+
+def without_images(text):
+    return "\n\n".join(part for part in re.split(r"\n\s*\n", text)
+                       if not ONLY_IMAGES.fullmatch(part))
+
+
+def summary_part(page):
+    first = page.versions[0]
+    section = shown_section(first, 0)
+    lead = no_summary(first) if section is None else \
+        page.writer(first).markdown(without_images(section[1]), 3)
+    lang = page.lang(first, True) if section else ""
+    heading = first["translation"]["sections"][0][0] if page.translated \
+        else SUMMARY_SECTIONS[0]
+    out = [f'<h3 class="unseen"{lang if page.translated else ""}>'
+           f'{page.writer(first).inline(heading)}</h3><div class="lead"{lang}>{lead}</div>']
+    if any(v["summary"] for v in page.versions):
+        changes, approve, promises = (joint_table(page, k) for k in (1, 2, 3))
+        out += [*changes, summary_images(page), '<div class="act">', *approve, "</div>",
+                *promises]
+    return "".join(out) + version_table(page)
+
+
+def risks_part(page):
+    def table(key, columns, css, rows_of):
+        """The table over all versions and what stands in place of it."""
+        rows, notes = [], []
+        for v in page.versions:
+            if v[key] is None:
+                notes.append(no_table(v))
+            elif isinstance(v[key], str):
+                notes.append(f"<h4>{page.name(v)}</h4><div{page.lang(v)}>"
+                             f"{page.writer(v).markdown(v[key], 3)}</div>")
+            else:
+                rows += rows_of(v)
+        body = html_table(columns, [(None, "", [r for _, r in sorted(
+            rows, key=lambda row: row[0])])], css) if rows else ""
+        return body + "".join(notes)
+
+    def risks(v):
+        writer = page.writer(v)
+        for risk, level, response in v["risks"]:
+            known = level in LEVELS
+            sign = f"{LEVEL_SIGNS[level]} " if known else ""
+            css = f"level {level}" if known else "level"
+            yield (LEVELS.index(level) if known else len(LEVELS), [
+                f'<span class="{css}">{sign}{escaped(level)}</span>',
+                in_lang(page, v, writer.inline(risk)),
+                in_lang(page, v, writer.inline(response)), page.name(v)])
+
+    def points(v):
+        writer = page.writer(v)
+        return [(0, [*(in_lang(page, v, writer.inline(c)) for c in cells), page.name(v)])
+                for cells in v["open_points"]]
+
+    return (table("risks", [RISKS[1], RISKS[0], RISKS[2], "Version"], "risks", risks)
+            + "<h3>Open points</h3>"
+            + table("open_points", [*OPEN_POINTS, "Version"], "open", points))
+
+
+def in_lang(page, v, text):
+    return f"<span{page.lang(v)}>{text}</span>"
+
+
+def findings_part(page):
+    if page.findings is None:
+        return "<p>No review findings were handed in.</p>"
+    return page.writer().markdown(page.findings, 2)
+
+
+def prose_part(page):
+    out = []
+    for v in page.versions:
+        summary, section = v["translation"] or v["summary"], shown_section(v, 4)
+        if summary is None:
+            continue
+        lang, writer = page.lang(v, True), page.writer(v)
+        out.append(f'<h3 id="prose-{v["slug"]}-v{v["n"]}"{lang}>'
+                   f'{writer.inline(summary["title"] or v["ref"])}</h3>'
+                   f'<p class="note">{page.name(v, True)}</p>')
+        if section:
+            out.append(f"<div{lang}>{writer.markdown(section[1], 1)}</div>")
+    return "".join(out)
+
+
+# ---------- review/catalog: The interface catalog: tables with the values as the file writes them ----------
+
+SPACE = re.compile(r"(?:[ \t\r\n]+|#[^\n]*)*")
+BARE_KEY = re.compile(r"[A-Za-z0-9_-]+")
+CATALOG_STRING = re.compile(
+    r'"""(?:[^\\"]|\\.|"(?!""))*"{3,5}' r"|'''(?:[^']|'(?!''))*'{3,5}"
+    r'|"(?:[^"\\\n]|\\.)*"' r"|'[^'\n]*'", re.S)
+
+
+class CatalogError(ValueError):
+    """The catalog has a form that this reader does not know."""
+
+
+def toml_tree(text):
+    """The catalog as {key: value}: a table is a dict, a list of tables a list
+    of dicts, and any other value the text that the file has for it."""
+    load_toml(text)   # raises ValueError for a file that is not TOML
+    text = text.replace("\r\n", "\n")
+    tree, pos = {}, SPACE.match(text).end()
+    here = tree
+    while pos < len(text):
+        if text[pos] == "[":
+            several = text.startswith("[[", pos)
+            keys, pos = toml_keys(text, pos + 1 + several, "]")
+            pos += 1 + several
+            parent = enter(tree, keys[:-1])
+            if several:
+                parent.setdefault(keys[-1], []).append({})
+            here = enter(parent, keys[-1:])
+        else:
+            keys, pos = toml_keys(text, pos, "=")
+            start = pos + 1
+            pos = value_end(text, start)
+            enter(here, keys[:-1])[keys[-1]] = text[start:pos].strip()
+        pos = SPACE.match(text, pos).end()
+    return tree
+
+
+def enter(table, keys):
+    """The table below the keys; in a list of tables its last entry."""
+    for key in keys:
+        table = table.setdefault(key, {})
+        table = table[-1] if isinstance(table, list) else table
+        if not isinstance(table, dict):
+            raise CatalogError(key)
+    return table
+
+
+def toml_keys(text, pos, end):
+    """(the parts of a dotted key, position of the character that ends it)."""
+    keys = []
+    while True:
+        pos = SPACE.match(text, pos).end()
+        m = CATALOG_STRING.match(text, pos) or BARE_KEY.match(text, pos)
+        if not m:
+            raise CatalogError(text[pos:pos + 20])
+        word = m.group()
+        keys.append(next(iter(load_toml(f"{word} = 0"))))
+        pos = SPACE.match(text, m.end()).end()
+        if text[pos:pos + 1] == end:
+            return keys, pos
+        if text[pos:pos + 1] != ".":
+            raise CatalogError(word)
+        pos += 1
+
+
+def value_end(text, pos):
+    """The end of a value: the line end or comment outside all brackets."""
+    depth = 0
+    while pos < len(text):
+        c = text[pos]
+        if c in "\"'":
+            m = CATALOG_STRING.match(text, pos)
+            if not m:
+                raise CatalogError(text[pos:pos + 20])
+            pos = m.end()
+            continue
+        if c == "#" and depth:
+            pos = SPACE.match(text, pos).end()
+            continue
+        if not depth and c in "#\n":
+            break
+        depth += (c in "[{") - (c in "]}")
+        pos += 1
+    return pos
+
+
+def json_tree(text, level=2):
+    """The same tree of a JSON catalog; a value below the second level is the
+    text that the file has for it."""
+    decoder, blank = json.JSONDecoder(), re.compile(r"[ \t\r\n]*")
+
+    def members(pos, close):
+        """Positions of the values between two brackets, each with its key."""
+        pos = blank.match(text, pos + 1).end()
+        while text[pos] != close:
+            key = None
+            if close == "}":
+                key, pos = decoder.raw_decode(text, pos)
+                pos = blank.match(text, blank.match(text, pos).end() + 1).end()
+            value, end = decoder.raw_decode(text, pos)
+            yield key, value, pos, end
+            pos = blank.match(text, end).end()
+            if text[pos] == ",":
+                pos = blank.match(text, pos + 1).end()
+
+    def table(pos, depth):
+        return {key: tree_of(value, start, end, depth)
+                for key, value, start, end in members(pos, "}")}
+
+    def tree_of(value, start, end, depth):
+        if depth and isinstance(value, dict):
+            return table(start, depth - 1) if depth == level else text[start:end]
+        if depth and isinstance(value, list) and value and \
+                all(isinstance(x, dict) for x in value):
+            return [table(p, depth - 1) for _, _, p, _ in members(start, "]")]
+        return text[start:end]
+
+    if not isinstance(json.loads(text), dict):
+        raise CatalogError("no object")
+    return table(blank.match(text).end(), level)
+
+
+def catalog_html(name, text, link_ids):
+    """The tables of a catalog and below them its source."""
+    parser = {"toml": toml_tree, "json": json_tree}.get(name.rsplit(".", 1)[-1])
+    out = []
+    try:
+        for key, value in (parser(text) if parser else {}).items():
+            catalog_tables([key], value, link_ids, out)
+    except (ValueError, RecursionError):
+        out = []
+    return (f"{''.join(out)}<h4>{escaped(name)}</h4>"
+            f'<pre tabindex="0">{escaped_lines(text)}</pre>')
+
+
+def is_list(value):
+    return isinstance(value, list)
+
+
+def flat(table, path=()):
+    """[(dotted key, text)] of a table, without its lists of tables."""
+    rows = []
+    for key, value in table.items():
+        if isinstance(value, dict):
+            rows += flat(value, (*path, key))
+        elif not is_list(value):
+            rows.append((".".join((*path, key)), value))
+    return rows
+
+
+def lists_below(table, path):
+    """[(path, entries)] of the lists of tables inside a table."""
+    found = []
+    for key, value in table.items():
+        if is_list(value):
+            found.append(((*path, key), value))
+        elif isinstance(value, dict):
+            found += lists_below(value, (*path, key))
+    return found
+
+
+def catalog_tables(path, value, link_ids, out):
+    def shown_value(raw):
+        lines = raw.split("\n")
+        deep = min((len(k) - len(k.lstrip()) for k in lines[1:] if k.strip()), default=0)
+        text = "\n".join([lines[0], *(k[deep:] for k in lines[1:])])
+        return f'<code class="raw">{link_ids(text)}</code>'
+
+    def add(rows):
+        if rows:
+            out.append(f"<h4>{escaped('.'.join(path))}</h4>")
+            out.append(html_table(["Entry", "Content"], [(None, "", rows)], "pair"))
+
+    if isinstance(value, dict):
+        add([[escaped(k), shown_value(v)] for k, v in flat(value)])
+        below = lists_below(value, path)
+    elif is_list(value):
+        rows, joined = [], {}
+        for number, entry in enumerate(value, 1):
+            fields = flat(entry)
+            names = dict(fields)
+            title = next((k for k in ("id", "name") if k in names), None)
+            head = plain_name(names[title]) if title else str(number)
+            rows.append([escaped(head), "".join(
+                f'<div><b>{escaped(k)}:</b> {shown_value(v)}</div>'
+                for k, v in fields if k != title)])
+            for inner, entries in lists_below(entry, path):
+                joined.setdefault(tuple(inner), []).extend(entries)
+        add(rows)
+        below = list(joined.items())
+    else:
+        add([[escaped(path[-1]), shown_value(value)]])
+        below = []
+    for inner, entries in below:
+        catalog_tables(list(inner), entries, link_ids, out)
+
+
+def plain_name(raw):
+    """A name without its quotes."""
+    return raw[1:-1] if len(raw) > 1 and raw[0] == raw[-1] and raw[0] in "\"'" else raw
+
+
+# ---------- review/evidence: The parts that prove it: views, changes, tests, and the full contract ----------
+
+PAIR_LIMIT = 100000   # pairs of equal words before and after; above it no word is matched
+JOURNEY = re.compile(r"([A-Z]+[0-9]+)[ .:]+(.*)")
+
+
+def fold(label, lang, html):
+    return f"<details><summary>{escaped(label)}</summary><div{lang}>{html}</div></details>"
+
+
+# Views
+
+def view_html(page, v, n, entry, chosen=True):
+    title, alt = escaped(entry.get("title", "")), escaped(entry.get("alt", ""))
+    image, notice = page.writer(v).picture, ""
+    if entry["picture"]:
+        path = entry["picture"][0]
+        figure = f'<figure><div class="pic">{image(path)}</div></figure>'
+    elif entry["source"] is not None:
+        if entry.get("kind") in DIAGRAMS:
+            notice = '<p lang="en">No current drawing of this diagram. Its source:</p>'
+        figure = f'<pre tabindex="0">{escaped_lines(entry["source"])}</pre>'
+    else:
+        figure = ""
+    mark = "" if chosen else english("Not chosen:") + " "
+    return (f'<div id="{view_id(v, n)}"{page.lang(v)}><h4>{mark}{title}</h4>{notice}{figure}'
+            f'<p class="alt">{alt}</p></div>')
+
+
+def views_part(page):
+    out = []
+    for v in page.versions:
+        out.append(page.heading("views", v))
+        entries = list(enumerate(v["views"], 1))
+        if not entries:
+            out.append("<p>This version lists no diagrams or screens.</p>")
+        others = [(n, e) for n, e in entries if e.get("alternative") is True]
+        none = [e for _, e in entries if "none" in e]
+        out += [view_html(page, v, n, e) for n, e in entries
+                if "none" not in e and (n, e) not in others]
+        if others:
+            out.append("<h4>Alternatives that were not chosen</h4>")
+            out += [view_html(page, v, n, e, chosen=False)
+                    for n, e in others]
+        if none:
+            writer = page.writer(v)
+            out.append("<h4>Does not apply</h4>" + html_table(
+                ["Kind", "Reason"], [(None, page.lang(v), [
+                    [escaped(e.get("kind")), writer.inline(str(e["none"]))]
+                    for e in none])], "pair"))
+    return "".join(out)
+
+
+# Changes
+
+def pieces(text):
+    """The words of a text, each a tuple of (part, whether it is code)."""
+    words, glued, last = [], False, 0
+    parts = []
+    for start, end, code in code_spans(text):
+        parts += [(text[last:start], False), (code, True)]
+        last = end
+    for part, code in [*parts, (text[last:], False)]:
+        shown = part if code else re.sub(r"(?<!\w)\*\*|\*\*(?!\w)", "", part)
+        for i, word in enumerate(re.split(r"\s+", shown)):
+            glued = glued and i == 0
+            if word and glued:
+                words[-1] += ((word, code),)
+            elif word:
+                words.append(((word, code),))
+            glued = bool(word) or glued
+    return words
+
+
+def word_marks(old, new):
+    """(old, new) as lists of (word, changed)."""
+    a, b = pieces(old), pieces(new)
+    in_b = Counter(b)
+    if sum(count * in_b[word] for word, count in Counter(a).items()) > PAIR_LIMIT:
+        return [(w, True) for w in a], [(w, True) for w in b]
+    left, right = [], []
+    for tag, i, j, k, m in difflib.SequenceMatcher(None, a, b, False).get_opcodes():
+        left += [(w, tag != "equal") for w in a[i:j]]
+        right += [(w, tag != "equal") for w in b[k:m]]
+    return left, right
+
+
+def marked_html(words, tag, writer):
+    """The words with each run of changed ones in an element of its own."""
+    out = []
+    for changed, run in groupby(words, key=lambda w: w[1]):
+        text = " ".join("".join(
+            f"<code>{writer.link_ids(part)}</code>" if code else writer.link_ids(part)
+            for part, code in word) for word, _ in run)
+        out.append(f"<{tag}>{text}</{tag}>" if changed else text)
+    return " ".join(out)
+
+
+def named_ids(text, defined):
+    """The IDs that CHANGES.md names, alone or inside a range."""
+    named = set(re.findall(rf"(?<![\w-]){CITATION.pattern}(?![\w-])", text))
+    for m in RANGE.finditer(text):
+        if m.group(2):
+            named |= {rid for rid in defined if len(rid) == len(m.group(1))
+                      and rid.split("-")[0] == m.group(1).split("-")[0]
+                      and m.group(1) <= rid <= m.group(2)}
+    return named
+
+
+def changes_part(page):
+    out = []
+    for v in page.versions:
+        out.append(page.heading("changes", v))
+        if v["previous"] is None:
+            out.append("<p>First version: everything is new.</p>")
+            continue
+        out.append(difference(page, v))
+        files = [[f"<code>{escaped(f)}</code>", state] for f, state in v["files"]]
+        if files:
+            out.append("<h4>Files</h4>" + html_table(
+                ["File", "What happened"], [(None, "", files)]))
+        if "CHANGES.md" in v["texts"]:
+            out.append(fold("What the author says about the changes (CHANGES.md)",
+                            page.lang(v), page.writer(v).markdown(
+                                v["texts"]["CHANGES.md"], 3)))
+    return "".join(out)
+
+
+def difference(page, v):
+    """The requirements that differ from the version before."""
+    old, new, writer = v["previous"], v["requirements"], page.writer(v)
+    named = named_ids(v["texts"].get("CHANGES.md", ""), {**old, **new})
+
+    def head(rid):
+        note = "" if rid in named else \
+            '<span class="tag" lang="en">Not mentioned in CHANGES.md</span>'
+        return writer.inline(f"`{rid}`") + note if rid in new else \
+            f'<span class="id">{rid}</span>{note}'
+
+    changed = []
+    for rid in new:
+        if rid in old and old[rid] != new[rid]:
+            before, now = word_marks(old[rid], new[rid])
+            changed.append([head(rid), marked_html(before, "del", writer),
+                            marked_html(now, "ins", writer)])
+    added = [[head(rid), writer.inline(new[rid])] for rid in new if rid not in old]
+    removed = [[head(rid), writer.inline(old[rid])] for rid in old if rid not in new]
+    out = []
+    for title, columns, rows, css in (
+            ("Changed", ["ID", "Before", "Now"], changed, "diff"),
+            ("Added", ["ID", "Requirement"], added, "short"),
+            ("Removed", ["ID", "Requirement"], removed, "short")):
+        if rows:
+            out.append(f"<h4>{title}</h4>")
+            out.append(html_table(columns, [(None, page.lang(v), rows)], css))
+    return "".join(out) or "<p>No requirement differs from the version before.</p>"
+
+
+# Tests
+
+def journey_titles(v):
+    found = (JOURNEY.fullmatch(h) for h, _, _ in level2_sections(v["texts"]["journeys.md"]))
+    return {m.group(1): m.group(2) for m in found if m}
+
+
+def with_titles(text, titles):
+    """The text of a proof with the title behind each journey."""
+    def titled(m):
+        title = titles.get(m.group(1))
+        return f"{m.group()} ({title})" if title else m.group()
+    return re.sub(r"(?<![\w`.-])([A-Z]+[0-9]+)(?:\.[0-9]+)?(?![\w`-])", titled, text)
+
+
+def tests_part(page):
+    out = []
+    for v in page.versions:
+        text, writer, lang = v["texts"]["journeys.md"], page.writer(v), page.lang(v)
+        section = next((s for s in level2_sections(text)
+                        if unnumbered(s[0]) == "Verification"), None)
+        out.append(page.heading("tests", v))
+        if v["proofs"] is None:
+            out.append(no_table(v))
+        else:
+            titles, inner = journey_titles(v), []
+            for block in text_blocks(section[2]):
+                if block[0] == "table" and block[1] == list(VERIFICATION):
+                    rows = [[*(writer.inline(c) for c in cells[:2]),
+                             writer.inline(with_titles(cells[2], titles))]
+                            for cells in block[2]]
+                    inner.append(html_table(block[1], [(None, "", rows)], "proof"))
+                else:
+                    inner.append(writer.blocks([block], 2))
+            out.append(f"<div{lang}>{''.join(inner)}</div>")
+            lines = text.splitlines()
+            end = section[1] + len(section[2].splitlines())
+            text = "\n".join(lines[:section[1] - 1] + lines[end:])
+        out.append(fold("Acceptance journeys (journeys.md)", lang,
+                        writer.markdown(text, 3, steps=True)))
+    return "".join(out)
+
+
+# Full contract
+
+def requirements_html(page, v):
+    """requirements.md with an id at each definition."""
+    waiting, titles = dict.fromkeys(v["requirements"]), journey_titles(v)
+
+    def place(rid):
+        if rid not in waiting:
+            return None
+        del waiting[rid]
+        return page.target(v, rid)
+
+    def proof(rid):
+        found = (v["proofs"] or {}).get(rid, [])
+        return "<br>".join(writer.inline(with_titles(p, titles)) for p in found) or \
+            '<span lang="en">not stated</span>'
+
+    writer = page.writer(v, proof, place)
+    html = writer.markdown(v["texts"]["requirements.md"], 3)
+    anchors_left = "".join(f'<span id="{page.target(v, rid)}"></span>' for rid in waiting)
+    return f"<div{page.lang(v)}>{anchors_left}{html}</div>"
+
+
+def files_table(v):
+    """Every file the fingerprint covers, and how the page shows it."""
+    ways = {"SPEC.toml": "in full"}
+    for entry in v["views"]:
+        if entry["source"] is not None:
+            ways[entry["file"]] = "in full"
+        elif entry["picture"]:
+            ways[entry["picture"][0]] = "as an image"
+            if entry["picture"][0] != entry["file"]:
+                ways[entry["file"]] = "<strong>not shown</strong>, only its image"
+    ways |= dict.fromkeys(v["texts"], "in full")
+    rows = [[f"<code>{escaped(f)}</code>", ways.get(f, "<strong>not shown</strong>")]
+            for f in v["all_files"]]
+    return "<h4>Files that the approval covers</h4>" + html_table(
+        ["File", "On this page"], [(None, "", rows)])
+
+
+def contract_part(page):
+    out = []
+    for v in page.versions:
+        texts, writer, lang = v["texts"], page.writer(v), page.lang(v)
+        summary = [fold(f"Summary ({SUMMARY})", lang, writer.markdown(texts[SUMMARY], 3))] \
+            if v["summary"] else []
+        out.append(page.heading("contract", v))
+        out += summary if v["translation"] else []
+        out.append(requirements_html(page, v))
+        out += [fold(f"Interface catalog ({name})", lang,
+                     catalog_html(name, texts[name], writer.link_ids))
+                for name in v["catalogs"]]
+        out.append(fold("Background (overview.md)", lang,
+                        writer.markdown(texts["overview.md"], 3)))
+        out += [] if v["translation"] else summary
+        out.append(fold("Description (SPEC.toml)", "", f'<pre tabindex="0">'
+                        f'{escaped_lines(read(v["dir"] / "SPEC.toml"))}</pre>'))
+        out.append(files_table(v))
+    return "".join(out)
+
+
+# ---------- review/style: The look of the page: one style sheet, light, dark, narrow, and in print ----------
+
+STYLE = """\
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101716);--ink:light-dark(#17211f,#e8efed);
+--soft:light-dark(#52605d,#a9b8b4);--line:light-dark(#cbd5d2,#3b4a47);
+--band:light-dark(#123c3a,#0c2b29);--on:#fff;--link:light-dark(#0b655d,#7ccfc4);
+--act:light-dark(#ffe9a8,#4a3a0a);--act-ink:light-dark(#17211f,#fff4d1);
+--group:light-dark(#dfe9e6,#24403c);--panel:light-dark(#f2f6f5,#1a2422);
+--high:light-dark(#a3232b,#ff9ba1);--medium:light-dark(#855300,#f0bd62);
+--low:light-dark(#3d5a6c,#a9c6d8);--del:light-dark(#fbe3e4,#4a2024);
+--ins:light-dark(#dcf2e4,#17402a);--mono:ui-monospace,Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,sans-serif;
+overflow-wrap:break-word}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+header{background:var(--band);color:var(--on);padding:36px 0 26px}
+h1,h2,h3{font-family:Charter,"Bitstream Charter","Sitka Text",Cambria,Georgia,serif;
+line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,50px);margin:4px 0 26px;max-width:18em}
+h2{font-size:34px;margin:0 0 20px}
+h3{font-size:25px;margin:40px 0 10px}
+h4{font-size:19px;line-height:1.35;margin:28px 0 6px}
+h5{font-size:17px;margin:24px 0 4px}
+h6{font-size:16px;margin:20px 0 4px}
+.kind{margin:0;opacity:.85}
+.glance{list-style:none;margin:0;padding:18px 0 0;border-top:1px solid #ffffff55;
+display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 28px;font-size:15px;
+line-height:1.45}
+.glance li{margin:0}
+.glance a{color:inherit;text-decoration:none}
+.glance a:hover{text-decoration:underline}
+.glance b{font-size:32px;line-height:1.2;margin-right:3px;font-variant-numeric:tabular-nums}
+nav{padding:20px 0;border-bottom:1px solid var(--line);font-size:15px}
+nav ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 20px}
+nav a{display:inline-block;padding:5px 0;color:var(--ink)}
+main{padding:26px 0 80px}
+section{padding:0 0 26px;margin:0 0 50px;border-bottom:1px solid var(--line)}
+main p,main li{max-width:34em}
+p,ul,ol{margin:6px 0 12px}
+ul,ol{padding-left:1.3em}
+li{margin:5px 0}
+blockquote{margin:12px 0;padding-left:16px;border-left:3px solid var(--line)}
+a{color:var(--link);text-underline-offset:3px}
+.unseen{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+.note,.alt,.tag,figcaption{color:var(--soft);font-size:15px}
+.tag{display:block;font-weight:400}
+.lead p{font-size:21px;line-height:1.5}
+code,pre,.id{font-family:var(--mono);font-size:.86em}
+code{overflow-wrap:anywhere}
+.raw{white-space:pre-wrap}
+.id{white-space:nowrap}
+.act{background:var(--act);color:var(--act-ink);padding:22px 26px 12px;margin:36px 0;
+border-radius:4px}
+.act h3{margin:0 0 8px}
+.act a,.act .tag,.act thead th{color:inherit}
+.act th,.act td{border-color:color-mix(in srgb,var(--act-ink) 22%,transparent)}
+.act .g th{color:inherit;background:color-mix(in srgb,var(--act-ink) 10%,transparent)}
+.act .ref{color:inherit;opacity:.85}
+.level{font-weight:700;white-space:nowrap}
+.high{color:var(--high)}.medium{color:var(--medium)}.low{color:var(--low)}
+del{background:var(--del)}
+ins{background:var(--ins);text-decoration-thickness:2px}
+.scroll,pre{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;font-size:16px;line-height:1.5;width:100%;margin:8px 0 14px;
+table-layout:fixed}
+.free{table-layout:auto}
+th,td{text-align:left;vertical-align:top;padding:9px 18px 9px 0;
+border-bottom:1px solid var(--line)}
+thead th{font-size:15px;color:var(--soft);font-weight:600;border-bottom:0}
+tbody th{font-weight:500}
+td p,td ul,td ol{margin:0 0 6px}
+td:last-child:nth-child(2){padding-right:clamp(0px,14vw,205px)}
+.pair td:last-child:nth-child(2){padding-right:clamp(0px,5vw,72px)}
+td .ref,.versions th .ref{display:block;margin:0}
+.g th{padding:9px 14px;font-size:17px;font-weight:700;background:var(--group);border:0}
+.ref{font-weight:400;font-size:15px;color:var(--soft);margin-left:6px}
+tbody+tbody::before{content:"";display:block;height:20px}
+table:has(.g) :is(th,td):first-child{padding-left:14px}
+.compare th:first-child,.pair th:first-child{width:28%}
+.promises th:nth-child(2){width:25%}
+.promises tbody th,.open tbody th,.proof tbody th{font-weight:400}
+.req th:first-child,.short th:first-child,.diff th:first-child{width:104px}
+.req th:nth-child(3){width:20%}
+.risks th:first-child{width:110px}
+.risks th:nth-child(4),.open th:nth-child(4){width:19%}
+.open th:first-child{width:42%}
+.versions th:first-child{width:21%}
+.versions th:nth-child(3){width:21%}
+.versions th:nth-child(4){width:24%}
+.proof th:first-child{width:44%}
+.proof th:nth-child(2){width:18%}
+.g th:first-child{width:auto}
+details{border:1px solid var(--line);border-radius:4px;margin:14px 0}
+summary{cursor:pointer;padding:12px 16px;font-weight:600}
+details[open]>summary{border-bottom:1px solid var(--line)}
+details>div{padding:4px 16px 12px}
+figure{margin:18px 0}
+.pic{display:block;background:#fff;border:1px solid var(--line);border-radius:4px;
+padding:14px;text-align:center}
+img{max-width:100%;max-height:760px;height:auto;vertical-align:middle}
+.pics{display:grid;gap:0 20px}
+.pics .pic{display:flex;align-items:center;justify-content:center;min-height:120px}
+.pics img{max-height:380px}
+.pics figure{margin:12px 0 4px;display:grid;grid-template-rows:1fr auto}
+pre{background:var(--panel);padding:14px;font-size:13px;line-height:1.5}
+:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+header :focus-visible{outline-color:#fff}
+tr:target,tr:target a{background:var(--act);color:var(--act-ink)}
+@media(min-width:800px){.pics{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(min-width:1100px){
+.grid{display:grid;grid-template-columns:210px minmax(0,1fr);gap:0 56px}
+nav{border:0;padding:34px 0}
+nav ul{display:block;position:sticky;top:24px}
+main{padding-top:34px}}
+@media(max-width:760px){.glance{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){
+.act{padding:16px 16px 6px}
+h2{font-size:29px}
+table,tbody,tr,th,td{display:block;width:auto!important}
+thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+tr{padding:12px 0;border-bottom:1px solid var(--line)}
+tr.g{border:0;padding:0}
+tr.g>th{padding:9px 14px!important}
+.act tr{border-color:color-mix(in srgb,var(--act-ink) 22%,transparent)}
+th,td{border:0!important;padding:0 0 3px!important}
+td::before{content:attr(data-l) ": ";color:var(--soft);font-size:14px}
+.act td::before{color:inherit;opacity:.85}
+td:empty{display:none}
+td:has(>:is(p,ul,ol,div,pre))::before{display:block}}
+@media print{
+:root{color-scheme:light}
+header{background:none;color:#000}
+nav{display:none}
+section{break-before:page}
+figure,tr,.act{break-inside:avoid}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+details::details-content{content-visibility:visible;block-size:auto}}
+"""
+
+
+# ---------- review/page: The page as a whole: what its parts share, its header, and its frame ----------
+
+PARTS = (("summary", "Summary", summary_part),
+         ("risks", "Risks and open points", risks_part),
+         ("findings", "Review findings", findings_part),
+         ("prose", "The contract in prose", prose_part),
+         ("views", "Diagrams and screens", views_part),
+         ("changes", "What changed", changes_part),
+         ("tests", "How it is tested", tests_part),
+         ("contract", "Full contract", contract_part))
+IMAGE_TYPES = {"svg": "svg+xml", "png": "png", "jpg": "jpeg", "webp": "webp"}
+
+
+class Page:
+    """The versions of a page, each with its translation, and the ids of what
+    they define."""
+
+    def __init__(self, versions, findings, language):
+        self.versions, self.findings, self.language = versions, findings, language
+        self.targets = []
+        for i, v in enumerate(versions):
+            v["ref"] = f"{v['slug']}@v{v['n']}"
+            v["label"] = str(v["kind"]).capitalize()
+            repeated = any(o["slug"] == v["slug"] for o in versions[:i])
+            prefix = v["ref"] if repeated else v["slug"]
+            self.targets.append({rid: f"{prefix}.{rid}" for rid in v["requirements"]})
+        self.known = {part for part, _, _ in PARTS}.union(
+            *(t.values() for t in self.targets))
+        languages = {v["translation"]["language"] if v["translation"] else None
+                     for v in versions}
+        self.translated = len(languages) == 1 and None not in languages
+
+    def lang(self, v, translated=False):
+        """The attribute lang of the text of a version, or of the summary that
+        is shown for it."""
+        translation = v["translation"] if translated else None
+        return lang_of(translation["language"] if translation else self.language)
+
+    def writer(self, v=None, proof=None, place=None):
+        """A writer for the text of a version, or for the findings."""
+        own = [i for i, o in enumerate(self.versions) if o is v]
+        order = own + [i for i in range(len(self.versions)) if i not in own]
+
+        def cite(rid):
+            if rid.startswith("#"):
+                return rid[1:] if rid[1:] in self.known else None
+            return next((self.targets[i][rid] for i in order
+                         if rid in self.targets[i]), None)
+
+        def picture(path):
+            entry = next((e for e in v["views"] if image_path(e) == path), None) \
+                if v else None
+            return entry and image_html(entry)
+
+        return Writer(cite, picture, proof, place)
+
+    def target(self, v, rid):
+        return self.targets[self.position(v)][rid]
+
+    def position(self, v):
+        return next(i for i, o in enumerate(self.versions) if o is v)
+
+    def name(self, v, note=False):
+        """Kind and reference of a version, with the notice of a translation."""
+        mark = '<span class="tag" lang="en">Translation. The original in the ' \
+            '<a href="#contract">full contract</a> applies.</span>'
+        return (f'{escaped(v["label"])} <span class="ref">{escaped(v["ref"])}</span>'
+                + (mark if note and v["translation"] else ""))
+
+    def heading(self, part, v):
+        return f'<h3 id="{place_of(part, v)}">{self.name(v)}</h3>'
+
+
+def place_of(part, v):
+    return f"{part}-{v['slug']}-v{v['n']}"
+
+
+def image_html(entry):
+    """The embedded image of a view, or its text alternative."""
+    alt = escaped(entry.get("alt", ""))
+    if not entry["picture"]:
+        return alt
+    path, data = entry["picture"]
+    sort = IMAGE_TYPES[path.rsplit(".", 1)[-1]]
+    return (f'<img src="data:image/{sort};base64,{base64.b64encode(data).decode()}" '
+            f'alt="{alt}">')
+
+
+def glance(page):
+    """The four figures of the header."""
+    versions = page.versions
+    new = changed = removed = 0
+    for v in versions:
+        old, now = v["previous"] or {}, v["requirements"]
+        new += sum(rid not in old for rid in now)
+        changed += sum(rid in old and old[rid] != now[rid] for rid in now)
+        removed += sum(rid not in now for rid in old)
+    figures = [f'<a href="#changes"><b>{new}</b> requirements new<br>{changed} changed, '
+               f"{removed} removed</a>"]
+
+    def missing(key):
+        refs = [v["ref"] for v in versions if v[key] is None]
+        return f"not stated for {escaped(', '.join(refs))}" if refs else ""
+
+    def figure(key, part, text):
+        stated = [v[key] for v in versions if v[key] is not None]
+        lines = [text(stated)] if stated else [part_words[key]]
+        figures.append(f'<a href="#{part}">{"<br>".join(filter(None, [*lines, missing(key)]))}'
+                       "</a>")
+
+    part_words = {"risks": "Risks", "open_points": "Open points",
+                  "proofs": "Requirements with a proof"}
+
+    def risks(stated):
+        levels = [row[1] for rows in stated if isinstance(rows, list) for row in rows]
+        high, medium, low = (levels.count(k) for k in ("high", "medium", "low"))
+        return f"<b>{high}</b> high risks<br>{medium} medium, {low} low"
+
+    def open_points(stated):
+        count = sum(len(rows) for rows in stated if isinstance(rows, list))
+        return f"<b>{count}</b> open points"
+
+    def proofs(_):
+        stated = [v for v in versions if v["proofs"] is not None]
+        proven = sum(rid in v["proofs"] for v in stated for rid in v["requirements"])
+        total = sum(len(v["requirements"]) for v in stated)
+        return f"<b>{proven}</b> of {total} with a proof"
+
+    figure("risks", "risks", risks)
+    figure("open_points", "risks", open_points)
+    figure("proofs", "tests", proofs)
+    return '<ul class="glance">' + "".join(f"<li>{f}</li>" for f in figures) + "</ul>"
+
+
+def review_html(page):
+    first = page.versions[0]
+    shown_summary = first["translation"] or first["summary"]
+    title = shown_summary["title"] if shown_summary and shown_summary["title"] \
+        else first["ref"]
+    about = ["Contract for approval"]
+    for key in ("status", "roadmap"):
+        values = [x for v in page.versions for x in as_list(v["meta"].get(key))]
+        about += dict.fromkeys(escaped(x) for x in values)
+    line = " \u00b7 ".join(about)
+    plain = re.sub(r"[*`]", "", title)
+    links = "".join(f'<li><a href="#{part}">{name}</a></li>' for part, name, _ in PARTS)
+    body = "".join(f'<section id="{part}"><h2>{name}</h2>{make(page)}</section>\n'
+                   for part, name, make in PARTS)
+    allowed = base64.b64encode(hashlib.sha256(STYLE.encode()).digest()).decode()
+    return f"""\
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; \
+style-src 'sha256-{allowed}'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{escaped(plain)}</title>
+<style>{STYLE}</style></head>
+<body><header id="header"><div class="wrap"><p class="kind">{line}</p>
+<h1{page.lang(first, True)}>{page.writer(first).inline(title)}</h1>
+{glance(page)}</div></header>
+<div class="wrap grid"><nav aria-label="Parts of the page"><ul>{links}</ul></nav>
+<main>
+{body}</main></div></body></html>
+"""
+
+
+# ---------- review/translation: Translations of a summary: read one and compare it with the original ----------
+
+def translated_summary(text, version):
+    """The translation as {title, text, sections}; ValueError with the cause
+    when it does not have the same parts as the summary of the version."""
+    original = version["summary"]
+    if original is None:
+        raise ValueError("version has no summary")
+    title = summary_title(text)
+    if title is None:
+        raise ValueError("no title")
+    sections = [(name, body) for name, _, body in level2_sections(text)]
+    if len(sections) != len(SUMMARY_SECTIONS):
+        raise ValueError(f"{len(sections)} sections instead of {len(SUMMARY_SECTIONS)}")
+    if not all(body.strip() for _, body in sections):
+        raise ValueError("an empty section")
+    if images_in(text) != images_in(original["text"]):
+        raise ValueError("other images than the original")
+    pairs = zip_longest(sections, original["sections"], fillvalue=("", ""))
+    for k, ((_, body), (_, source)) in enumerate(pairs, 1):
+        compare_tables(k, body, source)
+    return {"title": title, "text": text, "sections": sections}
+
+
+def compare_tables(k, body, source):
+    """The tables of section k have the same size and, in the promises, the
+    same citations."""
+    nothing = (0, [], [])
+    for new, old in zip_longest(tables(body), tables(source), fillvalue=nothing):
+        for count, wanted, what in ((len(new[2]), len(old[2]), "rows"),
+                                    (len(new[1]), len(old[1]), "columns")):
+            if count != wanted:
+                raise ValueError(f"{count} {what} instead of {wanted} in section {k}")
+        if not all(cell for _, cells in new[2] for cell in cells):
+            raise ValueError(f"an empty cell in section {k}")
+        if SUMMARY_SECTIONS[k - 1:k] != ("Promises",):
+            continue
+        for n, ((_, cells), (_, others)) in enumerate(zip(new[2], old[2]), 1):
+            if CITED.findall(" ".join(cells)) != CITED.findall(" ".join(others)):
+                raise ValueError(f"other citations in promise {n}")
 
 
 # ---------- specs/freeze: Frozen versions and their immutability ----------
@@ -4223,142 +6274,301 @@ def check_against_base(root, base, at_base, errors):
                           "it and create the next version instead")
 
 
-# ---------- specs/landscape: The current specifications as a whole: references, overlaps, and size ----------
+# ---------- specs/reviewed: The content of one version, read for the page of a review ----------
 
-REQUIREMENT = re.compile(r"[A-Z]{2,4}-[0-9]{3}")
-DEFINITION = re.compile(rf"\*\*({REQUIREMENT.pattern})\*\*")
-REFERENCE = re.compile(rf"(?<![\w-])({REQUIREMENT.pattern})(?![\w-])")
-# The limits keep the search linear in a hostile text.
-SPEC_LINK = re.compile(r"\]\(\s{0,9}<?([^)\s>]{1,1000}+)>?(?:\s{1,9}\"[^\"]{0,1000}+\")?\s{0,9}\)")
-ITEM = re.compile(r"(\s*)(?:[-*+]|[0-9]{1,9}[.)])\s")
-OVERLAP = 0.6           # shared word trigrams / trigrams of the shorter requirement
-MIN_TRIGRAMS = 8        # shorter requirements are too similar by chance
-MAX_REQUIREMENTS, MAX_WORDS, MAX_BASIS = 80, 8000, 3
-
-
-def requirement_texts(text):
-    """{ID: text} of the requirements defined in requirements.md. A requirement
-    in a list ends with its item."""
-    found, current, indent = {}, None, 0
-    for line in strip_fences(text).splitlines():
-        m = DEFINITION.search(line)
-        if m:
-            current = m.group(1)
-            found.setdefault(current, line)
-            item = ITEM.match(line)
-            indent = len(item.group(1)) if item else -1
-        elif line.startswith("#") or (
-                (item := ITEM.match(line)) and len(item.group(1)) <= indent):
-            current = None
-        elif current:
-            found[current] += " " + line
-    return found
+def freeze_digest(vdir):
+    """SHA-256 of the FREEZE.sha256 that a freeze of this content writes. The
+    freeze writes the whole status line of a draft anew (SPL-037)."""
+    lines = freeze_lines(vdir)
+    raw = (vdir / "SPEC.toml").read_bytes()
+    frozen = re.sub(rb"""(?m)^status[ \t]*=[ \t]*(?:"draft"|'draft')[^\r\n]*""",
+                    b'status = "frozen"', raw, count=1)
+    old = f"{hashlib.sha256(raw).hexdigest()}  SPEC.toml\n"
+    new = f"{hashlib.sha256(frozen).hexdigest()}  SPEC.toml\n"
+    return hashlib.sha256(lines.replace(old, new).encode("utf-8")).hexdigest()
 
 
-def trigrams(text):
-    words = re.findall(r"[a-z0-9]+", DEFINITION.sub("", text).lower())
-    return set(zip(words, words[1:], words[2:]))
+def rows_or_note(text, name, columns):
+    """The rows of a table as a list, the text of a section that says None as
+    a string, or None when the section or its table is missing."""
+    body = section_body(text, name)
+    rows = rows_of(body, columns) if body else None
+    if rows is not None:
+        return rows
+    return body.strip() if body and says_none(body) else None
 
 
-def content(vdir, name):
-    """The text of a file of a version, or '' when it cannot be read; other
-    checks report a missing or broken file."""
+def view_content(vdir, entry):
+    """A view as shown: its entry, the bytes of its picture or None, and the
+    text of its source or capture or None."""
+    screen = entry.get("kind") == "screen"
+    file, picture, source = entry.get("file"), None, None
+    if image_path(entry) and not image_problem(vdir, entry):
+        picture = image_path(entry), (vdir / image_path(entry)).read_bytes()
+    if picture is None and isinstance(file, str) and \
+            (not screen or file.endswith(".txt")) and \
+            not path_problem(vdir, file, SCREEN_FILES if screen else DIAGRAM_FILES):
+        source = (vdir / file).read_text(encoding="utf-8", errors="replace")
+    return {**entry, "picture": picture, "source": source}
+
+
+def changed_files(old, new):
+    """[(file, what happened)] between two version directories."""
+    before = {f: digest(old / f) for f in spec_files(old)}
+    after = {f: digest(new / f) for f in spec_files(new)}
+    states = {f: "removed" if f not in after else "added" if f not in before
+              else "changed" for f in sorted({*before, *after})
+              if before.get(f) != after.get(f)}
+    return list(states.items())
+
+
+def load_reviewed(root, slug, n, errors):
+    """Everything the page shows of a version. None when it does not exist, or
+    with the findings of check-specs in errors when it cannot be shown."""
+    where, found = f"{SPEC_ROOT}/{slug}/v{n}", []
+    exists = n in scan_specs(root, found).get(slug, [])
+    places = (where, f"{SPEC_ROOT}/{slug}/v{n - 1}")
+    problems = [f for f in found if f.startswith(tuple(p + c for p in places for c in "/:"))
+                or f.startswith(f"{SPEC_ROOT}/{slug}: is a symlink")]
+    if not exists:
+        errors.extend(problems)
+        return None
+    vdir = root / where
+    meta = load_version(vdir, where, problems)
+    files = spec_files(vdir)   # what the fingerprint covers, and nothing else
+    catalogs = [f for f in files if f.startswith("interfaces.")
+                and f.endswith(CATALOG_SUFFIXES) and "/" not in f]
+    names = [*SPEC_REQUIRED[1:], SUMMARY, "CHANGES.md", *catalogs]
+    problems += [f"{where}/{f}: git ignores this file; fix: change .gitignore"
+                 for f in ("SPEC.toml", *names) if f not in files and (vdir / f).is_file()]
+    if not catalogs and not any("missing interfaces" in p for p in problems):
+        problems.append(f"{where}: git ignores the interface catalog; fix: change "
+                        ".gitignore")
+    old = vdir.parent / f"v{n - 1}"
+    problems += text_problems(vdir, where, names)
+    problems += text_problems(old, places[1], ["requirements.md"])
+    if n > 1 and not (old / "requirements.md").is_file():
+        problems.append(f"{places[1]}: missing requirements.md")
+    if n > 1 and not (vdir / "CHANGES.md").is_file():
+        problems.append(f"{where}: missing CHANGES.md")
+    if problems:
+        errors.extend(problems)
+        return None
+    v = {"slug": slug, "n": n, "dir": vdir, "where": where, "meta": meta,
+         "status": meta.get("status"), "kind": meta.get("kind", "feature")}
+    if v["status"] == "draft":
+        check_readable(v, errors, [])
+        if errors:
+            return None
+    texts = {f: read(vdir / f) for f in names if (vdir / f).is_file()}
+    text = texts.get(SUMMARY)
+    v.update(
+        texts=texts, catalogs=catalogs, all_files=files,
+        summary=None if text is None else
+        {"title": summary_title(text), "text": text,
+         "sections": [(name, body) for name, _, body in level2_sections(text)]},
+        requirements=requirement_blocks(texts["requirements.md"]),
+        previous=requirement_blocks(read(old / "requirements.md")) if n > 1 else None,
+        files=changed_files(old, vdir) if n > 1 else [],
+        risks=rows_or_note(texts["overview.md"], "Risks", RISKS),
+        open_points=rows_or_note(texts["overview.md"], "Open points", OPEN_POINTS),
+        proofs=proofs(vdir), views=[view_content(vdir, e) for e in view_entries(meta)],
+        digest=freeze_digest(vdir))
+    return v
+
+
+# ---------- review/command: The command spec-page ----------
+
+VERSION_NAME = re.compile(r"([a-z0-9]+(?:-[a-z0-9]+)*)@v([1-9][0-9]{0,8})")
+TRANSLATION_ARGUMENT = re.compile(rf"({VERSION_NAME.pattern}):([^:=]+)=(.+)", re.S)
+LANGUAGE_TAG = re.compile(
+    r"[a-z]{2,8}(-[a-z]{3}){0,3}(-[a-z]{4})?(-([a-z]{2}|[0-9]{3}))?"
+    r"(-([a-z0-9]{5,8}|[0-9][a-z0-9]{3}))*(-[0-9a-wy-z](-[a-z0-9]{2,8})+)*"
+    r"(-x(-[a-z0-9]{1,8})+)?|x(-[a-z0-9]{1,8})+", re.I)
+
+
+def parse_page(rest):
+    """([(slug, n)], findings file or None, {(slug, n): (language, file)})."""
+    expected = "expected <slug>@v<N>... [--findings <file>] " \
+        "[--translation <slug>@v<N>:<language>=<file>]..."
+
+    def wrong(cause):
+        usage_error(f"spec-page: {cause}; {expected}")
+
+    versions, findings, translations, i = [], None, {}, 0
+    while i < len(rest):
+        option, joined, value = rest[i].partition("=")
+        i += 1
+        if option not in ("--findings", "--translation"):
+            m = VERSION_NAME.fullmatch(rest[i - 1])
+            if not m:
+                wrong(f"unexpected argument {shown(rest[i - 1])}")
+            key = m.group(1), int(m.group(2))
+            if key in versions:
+                wrong(f"{rest[i - 1]} is named twice")
+            versions.append(key)
+            continue
+        if not joined:
+            value = rest[i] if i < len(rest) else ""
+            i += 1
+        if not value:
+            wrong(f"{option} needs a value")
+        if option == "--findings":
+            if findings is not None:
+                wrong("--findings given twice")
+            findings = value
+            continue
+        m = TRANSLATION_ARGUMENT.fullmatch(value)
+        if not m:
+            wrong(f"cannot read --translation {shown(value)}")
+        key = m.group(2), int(m.group(3))
+        if not LANGUAGE_TAG.fullmatch(m.group(4)):
+            wrong(f"{shown(m.group(4))} is no language tag")
+        if key in translations:
+            wrong(f"two translations of {m.group(1)}")
+        translations[key] = m.group(4), m.group(5)
+    if not versions:
+        wrong("no version named")
+    for slug, n in translations:
+        if (slug, n) not in versions:
+            wrong(f"translation of {slug}@v{n}, which is not named")
+    return versions, findings, translations
+
+
+def named_text(name):
+    """The text of a file that the caller names."""
     try:
-        return read(vdir / name)
+        if Path(name).is_file():
+            return read(Path(name))
     except (OSError, ValueError):
-        return ""
+        pass
+    finding_exit([f"spec-page: cannot read {shown(name)}; fix: name a readable UTF-8 "
+                  "file"])
 
 
-def broken_references(v, known, prefixes):
-    """IDs of a specification prefix that no current version defines. The
-    overview and CHANGES.md may name retired requirements."""
-    for name in spec_files(v["dir"]):
-        if name not in ("requirements.md", "journeys.md") and \
-                not name.startswith("interfaces."):
-            continue
-        text, seen = content(v["dir"], name), set()
-        for m in REFERENCE.finditer(text):
-            ref = m.group(1)
-            if ref in seen or ref in known or ref.split("-")[0] not in prefixes:
-                continue
-            seen.add(ref)
-            yield (f"{v['where']}/{name}:{line_of(text, m.start())}: {ref} is not "
-                   "defined in this version, its basis, or a current specification; "
-                   "fix: name an existing requirement (SPL-047)")
+def cmd_spec_page(root, rest):
+    """Print the page for the approval of the named versions."""
+    names, findings_file, translations = parse_page(rest)
+    versions, errors = [], []
+    for slug, n in names:
+        found = []
+        version = load_reviewed(root, slug, n, found)
+        if version is None and not found:
+            found = [f"spec-page: {slug}@v{n} does not exist; fix: name a version in "
+                     "docs/specs/"]
+        errors += [f for f in found if f not in errors]
+        versions.append(version)
+    if errors:
+        finding_exit(errors)
+    findings = named_text(findings_file) if findings_file is not None else None
+    for key, version in zip(names, versions):
+        version["translation"] = None
+        if key in translations:
+            language, file = translations[key]
+            try:
+                version["translation"] = {
+                    **translated_summary(named_text(file), version), "language": language}
+            except ValueError as e:
+                finding_exit([f"spec-page: {shown(file)}: {e}; fix: translate summary.md "
+                              "section by section and keep its images and citations"])
+    page = review_html(Page(versions, findings, writing_language(root)))
+    sys.stdout.flush()
+    sys.stdout.buffer.write(page.encode("utf-8", "replace"))
+    sys.stdout.buffer.flush()
 
 
-def broken_links(root, v):
-    for name in spec_files(v["dir"]):
-        if not name.endswith(".md"):
-            continue
-        text, _ = split_code(strip_fences(content(v["dir"], name)))
-        for m in SPEC_LINK.finditer(text):
-            target = m.group(1).partition("#")[0]
-            if not target or re.match(r"[a-zA-Z][a-zA-Z0-9+.-]*:|//", target):
-                continue
-            place = ((v["dir"] / name).parent / target).resolve()
-            if not place.is_relative_to(root.resolve()) or not place.exists():
-                yield (f"{v['where']}/{name}:{line_of(text, m.start())}: link "
-                       f"{m.group(1)} points to nothing in the repository; fix: "
-                       "correct the path (SPL-047)")
+# ---------- specs/content: SPEC.toml fields, basis, and required sections ----------
+
+KINDS = ("concept", "architecture", "feature")
+SECURITY_HEADING = "## Security and data"
 
 
-def overlaps(current, texts):
-    """Pairs of requirements of two slugs with one ID or nearly one text."""
-    items = [(v, rid, trigrams(text)) for v in current
-             for rid, text in texts[v["slug"], v["n"]].items()]
-    for i, (a, ra, ta) in enumerate(items):
-        for b, rb, tb in items[i + 1:]:
-            if a["slug"] == b["slug"]:
-                continue
-            if ra == rb:
-                yield b, (f"{b['where']}: requirement {rb} is also defined in "
-                          f"{a['where']}; fix: give each specification its own "
-                          "prefix (SPL-048)")
-            elif min(len(ta), len(tb)) >= MIN_TRIGRAMS and \
-                    len(ta & tb) >= OVERLAP * min(len(ta), len(tb)):
-                yield None, (f"{b['where']}: requirement {rb} repeats {ra} of "
-                             f"{a['where']}; fix: keep one owner and cite it (SPL-048)")
+def has_security_section(path):
+    if not path.is_file():
+        return True  # reported as a missing file
+    lines = read(path).splitlines()
+    for i, line in enumerate(lines):
+        if line.rstrip() == SECURITY_HEADING:
+            for nxt in lines[i + 1:]:
+                if nxt.startswith("## "):
+                    return False
+                if nxt.strip():
+                    return True
+            return False
+    return False
 
 
-def too_large(v, requirements):
-    words = len(content(v["dir"], "requirements.md").split())
-    basis = v["meta"].get("basis")
-    for count, limit, what in (
-            (len(requirements), MAX_REQUIREMENTS, "requirements"),
-            (words, MAX_WORDS, "words in requirements.md"),
-            (len(basis) if isinstance(basis, list) else 0, MAX_BASIS, "basis entries")):
-        if count > limit:
-            yield (f"{v['where']}: {count} {what}, limit {limit}; fix: split it, or "
-                   "record at the next specification review why it stays whole "
-                   "(SPL-049)")
+def check_fields(v, errors):
+    where, meta, slug, n = v["where"] + "/SPEC.toml", v["meta"], v["slug"], v["n"]
+    version = meta.get("version")
+    if meta.get("slug") != slug or not (
+            isinstance(version, int) and not isinstance(version, bool)
+            and version == n):
+        errors.append(f"{where}: slug/version must be {slug!r}/{n} "
+                      "(the directory names)")
+    expected = f"{slug}@v{n - 1}" if n > 1 else None
+    if meta.get("supersedes") != expected:
+        errors.append(f"{where}: supersedes must be "
+                      + (f"{expected!r}" if expected else "omitted for v1"))
+    if v["status"] not in ("draft", "frozen"):
+        errors.append(f"{where}: status must be 'draft' or 'frozen'")
+    if not v["legacy"] and v["kind"] not in KINDS:
+        errors.append(f"{where}: kind {meta.get('kind')!r} must be one of "
+                      + ", ".join(KINDS))
+    for key in ("roadmap", "issues", "decisions"):
+        value = meta.get(key, [])
+        if not (isinstance(value, list) and all(isinstance(x, str) for x in value)):
+            errors.append(f"{where}: {key} must be a list of strings")
 
 
-def check_landscape(root, versions, errors, warnings):
-    """Check the newest version of each slug. A finding that a draft can still
-    repair is an error; a frozen version only gets a warning."""
-    newest = {}
-    for slug, n in versions:
-        newest[slug] = max(n, newest.get(slug, 0))
-    current = [versions[key] for key in sorted(newest.items())]
-    texts = {key: requirement_texts(content(v["dir"], "requirements.md"))
-             for key, v in versions.items()}
-    prefixes = {rid.split("-")[0] for t in texts.values() for rid in t}
-    everywhere = {rid for v in current for rid in texts[v["slug"], v["n"]]}
-
-    def report(v, message):
-        (errors if v and v["status"] == "draft" else warnings).append(message)
-
-    for v in current:
-        known, basis = set(everywhere), v["meta"].get("basis")
-        for ref in basis if isinstance(basis, list) else []:
-            slug, _, n = str(ref).partition("@v")
-            known |= set(texts.get((slug, int(n) if n.isdecimal() else 0), ()))
-        for message in (*broken_references(v, known, prefixes), *broken_links(root, v)):
-            report(v, message)
-        warnings.extend(too_large(v, texts[v["slug"], v["n"]]))
-    for v, message in overlaps(current, texts):
-        report(v, message)
+def check_basis(v, versions, has_arch, errors, settled=False):
+    """Check `basis` against the kind rules of the specification standard.
+    A settled version (frozen, or with --base frozen at base) keeps the basis
+    it was frozen with: a feature on exactly one concept stays valid after
+    the repository gains an architecture specification."""
+    where, kind, basis = v["where"] + "/SPEC.toml", v["kind"], v["meta"].get("basis")
+    if basis is None:
+        errors.append(f"{where}: basis is required (a list, empty for a concept)")
+        return
+    if not (isinstance(basis, list) and all(isinstance(x, str) for x in basis)):
+        errors.append(f"{where}: basis must be a list of '<slug>@v<N>' strings")
+        return
+    kinds = []
+    for ref in basis:
+        m = SPEC_REF.fullmatch(ref)
+        target = versions.get((m.group(1), int(m.group(2)))) if m else None
+        if not m:
+            errors.append(f"{where}: basis entry {ref!r} is not '<slug>@v<N>'")
+        elif m.group(1) == v["slug"]:
+            errors.append(f"{where}: basis entry {ref!r} names its own slug")
+        elif target is None:
+            errors.append(f"{where}: basis entry {ref!r} does not resolve to "
+                          f"an existing {SPEC_ROOT}/<slug>/v<N>")
+        else:
+            kinds.append((ref, target["kind"]))
+            if v["status"] == "frozen" and target["status"] != "frozen":
+                errors.append(f"{where}: basis entry {ref!r} is not frozen; "
+                              "fix: freeze it first")
+    if len(kinds) != len(basis) or kind not in KINDS:
+        return
+    wrong = [f"{r} is a {k}" for r, k in kinds]
+    if kind == "concept" and basis:
+        errors.append(f"{where}: a concept has an empty basis")
+    elif kind == "architecture" and (len(kinds) > 1 or any(
+            k != "concept" for _, k in kinds)):
+        errors.append(f"{where}: an architecture names at most one concept "
+                      f"in basis ({'; '.join(wrong)})")
+    elif kind == "feature" and settled and [k for _, k in kinds] == ["concept"]:
+        pass
+    elif kind == "feature" and has_arch and (not kinds or any(
+            k != "architecture" for _, k in kinds)):
+        errors.append(f"{where}: a feature names one or more architecture "
+                      "versions in basis"
+                      + (f" ({'; '.join(wrong)})" if wrong else ""))
+    elif kind == "feature" and not has_arch and [k for _, k in kinds] != ["concept"]:
+        errors.append(f"{where}: a feature in a repository without an "
+                      "architecture specification names exactly one concept "
+                      "in basis" + (f" ({'; '.join(wrong)})" if wrong else ""))
 
 
 # ---------- specs/records: ADRs, development notes, and the handover file ----------
@@ -4536,7 +6746,7 @@ def cmd_check_specs(root, base):
                           f"({', '.join(sorted(map(str, kinds)))}); fix: keep "
                           "one kind per slug")
     has_arch = any(v["kind"] == "architecture" for v in versions.values())
-    adrs = adr_numbers(root, errors)
+    adrs, warnings = adr_numbers(root, errors), []
     for key in sorted(versions):
         v = versions[key]
         check_fields(v, errors)
@@ -4550,6 +6760,8 @@ def cmd_check_specs(root, base):
                 errors.append(f"{v['where']}/requirements.md: no non-empty "
                               f"'{SECURITY_HEADING}' section; fix: add it "
                               "(SPL-029)")
+            if v["status"] == "draft" or base and not at_base.get(key, {}).get("frozen"):
+                check_readable(v, errors, warnings)
         require_tag = not base or at_base.get(key, {}).get("frozen", False)
         check_frozen_state(root, v, require_tag, errors)
         check_changes(v, errors)
@@ -4561,7 +6773,6 @@ def cmd_check_specs(root, base):
     elif not checked:
         errors.append(f"{SPEC_ROOT}/: no version was checked; fix: add a version "
                       "or remove the empty directory")
-    warnings = []
     check_landscape(root, versions, errors, warnings)
     check_dev_notes(root, roadmap_ids(root), errors)
     check_handover(root, base, errors, warnings)
@@ -4848,6 +7059,8 @@ def consumer_main(cmd, rest):
         sys.exit(0 if lint_ok and settings_ok else 1)
     if cmd == "config":
         return cmd_config(target, bundle, rest)
+    if cmd == "spec-page":
+        return cmd_spec_page(target, rest)
     if cmd == "impact":
         return cmd_impact(target, bundle, prefix, rest)
     if cmd == "model-charts":
@@ -5656,6 +7869,8 @@ def source_main(root, cmd, rest):
                            "--allow-unreleased" in opts)
     if cmd == "check-specs":
         return cmd_check_specs(root, parse_base(rest))
+    if cmd == "spec-page":
+        return cmd_spec_page(root, rest)
     if cmd == "impact":
         return cmd_impact(root, root / "standards", SOURCE_PREFIX, rest)
     if cmd == "model-charts":
