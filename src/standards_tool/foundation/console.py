@@ -13,6 +13,8 @@ usage (standards repository):
   standards.py spec-page <slug>@v<N>... [--findings <file>]
                          [--translation <slug>@v<N>:<language>=<file>]...
   standards.py model-charts [--check]
+  standards.py release-tag <version> --approved <commit> --approver <name>
+                           --channel <text> [--metadata <file>]... [--sign] [--check]
   standards.py new-standard --file <name> --prefix <PFX> --kind <kind> --title <text>
                             [--skill <name> | --on-demand <skill>]
   standards.py new-bundle <dir> --name <slug> --owner <text>
@@ -24,7 +26,9 @@ usage (consumer repository, as .standards/standards.py):
                config [<key>] [--explain] [--json] |
                impact <rule ID> [--json] | model-charts [--check] |
                spec-page <slug>@v<N>... [--findings <file>]
-                         [--translation <slug>@v<N>:<language>=<file>]...
+                         [--translation <slug>@v<N>:<language>=<file>]... |
+               release-tag <version> --approved <commit> --approver <name>
+                           --channel <text> [--metadata <file>]... [--sign] [--check]
 options: -h, --help   show this help; --version   print the bundle version"""
 
 EXAMPLES_SOURCE = """\

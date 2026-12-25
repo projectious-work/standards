@@ -41,6 +41,9 @@ Usage inside a consumer repository:
     python3 .standards/standards.py spec-page <slug>@v<N>... [--findings <file>]
             [--translation <slug>@v<N>:<language>=<file>]... > review.html
                                             # HTML page for an approval
+    python3 .standards/standards.py release-tag <version> --approved <commit>
+        --approver <name> --channel <text> [--metadata <file>]... [--sign] [--check]
+                                            # check a merged release and tag it
 
 Every command accepts -h/--help; --version prints the bundle version; `--`
 ends option parsing. Exit codes: 0 success, 1 check failures or operational
@@ -95,6 +98,16 @@ nothing.
 
 `model-charts`, here and in a consumer repository, draws the Pareto charts and
 the matrix of `models.toml` to `docs/models/`; `--check` only compares.
+
+`release-tag`, here and in a consumer repository, finds the merged commit
+`chore(release): <version>` on `main` or an `lts/*` line, checks it, and sets the
+annotated tag in this clone. `--approved` is the commit the person approved, that
+is, the head of the release branch; its tree must equal the release. `--approver`
+and `--channel` say who approved and where; both stand in the tag, which becomes
+public with the repository. `--metadata` names a further file that holds the
+version. `--sign` signs the tag with the key of git, and `--check` sets no tag. The
+command contacts no server: run `git fetch origin --tags` before, and push the tag
+after.
 
 Never edit `.standards/` or the generated views by hand: change the standard
 upstream, release it, and install the new version.

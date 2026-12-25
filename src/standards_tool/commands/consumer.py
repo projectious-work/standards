@@ -11,6 +11,7 @@ from ..foundation import (
 from ..impact import cmd_impact
 from ..lint import report_placeholders
 from ..models import cmd_model_charts
+from ..releases import cmd_release_tag
 from ..repository import check_repository, cmd_config, setting_notes
 from ..review import cmd_spec_page
 from ..specs import cmd_check_specs
@@ -81,6 +82,8 @@ def consumer_main(cmd, rest):
         return cmd_impact(target, bundle, prefix, rest)
     if cmd == "model-charts":
         return cmd_model_charts(target, bundle, parse_charts(rest))
+    if cmd == "release-tag":
+        return cmd_release_tag(target, rest)
     if cmd == "check-specs":
         return cmd_check_specs(target, bundle, parse_base(rest))
     usage_error(f"unknown command or arguments: {' '.join([cmd, *rest]).strip()}")

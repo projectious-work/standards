@@ -8,6 +8,11 @@ All notable changes to the standards are listed here. The format follows
 
 ### Added
 
+- `standards.py release-tag <version>` checks a merged release or release candidate
+  against the approved commit, the changelog, the version, and its last candidate,
+  and sets the annotated tag with a record of the approval. It never pushes.
+  `GIT-077` recommends it. Specifications: `standards@v9`,
+  `standards-architecture@v11`, `standards-release-tag@v1`. Roadmap: RM-38.
 - `UID-041` to `UID-043`: a recommended design procedure in seven steps, from the
   brief through content, reference, variants, and choice to build and review.
   Roadmap: RM-37.

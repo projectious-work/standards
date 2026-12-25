@@ -293,8 +293,9 @@ groups:
       - id: RM-38
         title: Command that sets release tags
         summary: Release and candidate tags are set by a checked command instead of by hand.
-        status: planned
-        specs: []
+        status: done
+        specs: [standards@v9, standards-architecture@v11, standards-release-tag@v1]
+        devNote: docs/dev-notes/RM-38-release-tag-command.md
       - id: RM-39
         title: Git graph that shows the branches behind squash merges
         summary: The git graph shows which branch and commits a squash merge came from.

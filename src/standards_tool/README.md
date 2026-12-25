@@ -11,6 +11,7 @@ row, open that directory's `__init__.py`, then only the file you need.
 | `scaffold/` | `new-standard` and `new-bundle`. |
 | `lint/` | Checks of the bundle's text: rule IDs, briefings, links, skills, placeholders, changes against a ref. |
 | `impact/` | `impact`: every place that cites a rule. |
+| `releases/` | `release-tag`: checks of a merged release and its tag; form and order of release tags. |
 | `review/` | `spec-page`: the HTML page for the approval of specification versions. |
 | `drawing/` | Diagrams of a specification: reads the data, refuses what would be hard to read, draws SVG. |
 | `theme/` | The look of generated pages: what a theme may hold, its contrast, and its style sheet. |

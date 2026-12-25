@@ -6,9 +6,10 @@ from pathlib import Path
 
 from ..bundle import lock_data, require_manifest
 from ..foundation import LOCK, SOURCE_PREFIX, VENDOR_DIR, fail, git, read, write
+from ..releases import release_tag
 from ..repository import setting_notes
 from ..views import apply, require_view_roots
-from .release import bundle_sources, release_tag
+from .release import bundle_sources
 
 
 def cmd_install(source_root, target, allow_unreleased):

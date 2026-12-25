@@ -22,4 +22,8 @@ The owner adopted the idea on 2026-12-24 for a release after v5.0.0.
 
 ## Open questions
 
-- Who runs it? Pushing tags is not possible from every environment.
+Answered in `standards-release-tag@v1`:
+
+- Who runs it? Pushing tags is not possible from every environment. The command only
+  sets the tag in the clone, so an agent or a person can run it; whoever may push
+  tags pushes it.
