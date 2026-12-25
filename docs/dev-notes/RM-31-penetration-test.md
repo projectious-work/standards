@@ -58,3 +58,10 @@
   modes, a transparent picture still stands on a dark ground.
 - **Static analysis:** `bandit` reports only the calls of git, with an argument
   list; accepted by design (`STA-052`).
+
+## 2026-12-25 Released in v5.0.0
+
+- **Roadmap item:** RM-31, released in v5.0.0 (release commit 1b430b6).
+- **Checks on the release content:** 568 tests under Python 3.11, 3.12, and 3.13, all
+  passed; sample repositories upgraded from v3.4.0, v4.0.0, and v4.2.0. The published
+  tag was cloned, installed in an empty repository, and checked.
