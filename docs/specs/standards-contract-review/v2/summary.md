@@ -9,7 +9,7 @@ page shows only what fits. The look comes from a separate file, so every company
 
 | Topic | Before | After |
 |---|---|---|
-| Parts of the page | Always the same nine | Five are always there, up to 18 more follow from the answers |
+| Parts of the page | Always the same nine | Five are always there, up to 17 more follow from the answers, one shows the review |
 | Diagrams | Drawn by the agent as Mermaid pictures | Drawn by the tool from data, always in the same clear form |
 | Look | Fixed in the tool | One file with colors, typefaces, and logo |
 | The contract on the page | Runs into the rest of the page | Has a marked beginning and end and numbered sections |

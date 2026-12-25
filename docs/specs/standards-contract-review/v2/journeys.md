@@ -21,7 +21,8 @@ Each journey is observable and cites requirement IDs; messages are in `interface
 ## V2 The content decides the parts
 
 1. All questions are answered with no: the page has the five parts that are always there, the reason for the
-   answers, and the contract, and no other part (`STV-053`, `STV-067`).
+   answers, and the contract, and no other part (`STV-053`, `STV-067`). Without a screen, an example of the output as fenced
+   code is enough for the part `look` (`STV-010`).
 2. `module = true`: the page shows the inside of the building block, and also the building blocks and the
    context, because the first needs them (`STV-053`). `SPEC.toml` without the view `context`: `specs.views`
    (`STV-006`).
@@ -64,18 +65,18 @@ Each journey is observable and cites requirement IDs; messages are in `interface
 
 1. A drawing with a person, the product, and a new box becomes an SVG picture. The new box has a thicker frame
    and the word "new" (`STV-060`, `STV-061`, `STV-062`).
-2. Longest allowed names and texts, 12 nodes, 20 links: every text stays in its box and no line crosses a box
+2. Longest allowed names and texts that fit their lines, 12 nodes, 20 links: every text stays in its box and no line crosses a box
    (`STV-061`).
 3. Two nodes in one cell, a link to an unknown node, a link that would run through a third box, two texts in one
    gap, a word of 30 characters, 13 nodes, column 5, a field `color`: `specs.drawing` each (`STV-060`, `STV-061`).
 4. A network drawing without a port: `specs.drawing`. With all fields: the table is open and shows direction,
-   protocol, port, sign-in, and data (`STV-062`).
+   protocol, port, sign-in, data, and trust boundary (`STV-062`).
 5. A sequence drawing shows one lane per participant and the messages in their order (`STV-060`, `STV-061`).
 
 ## V5 Another look, the same content
 
-1. The same version with the neutral theme and with a company theme: after the style sheet, the logo, and the line
-   that names the theme are taken out, both pages are the same byte for byte (`STV-063`, `STV-070`).
+1. The same version with the neutral theme and with a company theme: after the style sheet, its hash in the Content
+   Security Policy, the logo, and the line that names the theme are taken out, both pages are the same byte for byte (`STV-063`, `STV-070`).
 2. Without `theme.file` the page is neutral; with it, it has the colors, typefaces, and logo of the file
    (`STV-064`).
 3. A role is missing; a light gray text on white; a color `red;} body{display:none`; a typeface outside the

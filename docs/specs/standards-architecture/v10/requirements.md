@@ -92,7 +92,8 @@ and crosscutting rules; this file cites their `id`s.
 - **STA-021** The tool SHALL validate the changed manifest before writing; on any failure it SHALL
   write nothing.
 - **STA-022** When the owner runs `new-bundle <dir> --name <slug> --owner <text>`, the tool SHALL
-  create in `<dir>`: the manifest; `standards/README.md` with conventions pointers; `standard-design.md`
+  create in `<dir>`: the manifest; the rulebook `standards/review-parts.toml` and the neutral theme
+  `standards/theme.toml`; `standards/README.md` with conventions pointers; `standard-design.md`
   copied byte-identically; skeleton standards `specification-chain.md` (`SPC`), `git-and-releases.md`
   (`GIT`), `verification.md` (`VER`) from `templates/bundle/`; the schemas; `scripts/standards.py`;
   `templates/`; `LICENSE-CODE`; `ATTRIBUTION.md`; `CHANGELOG.md`; and an `AGENTS.md` with the
@@ -201,8 +202,8 @@ and crosscutting rules; this file cites their `id`s.
 - **STA-069** Which parts the page has, their names, order, questions, and dependencies SHALL be data of the bundle
   (format `rulebook`), not of `standards.py` (`STA-006`). The tool SHALL know how each part is shown. It SHALL
   lint this data with the bundle (`lint.review-data`): exactly the parts and questions the tool knows, no
-  name or question twice, dependencies only on listed parts. A bundle without this file SHALL have no check of the
-  answers, parts, and drawings, and `spec-page` SHALL say there that the file is missing.
+  name or question twice, dependencies only on listed parts. A bundle without this file SHALL have none of the checks
+  of `STA-067`, and `spec-page` SHALL say there that the file is missing.
 - **STA-070** The tool SHALL draw the diagrams of a specification itself, from data (format `drawing`), as SVG,
   with the standard library only (`STA-001`) and the output rules of `STA-004`. It SHALL refuse a drawing that it
   cannot draw readably.

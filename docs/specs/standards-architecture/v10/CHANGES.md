@@ -4,7 +4,7 @@ Rationale: the page for an approval follows the content of the contract, with dr
 that a company can replace (roadmap item RM-47).
 
 - Added: `STA-069` (rulebook), `STA-070` (drawings), `STA-071` (theme).
-- Changed: `STA-066` (no longer says that the tool only embeds images), `STA-067` (checks of the answers, the steps,
+- Changed: `STA-022` (rulebook and theme in a new bundle), `STA-066` (no longer says that the tool only embeds images), `STA-067` (checks of the answers, the steps,
   and the drawings; no warning for a missing image), `STA-068` (drawings and themes).
 - Retired: none.
 

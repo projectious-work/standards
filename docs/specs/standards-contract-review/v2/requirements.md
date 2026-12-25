@@ -88,12 +88,13 @@ formats, the limits, the output, and the messages; this file cites their `id`s.
   text has room in its box; a drawing that breaks this SHALL be an error. Drawings SHALL use the typefaces of the
   system, not those of the theme, so that this does not depend on the theme.
 - **STV-062** Below each drawing the page SHALL show its connections as a table, folded; for the kind `network`
-  the table SHALL be open and show direction, protocol, port, who signs in how, and which data flows.
+  the table SHALL be open and show direction, protocol, port, who signs in how, which data flows, and
+  whether the connection crosses a trust boundary.
 - **STV-010** The part `look` SHALL show one to three views of the version in the format `look`, none of them an
   alternative. If the version has screen designs, at least one of them SHALL be among these. If a version changes
   something that a person sees today, one of them SHALL have the picture of the state before (`before`); the page
-  SHALL show both side by side with the same width. Without a screen, the part SHALL show an example of the
-  output or the drawing that gives the best overview.
+  SHALL show both side by side with the same width. Without a screen, the part SHALL show the drawing that
+  gives the best overview, or an example of the output or use as fenced code.
 - **STV-009** If a version changes what a person sees, it SHALL contain screen designs of each new or changed
   view, terminal output included. A `feature` version without a screen SHALL have an entry `none` for `screen` with
   the reason; it is allowed only where no person sees the result.
@@ -167,7 +168,7 @@ formats, the limits, the output, and the messages; this file cites their `id`s.
 ## Page
 
 - **STV-021** The page SHALL have the areas of `output.page` in their order: header, essentials, details,
-  contract. Only the header SHALL come before the essentials. The parts SHALL stand in the order of the rulebook
+  contract, end. Only the header SHALL come before the essentials. The parts SHALL stand in the order of the rulebook
   and carry its names as headings, numbered through essentials and details. A part SHALL appear once; if several
   versions are named, its content SHALL be grouped by version in the order given, each group headed by the kind
   and `<slug>@v<N>`.

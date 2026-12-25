@@ -379,7 +379,7 @@ requirements = ["STV-001", "STV-002", "STV-003", "STV-004"]
 
 [[format]]
 id = "look"
-content = "one to three images ![<alt>](<file>), each the file of a listed view of the version that is not an alternative; a text capture is written the same way; other text is allowed"
+content = "one to three images ![<alt>](<file>), each the file of a listed view of the version that is not an alternative; a text capture is written the same way; with an entry none for screen, one block of fenced code with an example of the output or of the use may stand in place of the images; other text is allowed"
 requirements = ["STV-010"]
 
 [[format]]
@@ -454,7 +454,7 @@ kinds = ["context", "container", "component", "flow", "state", "deployment", "ne
 node = [
   "id: [a-z][a-z0-9-]*, unique; required",
   "name: string, at most 40 characters; required",
-  "type: string, at most 30 characters, such as 'person' or 'one file'",
+  "type: string, at most 27 characters, such as 'person' or 'one file'",
   "text: string, at most 90 characters",
   "column: 0 to 4, row: 0 to 7; required",
   "height: number of rows, 1 to 8, default 1; the box takes the rows from row to row + height - 1, at most row 7",
@@ -502,10 +502,12 @@ text = "hands in the contract"
 grid = "every column has the same width, every row the same height; between two columns and between two rows is a gap for lines and their texts"
 box = "a box fills its column and its rows; two boxes that share a cell are an error"
 line_vertical = "from and to in one column: a straight line between the nearer edges; error if a third box takes a cell of this column between them"
-line_horizontal = "in different columns and with at least one row in common: a straight line in the middle row (rounded down) of the box with fewer rows, or of from if both have the same height; error if a third box takes a cell of this row between them"
-line_corner = "otherwise: from the side of from in its middle row (rounded down) to the gap directly before the column of to, there up or down, then into the middle row of to; error if a third box takes a cell of the first row between from and that gap"
-text = "a text stands in the gap at from: beside the box for a horizontal line or one with a corner, below or above it for a vertical one; error if two texts stand in the same gap at the same row or column"
-wrap = "lines break at spaces: in a box after at most 22 characters for a name and 27 for a type or a text, beside a horizontal line after 15, at a vertical line after 28; a longer single word is an error; the box has room for two lines of name, one of type, and four of text at 0.62 em per character; the gap for three lines beside and two below"
+line_horizontal = "in different columns and with at least one row in common: a straight line in the middle row (rounded down) of the rows both boxes share; error if a third box takes a cell of this row between them"
+line_corner = "otherwise: from the side of from that faces to, in the middle row (rounded down) of from, to the gap beside the column of to on the side of from; there up or down in a strip directly beside the column of to, which no text enters; then into the middle row (rounded down) of to; error if a third box takes a cell of the row of from between from and that gap"
+shared = "error if two lines run over the same piece of a row or of a strip, unless both lead to the same to; crossing at a right angle is allowed"
+zone = "a frame around its cells; its name stands in a strip of its own above its first row, which no text of a line enters, and breaks after 22 characters per column, at most two lines; error if two zones share a cell or a box lies only partly in a zone; a trust boundary has a dashed frame and the words 'trust boundary'"
+text = "a text stands in the gap at from: beside the box for a horizontal line or one with a corner, below or above it for a vertical one; it stands above its line, between the two strips of the gap, or to the right of a vertical line; error if two texts stand in the same gap at the same row or column"
+wrap = "lines break at spaces: in a box after at most 22 characters for a name and 27 for a type or a text, beside a horizontal line after 15, at a vertical line after 28; a longer single word is an error; the box has room for two lines of name, one of type, and four of text at 0.62 em per character; the gap for three lines beside and two below; a text that needs more lines than there is room for is an error; 'new' stands on the frame of a box and takes none of its lines, and in the text of a line it is the last word and counts"
 requirements = ["STV-061"]
 
 [drawing.examples]
@@ -518,7 +520,7 @@ id = "drawing-sequence"
 kinds = ["sequence"]
 participant = ["id, name, type, role (without decision), new, source: as in the format drawing; two to six, from left to right"]
 message = ["from, to: ids of participants, also the same one twice", "text: string, at most 60 characters; required", "reply: boolean, default false", "new: boolean, default false", "source: as in the format drawing"]
-arrangement = "one lane per participant with equal distance, one line per message; a text stands above its arrow, from the first lane it touches, and breaks after 24 characters per lane it crosses, at most three lines; a message to the same participant is a short loop"
+arrangement = "one lane per participant with equal distance, one line per message; a text stands above its arrow, starts at the leftmost lane that the arrow touches, and breaks after 24 characters per distance between two lanes that it crosses, at most three lines, else it is an error; a message to the same participant is a short loop to the right of its lane, its text breaks after 24 characters, and to the right of the last lane there is room for it"
 order = "the order in the file, from top to bottom"
 requirements = ["STV-060", "STV-061", "STV-062"]
 
@@ -671,7 +673,7 @@ requirements = ["STV-054", "STV-055", "STV-032"]
 
 [[message]]
 id = "specs.summary"
-text = "error: <version>/summary.md: <the file is missing | no title | section '<section>' is missing, because <the part is always there | question '<id>' is answered with yes | part '<id>' needs it> | section '<section>' is there, but question '<id>' is answered with no | section '<section>' is empty | section '<section>' is in the wrong place | unexpected section '<section>' | section '<section>' has no table with the columns <list> | section '<section>' has no row | section '<section>' has an empty cell | <n> key figures, two to four are needed | row <n>: unknown state '<x>' | the table '<columns>' has no row '<Cause | Effect>' | place '<heading>' <does not end with :<line> | has no fenced code | has no text> | <n> images, one to three are needed | <image> is not the file of a listed view | <image> is an alternative | no image of a screen | <n> options, two to four are needed | option '<name>': <no paragraph | no list | no point for | no point against | other criteria than the first option> | <n> recommended options, one is needed>; fix: follow the format of summary.md (<rule>)"
+text = "error: <version>/summary.md: <the file is missing | no title | section '<section>' is missing, because <the part is always there | question '<id>' is answered with yes | part '<id>' needs it> | section '<section>' is there, but question '<id>' is answered with no | section '<section>' is empty | section '<section>' is in the wrong place | unexpected section '<section>' | section '<section>' has no table with the columns <list> | section '<section>' has no row | section '<section>' has an empty cell | <n> key figures, two to four are needed | row <n>: unknown state '<x>' | the table '<columns>' has no row '<Cause | Effect>' | place '<heading>' <does not end with :<line> | has no fenced code | has no text> | <n> images, one to three are needed, or without a screen one example as fenced code | <image> is not the file of a listed view | <image> is an alternative | no image of a screen | <n> options, two to four are needed | option '<name>': <no paragraph | no list | no point for | no point against | other criteria than the first option> | <n> recommended options, one is needed>; fix: follow the format of summary.md (<rule>)"
 exit = 1
 requirements = ["STV-001", "STV-003", "STV-010", "STV-032", "STV-056", "STV-058"]
 
@@ -713,7 +715,7 @@ requirements = ["STV-032", "STV-037"]
 
 [[message]]
 id = "specs.drawing"
-text = "error: <version>/<file>: <not valid TOML | <node | link | zone | participant | message> <n>: <unknown field '<x>' | field '<x>' is missing | field '<x>' has the wrong form | '<x>' has <n> characters, limit <m> | unknown node '<x>' | id '<x>' is there twice | from and to are the same> | '<x>' and '<y>' share a cell | '<x>' and '<y>' have two links | the line from '<x>' to '<y>' runs through '<z>' | the texts of <x>-<y> and <x>-<z> stand in the same place | word '<x>' is longer than its line | <n> <nodes | links | zones | messages>, limit <m> | <n> participants, two to six are needed>; fix: correct the drawing, or split it into two (<rule>)"
+text = "error: <version>/<file>: <not valid TOML | <node | link | zone | participant | message> <n>: <unknown field '<x>' | field '<x>' is missing | field '<x>' has the wrong form | '<x>' has <n> characters, limit <m> | unknown node '<x>' | id '<x>' is there twice | from and to are the same> | '<x>' and '<y>' share a cell | '<x>' and '<y>' have two links | the line from '<x>' to '<y>' runs through '<z>' | the texts of <a>-<b> and <c>-<d> stand in the same place | the lines <a>-<b> and <c>-<d> run over the same piece | '<x>' needs <n> lines, there is room for <m> | zones '<x>' and '<y>' share a cell | '<x>' lies only partly in zone '<y>' | word '<x>' is longer than its line | <n> <nodes | links | zones | messages>, limit <m> | <n> participants, two to six are needed>; fix: correct the drawing, or split it into two (<rule>)"
 exit = 1
 requirements = ["STV-060", "STV-061", "STV-032"]
 
