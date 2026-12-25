@@ -6,10 +6,14 @@ All notable changes to the standards are listed here. The format follows
 
 ## [Unreleased]
 
-The next release is a major version: agents repair failing checks instead of
-asking for approval, and only deletions and releases always need a person. New
-specifications start with a summary, and each approval comes with one page. Four
-recommendations become mandatory, and the migrations to v3.0.0 are removed.
+## [5.0.0] - 2026-12-25
+
+Major release: agents repair failing checks instead of asking for approval, and
+only deletions and releases always need a person. New specifications start with a
+summary, and each approval comes with one page. Security rules cover products
+with an AI model and a penetration test before each release. Four recommendations
+become mandatory, and the migrations to v3.0.0 are removed. Follow the steps
+under Migration.
 
 ### Added
 
