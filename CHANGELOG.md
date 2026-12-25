@@ -50,6 +50,24 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
   advice. Roadmap: RM-20.
 - `VER-047`: mutation testing is recommended for changed critical code.
   Roadmap: RM-21.
+- `SDC-026` to `SDC-028`: each declared AI service names the highest data class it
+  may receive, in the new setting `agents.service_data_class`. Confidential data needs
+  an approval or masking by a program, and restricted data is never sent.
+  **Breaking.** Roadmap: RM-40.
+- `AUS-029` to `AUS-032`: a note in agent memory names source, date, and author, is
+  checked for changes before it is overwritten, and never turns outside content into
+  an instruction. **Breaking.** Roadmap: RM-41.
+- `BUD-024` to `BUD-027`: an unattended run has a cost limit and a maximum number of
+  tool calls, and stops after five identical calls in a row. The environment enforces
+  the limits. **Breaking.** Roadmap: RM-42.
+- `BUD-028` to `BUD-030` and `ABL-052`: recommendations for the economical use of
+  context and for prompts that providers can cache. Roadmap: RM-43.
+- Skill `s-learn` with `AUS-033` to `AUS-040`: a learning run finds recurring mistakes
+  in finished sessions and pull requests and proposes how to prevent them; a person
+  decides. `ABL-053` recommends a section for known pitfalls in skills. Roadmap:
+  RM-44.
+- `AUS-028`: a recommendation to sort tasks into assist, automate, and avoid before
+  agents get them. Roadmap: RM-46.
 - `SEC-038` to `SEC-046`: security rules for products with an AI model, such as
   untrusted output, access decisions outside the model, and limits for cost.
   **Breaking.** Roadmap: RM-30.
@@ -121,12 +139,18 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
     add them to the agent inventory. Remove those that nobody needs.
 11. Check where agents run unattended. Limit their writes to the workspace and
     protect their configuration, or let them run attended.
-12. For a product with an AI model, extend the threat model by the OWASP list
+12. Add `agents.service_data_class` to `standards.toml`. Without it, each declared AI
+    service may receive at most internal data.
+13. Give every unattended run a cost limit and a maximum number of tool calls that
+    the harness enforces, or let it run attended.
+14. Add source, date, and author to shared notes of agents when you next change them,
+    and remove instructions that came from outside.
+15. For a product with an AI model, extend the threat model by the OWASP list
     (`SEC-038`) and create the red-team corpus (`SCT-026`).
-13. Plan a penetration test before the next release of each product with an external
+16. Plan a penetration test before the next release of each product with an external
     surface (`SCT-022`).
-14. Give a reason in `DESIGN.md` for each pattern of `UID-038` that should stay.
-15. Run `check-specs` and hold the first specification review (`SPL-050`).
+17. Give a reason in `DESIGN.md` for each pattern of `UID-038` that should stay.
+18. Run `check-specs` and hold the first specification review (`SPL-050`).
 
 ## [4.2.0] - 2026-12-24
 

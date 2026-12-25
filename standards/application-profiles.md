@@ -48,8 +48,10 @@ The tables of `standards.toml` and the standards that own their meaning:
   ([product design file](user-interface-design.md#product-design-file),
   `UID-010`, `UID-011`).
 - `[agents]`: models and AI services
-  ([agent inventory](agent-building.md#agent-inventory)); `parallel_agents`,
-  `review_rounds`, and `repair_attempts`
+  ([agent inventory](agent-building.md#agent-inventory)); `service_data_class`,
+  the highest data class of each AI service
+  ([data sent to AI services](secrets-data-and-cryptography.md#data-sent-to-ai-services));
+  `parallel_agents`, `review_rounds`, and `repair_attempts`
   ([execution budget](agent-execution-budget.md)).
 - `[security]` (optional): `fix_days`, the deadlines for known
   vulnerabilities ([software supply chain](software-supply-chain.md)).

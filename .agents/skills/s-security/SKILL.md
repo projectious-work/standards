@@ -29,17 +29,18 @@ Full standard: `standards/application-security.md`. Sections:
 
 ## Secrets, data, and cryptography standard
 
-Never commit secrets; secrets distinct per environment and instance; plain
-variables for switches, secrets for credentials; tokens least privilege
-with expiry. Fixtures are synthetic. Classify every repository and data
-store (public, internal, confidential, restricted); define retention and
-deletion. No own cryptography: verified TLS 1.2+, allow-table algorithms,
+Never commit secrets; keep them distinct per environment and instance; tokens
+least privilege with expiry. Fixtures are synthetic. Classify every repository
+and data store (public, internal, confidential, restricted); define retention
+and deletion. An AI service gets data only up to its declared class, never
+`restricted`. No own cryptography: verified TLS 1.2+, allow-table algorithms,
 confidential data encrypted at rest, keys in a secret store, OS randomness.
 
 Full standard: `standards/secrets-data-and-cryptography.md`. Sections:
 
 - Secrets and sensitive data
 - Data classification, retention, and deletion
+- Data sent to AI services
 - Cryptography
 
 ## Software supply chain standard

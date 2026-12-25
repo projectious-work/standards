@@ -47,11 +47,11 @@ Details: `standards/agent-communication.md`.
 ### Always on: execution budget
 
 At most 3 sub-agents at once, in waves; keep core work yourself. Cheapest
-model that does the task reliably (`models.toml`, if present), default
-effort; small or known work yourself, follow-ups to the agent holding the context. Narrow, self-sufficient
-briefs. Review gates get at most 2 rounds (`agents.review_rounds`), failed
-verifications 1 rerun. After 2 failed repairs, park the change with a ticket;
-one summary to the owner. Push batches, not findings. Never poll.
+reliable model (`models.toml`, if present), default effort; follow-ups to the
+agent holding the context, new tasks in a new session. Filter long output. Review
+gates: 2 rounds (`agents.review_rounds`); failed verifications: 1 rerun. After 2
+failed repairs, park the change with a ticket; one summary to the owner. Unattended
+runs need enforced cost and call limits. Push batches. Never poll.
 Details: `standards/agent-execution-budget.md`.
 
 ### Always on: working agreement
