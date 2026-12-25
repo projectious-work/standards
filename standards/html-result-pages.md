@@ -168,7 +168,7 @@ apart, so that a company can use the same pages with its own corporate identity.
   one style block, and the theme in another one with the `id` `theme`. The theme only
   sets the roles below. Content and layout use roles and never name a color or a
   typeface. A page with another theme has the same content, order, and layout.
-- **HTM-024** A theme sets these roles:
+- **HTM-024** The theme has the format of `UID-046`. Its roles are used like this:
 
   | Role | Used for |
   |---|---|
@@ -183,17 +183,14 @@ apart, so that a company can use the same pages with its own corporate identity.
   | `series-1`, `series-2`, `series-3` | lines and marks of a chart or a history; a fourth series is grouped or labelled, not colored |
   | `font-heading`, `font-body`, `font-code` | typefaces, with a system font as the last choice |
   | `heading-weight`, `radius` | weight of headings; corners |
-  | `mark` | the logo as a `data:` address, or `none` |
 
   In CSS each role is a custom property, such as `--ground`. Every color has a value for
   light and one for dark. Each text role reaches the contrast of `UID-008` on every
   ground it is used on.
-- **HTM-025** A company keeps its theme once, as one file beside its brand tokens and
-  generated from them (`UID-009`, `UID-015`), and a page takes its values over
-  unchanged. These
-  standards contain only the format and the neutral theme below, never brand values.
-  Without a company theme, a page uses the neutral one. Logo and typefaces are embedded
-  only if their licence allows it.
+- **HTM-025** A page takes its values unchanged from the file that `theme.file` names, or
+  from the neutral `theme.toml` of the bundle (`UID-045`). The logo stands at the top of
+  the page with its text alternative. Logo and typefaces are embedded only if their
+  licence allows it.
 
 ### Interaction
 
@@ -235,26 +232,26 @@ company in place of the neutral one, and delete what the page does not need.
 <title>What the page is about</title>
 <style id="theme">
 :root {
-  --ground: light-dark(#fff, #16181b); --surface: light-dark(#f3f4f6, #212429);
-  --ink: light-dark(#1b1d20, #e8e9eb); --heading: light-dark(#1b1d20, #fff);
-  --soft: light-dark(#565b63, #a9aeb6); --line: light-dark(#8b9099, #6b717a);
-  --link: light-dark(#0b5a72, #7cc7de);
-  --accent: light-dark(#b0480f, #f2a06a); --accent-soft: light-dark(#d5e9f0, #17404e);
-  --on-accent-soft: light-dark(#083f50, #d7f0f8);
-  --good: light-dark(#1b6b3a, #7fcf9b); --good-soft: light-dark(#dcefe2, #1c3a28);
-  --warn: light-dark(#7d5200, #e6b85c); --warn-soft: light-dark(#f9e9c8, #41320f);
-  --bad: light-dark(#a8261c, #f2938a); --bad-soft: light-dark(#f8dedb, #4a1f1b);
-  --code-ground: light-dark(#f3f4f6, #212429); --code-ink: light-dark(#1b1d20, #e8e9eb);
-  --series-1: light-dark(#0b5a72, #7cc7de); --series-2: light-dark(#b0480f, #f2a06a); --series-3: light-dark(#6b6f76, #a9aeb6);
-  --font-heading: system-ui, sans-serif; --font-body: system-ui, sans-serif;
-  --font-code: ui-monospace, monospace; --heading-weight: 650; --radius: 6px; --mark: none; }
+  --ground: light-dark(#fafaf8, #161716); --surface: light-dark(#ffffff, #1f2120);
+  --ink: light-dark(#33352f, #dcddd8); --heading: light-dark(#141512, #f3f4ef);
+  --soft: light-dark(#62655c, #a9aca3); --line: light-dark(#d2d3cb, #3b3e39);
+  --accent: light-dark(#2f5d62, #8fc4c9); --accent-soft: light-dark(#e1ecec, #223b3d);
+  --on-accent-soft: light-dark(#1c3f43, #d3ebed); --good: light-dark(#17734c, #6cc090);
+  --good-soft: light-dark(#d1ebe0, #16302a); --warn: light-dark(#8f4207, #eda44a);
+  --warn-soft: light-dark(#fff1e0, #3a2611); --bad: light-dark(#b3261e, #f08b80);
+  --bad-soft: light-dark(#fce8e8, #3a1c19); --code-ground: light-dark(#1b1d22, #0d0e10);
+  --code-ink: light-dark(#e6e8ec, #dfe2e6); --link: light-dark(#2f5d62, #8fc4c9);
+  --series-1: light-dark(#2f5d62, #8fc4c9); --series-2: light-dark(#a4622a, #dda06b);
+  --series-3: light-dark(#62655c, #a9aca3);
+  --font-heading: "Georgia", "Cambria", system-ui, sans-serif;
+  --font-body: "Segoe UI", "Roboto", system-ui, sans-serif;
+  --font-code: "Menlo", "Consolas", ui-monospace, monospace; --heading-weight: 500; --radius: 10px; }
 </style>
 <style id="layout">
 :root { color-scheme: light dark; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--ground); color: var(--ink); font: 1.0625rem/1.55 var(--font-body); }
 main { max-width: 70rem; margin: auto; padding: 2.5rem 1rem 4rem; }
-main::before { content: var(--mark); }
 section { margin-top: 3.5rem; }
 h1, h2, h3 { font-family: var(--font-heading); color: var(--heading); font-weight: var(--heading-weight); line-height: 1.2; margin: 0 0 .5rem; }
 h1 { font-size: 2.25rem; max-width: 24em; } h2 { font-size: 1.5rem; } h3 { font-size: 1.125rem; }
@@ -269,7 +266,7 @@ pre { background: var(--code-ground); color: var(--code-ink); }
 table { border-collapse: collapse; width: 100%; }
 th, td { border-bottom: 1px solid var(--line); padding: .5rem .75rem .5rem 0; text-align: left; vertical-align: top; }
 tbody th { position: sticky; left: 0; max-width: 40vw; background: var(--ground); }
-textarea { width: 100%; }
+textarea { width: 100%; border-color: var(--soft); }
 button { font: inherit; min-height: 2.75rem; padding: 0 1rem; border: 0; border-radius: var(--radius); background: var(--accent-soft); color: var(--on-accent-soft); }
 :focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
 @media print { nav, button { display: none; } }

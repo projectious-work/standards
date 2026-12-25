@@ -64,3 +64,10 @@
 - **Checked:** all 534 unit tests and `sync --check` pass. The new frame was opened
   offline in Chromium at 320, 390, and 1,440 pixels, light and dark: nothing overflows,
   and axe-core finds nothing in WCAG 2.2 AA.
+
+## 2026-12-25 One format for the theme
+
+- **Reason:** `UID-044` to `UID-047` (RM-47) define the theme for all generated pages.
+  `HTM-024` and `HTM-025` now refer to them instead of describing a second format. The
+  frame carries the values of `standards/theme.toml`; the role `mark` is gone, because the
+  format has its own table for the logo.
