@@ -23,7 +23,7 @@ groups:
       - id: RM-10
         title: Evidence-led work when a result must match something that exists
         summary: Readers of a migration, a rebuilt interface, or an analysis see which parts are measured, estimated, or guessed, and how the result differs from its reference. It is released only if a trial shows fewer wrong or hidden claims at an acceptable cost.
-        status: in_progress
+        status: done
         specs: []
         devNote: docs/dev-notes/RM-10-evidence-led-work.md
       - id: RM-11
@@ -128,7 +128,7 @@ groups:
       - id: RM-7
         title: Layered settings with a query command
         summary: Repositories tune selected values in standards.toml over company and profile defaults, and agents read the value in force and its origin with standards.py config.
-        status: in_progress
+        status: done
         specs: [standards@v6, standards-architecture@v7, standards-settings@v1]
         devNote: docs/dev-notes/RM-7-layered-settings.md
       - id: RM-8
@@ -252,7 +252,7 @@ groups:
       - id: RM-34
         title: Separate Pareto lines for frontier and open models
         summary: A project sees the best frontier models and the best open models for each cost in one chart, including models it does not use yet.
-        status: in_progress
+        status: done
         specs: [standards-model-routing@v2]
         devNote: docs/dev-notes/RM-34-two-model-fronts.md
       - id: RM-35
