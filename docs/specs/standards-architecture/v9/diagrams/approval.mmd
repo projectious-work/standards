@@ -1,0 +1,20 @@
+sequenceDiagram
+  accTitle: How the page for an approval is made
+  actor P as Person
+  participant A as Agent
+  participant C as commands
+  participant R as review
+  participant S as specs
+  A->>C: spec-page slug@vN (STA-066)
+  C->>R: cmd_spec_page
+  R->>S: load vN and vN-1, check, digest (STA-067)
+  alt a check fails
+    S-->>R: findings
+    R-->>A: error, no page
+  else complete
+    S-->>R: summary, views, texts, digest
+    R->>R: compare and escape (STA-068)
+    R-->>A: HTML page on standard output
+    A->>P: page and short message
+    P->>P: opens it in a browser, nothing is loaded
+  end
