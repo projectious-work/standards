@@ -6,6 +6,14 @@ All notable changes to the standards are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- [HTML result pages](standards/html-result-pages.md) (`HTM-001` to `HTM-034`) and
+  its skill `s-html-pages`: when a result of work is worth an HTML page, which views
+  its content calls for, how the page is built in one file with an exchangeable theme
+  for the look of a company, and how it is checked before handover, with a frame to
+  start from. Roadmap: RM-49.
+
 ## [5.0.0] - 2026-12-25
 
 Major release: agents repair failing checks instead of asking for approval, and
@@ -124,11 +132,6 @@ under Migration.
   `theme.file` names that of a company; without it a neutral one applies. Roadmap: RM-47.
 - `ARC-052`: the diagram rules name two more views, `flow` and `network`. Roadmap:
   RM-47.
-- [HTML result pages](standards/html-result-pages.md) (`HTM-001` to `HTM-034`) and
-  its skill `s-html-pages`: when a result of work is worth an HTML page, which views
-  its content calls for, how the page is built in one file with an exchangeable theme
-  for the look of a company, and how it is checked before handover, with a frame to
-  start from. Roadmap: RM-49.
 
 ### Changed
 
