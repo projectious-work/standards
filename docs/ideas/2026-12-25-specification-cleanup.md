@@ -18,6 +18,11 @@ same commands. The development note of RM-33 lists them. `standards-authoring` h
 New versions of `standards`, `standards-architecture`, and `standards-authoring`
 that correct these places. Nothing changes for users.
 
+The new version of `standards-architecture` also marks each protection of its
+threat model as `met`, `partly met`, `planned`, or `out of scope`, and links the
+evidence for `met` (`SEC-037`, mandatory since v5.0.0). The frozen version cannot be
+changed.
+
 ## Decision
 
 Adopted with the approval of the pull request that records the review, because

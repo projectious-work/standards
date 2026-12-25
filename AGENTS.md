@@ -20,6 +20,8 @@ company strategy live in other repositories.
 - Releases are listed in `CHANGELOG.md` (*Keep a Changelog*) and tagged
   `vX.Y.Z`. A change to a rule is at least a minor version; a rule that
   products must newly act on, or a renamed file, is a major version.
+- Agents and external extensions (skills, plugins, hooks, MCP servers) in use are
+  listed in `.agents/inventory.toml`. An extension without an entry is not loaded.
 - Keep the text public-safe: no internal strategy, customers, private
   repository names, or internal decision IDs.
 

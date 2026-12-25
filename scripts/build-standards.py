@@ -240,6 +240,8 @@ def main(argv):
         return 1
     if not argv:
         out.write_text(text, encoding="utf-8", newline="\n")
+    count = len(list((ROOT / TREE).rglob("*.py")))
+    print(f"module tree: ok ({count} modules checked)")
     return 0
 
 
