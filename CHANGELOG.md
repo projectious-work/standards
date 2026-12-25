@@ -13,6 +13,9 @@ All notable changes to the standards are listed here. The format follows
   its content calls for, how the page is built in one file with an exchangeable theme
   for the look of a company, and how it is checked before handover, with a frame to
   start from. Roadmap: RM-49.
+- Skill `s-iso-audit` with `ISO-006` to `ISO-016`: an evidence audit for ISO/IEC 27001
+  shows for one repository which evidence exists, which is missing, and which controls
+  the organization has to cover itself. It never claims conformity. Roadmap: RM-36.
 
 ## [5.0.0] - 2026-12-25
 
