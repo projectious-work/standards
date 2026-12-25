@@ -98,6 +98,9 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
   weights, also compare models the project cannot use, and say what a token price
   means for a subscription. Run `model-charts` once after the upgrade. Roadmap:
   RM-34.
+- `UID-041` to `UID-043`: a recommended design procedure in seven steps, from the
+  brief through content, reference, variants, and choice to build and review.
+  Roadmap: RM-37.
 
 ### Changed
 

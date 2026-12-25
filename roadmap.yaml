@@ -268,8 +268,9 @@ groups:
       - id: RM-37
         title: Design procedure from brief to review
         summary: People and agents get from a task to a reviewed design in fixed steps.
-        status: planned
+        status: in_progress
         specs: []
+        devNote: docs/dev-notes/RM-37-design-procedure.md
       - id: RM-38
         title: Command that sets release tags
         summary: Release and candidate tags are set by a checked command instead of by hand.

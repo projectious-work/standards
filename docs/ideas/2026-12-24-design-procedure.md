@@ -22,4 +22,7 @@ The owner adopted the idea on 2026-12-24 for a release after v5.0.0.
 
 ## Open questions
 
-- Is a new skill needed, or does the existing one carry it?
+Answered with RM-37:
+
+- Is a new skill needed, or does the existing one carry it? The existing skill
+  `s-ui-design` carries it; the always-on text has no room for another description.
