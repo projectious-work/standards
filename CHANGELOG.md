@@ -31,6 +31,11 @@ All notable changes to the standards are listed here. The format follows
   shows for one repository which evidence exists, which is missing, and which controls
   the organization has to cover itself. It never claims conformity. Roadmap: RM-36.
 
+### Changed
+
+- The description of the skill `s-agent-building` names the review of external skills,
+  because the sample tasks showed that agents looked for it elsewhere. Roadmap: RM-52.
+
 ## [5.0.0] - 2026-12-25
 
 Major release: agents repair failing checks instead of asking for approval, and
