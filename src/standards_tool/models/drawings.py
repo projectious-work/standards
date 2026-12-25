@@ -5,8 +5,8 @@ import datetime
 
 from ..foundation import read
 from .svg import (
-    PRICE_NOTE, STATES, SVG_STYLE, chart_title, covered_text, esc, is_own, label,
-    matrix_models, matrix_roles, matrix_svg, number, pareto_svg, standalone, svg_open,
+    PLAN_NOTE, PRICE_NOTE, SVG_STYLE, chart_title, covered_text, esc, is_own, label,
+    matrix_models, matrix_roles, matrix_svg, number, pareto_svg, standalone, state_text, svg_open,
     svg_text,
 )
 from .values import COST_VIEW, OVERALL, PRICE_VIEW, all_charts
@@ -79,13 +79,13 @@ def chart_section(choice, chart, heading):
             "State", "Used for"), [(
                 cell(choice.by_id[p.config[0]]["name"]), cell(p.config[1]),
                 cell(number(p.quality), "n"), cell(number(p.cost), "n"),
-                cell(STATES[p.state] + (", few results" if p.few else "")),
+                cell(state_text(p)),
                 cell(", ".join(choice.titles[t] for t in p.routes))) for p in chart.points]))
     else:
         out.append(f"<p>No model has a value for every covered task type. "
                    f"{esc(covered_text(choice, chart))}.</p>")
         if chart.view == PRICE_VIEW:
-            out.append(f"<p>{esc(PRICE_NOTE)}</p>")
+            out.append(f"<p>{esc(PRICE_NOTE)} {esc(PLAN_NOTE)}</p>")
     if chart.missing:
         out.append("<details><summary>Not in this chart: missing data</summary><ul>")
         out += [f'<li data-missing="{what}" data-model="{esc(c[0])}" data-level="{esc(c[1])}">'

@@ -252,8 +252,9 @@ groups:
       - id: RM-34
         title: Separate Pareto lines for frontier and open models
         summary: A project sees the best frontier models and the best open models for each cost in one chart, including models it does not use yet.
-        status: planned
-        specs: []
+        status: in_progress
+        specs: [standards-model-routing@v2]
+        devNote: docs/dev-notes/RM-34-two-model-fronts.md
       - id: RM-35
         title: Template for new MCP servers
         summary: A new MCP server starts from a template that already meets the rules.

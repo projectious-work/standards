@@ -1977,6 +1977,7 @@ class Point:
     def __init__(self, config, cost, quality):
         self.config, self.cost, self.quality = config, cost, quality
         self.state, self.routes, self.few = "", [], False
+        self.usable, self.weights = True, "closed"
 
 
 def benchmark_quality(choice, config, task):
@@ -2045,24 +2046,25 @@ def cost_point(choice, config, tasks):
 
 
 def set_states(choice, view, points):
-    """Mark the efficient points among those that can be compared (STR-025 to
-    STR-027)."""
-    usable = [p for p in points if choice.usable(choice.by_id[p.config[0]])]
+    """Mark the efficient points: models with open and with closed weights are
+    compared separately, whether the project can use them or not (STR-025 to
+    STR-027, STR-057)."""
     best = {}
-    for p in usable:
-        best[p.config[0]] = max(p.quality, best.get(p.config[0], p.quality))
-    compared = [p for p in usable
-                if view == COST_VIEW or p.quality == best[p.config[0]]]
     for p in points:
-        if p not in usable:
-            p.state = "not-usable"
-        elif p not in compared:
+        model = choice.by_id[p.config[0]]
+        p.usable, p.weights = choice.usable(model), model["weights"]
+        best[p.config[0]] = max(p.quality, best.get(p.config[0], p.quality))
+    compared = [p for p in points
+                if choice.by_id[p.config[0]]["status"] != "retired"
+                and (view == COST_VIEW or p.quality == best[p.config[0]])]
+    for p in points:
+        if p not in compared:
             p.state = "not-compared"
         else:
             p.state = "dominated" if any(
                 q.cost <= p.cost and q.quality >= p.quality
                 and (q.cost, q.quality) != (p.cost, p.quality)
-                for q in compared) else "efficient"
+                for q in compared if q.weights == p.weights) else "efficient"
 
 
 class Chart:
@@ -2096,13 +2098,19 @@ def all_charts(choice):
 # ---------- models/svg: The Pareto chart and the matrix as SVG text ----------
 
 STATES = {"efficient": "efficient", "dominated": "dominated",
-          "not-compared": "level not compared", "not-usable": "not usable here"}
+          "not-compared": "not compared"}
+WEIGHTS = {"closed": "closed weights", "open": "open weights"}
 PRICE_NOTE = ("Price view: shows token prices, not the cost of a task. "
               "Higher reasoning levels use more tokens.")
+PLAN_NOTE = ("Subscription: the token price only hints at how fast a model uses up "
+             "the allowance; the provider's limits decide.")
+LINE_NOTE = ("The solid line joins the efficient models with closed weights, the dashed "
+             "line those with open weights. A hollow mark is a model that is not usable "
+             "here; a ring marks a model in use.")
 COLORS = {  # role: (light, dark)
     "bg": ("#ffffff", "#191919"), "ink": ("#191919", "#efefef"),
     "soft": ("#5c5c5c", "#b4b4b4"), "line": ("#dedede", "#3a3a3a"),
-    "main": ("#257de0", "#338ced"), "rest": ("#6f6f6f", "#a0a0a0"),
+    "main": ("#257de0", "#338ced"), "open": ("#1b7f4d", "#4fbf86"), "rest": ("#6f6f6f", "#a0a0a0"),
     "used": ("#c2500f", "#f08a4b")}
 COLOR_RULES = """\
 .mc .bg { fill: BG; }
@@ -2110,9 +2118,12 @@ COLOR_RULES = """\
 .mc .soft { fill: SOFT; }
 .mc .grid { stroke: LINE; }
 .mc .front { stroke: MAIN; }
-.mc .efficient { fill: MAIN; stroke: BG; }
-.mc .dominated, .mc .not-compared { fill: BG; stroke: REST; }
-.mc .not-usable, .mc .fallback { fill: none; stroke: REST; }
+.mc .front.open { stroke: OPEN; }
+.mc .efficient { fill: MAIN; stroke: MAIN; }
+.mc .efficient.open { fill: OPEN; stroke: OPEN; }
+.mc .dominated, .mc .not-compared { fill: REST; stroke: REST; }
+.mc .hollow, .mc .efficient.hollow { fill: BG; }
+.mc .fallback { fill: none; stroke: REST; }
 .mc .ring { fill: none; stroke: USED; }
 .mc .default { fill: MAIN; fill-opacity: .16; stroke: MAIN; }
 """
@@ -2128,8 +2139,8 @@ SVG_STYLE = """\
 .mc .title { font-size: 16px; font-weight: 600; }
 .mc .grid { stroke-width: 1; }
 .mc .front { stroke-width: 2; fill: none; opacity: .45; }
-.mc .efficient, .mc .dominated, .mc .not-compared, .mc .not-usable,
-.mc .default { stroke-width: 2; }
+.mc .front.open { stroke-dasharray: 7 5; }
+.mc .efficient, .mc .dominated, .mc .not-compared, .mc .default { stroke-width: 2; }
 .mc .ring { stroke-width: 2.5; }
 .mc .fallback { stroke-width: 1.5; }
 """ + colored(0) + "@media (prefers-color-scheme: dark) {\n" + colored(1) + "}\n"
@@ -2231,16 +2242,16 @@ def axes(scales, view):
     return out
 
 
-def marker(state, x, y):
-    """The mark of a state; each state has its own shape."""
-    if state == "efficient":
-        return f'<circle class="{state}" cx="{x:.1f}" cy="{y:.1f}" r="7"/>'
-    if state == "dominated":
-        return (f'<rect class="{state}" x="{x - 5:.1f}" y="{y - 5:.1f}" width="10" '
+def marker(p, x, y):
+    """The mark of a point: its state by shape, its weights by color, and hollow
+    when the project cannot use the model."""
+    css = f"{p.state} {p.weights}" + ("" if p.usable else " hollow")
+    if p.state == "efficient":
+        return f'<circle class="{css}" cx="{x:.1f}" cy="{y:.1f}" r="7"/>'
+    if p.state == "dominated":
+        return (f'<rect class="{css}" x="{x - 5:.1f}" y="{y - 5:.1f}" width="10" '
                 'height="10"/>')
-    if state == "not-compared":
-        return (f'<path class="{state}" d="M{x:.1f} {y - 7:.1f}l7 7l-7 7l-7 -7z"/>')
-    return f'<path class="{state}" d="M{x - 5:.1f} {y - 5:.1f}l10 10m0 -10l-10 10"/>'
+    return f'<path class="{css}" d="M{x:.1f} {y - 7:.1f}l7 7l-7 7l-7 -7z"/>'
 
 
 def place_labels(places):
@@ -2260,35 +2271,41 @@ def place_labels(places):
     return found
 
 
-def front_line(scales, points):
-    """Steps through the efficient points: what each cost buys at least."""
-    front = sorted({(p.cost, p.quality) for p in points
-                    if p.state == "efficient" and p.cost > 0})
+def front_line(scales, points, weights):
+    """Steps through the efficient points of one kind of weights: what each cost
+    buys at least."""
+    front = sorted({(p.cost, p.quality) for p in points if p.weights == weights
+                    and p.state == "efficient" and p.cost > 0})
     if len(front) < 2:
         return []
     path = f"M{scales.x(front[0][0]):.1f} {scales.y(front[0][1]):.1f}"
     for cost, quality in front[1:]:
         path += f"H{scales.x(cost):.1f}V{scales.y(quality):.1f}"
-    return [f'<path class="front" d="{path}"/>']
+    return [f'<path class="front {weights}" data-front="{weights}" d="{path}"/>']
+
+
+def state_text(p):
+    """The state of a point in words, for legend, tooltip, and table."""
+    return ", ".join([STATES[p.state], WEIGHTS[p.weights]]
+                     + ([] if p.usable else ["not usable here"])
+                     + (["few results"] if p.few else []))
 
 
 def point_text(choice, p):
     """Everything known about a point, for the tooltip."""
     used = ", ".join(choice.titles[t] for t in p.routes)
     return (f"{label(choice, p.config)}: quality {number(p.quality)}, USD "
-            f"{number(p.cost)}, {STATES[p.state]}" + (f", used for {used}" if used else "")
-            + (", few results" if p.few else ""))
+            f"{number(p.cost)}, {state_text(p)}" + (f", used for {used}" if used else ""))
 
 
 def legend(choice, points):
     x, y, out = PLOT["legend"], PLOT["top"], []
     for i, p in enumerate(points, 1):
-        out.append(marker(p.state, x + 34, y - 4))
+        out.append(marker(p, x + 34, y - 4))
         out.append(svg_text(x + 18, y, i, "", "end"))
         out.append(svg_text(x + 52, y, short(label(choice, p.config), 58)))
-        more = f"{number(p.quality)} at USD {number(p.cost)} · {STATES[p.state]}"
-        out.append(svg_text(x + 52, y + 16, more + (" · few results" if p.few else ""),
-                            "soft"))
+        more = f"{number(p.quality)} at USD {number(p.cost)} · {state_text(p)}"
+        out.append(svg_text(x + 52, y + 16, more, "soft"))
         y += 40
         if p.routes:
             out.insert(-3, f'<circle class="ring" cx="{x + 34}" cy="{y - 44:.1f}" r="11"/>')
@@ -2326,27 +2343,28 @@ def pareto_svg(choice, chart):
     points = sorted(chart.points, key=lambda p: (-p.quality, p.cost, p.config))
     scales, title = Scales(points), chart_title(choice, chart)
     rows, legend_end = legend(choice, points)
-    notes = [f"Refreshed {choice.data['refreshed']}. The line joins the efficient models; "
-             "a ring marks a model in use."]
+    notes = wrap(f"Refreshed {choice.data['refreshed']}. {LINE_NOTE}", 150)
     if chart.task == OVERALL:
         notes += wrap(covered_text(choice, chart), 150)
     if chart.view == PRICE_VIEW:
-        notes.append(PRICE_NOTE)
+        notes += [PRICE_NOTE, PLAN_NOTE]
     end = max(PLOT["top"] + PLOT["height"] + 56, legend_end)
     height = round(end + 18 * len(notes) + 10)
     out = [svg_open(PLOT["total"], height, title, f' data-chart="pareto" data-view="'
                     f'{chart.view}" data-task="{chart.task}"'),
            '<rect class="bg" width="100%" height="100%"/>',
            svg_text(16, 30, title, "title"), *axes(scales, chart.view),
-           *front_line(scales, points)]
+           *front_line(scales, points, "closed"),
+           *front_line(scales, points, "open")]
     places = [(scales.x(p.cost), scales.y(p.quality)) for p in points]
     for i, (p, (x, y), at) in enumerate(zip(points, places, place_labels(places)), 1):
         ring = f'<circle class="ring" cx="{x:.1f}" cy="{y:.1f}" r="11"/>' if p.routes else ""
         out.append(
             f'<g data-model="{esc(p.config[0])}" data-level="{esc(p.config[1])}" '
             f'data-x="{number(p.cost)}" data-y="{number(p.quality)}" data-state="{p.state}" '
+            f'data-weights="{p.weights}" data-usable="{"yes" if p.usable else "no"}" '
             f'data-routes="{" ".join(p.routes)}"><title>{esc(point_text(choice, p))}</title>'
-            f'{ring}{marker(p.state, x, y)}{svg_text(*at, i, "", "middle")}</g>')
+            f'{ring}{marker(p, x, y)}{svg_text(*at, i, "", "middle")}</g>')
     out += rows
     out += [svg_text(16, end + 18 * (i + 1), n, "soft") for i, n in enumerate(notes)]
     return "\n".join([*out, "</svg>"])
@@ -2493,13 +2511,13 @@ def chart_section(choice, chart, heading):
             "State", "Used for"), [(
                 cell(choice.by_id[p.config[0]]["name"]), cell(p.config[1]),
                 cell(number(p.quality), "n"), cell(number(p.cost), "n"),
-                cell(STATES[p.state] + (", few results" if p.few else "")),
+                cell(state_text(p)),
                 cell(", ".join(choice.titles[t] for t in p.routes))) for p in chart.points]))
     else:
         out.append(f"<p>No model has a value for every covered task type. "
                    f"{esc(covered_text(choice, chart))}.</p>")
         if chart.view == PRICE_VIEW:
-            out.append(f"<p>{esc(PRICE_NOTE)}</p>")
+            out.append(f"<p>{esc(PRICE_NOTE)} {esc(PLAN_NOTE)}</p>")
     if chart.missing:
         out.append("<details><summary>Not in this chart: missing data</summary><ul>")
         out += [f'<li data-missing="{what}" data-model="{esc(c[0])}" data-level="{esc(c[1])}">'
