@@ -29,7 +29,7 @@ def consumer_main(cmd, rest):
     target, bundle, lock = consumer_context()
     prefix = f"{VENDOR_DIR}/"
     if cmd == "check" and not rest:
-        failed = []
+        failed, counts = [], "0 standards, 0 rules, 0 skills checked"
         if not verify_lock(bundle, lock):
             failed.append("vendored files modified")
         m, findings = load_manifest(bundle)
@@ -46,8 +46,8 @@ def consumer_main(cmd, rest):
             elif not apply(target, bundle, prefix, m, lock["version"], True,
                            check=True, notes=setting_notes(target, bundle)):
                 failed.append("generated views stale")
-            lint_ok, settings_ok = lint_and_settings(target, bundle, m, prefix,
-                                                     settings=True)
+            lint_ok, settings_ok, counts = lint_and_settings(
+                target, bundle, m, prefix, settings=True)
             if not lint_ok:
                 failed.append("bundle lint")
             if not settings_ok:
@@ -57,7 +57,8 @@ def consumer_main(cmd, rest):
             report_placeholders(bundle, prefix, release=False)
             if not report(*check_repository(target, bundle, [VENDOR_DIR], m)):
                 failed.append("repository checks")
-        status = "ok" if not failed else "FAILED (" + ", ".join(failed) + ")"
+        status = (f"ok ({counts})" if not failed else
+                  f"FAILED ({', '.join(failed)}; {counts})")
         print(f"{label} {lock['version']}: {status}")
         sys.exit(0 if not failed else 1)
     if cmd == "sync" and not rest:
@@ -67,8 +68,9 @@ def consumer_main(cmd, rest):
         gate_manifest(bundle, m, prefix)
         apply(target, bundle, prefix, m, lock["version"], True, check=False,
               notes=setting_notes(target, bundle))
-        sys.exit(0 if all(lint_and_settings(target, bundle, m, prefix,
-                                            settings=False)) else 1)
+        lint_ok, settings_ok, _ = lint_and_settings(target, bundle, m, prefix,
+                                                    settings=False)
+        sys.exit(0 if lint_ok and settings_ok else 1)
     if cmd == "config":
         return cmd_config(target, bundle, rest)
     if cmd == "model-charts":

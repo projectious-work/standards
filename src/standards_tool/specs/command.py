@@ -24,9 +24,10 @@ def cmd_check_specs(root, base):
                       f"{SPEC_ROOT}/; fix: on a chore/ branch run "
                       f"`mkdir -p docs && git mv {LEGACY_SPEC_ROOT} {SPEC_ROOT}`")
     at_base = base_versions(root, base) if base else {}
-    versions = {}
+    versions, checked = {}, 0
     for slug, numbers in scan_specs(root, errors).items():
         for n in numbers:
+            checked += 1
             where = f"{SPEC_ROOT}/{slug}/v{n}"
             vdir = root / where
             meta = load_version(vdir, where, errors)
@@ -69,6 +70,12 @@ def cmd_check_specs(root, base):
         check_changes(v, errors)
     if base:
         check_against_base(root, base, at_base, errors)
+    counts = f"{checked} versions checked"
+    if not (root / SPEC_ROOT).exists():
+        counts += f": no {SPEC_ROOT}/ directory"
+    elif not checked:
+        errors.append(f"{SPEC_ROOT}/: no version was checked; fix: add a version "
+                      "or remove the empty directory")
     warnings = []
     check_landscape(root, versions, errors, warnings)
     check_dev_notes(root, roadmap_ids(root), errors)
@@ -77,5 +84,5 @@ def cmd_check_specs(root, base):
         print(f"warning: {w}", file=sys.stderr)
     for e in errors:
         print(f"error: {e}")
-    print(f"specifications: {'ok' if not errors else f'{len(errors)} error(s)'}")
+    print(f"specifications: {'ok' if not errors else f'{len(errors)} error(s)'} ({counts})")
     sys.exit(1 if errors else 0)

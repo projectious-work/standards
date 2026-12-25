@@ -32,7 +32,9 @@ def cmd_sync(root, check, release, base):
                           "use an existing branch, tag, or commit"])
     ok = apply(root, bundle, SOURCE_PREFIX, m, "", False, check=check,
                notes=setting_notes(root, bundle))
-    ok = all(lint_and_settings(root, bundle, m, SOURCE_PREFIX, settings=check)) and ok
+    lint_ok, settings_ok, counts = lint_and_settings(root, bundle, m, SOURCE_PREFIX,
+                                                     settings=check)
+    ok = ok and lint_ok and settings_ok
     if check:
         problems, warnings = check_repository(root, bundle, ["standards"], m)
         lint_duplicates(bundle, warnings)
@@ -43,6 +45,7 @@ def cmd_sync(root, check, release, base):
             lint_vanished_ids(root, bundle, sha, base, found)
             lint_changelog(root, sha, base, found)
             ok = report(found) and ok
+        print(f"standards: {'ok' if ok else 'FAILED'} ({counts})")
     sys.exit(0 if ok else 1)
 
 
