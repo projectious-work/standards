@@ -893,6 +893,13 @@ class WholeTextTest(ReviewTest):
             self.assertIn(((role,), (f"{role}-soft",), 4.5), standards.CONTRAST)
         self.assertIn(":is(del,ins) a{color:inherit}", standards.STYLE)
 
+    def test_ground_of_pictures(self):
+        for pair in ('["#ffffff", "#1f2120"]', '["#1f2120", "#ffffff"]'):
+            colors = {"surface": pair.split('"')[1::2]}
+            theme = standards.neutral_theme(REPO / "standards", [])
+            self.assertIn("--paper:#ffffff;", standards.theme_css(
+                {**theme, "color": {**theme["color"], **colors}}))
+
     def test_logo_with_a_slash_at_its_end(self):
         self.version()
         self.put(self.repo / "brand/l.svg", SVG.format(""))

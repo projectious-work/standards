@@ -734,7 +734,22 @@ class PartsTest(Case):
         self.assertEqual(["Recommended" in e.text() for e in cards], [False, True, False])
         self.assertOrder(cards[1].text(), "Second", "Weg 2.", "Dafür", "Good 2", "Dagegen", "Bad 2",
                          "Aufwand")
-        self.assertNotIn("empfohlen", part.text())
+        for old, new, kept in (("Second (empfohlen)", "Second (deletes all)", "(deletes all)"),
+                               ("- Dafür: Good 2\n", "- Dafür: Good 2\n- Nachteil: slow\n", "Nachteil")):
+            path = self.file("de.md", text.replace(old, new))
+            part = self.page("shop@v1", "--translation", f"shop@v1:de={path}")["options"]
+            self.assertIn(kept, part.text())
+        version = self.planned()   # two points for the second option, one of them with another name
+        version.change("summary.md", "- For: Good 2\n", "- For: Good 2\n- For: Fast\n")
+        self.put(version)
+        two = text.replace("- Dafür: Good 2\n", "- Dafür: Good 2\n- {}: Fast\n")
+        for name, count in (("Dafür", 3), ("Nachteil", 0)):
+            path = self.file("de.md", two.format(name))
+            part = self.page("shop@v1", "--translation", f"shop@v1:de={path}")["options"]
+            self.assertIn(name, part.text())
+            self.assertIn("Fast", part.text())
+            self.assertEqual(sum(e.attrs.get("class", "") in ("option", "option chosen")
+                                 for e in part.all("div")), count)
 
     def test_broken_options_and_steps(self):
         """V3.5: STV-058, STV-059."""

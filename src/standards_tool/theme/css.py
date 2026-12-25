@@ -4,6 +4,8 @@
 import base64, html
 from pathlib import PurePosixPath
 
+from .values import brightness
+
 FALLBACK = {"heading": "system-ui, sans-serif", "body": "system-ui, sans-serif",
             "code": "ui-monospace, Menlo, Consolas, monospace"}
 SIGNS = {".svg": "svg+xml", ".png": "png"}
@@ -24,7 +26,7 @@ def theme_css(theme):
     values += [f"--font-{use}:" + ", ".join([*(f'"{n}"' for n in theme["font"][use]), rest])
                for use, rest in FALLBACK.items()]
     # Pictures keep a light ground, because many are drawn for one.
-    values += [f"--paper:{theme['color']['surface'][0]}", f"--radius:{theme['radius']}",
+    values += [f"--paper:{max(theme['color']['surface'], key=brightness)}", f"--radius:{theme['radius']}",
                f"--heading-weight:{theme['font']['heading_weight']}"]
     if faces:   # the page has the same content with every theme; only this one shows it
         faces += ".plain-type.note{display:block}\n"

@@ -99,14 +99,19 @@ TABLES = {"changes": table_as("compare"), "decide": decision_list, "figures": fi
 
 def translated_options(v, body, book):
     """The options of a translation: its texts, and what each is from the original
-    by position. None when they do not have the same lists."""
+    by position. None when they do not have the same lists, or when the points for
+    or against have several names, of which only one would be shown."""
     source = v["summary"]["sections"][part_place(v, "options", book)][1]
     shown, options = options_in(body), options_in(source)
     if [len(o["items"]) for o in shown] != [len(o["items"]) for o in options]:
         return None
-    return [{**o, "recommended": old["recommended"], "sorts": [k for k, _ in old["items"]],
-             "name": re.sub(r"\s*\([^()]*\)$", "", o["name"]) if old["recommended"] else o["name"]}
-            for o, old in zip(shown, options)]
+    found = [{**o, "recommended": old["recommended"], "sorts": [k for k, _ in old["items"]]}
+             for o, old in zip(shown, options)]
+    for o in found:
+        named = {(sort, k) for sort, (k, _) in zip(o["sorts"], o["items"])}
+        if any(sum(sort == s for s, _ in named) > 1 for sort in ("For", "Against")):
+            return None
+    return found
 
 
 def options_html(page, v, body):
