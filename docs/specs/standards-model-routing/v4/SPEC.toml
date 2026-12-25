@@ -1,7 +1,7 @@
 slug = "standards-model-routing"
 kind = "feature"
 version = 4
-status = "draft"
+status = "frozen"
 supersedes = "standards-model-routing@v3"
 basis = ["standards-architecture@v12"]
 roadmap = ["RM-56"]
