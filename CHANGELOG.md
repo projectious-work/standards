@@ -8,6 +8,22 @@ All notable changes to the standards are listed here. The format follows
 
 ### Added
 
+- `SDD-056` and `SDD-057`: before the first integration, a reviewer compares the acceptance
+  tests with the contract, and the tests fail without the implementation. Roadmap: RM-57.
+- `SDD-058`: the baseline says how users get to know a new feature. Roadmap: RM-58.
+- `SDD-059`: small changes during an active phase may share one version and one approval.
+  Roadmap: RM-59.
+- `ABL-054` and `ABL-055`: sample tasks show whether an agent finds the right skill, and
+  a grader is first run on a known good and a known bad result. This repository has a
+  set of sample tasks and the script `scripts/tests/skill_choice.py`. Roadmap: RM-52.
+- `UID-048` to `UID-053`: when a form checks its fields, input that survives an error,
+  the submit button, unsaved changes, and undo instead of confirmation. Roadmap: RM-53.
+- `EVD-018`: a visual result is also laid over its reference. Roadmap: RM-54.
+- [HTML result pages](standards/html-result-pages.md) (`HTM-001` to `HTM-034`) and
+  its skill `s-html-pages`: when a result of work is worth an HTML page, which views
+  its content calls for, how the page is built in one file with an exchangeable theme
+  for the look of a company, and how it is checked before handover, with a frame to
+  start from. Roadmap: RM-49.
 - Skill `s-iso-audit` with `ISO-006` to `ISO-016`: an evidence audit for ISO/IEC 27001
   shows for one repository which evidence exists, which is missing, and which controls
   the organization has to cover itself. It never claims conformity. Roadmap: RM-36.

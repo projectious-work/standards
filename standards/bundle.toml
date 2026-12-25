@@ -42,7 +42,7 @@ file = "working-agreement.md"
 
 [[skill]]
 name = "s-git-branching"
-description = "Git workflow. Use for branch names, Conventional Commits, squash-merge titles, merge approval (approval.mode, risky changes), release/* branches, tags, lts/* lines, cherry-picks, git-graph. Not for release evidence (s-release-engineering) or changelogs (s-public-docs)."
+description = "Git workflow: branch names, Conventional Commits, squash-merge titles, merge approval, risky changes, release/* branches, tags, lts/* lines, cherry-picks, git-graph. Not for release evidence (s-release-engineering) or changelogs (s-public-docs)."
 files = ["git-branching-and-releases.md"]
 
 [[skill]]
@@ -72,7 +72,7 @@ files = ["language-guides.md"]
 
 [[skill]]
 name = "s-repository-settings"
-description = "Repository settings and application profiles. Use when writing standards.toml (profiles, overlays, languages, exceptions, approval, tickets) or deciding which standards apply to a repository. Not for [agents] (s-agent-building) or application configuration (s-application-engineering)."
+description = "Repository settings: standards.toml (profiles, overlays, languages, exceptions, approval, tickets) and which standards apply to a repository. Not for [agents] (s-agent-building) or application configuration (s-application-engineering)."
 files = ["application-profiles.md"]
 
 [[skill]]
@@ -87,7 +87,7 @@ files = ["agent-native-product-interfaces.md"]
 
 [[skill]]
 name = "s-agent-building"
-description = "Building agents. Use when defining an agent, sub-agent, skill, inventory entry, standards.toml [agents], AGENTS.md, or harness pointer files: persona, instructions, tools, model, evaluation. Not for delegating or running agent work (s-agent-use)."
+description = "Defining an agent, sub-agent, skill, inventory entry, standards.toml [agents], AGENTS.md, or harness pointer files: persona, instructions, tools, model, evaluation. Not for delegating or running agent work (s-agent-use)."
 files = ["agent-building.md"]
 
 [[skill]]
@@ -102,7 +102,7 @@ files = ["model-routing.md"]
 
 [[skill]]
 name = "s-ui-design"
-description = "User-interface design for GUIs, TUIs, CLI output, and sites: tokens, states, appearances, layout, motion, icons, charts, WCAG 2.2 AA, prohibited patterns, generic AI look, evidence. Not for writing DESIGN.md (s-design-system)."
+description = "User-interface design for GUIs, TUIs, CLI output, and sites: tokens, states, forms, appearances, layout, motion, icons, charts, WCAG 2.2 AA, prohibited patterns, generic AI look, evidence. Not for writing DESIGN.md (s-design-system)."
 files = ["user-interface-design.md"]
 
 [[skill]]
@@ -122,13 +122,18 @@ files = ["repository-documentation.md", "open-source-documentation-strategy.md",
 
 [[skill]]
 name = "s-roadmap"
-description = "Ideas, roadmap, and development evidence. Use when recording an idea in docs/ideas/, changing roadmap.yaml or item status, linking tickets, or writing docs/dev-notes/. Not for release tags (s-git-branching) or release evidence (s-release-engineering)."
+description = "Ideas, roadmap, and development evidence: docs/ideas/, roadmap.yaml, item status, ticket links, docs/dev-notes/. Not for release tags (s-git-branching) or release evidence (s-release-engineering)."
 files = ["product-roadmap-and-development-evidence.md"]
 
 [[skill]]
 name = "s-evidence"
 description = "Work whose result must match or describe something existing: migration, UI rebuilt from screenshots, reverse engineering, performance analysis, research. Not for refactoring (s-architecture) or pull-request proof (s-release-engineering)."
 files = ["evidence-led-work.md"]
+
+[[skill]]
+name = "s-html-pages"
+description = "HTML pages that show work results: comparisons, plans, change walk-throughs, explainers, reports, prototypes, throwaway editors. Not for product interfaces (s-ui-design) or documentation sites (s-public-docs)."
+files = ["html-result-pages.md"]
 
 # Procedure skills: the skill holds the section's introduction and the
 # subsection's rules verbatim.

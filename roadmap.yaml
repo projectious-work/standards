@@ -234,6 +234,12 @@ groups:
         status: in_progress
         specs: []
         devNote: docs/dev-notes/RM-50-parallel-changes.md
+      - id: RM-52
+        title: Agents find the right skill, and graders are tested first
+        summary: Whoever changes a skill description sees whether agents still find the right skill, and no evaluation counts whose grader cannot tell good from bad.
+        status: in_progress
+        specs: []
+        devNote: docs/dev-notes/RM-52-tested-skill-choice.md
   - id: product-assurance
     title: Security, design, and specifications of products
     items:
@@ -298,3 +304,44 @@ groups:
         summary: Readers of the specifications find each promise once and no outdated statement, because the findings of the first review are corrected.
         status: planned
         specs: []
+      - id: RM-53
+        title: Forms that keep input and explain errors
+        summary: Users of a form lose no input, see what to correct, and can undo what they did.
+        status: in_progress
+        specs: []
+        devNote: docs/dev-notes/RM-53-form-behavior.md
+      - id: RM-54
+        title: Visual results are laid over their reference
+        summary: Small differences between a rebuilt interface and its reference are found, because both are laid over each other.
+        status: in_progress
+        specs: []
+        devNote: docs/dev-notes/RM-54-overlay-comparison.md
+      - id: RM-49
+        title: Skill for good HTML pages
+        summary: People understand and decide faster, because agents show comparisons, plans, and reports as one clear page instead of long text.
+        status: in_progress
+        specs: []
+        devNote: docs/dev-notes/RM-49-html-result-pages.md
+      - id: RM-51
+        title: Git graph and model charts follow the rules for HTML pages
+        summary: People read the git graph and the model charts on a phone too and see both in the look of their company.
+        status: planned
+        specs: []
+      - id: RM-57
+        title: Acceptance tests are tested before they count
+        summary: Users get what the contract promises, because a test that checks too little is found before the implementation is measured by it.
+        status: in_progress
+        specs: []
+        devNote: docs/dev-notes/RM-57-reviewed-acceptance-tests.md
+      - id: RM-58
+        title: The contract says how users get to know a feature
+        summary: Users understand a new feature when they first meet it, because its introduction is planned and delivered with it.
+        status: in_progress
+        specs: []
+        devNote: docs/dev-notes/RM-58-feature-introduction.md
+      - id: RM-59
+        title: Small changes during a phase share one approval
+        summary: The owner gets small wishes built at once and approves them together, instead of one version and one approval per wish.
+        status: in_progress
+        specs: []
+        devNote: docs/dev-notes/RM-59-collected-small-changes.md
