@@ -420,7 +420,8 @@ class SpecsTest(TempDir):
 
     def run_check(self, base=None):
         out = io.StringIO()
-        with contextlib.redirect_stdout(out), self.assertRaises(SystemExit) as cm:
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out), \
+                self.assertRaises(SystemExit) as cm:
             standards.cmd_check_specs(self.repo, base)
         return cm.exception.code, out.getvalue()
 
@@ -576,6 +577,20 @@ class SpecsTest(TempDir):
         code, out = self.run_check()
         self.assertIn("files do not match FREEZE.sha256", out)
         self.assertIn("tag spec/shop-concept/v1 is missing", out)
+
+    def test_missing_tag_stops_only_a_release_commit(self):
+        self.version("shop-concept", 1, "concept", status="frozen")
+        commit_all(self.repo, "docs(spec): freeze shop-concept@v1 (#1)")
+        code, out = self.run_check()
+        self.assertEqual(code, 0, out)
+        self.assertRegex(out, r"warning: .*tag spec/shop-concept/v1 is missing; "
+                              r"fix: run `git fetch --tags`")
+        put(self.repo / "CHANGELOG.md", "# Changelog\n")
+        commit_all(self.repo, "chore(release): v1.0.0")
+        self.assertFails("error: docs/specs/shop-concept/v1: tag "
+                         "spec/shop-concept/v1 is missing")
+        self.tag("shop-concept", 1)
+        self.assertPasses()
 
     def concept_and_feature_frozen(self):
         self.version("shop-concept", 1, "concept", status="frozen")

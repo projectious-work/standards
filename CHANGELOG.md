@@ -77,6 +77,8 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
   rules, specifications, and files that cite it. `STD-026` recommends it before a rule
   changes. Specifications: `standards@v7`, `standards-architecture@v8`,
   `standards-rule-impact@v1`. Roadmap: RM-45.
+- `GIT-078`: an approval may also cover later revisions that only merge the target
+  branch and resolve conflicts, if the request for approval said so. Roadmap: RM-50.
 - `AUS-028`: a recommendation to sort tasks into assist, automate, and avoid before
   agents get them. Roadmap: RM-46.
 - `SEC-038` to `SEC-046`: security rules for products with an AI model, such as
@@ -141,6 +143,9 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
 - **Breaking:** `BUD-013` is replaced by `BUD-022` and `BUD-023`. Changes that
   fail for the same outside cause share one repair ticket, and the owner gets one
   summary of parked changes instead of one report each. Roadmap: RM-15.
+- `check-specs` reports a missing tag of a frozen specification as a warning, and as
+  an error only on a release commit (`SPL-042`). The message also names `git fetch
+  --tags`. Roadmap: RM-50.
 
 ### Removed
 

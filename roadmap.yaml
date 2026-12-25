@@ -228,6 +228,12 @@ groups:
         status: done
         specs: []
         devNote: docs/dev-notes/RM-46-tasks-without-ai.md
+      - id: RM-50
+        title: Parallel changes do not stop each other
+        summary: Several people and agents change a repository at the same time without waiting for tags, repeated approvals, or changelog conflicts.
+        status: in_progress
+        specs: []
+        devNote: docs/dev-notes/RM-50-parallel-changes.md
   - id: product-assurance
     title: Security, design, and specifications of products
     items:
