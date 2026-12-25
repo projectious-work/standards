@@ -1,6 +1,6 @@
 # standards-release-tag: overview (feature, v1)
 
-Non-normative. Basis: `standards-architecture@v10`. Roadmap item RM-38; idea
+Non-normative. Basis: `standards-architecture@v11`. Roadmap item RM-38; idea
 `docs/ideas/2026-12-24-release-tag-command.md`.
 
 ## Goal
@@ -66,7 +66,7 @@ was set but not pushed can be deleted in the clone (`git tag -d`); a published t
 
 | STA | STL |
 |---|---|
-| `STA-069` | `STL-001` to `STL-014`, `STL-016` to `STL-018` |
-| `STA-070` | `STL-015`, `STL-020` |
+| `STA-072` | `STL-001` to `STL-014`, `STL-016` to `STL-018` |
+| `STA-073` | `STL-015`, `STL-020` |
 | `STA-040`, `STA-046` | messages in `interfaces.toml` |
 | `STS-051` (concept) | `STL-001` to `STL-020` |

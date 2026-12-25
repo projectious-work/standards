@@ -329,7 +329,14 @@ and risks, and received approval MAY merge on the approver's behalf. It
 records the approver and the channel in the merge or release evidence.
 
 **GIT-063** Standing permission other than `GIT-060`, silence, an ambiguous
-"looks good", or approval of a different revision does not authorize a merge.
+"looks good", or approval of a different revision, except under `GIT-078`, does
+not authorize a merge.
+
+**GIT-078** An approval MAY also cover later revisions of the same pull request
+that only merge the target branch and resolve the conflicts, if the request for
+approval said so. A resolution keeps the approved content of both sides. The
+agent lists the resolved files in the pull request and runs the required checks
+again. Any other change needs a new approval.
 
 **GIT-064** A repository that uses conversational approval MUST NOT configure
 a required review count that blocks the approved agent merge, unless the

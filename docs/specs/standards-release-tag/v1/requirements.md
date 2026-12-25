@@ -1,7 +1,7 @@
 # standards-release-tag: requirements (feature, v1)
 
 Normative, *EARS* style. IDs `STL-NNN` are unique in this slug, never reused. Basis:
-`standards-architecture@v10` (`STA-NNN`). Terms of the basis apply. Additional terms: **version** = the
+`standards-architecture@v11` (`STA-NNN`). Terms of the basis apply. Additional terms: **version** = the
 argument, a release `vX.Y.Z` or a prerelease; **line** = `main` or a branch `lts/*`; **release commit** = the
 commit that the tag will point to (`STL-004`); **approved commit** = the head of the release branch that a
 person approved; **metadata file** = a file of `metadata` in `interfaces.toml` or named with `--metadata`.

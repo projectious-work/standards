@@ -7,18 +7,26 @@ basis = []
 roadmap = ["RM-38"]
 decisions = []
 
-[[view]]
-kind = "context"
-title = "Who uses the standards"
-file = "diagrams/context.mmd"
-image = "diagrams/context.svg"
-source_sha256 = "78cb0a2c986eaf01f39174ed520e3c978a3a476eec0f38533249efc9b113beec"
-alt = "The owner writes and releases the standards. People and agents of product repositories work with an installed release. Other organisations start their own bundle from it. The product uses git and contacts no other system."
+[answers]
+figures = false
+options = false
+plan = false
+concept = false
+incident = false
+running = false
+architecture = "The building blocks change in standards-architecture@v11, which is approved together with this version."
+module = "The new module stands in standards-architecture@v11."
+network = "The tool opens no connection. The caller fetches and publishes with git."
+data = "Only git stores something, the tag."
+process = true
+messages = "Who talks to whom stands in standards-architecture@v11."
+code = false
+breaking = "Every command works as before. The new one is optional."
+costs = false
 
 [[view]]
 kind = "flow"
 title = "From an approved release to its tag"
-file = "diagrams/flow.mmd"
-image = "diagrams/flow.svg"
-source_sha256 = "106a9803b0497689b73f7c616d389735a8a1619cdad927276149e83691f7ccf0"
-alt = "A person approves a release and it is merged. The tool compares the merged release with what was approved. If something is wrong, there is no tag, and the output names the cause and the repair. If all is in order, the tool sets the tag in the own copy with the name of the person who approved. A person or an agent with the right publishes it."
+file = "diagrams/flow.toml"
+caption = "If something is wrong, there is no tag."
+alt = "You approve a release and it is merged. The tool compares the merged release with the approved one. If something is wrong, it names cause and repair, and there is no tag. If all is in order, it sets the tag with the name of the person who approved. Whoever has the right publishes it."

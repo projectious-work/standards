@@ -1,7 +1,7 @@
 # standards-architecture: acceptance journeys (architecture, v10)
 
 Each journey is observable and cites requirement IDs; catalog ids are in `interfaces.toml`.
-Journeys of `standards@v9` (J1 to J14) stay valid; these add architecture-level checks.
+Journeys of `standards@v8` (J1 to J14) stay valid; these add architecture-level checks.
 
 ## A1 Generator runs from the manifest
 
@@ -137,14 +137,17 @@ Journeys of `standards@v9` (J1 to J14) stay valid; these add architecture-level 
    summaries first, no file written (`STA-066`).
 2. A draft without `summary.md`: `check-specs` exits 1 `specs.summary`; without a required view:
    `specs.views`. A version frozen at the base: no finding (`STA-067`).
-3. A requirement with HTML and an SVG with a script: the page shows them and runs nothing (`STA-068`).
-
-## A15 A checked release tag
-
-1. `release-tag` for a merged release in both modes, with the network disabled: an annotated tag on the release
-   commit, and no other change (`STA-069`).
-2. The merged release differs from the approved commit, or `--check` is given: no tag (`STA-069`).
-3. A repository with a hook in a folder it tracks: the tag is set, and the hook does not run (`STA-070`).
+3. A requirement with HTML, a drawing with HTML in a name, and an SVG with a script: the page shows them and runs
+   nothing (`STA-068`).
+4. A version answers a question of the rulebook with yes: the page has the part, and without its content
+   `check-specs` exits 1 `specs.summary` or `specs.views` (`STA-067`, `STA-069`). In a bundle whose rulebook has
+   another wording for the question, the page shows that wording; in one without a rulebook, `spec-page` says so (`STA-069`).
+5. A drawing becomes a picture without a browser and without a network; one with two boxes on one place:
+   `specs.drawing` (`STA-070`).
+6. `theme.file` names a theme: the page has its look and the same content. A theme with too little contrast:
+   `check` and `sync --check` exit 1 `repo.theme`, and `spec-page` prints no page (`STA-071`).
+7. A bundle made by `new-bundle`: `spec-page` works there with its own rulebook and the neutral theme (`STA-069`,
+   `STA-071`).
 
 ## Verification
 
@@ -171,6 +174,5 @@ The journeys above are the acceptance tests. Unit tests cover the cases of each 
 | `STA-059`, `STA-060`, `STA-061` | test | A11 |
 | `STA-062`, `STA-063`, `STA-064` | test | A12 |
 | `STA-065` | test | A13 |
-| `STA-066`, `STA-067`, `STA-068` | test | A14 |
-| `STA-069`, `STA-070` | test | A15 |
+| `STA-066`, `STA-067`, `STA-068`, `STA-069`, `STA-070`, `STA-071` | test | A14 |
 | `STA-026` | inspection | review of the skeletons |

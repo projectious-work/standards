@@ -1,6 +1,6 @@
 # standards-architecture: requirements (architecture, v10)
 
-Normative, *EARS* style. IDs `STA-NNN` are unique in this slug, never reused. Basis: `standards@v9`
+Normative, *EARS* style. IDs `STA-NNN` are unique in this slug, never reused. Basis: `standards@v8`
 (`STS-NNN`); `overview.md` traces every `STS` to the elements below. Terms: **source mode** = the
 script runs without `lock.json` beside it (a standards repository); **consumer mode** = `lock.json`
 beside the script (`.standards/`); **manifest** = `standards/bundle.toml`; **placeholder** =
@@ -18,7 +18,7 @@ and crosscutting rules; this file cites their `id`s.
   consumer mode.
 - **STA-004** When the same inputs and the same git state are given, every command SHALL write
   byte-identical files; generated output SHALL NOT contain a clock value, a random value, an absolute
-  path, or a locale-dependent string. A tag object is the only exception (`STA-070`).
+  path, or a locale-dependent string.
 
 - **STA-054** `scripts/standards.py` SHALL be built from the module tree `src/standards_tool/` by
   `scripts/build-standards.py`. The same source SHALL give a byte-identical file. `--check` SHALL
@@ -92,7 +92,8 @@ and crosscutting rules; this file cites their `id`s.
 - **STA-021** The tool SHALL validate the changed manifest before writing; on any failure it SHALL
   write nothing.
 - **STA-022** When the owner runs `new-bundle <dir> --name <slug> --owner <text>`, the tool SHALL
-  create in `<dir>`: the manifest; `standards/README.md` with conventions pointers; `standard-design.md`
+  create in `<dir>`: the manifest; the rulebook `standards/review-parts.toml` and the neutral theme
+  `standards/theme.toml`; `standards/README.md` with conventions pointers; `standard-design.md`
   copied byte-identically; skeleton standards `specification-chain.md` (`SPC`), `git-and-releases.md`
   (`GIT`), `verification.md` (`VER`) from `templates/bundle/`; the schemas; `scripts/standards.py`;
   `templates/`; `LICENSE-CODE`; `ATTRIBUTION.md`; `CHANGELOG.md`; and an `AGENTS.md` with the
@@ -192,18 +193,26 @@ and crosscutting rules; this file cites their `id`s.
   views and say how many files it searched.
 - **STA-066** The command `spec-page` SHALL make one HTML page from specification versions of the
   repository, in both modes, and SHALL print it. It SHALL write nothing, use only the files of the
-  repository and the files named as arguments, and embed images instead of drawing them. The page SHALL
-  load nothing and contain no script.
-- **STA-067** `check-specs` SHALL also check the summary, the required sections, and the views of each version
-  that is a draft or, with `--base`, not yet frozen at the base (errors `specs.summary`, `specs.promise`,
-  `specs.sections`, `specs.verification`, `specs.views`, `specs.view-file`; warnings `specs.summary-long`,
-  `specs.view-image`). A version frozen before SHALL get no finding from them.
-- **STA-069** The command `release-tag` SHALL find a merged release in the history that git holds, check it
-  against the approved commit, and set its annotated tag in the clone, in both modes. With `--check`, or when a
-  check fails, it SHALL set no tag. It SHALL NOT contact a remote, and SHALL NOT move or delete a tag.
-- **STA-070** Only git SHALL write the tag, in its own directory. The tag object holds the name, the email, and
-  the time that git records; `STA-004` does not apply to them. The tool SHALL switch off git hooks for this call,
-  because a hook can be content of the repository (`STA-053`).
+  repository, the bundle, and the files named as arguments. The page SHALL load nothing and contain no script.
+- **STA-067** `check-specs` SHALL also check the answers, the summary, the required sections, the views, and the
+  drawings of each version that is a draft or, with `--base`, not yet frozen at the base (errors `specs.answers`,
+  `specs.summary`, `specs.promise`, `specs.sections`, `specs.steps`, `specs.verification`, `specs.views`,
+  `specs.view-file`, `specs.drawing`; warning `specs.summary-long`). A version frozen before SHALL get no finding
+  from them.
+- **STA-069** Which parts the page has, their names, order, questions, and dependencies SHALL be data of the bundle
+  (format `rulebook`), not of `standards.py` (`STA-006`). The tool SHALL know how each part is shown. It SHALL
+  lint this data with the bundle (`lint.review-data`): exactly the parts and questions the tool knows, no
+  name or question twice, dependencies only on listed parts. A bundle without this file SHALL have none of the checks
+  of `STA-067`, and `spec-page` SHALL say there that the file is missing.
+- **STA-070** The tool SHALL draw the diagrams of a specification itself, from data (format `drawing`), as SVG,
+  with the standard library only (`STA-001`) and the output rules of `STA-004`. It SHALL refuse a drawing that it
+  cannot draw readably.
+- **STA-071** Colors, typefaces, corner radius, and logo of a page SHALL come only from a theme (format `theme`):
+  the file that `theme.file` in `standards.toml` names, else the neutral theme of the bundle. `standards.py`
+  SHALL hold none of these values except the names of generic families and system typefaces as a fallback, which
+  drawings use too. `check` and `sync --check` SHALL fail on a theme that does not keep the format
+  or the contrast (`repo.theme`), and on such a theme of the bundle (`lint.review-data`). The format SHALL allow
+  other commands to use the same theme.
 - **STA-045** Apart from `STA-067`, `check-specs` SHALL keep validating as `SPL-042` defines.
 
 ## Quality
@@ -234,19 +243,16 @@ and crosscutting rules; this file cites their `id`s.
 | Tampering | A vendored file or generated view is edited | `STA-044` hashes in `lock.json` | A consumer that also edits `lock.json` is visible in its diff |
 | Tampering | A crafted path or symlink makes a write leave the target | `STA-050` | None known |
 | Repudiation | An owner denies a change to the bundle | Git history, release tags, `STA-037` changelog check | Owner approval is a git-host control |
-| Repudiation | Nobody knows later who approved a release, or for which commit | The tag records both (`STA-069`) | The tool cannot verify the approval itself; the tag names where it was given |
-| Tampering | A release that differs from the approved commit gets a tag | `STA-069` compares the trees | A clone that was not updated: the push of an existing tag is refused by the git host |
-| Elevation of privilege | A hook of the repository runs when the tag is set | `STA-070` | None known |
 | Information disclosure | The tool reads or leaks files outside the repository | `STA-051`, `STA-002` | None |
 | Denial of service | A huge file, deep glob, or hung git stalls the check | `STA-052` | A large repository is slow, not unsafe |
 | Elevation of privilege | Repository content runs as code, or an argument becomes an option | `STA-053` | None known |
-| Elevation of privilege | Text or an image of a specification runs as code in the browser that opens the page | `STA-068` | None known |
+| Elevation of privilege | Text, a drawing, or an image of a specification runs as code in the browser that opens the page | `STA-068` | None known |
+| Tampering | A theme hides or changes content of the page, or loads something | `STA-068`, `STA-071`: a theme holds only values of a fixed form | A prepared typeface or logo can mislead; the page names the digest of the theme, and changes of it are reviewed |
 | Spoofing | Someone gets a page that does not match the repository | The page names a digest of its content that anyone can compute again | The reader has to compare it |
 
 - **STA-050** The tool SHALL resolve every write target and refuse it, with a `fix:` line, when it is a
   symlink or leaves the target root; manifest paths and globs SHALL be relative and without `..`; it
-  SHALL write nothing outside the target repository root and `<dir>` of `new-bundle`; git writes a tag to its
-  own directory (`STA-070`).
+  SHALL write nothing outside the target repository root and `<dir>` of `new-bundle`.
 - **STA-051** The tool SHALL read only files inside the repository root or the release checkout, and the
   files that the caller names for `spec-page`. It SHALL NOT transmit, log, or store file content
   elsewhere; the page that `spec-page` prints is its output, not such a copy.
@@ -256,17 +262,15 @@ and crosscutting rules; this file cites their `id`s.
   `pickle`; it SHALL pass `--base` to git after `--end-of-options`, accept `--file` only as `STA-019`
   allows, and substitute only the fixed template variables by plain string replacement, escaping
   `--title` and `--owner` for TOML and Markdown, so that neither value creates a placeholder.
-- **STA-068** Text from files and arguments SHALL be escaped for its place in a generated page, images SHALL
-  be embedded as `img` elements only, and the Content Security Policy of the page SHALL forbid scripts and
-  connections.
+- **STA-068** Text from files and arguments SHALL be escaped for its place in a generated page and its drawings,
+  values of a theme SHALL be accepted only in their fixed form, images SHALL be embedded as `img`
+  elements only, and the Content Security Policy of the page SHALL forbid scripts and connections.
 - **Data:** the standards text, `.standards/`, `lock.json`, generated skills, the `AGENTS.md` block,
   `bundle.toml`. Class: public. A consumer's `standards.toml` and `docs/` keep that repository's class.
   No data store besides repository files; retention and deletion are git operations.
-- **Secrets, authentication, authorization:** none needed or stored; git credentials and signing keys stay with
-  git. A tag holds the name of the person who approved, which becomes as public as the repository. The
+- **Secrets, authentication, authorization:** none needed or stored; git credentials stay with git. The
   only control is git-host write access and the owner's merge approval (`GIT-050`, `GIT-074`). No tenants.
-- **Cryptography:** SHA-256 for `lock.json` and `FREEZE.sha256` (`SDC-018`, hashing row). With `--sign`, git signs a
-  tag with the key of the user; the tool handles no key.
+- **Cryptography:** SHA-256 for `lock.json` and `FREEZE.sha256` (`SDC-018`, hashing row); nothing else.
 - **Rule IDs that do not apply** (`PRF-036`): `SDC-017` (no network); `SDC-020`, `SDC-021` (no
   confidential data or keys at rest); `SEC-` rules on sessions, CORS, headers (no served surface);
   `OPS-` rules (no deployed instance).

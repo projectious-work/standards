@@ -8,10 +8,11 @@ templates, `new-standard`, `new-bundle`, placeholders, and seven new checks.
 
 ## Changes from v9
 
-One change for roadmap item RM-38: the command `release-tag` checks a merged release and sets its tag
-(`STA-069`, `STA-070`, D-19). The new module `releases` holds it, together with the form and the order of
-release tags, which `install` already used. The feature specification `standards-release-tag` defines the
-details. The sequence diagram now shows this command; the page for approvals stays as `STA-066` says.
+One change for roadmap item RM-47: after a reading trial, the page for an approval follows the content of the
+contract. Its parts come from a rulebook in the bundle (`STA-069`, D-19), the tool draws the diagrams of a
+specification from data (`STA-070`, D-20 in place of D-18), and the look comes from a theme that a repository can
+replace (`STA-071`, D-21). Two modules are new, `theme` and `drawing`. The feature specification
+`standards-contract-review@v2` defines the details.
 
 ## 1. Goal
 
@@ -38,7 +39,7 @@ generated views of release v3.0.0 (`STA-011`).
 
 ## 3. Scope and non-goals
 
-C4 context view. Diagram: `diagrams/context.mmd`.
+C4 context view. Diagram: `diagrams/context.toml`.
 
 Out of scope: hosting, MCP servers, runtime policy enforcement (`STS-007`, `STS-008`).
 
@@ -60,10 +61,10 @@ Out of scope: hosting, MCP servers, runtime policy enforcement (`STS-007`, `STS-
 
 ## 5. Building-block view (C4 container, and modules)
 
-Diagram: `diagrams/container.mmd`.
+Diagram: `diagrams/container.toml`.
 
-Modules of `standards.py` (catalog: `module.*`), from the top: `commands`, `scaffold`, `impact`, `releases`, `review`,
-`lint`, `views`, `repository`, `models`, `specs`, `bundle`, `formats`, `foundation`. Dependencies point toward
+Modules of `standards.py` (catalog: `module.*`), from the top: `commands`, `scaffold`, `impact`, `review`,
+`lint`, `views`, `repository`, `models`, `specs`, `theme`, `drawing`, `bundle`, `formats`, `foundation`. Dependencies point toward
 `foundation` without cycles; `main.py` composes. The module map `modules.toml` of this repository
 lists them, and the build compares it with the imports. The component view is not drawn further: the
 catalog holds the public APIs.
@@ -82,22 +83,20 @@ catalog holds the public APIs.
 4. **sync --check [--release] [--base ref]** (source): as 2, plus new lints; placeholders are
    warnings, or errors with `--release`; with `--base`, read standards at `<ref>` through git to find
    vanished IDs and the changelog rule.
-5. **check-specs [--base ref]**: as `SPL-042`; for each new version also the summary, the
-   required sections, and the views.
-   **spec-page**: load the named versions, run the same checks on them, compare each with its predecessor,
-   render, print.
+5. **check-specs [--base ref]**: as `SPL-042`; for each new version also the answers to the
+   rulebook, the summary, the required sections, the views, and the drawings.
+   **spec-page**: load the theme and the named versions, run the same checks on them, compare each with its
+   predecessor, choose the parts by the rulebook, draw, render, print. Diagram of an approval: `diagrams/approval.toml`.
 6. **new-standard**: require source mode and manifest; validate arguments; render the template; compute
    the README row and the manifest edit in memory; validate the resulting bundle; write all files;
    print the manual steps.
 7. **new-bundle**: validate `<dir>`, name, owner; build every file text in memory (manifest from name and
    owner, templates, STD copy, schemas, script, licence files); write; then run the equivalent of
    `sync` and `sync --check` in `<dir>` and fail if the check does not exit 0.
-8. **release-tag**: find the release commit on `main` or an `lts/*` line, compare it with the approved commit,
-   run the other checks, print each result, and let git write the tag. Diagram: `diagrams/release-tag.mmd`.
 
 ## 7. Deployment view
 
-Diagram: `diagrams/deployment.mmd`.
+Diagram: `diagrams/deployment.toml`.
 
 ```text
 standards repository (source mode)        consumer repository (consumer mode)
@@ -142,8 +141,10 @@ Local ids `D-NN`; none is an ADR yet (see open questions).
 | D-15 | A tuned number appears in the generated views, one that applies by an exception with its expiry date | Agents see it without a call. Leaving out expired ones: rejected, the views would become stale on a day when nobody changed anything (`STA-004`); an expired exception fails the check anyway |
 | D-16 | `impact` searches the text at each call; there is no stored graph of the rules | A search of this repository takes under a second. A stored graph: rejected, it can be out of date and is one more generated file. A tool that asks a model for related rules: rejected, the tool stays offline and repeatable (`STA-002`, `STA-004`) |
 | D-17 | The page is printed, not written and not committed | The caller decides where it goes, and no copy can be out of date. A file in the version: rejected, it repeats the content it is made from |
-| D-18 | The tool embeds drawn SVG files and does not draw Mermaid itself | Drawing needs a browser or a large library, against `STA-001`. A script in the page: rejected, the page shows untrusted text and runs nothing (`STA-068`) |
-| D-19 | `release-tag` sets the tag in the clone and never pushes it | The tool stays offline (`STA-002`), and some environments may not push tags; there a person runs the same command. A script at the git host: rejected, `STS-010` excludes a CI workflow. Reading the approval from the git host: rejected, it needs a network and one adapter per host; the caller names it, and the tag records it |
+| D-18 | Replaced by D-20 (v10). It said that the tool embeds drawn SVG files and does not draw Mermaid itself | Still true for Mermaid: drawing it needs a browser or a large library, against `STA-001` |
+| D-19 | The rulebook of the page is a data file of the bundle | It is content of the standards, not of the program (`STA-006`), and another bundle can have other questions. Free templates: rejected, the tool could no longer check that a part is complete |
+| D-20 | The tool draws the diagrams of a specification from data: boxes with places on a grid, and lines | Needs only the standard library, takes the colors of the theme, and is never out of date. Drawn Mermaid files: rejected after the reading trial, they were hard to read and could be older than their source. Automatic placing: rejected, it needs a large library, and the author knows best what belongs together |
+| D-21 | A theme is a TOML file with fixed roles; `theme.file` in `standards.toml` names it | A company keeps one file for all its repositories. A style sheet: rejected, it could hide content or load something. Brand values in the bundle: rejected, they belong to the company and its licence |
 
 Deviations from the recommendations, with reason:
 
@@ -166,10 +167,10 @@ Technical debt is included.
 |---|---|---|
 | Existing standards fail new checks: `host-gated-release-conformance.md`, `human-controlled-host-phase-execution.md`, and `software-verification-and-release-engineering.md` lack `## Purpose and scope`; some files use italics without the anchor line | low | The feature that implements this version fixes them in the same release |
 | Moving constants to data changes generated output | low | Golden test `STA-049`; marker kept (`STA-011`) |
-| Drawn diagrams can be older than their source | medium | A digest of the source is checked in each new version (`STA-067`) |
-| Unsigned releases | medium | Accepted (`standards@v9`); install diff reviewed in the consumer's pull request |
+| The own drawing code has errors in rare arrangements | medium | Few forms, fixed limits, and an error instead of a bad picture (`STA-070`) |
+| The built file grows by two modules | low | The limits for the size of a module apply to the source; the built file has none |
+| Unsigned releases | medium | Accepted (`standards@v8`); install diff reviewed in the consumer's pull request |
 | The built file and its source can drift apart | low | `build-standards.py --check` and a unit test compare them (`STA-054`) |
-| The clone is out of date, and the command misses a newer tag or merge | low | The output names the command that updates it; the git host refuses a push that would move a tag |
 | Nobody acts on the warning for an overdue flag | low | Accepted; it names the flag, the owner, and the days, and repeats in every check until the flag is removed or its date is renewed in a reviewed change |
 | The tree costs agents more on changes that cross modules (pilot: 20% more tokens on one such task, 7% overall) | medium | Accepted for checked boundaries; measured again in larger repositories |
 | Nobody refreshes an old `models.toml` | low | Accepted; every check repeats the warning, and each value shows its date |
@@ -181,13 +182,13 @@ They come from earlier versions and change no requirement of this one.
 
 | Point | Who decides | By when |
 |---|---|---|
-| Record D-01 to D-19 as ADRs? `docs/adrs/` does not exist yet, and `SPEC.toml` lists none | owner | next architecture version |
+| Record D-01 to D-21 as ADRs? `docs/adrs/` does not exist yet, and `SPEC.toml` lists none | owner | next architecture version |
 | Confirm the required sections per kind of standard (`kind.*`) and the prefixes `SPC`, `GIT`, `VER` | owner | next architecture version |
 | Which licence does `new-bundle` write for the text of a new bundle? `LICENSE-CODE` (MIT) covers the script only | owner | before the first external bundle |
 
 ## Release and rollback
 
-The release is minor (`standards@v9`). A consumer runs `install` with the new release. To go back, it runs
+The release is major (`standards@v8`). A consumer runs `install` with the new release. To go back, it runs
 `install` with the previous one: the files of `.standards/` and the generated views are replaced as a whole
 (`STA-041`, `STA-043`).
 
@@ -220,6 +221,5 @@ The release is minor (`standards@v9`). A consumer runs `install` with the new re
 | 041, 042 | `STA-058`; `format.flag-registry`, `check.repo.flag-registry`, `check.repo.flag-overdue` |
 | 046, 047 | `STA-062` to `STA-064`; `format.setting-list`, `command.config`, `check.repo.setting-policy`, `check.lint.setting-list` |
 | 048 | `STA-065`; `command.impact` |
-| 051 | `STA-069`, `STA-070`; `command.release-tag` |
-| 049, 050 | `STA-066` to `STA-068`; `command.spec-page`, `check.specs.*` |
+| 049, 050 | `STA-066` to `STA-071`; `command.spec-page`, `format.rulebook`, `format.drawing`, `format.theme`, `check.specs.*`, `check.repo.theme`, `check.lint.review-data` |
 | 043, 044, 045 | `STA-059` to `STA-061`; `format.model-file`, `format.model-data`, `command.model-charts`, `check.repo.model-file`, `check.repo.model-age` |

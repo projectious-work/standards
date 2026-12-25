@@ -13,9 +13,11 @@ gets one more ability: it checks a finished release and then marks it with its v
 | Wrong commit or missing changelog entry | Noticed later, or never | No tag, and a message with the cause |
 | Who approved | Stands in a chat or pull request | Also stands in the tag |
 
-![A person approves a release and it is merged. The tool compares the merged release with what was approved. If something is wrong, there is no tag, and the output names the cause and the repair. If all is in order, the tool sets the tag in the own copy with the name of the person who approved. A person or an agent with the right publishes it.](diagrams/flow.svg)
+## What it looks like
 
-## To approve
+![From an approved release to its tag](diagrams/flow.toml)
+
+## What you decide
 
 | Point | What it means |
 |---|---|

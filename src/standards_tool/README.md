@@ -13,10 +13,12 @@ row, open that directory's `__init__.py`, then only the file you need.
 | `impact/` | `impact`: every place that cites a rule. |
 | `releases/` | `release-tag`: checks of a merged release and its tag; form and order of release tags. |
 | `review/` | `spec-page`: the HTML page for the approval of specification versions. |
+| `drawing/` | Diagrams of a specification: reads the data, refuses what would be hard to read, draws SVG. |
+| `theme/` | The look of generated pages: what a theme may hold, its contrast, and its style sheet. |
 | `views/` | Generated skills, links, and the `AGENTS.md` block. |
 | `repository/` | Checks of a repository, and `config`: `standards.toml` with its layers, `roadmap.yaml`, `DESIGN.md`, harness files, TODO markers. |
 | `models/` | `models.toml`: its checks, quality and cost values, Pareto fronts, and the charts of `model-charts`. |
-| `specs/` | `check-specs`: specifications, their summaries, sections, and views, freezes, references and overlaps between them, ADRs, development notes, handover. |
+| `specs/` | `check-specs`: specifications, the rulebook of the page, answers, summaries, sections, and views, freezes, references and overlaps between them, ADRs, development notes, handover. |
 | `bundle/` | What a bundle is: files, manifest, briefings, lock. |
 | `formats/` | TOML, JSON Schema, YAML subset. |
 | `foundation/` | Shared helpers: console and usage texts, files, git, Markdown, shared names. |

@@ -1,0 +1,64 @@
+slug = "standards-architecture"
+kind = "architecture"
+version = 11
+status = "draft"
+supersedes = "standards-architecture@v10"
+basis = ["standards@v9"]
+roadmap = ["RM-38"]
+decisions = []
+
+[answers]
+figures = false
+options = false
+plan = false
+concept = false
+incident = false
+running = false
+architecture = true
+module = true
+network = "The tool opens no connection. The caller fetches and publishes with git."
+data = "Only git stores something, the tag."
+process = "The steps stand in standards-release-tag@v1, which is approved together with this version."
+messages = true
+code = false
+breaking = "Every command works as before. The new one is optional."
+costs = false
+
+[[view]]
+kind = "context"
+title = "The product and those who use it"
+file = "diagrams/context.toml"
+caption = "New: the product also asks git to set a tag."
+alt = "The owner, agents, and maintainers use the standards product. It asks git for the history and sets tags with it, takes the look of a company, and makes the page for the person who approves."
+
+[[view]]
+kind = "container"
+title = "What the product consists of"
+file = "diagrams/container.toml"
+caption = "New: the tool also makes release tags."
+alt = "The tool reads the rules, the rulebook, and the theme. It installs a copy in a project, writes the guides for agents, prints the approval page, and sets a release tag after checking the release."
+
+[[view]]
+kind = "component"
+title = "The modules that set a tag"
+file = "diagrams/components.toml"
+caption = "One module is new."
+alt = "The module commands starts the new module releases. It reads settings and version files with formats, and gets the history and sets the tag through foundation, the only module that starts git."
+
+[[view]]
+kind = "sequence"
+title = "How a release tag is set"
+file = "diagrams/release-tag.toml"
+caption = "If a check fails, there is no tag, only the message."
+alt = "A person approves the release, and it is merged. The agent updates its clone and asks for the tag. The module releases gets the history from git, compares release and approval, and lets git set the tag only if all is well. The agent gets the results, and asks the person to publish the tag if it may not do so."
+
+[[view]]
+kind = "deployment"
+title = "Where the parts are"
+file = "diagrams/deployment.toml"
+caption = "Everything runs on one computer."
+alt = "On one computer there are the standards repository with the tool and its data, and a project with a copy of a release and the guides made from it. The tool calls git."
+
+[[view]]
+kind = "flow"
+none = "The steps stand in standards-release-tag@v1, which is approved together with this version."

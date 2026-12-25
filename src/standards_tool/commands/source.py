@@ -61,9 +61,9 @@ def source_main(root, cmd, rest):
         return cmd_install(root, Path(operands[0]).resolve(),
                            "--allow-unreleased" in opts)
     if cmd == "check-specs":
-        return cmd_check_specs(root, parse_base(rest))
+        return cmd_check_specs(root, root / "standards", parse_base(rest))
     if cmd == "spec-page":
-        return cmd_spec_page(root, rest)
+        return cmd_spec_page(root, root / "standards", rest)
     if cmd == "impact":
         return cmd_impact(root, root / "standards", SOURCE_PREFIX, rest)
     if cmd == "model-charts":

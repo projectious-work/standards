@@ -1,8 +1,0 @@
-flowchart TD
-  accTitle: From an approved release to its tag
-  %% Sources: M STS-030; C, K, T STS-051; P STS-029
-  M[A person approves the release,<br/>it is merged] --> C[The tool compares the merged release<br/>with what was approved]
-  C --> K{Everything<br/>in order?}
-  K -- no --> R[No tag, the output<br/>names cause and repair]
-  K -- yes --> T[Tag in the own copy,<br/>with the name of the person who approved]
-  T --> P[A person or an agent<br/>with the right publishes it]

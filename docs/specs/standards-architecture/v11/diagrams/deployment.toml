@@ -1,0 +1,66 @@
+[[node]]
+id = "git"
+name = "git"
+column = 0
+row = 0
+role = "outside"
+
+[[node]]
+id = "tool"
+name = "Tool"
+column = 1
+row = 0
+role = "main"
+type = "one Python file"
+
+[[node]]
+id = "data"
+name = "Rules and data"
+column = 1
+row = 1
+type = "files"
+
+[[node]]
+id = "copy"
+name = "Copy of a release"
+column = 2
+row = 0
+type = "rules and tool"
+
+[[node]]
+id = "views"
+name = "Guides for agents"
+column = 2
+row = 1
+type = "generated files"
+
+[[link]]
+from = "tool"
+to = "git"
+text = "calls"
+
+[[link]]
+from = "data"
+to = "tool"
+text = "read"
+
+[[link]]
+from = "tool"
+to = "copy"
+text = "installs"
+source = "STA-041"
+
+[[link]]
+from = "copy"
+to = "views"
+text = "writes"
+
+[[zone]]
+name = "Standards repository"
+columns = [1, 1]
+rows = [0, 1]
+
+[[zone]]
+name = "Project"
+columns = [2, 2]
+rows = [0, 1]

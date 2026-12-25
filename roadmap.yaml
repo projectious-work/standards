@@ -21,7 +21,7 @@ groups:
         title: Contracts that a person can read and approve quickly
         summary: Whoever approves a specification sees in plain words what it is about, what changes, and what to approve, with the important screens and diagrams on one HTML page.
         status: in_progress
-        specs: [standards@v8, standards-architecture@v9, standards-contract-review@v1]
+        specs: [standards@v8, standards-architecture@v10, standards-contract-review@v2]
         devNote: docs/dev-notes/RM-47-readable-contracts.md
   - id: agent-work
     title: How agents work
@@ -228,6 +228,12 @@ groups:
         status: done
         specs: []
         devNote: docs/dev-notes/RM-46-tasks-without-ai.md
+      - id: RM-50
+        title: Parallel changes do not stop each other
+        summary: Several people and agents change a repository at the same time without waiting for tags, repeated approvals, or changelog conflicts.
+        status: in_progress
+        specs: []
+        devNote: docs/dev-notes/RM-50-parallel-changes.md
   - id: product-assurance
     title: Security, design, and specifications of products
     items:

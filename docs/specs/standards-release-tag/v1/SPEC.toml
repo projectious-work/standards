@@ -2,34 +2,44 @@ slug = "standards-release-tag"
 kind = "feature"
 version = 1
 status = "draft"
-basis = ["standards-architecture@v10"]
+basis = ["standards-architecture@v11"]
 roadmap = ["RM-38"]
 decisions = []
 
-[[view]]
-kind = "flow"
-title = "From the merged release to the published tag"
-file = "diagrams/flow.mmd"
-image = "diagrams/flow.svg"
-source_sha256 = "34e2dd6e692b3348b9ceacdf1f9e4c75d503958e8577e311f3fce9775f63ffce"
-alt = "After the merge, the caller updates the clone and runs release-tag. The command looks for the release commit. If there is none, it stops. It then runs nine checks. If one fails, it prints every finding and sets no tag. With --check it stops here. Otherwise it sets the annotated tag. If the caller may push tags, they push it. If not, a person runs the same command in their own clone and pushes it."
+[answers]
+figures = false
+options = false
+plan = false
+concept = false
+incident = false
+running = false
+architecture = "The building blocks change in standards-architecture@v11, which is approved together with this version."
+module = "The new module stands in standards-architecture@v11."
+network = "The tool opens no connection. The caller fetches and publishes with git."
+data = "Only git stores something, the tag."
+process = true
+messages = "Who talks to whom stands in standards-architecture@v11."
+code = false
+breaking = "Every command works as before. The new one is optional."
+costs = false
 
 [[view]]
 kind = "screen"
 title = "A tag is set"
 file = "design/tag-set.txt"
+caption = "What you see when all is well"
 alt = "The command with its options, the release commit, one line per check with its result, and the push command as the next step. Below it, the tag with the record of the approval."
 
 [[view]]
 kind = "screen"
 title = "A check fails"
 file = "design/check-fails.txt"
+caption = "All problems at once, each with its repair"
 alt = "One line per check, two of them FAILED, and two error lines, each with cause and fix. No tag is set."
 
 [[view]]
-kind = "network"
-none = "The command opens no connection; the caller fetches and pushes with git (STL-016)."
-
-[[view]]
-kind = "data"
-none = "The only thing stored is the tag; interfaces.toml describes its message."
+kind = "flow"
+title = "From the merged release to the published tag"
+file = "diagrams/flow.toml"
+caption = "Without a full pass there is no tag."
+alt = "You or an agent update the clone. The tool looks for the merged release and runs nine checks. If the release is missing or a check fails, it names cause and repair, and there is no tag. Otherwise it sets the tag in this clone, and whoever has the right publishes it."

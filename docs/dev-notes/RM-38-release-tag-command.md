@@ -4,7 +4,7 @@
 
 - **Scope:** the command `standards.py release-tag`, the module
   `src/standards_tool/releases/`, and the recommendation `GIT-077`.
-- **Specifications:** `standards@v9`, `standards-architecture@v10`,
+- **Specifications:** `standards@v9`, `standards-architecture@v11`,
   `standards-release-tag@v1`.
 - **The command does not push:** the tool stays offline, and the push of a tag is
   refused in some environments of agents. There a person runs the same command.

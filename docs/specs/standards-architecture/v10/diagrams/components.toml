@@ -1,0 +1,69 @@
+[[node]]
+id = "commands"
+name = "commands"
+column = 0
+row = 1
+type = "module"
+text = "starts a command and prints the result"
+
+[[node]]
+id = "specs"
+name = "specs"
+column = 1
+row = 0
+type = "module, changed"
+text = "reads and checks a contract, chooses the parts"
+source = "STA-067, STA-069"
+
+[[node]]
+id = "review"
+name = "review"
+column = 1
+row = 1
+height = 2
+type = "module, changed"
+role = "main"
+text = "puts the page together"
+source = "STA-066"
+
+[[node]]
+id = "drawing"
+name = "drawing"
+column = 2
+row = 1
+new = true
+type = "module"
+text = "turns data into a picture"
+source = "STA-070"
+
+[[node]]
+id = "look"
+name = "theme"
+column = 2
+row = 2
+new = true
+type = "module"
+text = "checks the look and turns it into a style sheet"
+source = "STA-071"
+
+[[link]]
+from = "commands"
+to = "review"
+text = "page wanted"
+
+[[link]]
+from = "specs"
+to = "review"
+text = "contract and parts"
+
+[[link]]
+from = "review"
+to = "drawing"
+text = "draw this"
+new = true
+
+[[link]]
+from = "review"
+to = "look"
+text = "look"
+new = true

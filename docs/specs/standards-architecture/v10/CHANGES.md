@@ -1,9 +1,20 @@
 # Changes from standards-architecture@v9
 
-Rationale: a release tag is set by a command that checks the merged release first (roadmap item RM-38).
+Rationale: the page for an approval follows the content of the contract, with drawings made by the tool and a look
+that a company can replace (roadmap item RM-47).
 
-- Added: `STA-069` (command `release-tag`), `STA-070` (how the tag is written).
-- Changed: `STA-004` (names `STA-070` as the exception), `STA-050` (git writes a tag to its own directory).
+- Added: `STA-069` (rulebook), `STA-070` (drawings), `STA-071` (theme).
+- Changed: `STA-022` (rulebook and theme in a new bundle), `STA-066` (no longer says that the tool only embeds images), `STA-067` (checks of the answers, the steps,
+  and the drawings; no warning for a missing image), `STA-068` (drawings and themes).
 - Retired: none.
 
-Files that differ from v9: `SPEC.toml` (version, status, `supersedes`, basis, `roadmap`, sequence view), `requirements.md` (the requirements, threat table, secrets, cryptography, title, basis reference), `interfaces.toml` (module `releases`, module `commands`, `command.release-tag`, rule `determinism`, header), `journeys.md` (A15, table of the proofs, title, basis reference), `overview.md` (title, basis references, "Changes from v9" in place of "Changes from v8", modules, runtime view, D-19, one risk, trace, release), `summary.md`, `diagrams/context.mmd`, `diagrams/context.svg`, `diagrams/container.mmd`, `diagrams/container.svg` (the new command), `diagrams/release-tag.mmd`, `diagrams/release-tag.svg` (new), `diagrams/approval.mmd`, `diagrams/approval.svg` (removed; the diagram stays in v9 and in `standards-contract-review`).
+Files that differ from v9: `SPEC.toml` (version, status, `supersedes`), `requirements.md` (the requirements, threat
+table, title), `interfaces.toml` (modules `theme` and `drawing`, modules `review`, `specs`, and `repository`, three
+formats, `command.spec-page`, `command.check-specs`, `command.new-bundle`, container `bundle`, checks, header),
+`journeys.md` (A14, table of the proofs, title), `overview.md` ("Changes from v9", sections 5, 6, 9, and 11, trace,
+title), `summary.md`.
+
+The diagrams are drawings as data now. New: `diagrams/approval.toml`, `diagrams/container.toml`,
+`diagrams/context.toml`, `diagrams/deployment.toml`, `diagrams/components.toml`; removed: `diagrams/approval.mmd`,
+`diagrams/approval.svg`, `diagrams/container.mmd`, `diagrams/container.svg`, `diagrams/context.mmd`,
+`diagrams/context.svg`, `diagrams/deployment.mmd`, `diagrams/deployment.svg`.

@@ -23,7 +23,7 @@ requirements = ["STA-054", "STA-055", "STA-056"]
 [[container]]
 id = "bundle"
 name = "Bundle (standards/)"
-holds = ["standards/*.md", "standards/languages/*.md", "standards/bundle.toml (new)", "standards/schemas/*.json", "standards/sources/"]
+holds = ["standards/*.md", "standards/languages/*.md", "standards/bundle.toml (new)", "standards/review-parts.toml (new)", "standards/theme.toml (new)", "standards/schemas/*.json", "standards/sources/"]
 requirements = ["STA-005", "STA-010"]
 
 [[container]]
@@ -51,7 +51,7 @@ requirements = ["STA-052", "STA-053"]
 id = "commands"
 owns = "Arguments and flow of install, sync, check; composition of the modules below"
 api = ["main(argv)", "source_main(root, cmd, rest)", "consumer_main(cmd, rest)"]
-uses = ["scaffold", "releases", "review", "lint", "views", "repository", "models", "specs", "bundle", "foundation"]
+uses = ["scaffold", "review", "lint", "views", "repository", "models", "specs", "bundle", "foundation"]
 requirements = ["STA-003", "STA-040", "STA-041", "STA-042"]
 
 [[module]]
@@ -79,15 +79,22 @@ requirements = ["STA-065"]
 id = "review"
 owns = "The HTML page for the approval of specification versions"
 api = ["cmd_spec_page(root, rest)"]
-uses = ["specs", "repository", "formats", "foundation"]
-requirements = ["STA-066", "STA-068"]
+uses = ["specs", "repository", "theme", "drawing", "formats", "foundation"]
+requirements = ["STA-066", "STA-068", "STA-069"]
 
 [[module]]
-id = "releases"
-owns = "Which merged release gets a tag, and the form of release tags"
-api = ["cmd_release_tag(repo, rest)", "release_tag(source_root)", "release_key(tag)", "RELEASE_TAG"]
-uses = ["lint", "formats", "foundation"]
-requirements = ["STA-042", "STA-069", "STA-070"]
+id = "theme"
+owns = "The look: a theme file, its check, and its style values"
+api = ["load_theme(repo, bundle, path, errors)", "theme_css(theme)"]
+uses = ["formats", "foundation"]
+requirements = ["STA-071"]
+
+[[module]]
+id = "drawing"
+owns = "Diagrams from data: format, check of the arrangement, and SVG"
+api = ["load_drawing(path, kind, errors)", "draw_svg(drawing, name)"]
+uses = ["formats", "foundation"]
+requirements = ["STA-070"]
 
 [[module]]
 id = "views"
@@ -100,7 +107,7 @@ requirements = ["STA-011", "STA-043", "STA-064"]
 id = "repository"
 owns = "Checks of the repository that uses the standards, and the settings in force"
 api = ["check_settings", "check_repository(repo, bundle, exclude, m)", "cmd_config(repo, bundle, rest)", "lint_setting_data(bundle, defined, shown_standards)", "setting_notes(repo, bundle)"]
-uses = ["models", "formats", "foundation"]
+uses = ["models", "theme", "formats", "foundation"]
 requirements = ["STA-044", "STA-057", "STA-058", "STA-059", "STA-062", "STA-063"]
 
 [[module]]
@@ -113,9 +120,9 @@ requirements = ["STA-059", "STA-060", "STA-061"]
 [[module]]
 id = "specs"
 owns = "The check-specs command, and the content and digest of a version"
-api = ["cmd_check_specs(root, base)", "load_reviewed(root, slug, n, errors)", "freeze_digest(vdir)"]
-uses = ["formats", "foundation"]
-requirements = ["STA-045", "STA-067"]
+api = ["cmd_check_specs(root, base)", "load_reviewed(root, bundle, slug, n, errors)", "load_rulebook(bundle, errors)", "freeze_digest(vdir)"]
+uses = ["drawing", "formats", "foundation"]
+requirements = ["STA-045", "STA-067", "STA-069"]
 
 [[module]]
 id = "bundle"
@@ -214,6 +221,27 @@ status = "new"
 detail = "standards-settings"
 requirements = ["STA-062"]
 
+[[format]]
+id = "rulebook"
+path = "standards/review-parts.toml in the bundle"
+status = "new"
+detail = "standards-contract-review"
+requirements = ["STA-069"]
+
+[[format]]
+id = "drawing"
+path = "docs/specs/<slug>/v<N>/diagrams/*.toml"
+status = "new"
+detail = "standards-contract-review"
+requirements = ["STA-070"]
+
+[[format]]
+id = "theme"
+path = "standards/theme.toml in the bundle, or the file that theme.file in standards.toml names"
+status = "new"
+detail = "standards-contract-review"
+requirements = ["STA-071"]
+
 # Kinds of standards: required '##' sections in order. Every template and standard.design.md
 # state them; '## Purpose and scope' first and '## Agent briefing' last for all kinds.
 [[kind]]
@@ -302,20 +330,10 @@ id = "spec-page"
 usage = "standards.py spec-page <slug>@v<N>... [--findings <file>] [--translation <slug>@v<N>:<language>=<file>]..."
 mode = "source and consumer"
 status = "new"
-effect = "prints one HTML page of the named versions, summaries first; writes nothing"
-observable = "the same files give the same bytes; exits 1 for a version that does not exist"
+effect = "prints one HTML page of the named versions with the parts that fit their content; writes nothing"
+observable = "the same files give the same bytes; exits 1 for a version that does not exist or a theme that is not valid"
 detail = "standards-contract-review"
-requirements = ["STA-066"]
-
-[[command]]
-id = "release-tag"
-usage = "standards.py release-tag <version> --approved <commit> --approver <name> --channel <text> [--metadata <file>]... [--sign] [--check]"
-mode = "source and consumer"
-status = "new"
-effect = "checks a merged release and sets its annotated tag in the clone; --check sets no tag"
-observable = "the tag points to the release commit; exits 1 without a tag when a check fails"
-detail = "standards-release-tag"
-requirements = ["STA-069", "STA-070"]
+requirements = ["STA-066", "STA-069", "STA-071"]
 
 [[command]]
 id = "model-charts"
@@ -332,8 +350,8 @@ id = "check-specs"
 usage = "standards.py check-specs [--base <ref>]"
 mode = "source and consumer"
 status = "existing"
-effect = "validates docs/specs/ per SPL-042, and the summary, sections, and views of new versions"
-requirements = ["STA-045", "STA-067"]
+effect = "validates docs/specs/ per SPL-042, and the answers, summary, sections, views, and drawings of new versions"
+requirements = ["STA-045", "STA-067", "STA-070"]
 
 [[command]]
 id = "new-standard"
@@ -352,7 +370,7 @@ usage = "standards.py new-bundle <dir> --name <slug> --owner <text>"
 mode = "source"
 status = "new"
 effect = "creates a standalone bundle repository"
-creates = ["standards/bundle.toml", "standards/README.md", "standards/standard-design.md", "standards/specification-chain.md", "standards/git-and-releases.md", "standards/verification.md", "standards/schemas/*.json", "scripts/standards.py", "templates/standards/*.md", "templates/bundle/*", "LICENSE-CODE", "ATTRIBUTION.md", "CHANGELOG.md", "AGENTS.md"]
+creates = ["standards/bundle.toml", "standards/review-parts.toml", "standards/theme.toml", "standards/README.md", "standards/standard-design.md", "standards/specification-chain.md", "standards/git-and-releases.md", "standards/verification.md", "standards/schemas/*.json", "scripts/standards.py", "templates/standards/*.md", "templates/bundle/*", "LICENSE-CODE", "ATTRIBUTION.md", "CHANGELOG.md", "AGENTS.md"]
 observable = "in <dir>: sync --check exits 0 with open items; no file but ATTRIBUTION.md, LICENSE-CODE, and the standards.py header contains 'projectious'"
 errors = ["<dir> not empty", "name or owner malformed", "consumer mode (usage error, exit 2)"]
 requirements = ["STA-022", "STA-023", "STA-024", "STA-025", "STA-026"]
@@ -526,11 +544,38 @@ message = "<version>/summary.md: <cause>; fix: <action>"
 requirements = ["STA-067"]
 
 [[check]]
-id = "specs.view-image"
-severity = "warning"
+id = "specs.answers"
+severity = "error"
 needs = "a version that is a draft or not frozen at --base"
 message = "<version>/SPEC.toml: <cause>; fix: <action>"
+requirements = ["STA-067", "STA-069"]
+
+[[check]]
+id = "specs.steps"
+severity = "error"
+needs = "a version that is a draft or not frozen at --base"
+message = "<version>/<file>: <cause>; fix: <action>"
 requirements = ["STA-067"]
+
+[[check]]
+id = "specs.drawing"
+severity = "error"
+needs = "a version that is a draft or not frozen at --base"
+message = "<version>/<file>: <cause>; fix: <action>"
+requirements = ["STA-067", "STA-070"]
+
+[[check]]
+id = "repo.theme"
+severity = "error"
+needs = "standards.toml sets theme.file"
+message = "<theme file>: <cause>; fix: <action>"
+requirements = ["STA-071"]
+
+[[check]]
+id = "lint.review-data"
+severity = "error"
+message = "standards/<review-parts.toml | theme.toml>: <cause>; fix: <action>"
+requirements = ["STA-069", "STA-071"]
 
 [[check]]
 id = "specs.sections"
@@ -553,8 +598,8 @@ rule = "error: <file>[:<line>]: <cause>; fix: <action> on stdout; warnings on st
 requirements = ["STA-040", "STA-046"]
 [[crosscutting]]
 id = "determinism"
-rule = "no clock, randomness, absolute path, or locale in generated output; sorted iteration; a tag object holds the time that git records"
-requirements = ["STA-004", "STA-011", "STA-070"]
+rule = "no clock, randomness, absolute path, or locale in generated output; sorted iteration"
+requirements = ["STA-004", "STA-011"]
 [[crosscutting]]
 id = "path-containment"
 rule = "writes only below the target root; symlinks refused; manifest paths relative without '..'"

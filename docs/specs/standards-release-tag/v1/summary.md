@@ -14,9 +14,13 @@ checks the merged release first and then sets the tag.
 | Changelog, version, last test version | Checked by eye | Checked by the command |
 | Who approved, and where | Not in the tag | Part of the tag |
 
-![After the merge, the caller updates the clone and runs release-tag. The command looks for the release commit. If there is none, it stops. It then runs nine checks. If one fails, it prints every finding and sets no tag. With --check it stops here. Otherwise it sets the annotated tag. If the caller may push tags, they push it. If not, a person runs the same command in their own clone and pushes it.](diagrams/flow.svg)
+## What it looks like
 
-## To approve
+![A tag is set](design/tag-set.txt)
+
+![A check fails](design/check-fails.txt)
+
+## What you decide
 
 | Point | What it means |
 |---|---|
