@@ -297,21 +297,21 @@ groups:
         summary: Readers of the specifications find each promise once and no outdated statement, because the findings of the first review are corrected.
         status: planned
         specs: []
-      - id: RM-55
+      - id: RM-57
         title: Acceptance tests are tested before they count
         summary: Users get what the contract promises, because a test that checks too little is found before the implementation is measured by it.
         status: in_progress
         specs: []
-        devNote: docs/dev-notes/RM-55-reviewed-acceptance-tests.md
-      - id: RM-56
+        devNote: docs/dev-notes/RM-57-reviewed-acceptance-tests.md
+      - id: RM-58
         title: The contract says how users get to know a feature
         summary: Users understand a new feature when they first meet it, because its introduction is planned and delivered with it.
         status: in_progress
         specs: []
-        devNote: docs/dev-notes/RM-56-feature-introduction.md
-      - id: RM-57
+        devNote: docs/dev-notes/RM-58-feature-introduction.md
+      - id: RM-59
         title: Small changes during a phase share one approval
         summary: The owner gets small wishes built at once and approves them together, instead of one version and one approval per wish.
         status: in_progress
         specs: []
-        devNote: docs/dev-notes/RM-57-collected-small-changes.md
+        devNote: docs/dev-notes/RM-59-collected-small-changes.md

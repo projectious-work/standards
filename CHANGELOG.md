@@ -9,10 +9,10 @@ All notable changes to the standards are listed here. The format follows
 ### Added
 
 - `SDD-056` and `SDD-057`: before the first integration, a reviewer compares the acceptance
-  tests with the contract, and the tests fail without the implementation. Roadmap: RM-55.
-- `SDD-058`: the baseline says how users get to know a new feature. Roadmap: RM-56.
+  tests with the contract, and the tests fail without the implementation. Roadmap: RM-57.
+- `SDD-058`: the baseline says how users get to know a new feature. Roadmap: RM-58.
 - `SDD-059`: small changes during an active phase may share one version and one approval.
-  Roadmap: RM-57.
+  Roadmap: RM-59.
 
 ## [5.0.0] - 2026-12-25
 

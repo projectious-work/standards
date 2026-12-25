@@ -1,4 +1,4 @@
-# RM-56 The contract says how users get to know a feature
+# RM-58 The contract says how users get to know a feature
 
 ## 2026-12-25 Implementation
 

@@ -3,7 +3,7 @@ title: Acceptance tests are tested before they count
 status: adopted
 recorded: 2026-12-25
 source: review of agent instructions from outside the company, requested by the owner
-roadmap: RM-55
+roadmap: RM-57
 ---
 
 ## Problem or opportunity

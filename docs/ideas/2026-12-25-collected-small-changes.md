@@ -3,7 +3,7 @@ title: Small changes during a phase share one approval
 status: adopted
 recorded: 2026-12-25
 source: review of agent instructions from outside the company, requested by the owner
-roadmap: RM-57
+roadmap: RM-59
 ---
 
 ## Problem or opportunity

@@ -3,7 +3,7 @@ title: The contract says how users get to know a feature
 status: adopted
 recorded: 2026-12-25
 source: review of agent instructions from outside the company, requested by the owner
-roadmap: RM-56
+roadmap: RM-58
 ---
 
 ## Problem or opportunity
