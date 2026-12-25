@@ -1,0 +1,945 @@
+# Interface catalog of standards-contract-review@v3: rulebook, formats, limits, command, output, notices, and
+# messages. In a message, `<rule>` is the ID of the bundle rule that states the cited requirement (STV-035); tests
+# accept any ID that the layout standard defines. `<n>` counts data rows from 1. `<list>` is the column names
+# separated by a comma and a space.
+
+# The rulebook. In the bundle it is the file standards/review-parts.toml with these questions and blocks.
+[rulebook]
+file = "standards/review-parts.toml"
+order = "the order of the blocks below is the order on the page"
+always = ["changes", "look", "open", "risks", "decide"]
+reasons = ["architecture", "module", "network", "data", "process", "messages", "breaking"]   # questions whose no needs a reason
+optional = ["interaction", "flags", "tuning", "backlog"]   # may stay without an answer, which counts as no; their parts may be missing in a bundle; this list is part of the tool, not of the file
+requirements = ["STV-053", "STV-054", "STV-055"]
+
+[[question]]
+id = "figures"
+text = "Are there two or more numbers that show the size of the change?"
+requirements = ["STV-054"]
+
+[[question]]
+id = "options"
+text = "Was there more than one serious way to do it?"
+requirements = ["STV-054"]
+
+[[question]]
+id = "plan"
+text = "Is it delivered in two or more steps?"
+requirements = ["STV-054"]
+
+[[question]]
+id = "concept"
+text = "Does a term or an idea occur that is new to you?"
+requirements = ["STV-054"]
+
+[[question]]
+id = "incident"
+text = "Is the contract the answer to an incident?"
+requirements = ["STV-054"]
+
+[[question]]
+id = "interaction"
+text = "Does one have to feel a movement or an interaction to judge it?"
+requirements = ["STV-054"]
+
+[[question]]
+id = "flags"
+text = "Can something be switched on and off?"
+requirements = ["STV-054"]
+
+[[question]]
+id = "tuning"
+text = "Are you to choose a text or a number yourself?"
+requirements = ["STV-054"]
+
+[[question]]
+id = "backlog"
+text = "Are there five or more tasks to put in order?"
+requirements = ["STV-054"]
+
+[[question]]
+id = "running"
+text = "Is the work already under way while you approve?"
+requirements = ["STV-054"]
+
+[[question]]
+id = "architecture"
+text = "Does it change what the system consists of or what it talks to?"
+requirements = ["STV-054"]
+
+[[question]]
+id = "module"
+text = "Is a module added or removed?"
+requirements = ["STV-054"]
+
+[[question]]
+id = "network"
+text = "Does it add a connection, a port, or a zone?"
+requirements = ["STV-054"]
+
+[[question]]
+id = "data"
+text = "Is data stored for the first time or in a new way?"
+requirements = ["STV-054"]
+
+[[question]]
+id = "process"
+text = "Are there three or more steps, or a branch?"
+requirements = ["STV-054"]
+
+[[question]]
+id = "messages"
+text = "Do three or more participants exchange messages?"
+requirements = ["STV-054"]
+
+[[question]]
+id = "code"
+text = "Do you approve code, or does the contract hold important code?"
+requirements = ["STV-054"]
+
+[[question]]
+id = "breaking"
+text = "Does something that works today stop working?"
+requirements = ["STV-054"]
+
+[[question]]
+id = "costs"
+text = "Does it cost money?"
+requirements = ["STV-054"]
+
+[[block]]
+id = "figures"
+name = "Key figures"
+area = "header"
+when = "figures"
+needs = []
+source = "summary"
+content = "table: Figure, What it says; two to four rows"
+shows = "Up to four boxes below the title"
+requirements = ["STV-053", "STV-056"]
+
+[[block]]
+id = "changes"
+name = "What changes"
+area = "essentials"
+when = "always"
+needs = []
+source = "summary"
+content = "table: Topic, Before, After"
+shows = "Before and after, one row per topic"
+requirements = ["STV-053", "STV-056"]
+
+[[block]]
+id = "look"
+name = "What it looks like"
+area = "essentials"
+when = "always"
+needs = []
+source = "summary"
+content = "format look"
+shows = "Pictures before and after. Without a user interface: an example of the output, or an overview picture"
+requirements = ["STV-053", "STV-056"]
+
+[[block]]
+id = "prototype"
+name = "Prototype to try"
+area = "essentials"
+when = "interaction"
+needs = []
+source = "view"
+content = "kind prototype, format prototype"
+shows = "A working sample in a sealed frame, started by the reader"
+requirements = ["STV-053", "STV-056"]
+
+[[block]]
+id = "options"
+name = "Options with pros and cons"
+area = "essentials"
+when = "options"
+needs = []
+source = "summary"
+content = "format options"
+shows = "Columns side by side, the same criteria, a recommendation"
+requirements = ["STV-053", "STV-056"]
+
+[[block]]
+id = "milestones"
+name = "Plan"
+area = "essentials"
+when = "plan"
+needs = []
+source = "summary"
+content = "table: Step, Result, When; a step is Step <n>: <name>, counted from 1"
+shows = "Timeline with the result of each step"
+requirements = ["STV-053", "STV-056"]
+
+[[block]]
+id = "open"
+name = "What is still open"
+area = "essentials"
+when = "always"
+needs = []
+source = "overview"
+content = "the table Open points of overview.md, format open-points"
+shows = "Open points, each with a person and a deadline"
+requirements = ["STV-053", "STV-056"]
+
+[[block]]
+id = "risks"
+name = "The main risks"
+area = "essentials"
+when = "always"
+needs = []
+source = "overview"
+content = "the table Risks of overview.md, format risks"
+shows = "Five at most, highest first"
+requirements = ["STV-053", "STV-056"]
+
+[[block]]
+id = "flags"
+name = "Switches"
+area = "essentials"
+when = "flags"
+needs = []
+source = "summary"
+content = "format flags"
+shows = "For each switch a picture for off and one for on, and the start value to choose"
+requirements = ["STV-053", "STV-056"]
+
+[[block]]
+id = "tuner"
+name = "Set texts and values"
+area = "essentials"
+when = "tuning"
+needs = []
+source = "file"
+content = "values.toml, format values"
+shows = "Inputs, and beside them what comes out in examples"
+requirements = ["STV-053", "STV-056"]
+
+[[block]]
+id = "priority"
+name = "Order of work"
+area = "essentials"
+when = "backlog"
+needs = []
+source = "summary"
+content = "format priority"
+shows = "A board with the columns Now, Next, Later, and Not"
+requirements = ["STV-053", "STV-056"]
+
+[[block]]
+id = "decide"
+name = "What you decide"
+area = "essentials"
+when = "always"
+needs = []
+source = "summary"
+content = "table: Point, What it means"
+shows = "Every point you agree to by approving"
+requirements = ["STV-053", "STV-056"]
+
+[[block]]
+id = "explainer"
+name = "Terms and idea explained"
+area = "details"
+when = "concept"
+needs = []
+source = "summary"
+content = "text with at least one example"
+shows = "A short explanation with a picture and an example"
+requirements = ["STV-053", "STV-056"]
+
+[[block]]
+id = "incident"
+name = "What happened"
+area = "details"
+when = "incident"
+needs = ["tests"]
+source = "summary"
+content = "table: Time, What happened; then a table: Topic, Finding, with the rows Cause, Effect, and one per action"
+shows = "Timeline, cause, effect, actions"
+requirements = ["STV-053", "STV-056"]
+
+[[block]]
+id = "status"
+name = "Status"
+area = "details"
+when = "running"
+needs = []
+source = "summary"
+content = "table: Step, State, Deviation; states: done, in progress, not started, stopped"
+shows = "Done, in progress, deviations"
+requirements = ["STV-053", "STV-056"]
+
+[[block]]
+id = "context"
+name = "Context (C4 level 1)"
+area = "details"
+when = "architecture"
+needs = []
+source = "view"
+content = "kind context, format drawing"
+shows = "Picture: the product in the middle, new things marked"
+requirements = ["STV-053", "STV-056"]
+
+[[block]]
+id = "containers"
+name = "Building blocks (C4 level 2)"
+area = "details"
+when = "architecture"
+needs = ["context"]
+source = "view"
+content = "kind container, format drawing"
+shows = "Picture: the product opened once"
+requirements = ["STV-053", "STV-056"]
+
+[[block]]
+id = "components"
+name = "Inside one building block (C4 level 3)"
+area = "details"
+when = "module"
+needs = ["containers"]
+source = "view"
+content = "kind component, format drawing"
+shows = "Picture: only the building block concerned"
+requirements = ["STV-053", "STV-056"]
+
+[[block]]
+id = "network"
+name = "Network"
+area = "details"
+when = "network"
+needs = ["context"]
+source = "view"
+content = "kind network, format drawing"
+shows = "Picture with zones, direction, protocol, and port"
+requirements = ["STV-053", "STV-056"]
+
+[[block]]
+id = "data"
+name = "Data"
+area = "details"
+when = "data"
+needs = ["migration"]
+source = "view and summary"
+content = "view: kind data, format drawing; summary: table: Data, Kept for, About people"
+shows = "Picture of the data and how it is related"
+requirements = ["STV-053", "STV-056"]
+
+[[block]]
+id = "flow"
+name = "Flow"
+area = "details"
+when = "process"
+needs = []
+source = "view"
+content = "kind flow, format drawing"
+shows = "Flowchart, including the way when something fails"
+requirements = ["STV-053", "STV-056"]
+
+[[block]]
+id = "sequence"
+name = "Who talks to whom, and when"
+area = "details"
+when = "messages"
+needs = ["flow"]
+source = "view"
+content = "kind sequence, format drawing-sequence"
+shows = "Picture with one lane per participant"
+requirements = ["STV-053", "STV-056"]
+
+[[block]]
+id = "walkthrough"
+name = "Walk through the code"
+area = "details"
+when = "code"
+needs = ["tests"]
+source = "summary"
+content = "for each place a level-3 heading with <file>:<line>, one block of fenced code, and text; riskiest place first"
+shows = "The riskiest place first, notes beside the lines"
+requirements = ["STV-053", "STV-056"]
+
+[[block]]
+id = "tests"
+name = "How it is tested"
+area = "details"
+when = "code"
+needs = []
+source = "summary"
+content = "table: What, How it is tested; what is not tested reads: not tested, <reason>"
+shows = "What is tested and what is not"
+requirements = ["STV-053", "STV-056"]
+
+[[block]]
+id = "migration"
+name = "What you or others have to do"
+area = "details"
+when = "breaking"
+needs = []
+source = "summary"
+content = "table: Who, What to do"
+shows = "Steps for those concerned, and the way back"
+requirements = ["STV-053", "STV-056"]
+
+[[block]]
+id = "costs"
+name = "Costs"
+area = "details"
+when = "costs"
+needs = []
+source = "summary"
+content = "table: What, Once, Per month, Basis"
+shows = "One-time and running costs, with the basis of the estimate"
+requirements = ["STV-053", "STV-056"]
+
+[[block]]
+id = "review"
+name = "Result of the review"
+area = "details"
+when = "--findings"
+needs = []
+source = "argument"
+content = "the file of --findings"
+shows = "The verdict in one sentence, then the findings"
+requirements = ["STV-053", "STV-056"]
+
+[[format]]
+id = "rulebook-file"
+file = "standards/review-parts.toml in the bundle"
+fields = [
+  "schema = 1",
+  "reasons: list of question ids",
+  "[[question]] id, text: string; each question once",
+  "[[block]] id, name, shows: string; needs: list of block ids, none of an operated part; each block once; their order is the order on the page",
+]
+fixed = "the ids of blocks and questions, and area, when, source, and content of each block, are those of this catalog and are part of the tool; the file holds neither more nor fewer blocks and questions, except that an operated part may be missing together with its question"
+free = "a bundle may change name, shows, text, order inside an area, needs, and reasons"
+cycles = "needs may form a cycle; a part is there or not, so the order of following them does not matter"
+requirements = ["STV-053"]
+
+[[format]]
+id = "answers"
+location = "[answers] in SPEC.toml"
+form = "<question id> = true, or false, or a string: the reason, which counts as no; one entry per question, no other entry; a question of rulebook.optional may have no entry"
+example = """
+[answers]
+options = true
+network = "The tool opens no connection."
+costs = false
+"""
+requirements = ["STV-054", "STV-055"]
+
+[[format]]
+id = "summary"
+file = "summary.md"
+title = "# <title in plain words>"
+sections = "## In short; ## <name of the part> for each part that is there and has the source summary, in the order of the rulebook; ## Promises; ## The contract in prose"
+in_short = "one paragraph (not checked)"
+tables = "a block with 'table: <columns>' needs one table with these columns, at least one row, no empty cell; text before and after it is allowed and shown"
+promises = ["Promise", "Kept by"]
+kept_by = "`<ID>`[, `<ID>`]..."
+requirements = ["STV-001", "STV-002", "STV-003", "STV-004"]
+
+[[format]]
+id = "look"
+content = "one to three images ![<alt>](<file>), each the file of a listed view of the version that is not an alternative; a text capture is written the same way; with an entry none for screen, one block of fenced code with an example of the output or of the use may stand in place of the images; other text is allowed"
+requirements = ["STV-010"]
+
+[[format]]
+id = "options"
+content = "two to four options, each a level-3 heading with a name, one paragraph, and one list"
+recommended = "the heading ends with '(recommended)', exactly once"
+items = "'For: <text>' and 'Against: <text>', each at least once; every other item '<Criterion>: <value>', the same criteria in the same order in each option"
+picture = "optional: one image of a listed view, before the list"
+requirements = ["STV-058"]
+
+[[format]]
+id = "requirement"
+file = "requirements.md"
+definition = "an ID [A-Z]{2,4}-[0-9]{3} in bold as the first text of a list item, a paragraph, or a table row, outside fenced code"
+end = "the next definition, the next heading, or for a list item the end of the item"
+compare = "the text with each run of white space read as one space"
+requirements = ["STV-004", "STV-023"]
+
+[[format]]
+id = "sections"
+heading = "level 2, exactly the name, case-sensitive; only a number before it is allowed, as in '## 11. Risks'; nothing may follow the name"
+requirements = ["STV-039", "STV-040"]
+overview_md = ["Goal", "Scope and non-goals", "Success criteria", "Assumptions and dependencies", "Decisions and alternatives", "Risks", "Open points", "Release and rollback"]
+requirements_md = ["Quality", "Security and data"]
+journeys_md = ["Verification"]
+order = "any"
+
+[[format]]
+id = "risks"
+columns = ["Risk", "Level", "Response"]
+levels = ["high", "medium", "low"]       # after the response
+none = "no table; the first word of the section is 'None'"
+requirements = ["STV-041", "STV-044"]
+
+[[format]]
+id = "open-points"
+columns = ["Point", "Who decides", "By when"]
+with_plan = "if the part milestones is there, By when starts with 'Step <n>' of the plan"
+none = "no table; the first word of the section is 'None'"
+requirements = ["STV-041", "STV-044"]
+
+[[format]]
+id = "verification"
+columns = ["Requirements", "Method", "Proof"]
+requirement_cell = "`<ID>` or `<ID>` to `<ID>`, separated by commas; both ends of a range are defined, have the same prefix, and ascend; it covers the defined IDs between them, and gaps are no finding"
+method_cell = "one method, or several separated by commas"
+repeat = "an ID may stand in several rows"
+methods = ["test", "analysis", "inspection", "demonstration"]
+meaning = "test: run with expected results; analysis: calculation, static check, or model; inspection: a person or reviewer reads; demonstration: a person uses it"
+requirements = ["STV-042", "STV-044"]
+
+[[format]]
+id = "view"
+location = "[[view]] in SPEC.toml"
+requirements = ["STV-006", "STV-007", "STV-009", "STV-010", "STV-011", "STV-057"]
+fields = [
+  "kind: context | container | component | flow | sequence | state | deployment | network | data | screen | prototype; required",
+  "none: string, the reason; excludes every other field except kind, and any view of this kind; only as STV-009 and STV-057 allow",
+  "title: string; required without none, like file, caption, and alt",
+  "file: path relative to the version; required; diagrams/ for a drawing, design/ for a screen or a prototype",
+  "caption: string, one sentence; required",
+  "alt: string, the text alternative; required",
+  "before: path of an image, the state before; screens only",
+  "before_alt: string; required with before",
+  "alternative: boolean, default false; not for a prototype",
+  "style, script: paths of a .css and a .js file in design/; prototypes only, script required",
+  "still: path of an image in design/, the still picture; required for a prototype, not allowed elsewhere; alt describes it",
+  "height: number of CSS pixels, 200 to 900, default 440; prototypes only",
+]
+file_types = { drawing = [".toml"], screen = [".svg", ".png", ".jpg", ".webp", ".txt"], prototype = [".html"] }   # the extension decides
+
+[[format]]
+id = "prototype"
+files = "file: the elements of the body as HTML; style: its style sheet; script: its program; still: a picture of its first state"
+html = "no element script, style, link, meta, base, title, iframe, frame, object, embed, or template; no attribute style and none that begins with 'on'; the policy of the frame would block them"
+style = "does not contain '</style'"
+script = "does not contain '</script' or '<!--'; it runs at the end of the body, directly behind prototype.frame.prefix in the same script element, in the browser as it is, without a library from outside; 'use strict' works only inside a function"
+count = "exactly one view of this kind; an entry none is not allowed"
+values = "the script may listen to the event message: event.source is parent, event.data is an object with the present choices, <key of a switch> = true or false and <id of a value> = string or number. It comes once after the start and again after each change; without switches and values it is empty"
+requirements = ["STV-073", "STV-074"]
+
+[prototype.frame]
+element = "an iframe made by the script of the page when the reader chooses Start, removed by Stop, made anew by Start again"
+sandbox = "allow-scripts"          # exactly this; so no same origin, no forms, windows, dialogs, or navigation of the page
+content = "srcdoc: a document with policy.frame, a viewport, the style sheet, the elements, and one script element with the prefix, directly followed by the program; its hash covers both, so the program cannot run without the prefix, not even in a frame inside the frame"
+prefix = """
+for (const name of ["RTCPeerConnection", "webkitRTCPeerConnection", "mozRTCPeerConnection"]) delete window[name];
+delete document.__proto__.__proto__.execCommand;
+for (const n of [window.navigator, window.clientInformation]) if (n) delete n.__proto__.clipboard;
+"""
+prefix_reason = "the policy does not cover data channels between browsers (WebRTC), and after a click in the frame a program could write to the clipboard; functions of the program exist before the prefix runs, so the prefix uses no name that a program can declare anew, such as Document"
+notice = "The prototype runs in a sealed frame: it can neither read nor change this page, and the browser stops it from loading or sending files. Some browsers still let it contact an address, so a reviewer has to read its program first. It explains the contract; where they differ, the contract applies."
+requirements = ["STV-073", "STV-074"]
+
+[policy]
+file = "default-src 'none'; img-src data:; font-src data:; style-src <hashes>; script-src <hash of the script of the page and, for each prototype, of prefix and program together>; base-uri 'none'; form-action 'none'"
+file_without_script = "as file, without script-src, on a page without an operated part"
+hosted = "frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+frame = "default-src 'none'; img-src data:; style-src <hash>; script-src <hash of prefix and program together>; form-action 'none'"
+requirements = ["STV-030", "STV-074", "STV-081"]
+
+[[format]]
+id = "flags"
+content = "one to eight switches, each a level-3 heading with its name, one paragraph that says what it does, two images, and one list"
+images = "the first shows the state off, the second the state on; each the file of a listed screen view that is not an alternative; the same view may stand in several switches"
+items = "'Key: `<[a-z][a-z0-9-]*>`', 'Starts: on' or 'Starts: off', 'Removed: <when>', in this order, each once; no other item"
+translation = "Key, Starts with its value, and the word Removed stay as in the original; everything else is translated"
+keys = "unique, also among the ids of values.toml"
+requirements = ["STV-075"]
+
+[[format]]
+id = "values"
+file = "values.toml in the version, checked and used only if the part tuner is there; with tuning = false it is an error; without an answer it has no effect, and the contract on the page shows it with notice.values-unused"
+top = ["schema = 1", "[[value]], one to eight", "[[example]], one to eight"]
+value = [
+  "id: [a-z][a-z0-9-]*, at most 40 characters, unique; required",
+  "name: string, one line, at most 60 characters; required",
+  "kind: text | number; required",
+  "start: the proposal, a string for text, a number for number; required",
+  "hint: string, one line, at most 120 characters",
+  "longest: 1 to 300, the most characters; for text, required; start keeps it",
+  "least, most, step: integers or decimal numbers; for number, required; least < most, step > 0, start lies between them on a step; a number is shown and compared as a decimal number with a point, without an exponent and without zeros at its end",
+  "unit: string, one line, at most 20 characters; for number, optional",
+]
+example = [
+  "name: string, one line, at most 60 characters; required",
+  "text: string, at most 300 characters; {<id>} stands for a value, {<word>} for a word of fill, both in the form of an id; required",
+  "fill: table of <word> = string, optional; no word is the id of a value",
+]
+filling = "first every {<id>} in one pass, then every {<word>} in one pass; so a value may contain {<word>}, and an {<id>} inside a value stays as it is"
+unknown = "a name in braces that is neither an id nor a word stays as it is; in text it is an error"
+used = "each value occurs in at least one example"
+requirements = ["STV-076", "STV-037"]
+example_file = """
+schema = 1
+
+[[value]]
+id = "undo-time"
+name = "How long the bar stays"
+kind = "number"
+start = 6
+least = 2
+most = 15
+step = 1
+unit = "seconds"
+
+[[example]]
+name = "In the help text"
+text = "Choose Undo within {undo-time} seconds."
+"""
+
+[[format]]
+id = "priority"
+content = "table: Task, Why, Proposal; five to twenty rows, each task once"
+proposal = ["Now", "Next", "Later", "Not"]
+order = "the rows of one column stand in the order of the table, most important first"
+translation = "the column Proposal stays as in the original"
+meaning = "Now: part of this version; Next: directly after it; Later: wanted, without a date; Not: will not be done"
+requirements = ["STV-077"]
+
+[[format]]
+id = "choices"
+language = "English; names as the page shows them: those of switches and tasks in a translation the translated ones, those of values always as in values.toml"
+block = "one block per version with an operated part other than prototype, in the order of the versions, separated by an empty line"
+lines = [
+  "My choices for <slug>@v<N>",
+  "Fingerprint: <64 hexadecimal digits>",
+  "Switches: '- <name>: starts <on | off> (<as proposed | CHANGED>)'",
+  "Texts and values: '- <name>: <value>[ <unit>] (<as proposed | CHANGED, proposed: <start>[ <unit>]>)'",
+  "Order of work (<as proposed | CHANGED>): '- <column>: <tasks separated by a semicolon, or nothing>'",
+  "last line of the block: 'I keep the proposal. This text alone is no approval.' or 'Please adapt the contract to these choices and show me the new page.'",
+]
+groups = "each group has its name on a line of its own; a group whose part is not there is left out"
+requirements = ["STV-078"]
+
+[[format]]
+id = "drawing"
+kinds = ["context", "container", "component", "flow", "state", "deployment", "network", "data"]
+node = [
+  "id: [a-z][a-z0-9-]*, unique; required",
+  "name: string, at most 36 characters; required",
+  "type: string, at most 22 characters, such as 'person' or 'one file'",
+  "text: string, at most 70 characters",
+  "column: 0 to 4, row: 0 to 7; required",
+  "height: number of rows, 1 to 8, default 1; the box takes the rows from row to row + height - 1, at most row 7",
+  "role: person | main | outside | decision; default: an ordinary box; decision has a pointed frame",
+  "new: boolean, default false",
+  "source: string, requirement IDs or files; at most 200 characters; not shown (ARC-055)",
+]
+link = [
+  "from, to: ids of two different nodes; required; one link per pair of nodes, in either direction",
+  "text: string, at most 40 characters; required",
+  "both: boolean, default false; an arrow at both ends",
+  "new: boolean, default false",
+  "protocol, port, sign_in, data: strings, each at most 60 characters; required for the kind network, not allowed elsewhere; several values are separated by commas",
+  "source: as for a node",
+]
+zone = ["name: string, at most 36 characters; required", "columns, rows: [first, last] in the limits of a node, first <= last; required", "trust_boundary: boolean, default false"]
+characters = "a string is one line and not empty; an id has at most 40 characters; limits and widths count characters; one that is wide in Unicode (East Asian Width W or F) counts as two"
+requirements = ["STV-060", "STV-061", "STV-062"]
+example = """
+[[node]]
+id = "agent"
+name = "Agent"
+type = "person"
+column = 0
+row = 0
+role = "person"
+
+[[node]]
+id = "tool"
+name = "Tool"
+text = "builds the page"
+column = 1
+row = 0
+role = "main"
+
+[[link]]
+from = "agent"
+to = "tool"
+text = "hands in the contract"
+"""
+
+# How a drawing is arranged. Whether a drawing is an error depends only on these rules and on columns and rows,
+# never on a typeface or a measured width.
+[drawing.arrangement]
+grid = "every column has the same width, every row the same height; between two columns and between two rows is a gap for lines and their texts"
+box = "a box fills its column and its rows; two boxes that share a cell are an error; a box that several lines leave on one side gets a height of as many rows, so that each line has a row of its own"
+line_vertical = "from and to in one column: a straight line between the nearer edges; error if a third box takes a cell of this column between them"
+line_horizontal = "in different columns and with at least one row in common: a straight line in the middle row (rounded down) of the rows both boxes share; error if a third box takes a cell of this row between them"
+line_corner = "otherwise: from the side of from that faces to, in the middle row (rounded down) of from, to the gap beside the column of to on the side of from; there up or down in a strip directly beside the column of to, which no text enters; then into the middle row (rounded down) of to; error if a third box takes a cell of the row of from between from and that gap"
+shared = "error if two lines run over the same piece of a row or of a strip, unless both lead to the same to; crossing at a right angle is allowed"
+zone = "a frame around its cells; its name stands in a strip of its own above its first row, which no text of a line enters, and breaks after 22 characters per column, at most two lines; error if two zones share a cell or a box lies only partly in a zone; a trust boundary has a dashed frame and '(trust boundary)' behind its name, which counts"
+text = "a text stands in the gap at from: beside the box for a horizontal line or one with a corner, below or above it for a vertical one; it stands above its line, between the two strips of the gap, or to the right of a vertical line; error if two texts stand in the same gap at the same row or column"
+wrap = "lines break at spaces: in a box after at most 18 characters for a name and 22 for a type or a text, beside a horizontal line after 14, at a vertical line after 22; a longer single word is an error; the box has room for two lines of name, one of type, and four of text, the gap for four lines beside and two below; a line of text that could be wider than its room, because it has many wide letters, is drawn exactly as wide as the room; a text that needs more lines than there is room for is an error; 'new' stands on the frame of a box and takes none of its lines, and in the text of a line '(new)' is the last word and counts"
+requirements = ["STV-061"]
+
+[drawing.size]
+readable = "in a drawing with up to three columns or four lanes, shown at the full width of the page, the texts are at least 12 CSS pixels high; a wider drawing keeps this size and scrolls"
+requirements = ["STV-061"]
+
+[drawing.examples]
+accepted = "nodes a (0,0), b (1,0), c (1,1); links a to b and b to c"
+refused = "nodes a (0,0), b (1,0), c (2,0); a link a to c: it runs through b"
+requirements = ["STV-061"]
+
+[[format]]
+id = "drawing-sequence"
+kinds = ["sequence"]
+participant = ["id, name, type, role (without decision), new, source: as in the format drawing; two to six, from left to right"]
+message = ["from, to: ids of participants, also the same one twice", "text: string, at most 60 characters; required", "reply: boolean, default false", "new: boolean, default false", "source: as in the format drawing"]
+arrangement = "one lane per participant with equal distance, one line per message; a text stands above its arrow, starts at the leftmost lane that the arrow touches, and breaks after 24 characters per distance between two lanes that it crosses, at most three lines, else it is an error; a message to the same participant is a short loop to the right of its lane, its text breaks after 24 characters, and to the right of the last lane there is room for it"
+order = "the order in the file, from top to bottom"
+requirements = ["STV-060", "STV-061", "STV-062"]
+
+[[format]]
+id = "theme"
+file = "a .toml file in the repository, named by theme.file in standards.toml; default standards/theme.toml of the bundle"
+top = ["schema = 1", "name: string, one line, at most 60 characters", "radius: [0-9]{1,2}px", "[font] heading, body, code: a list of family names, each [A-Za-z0-9 -]{1,60}", "[font] heading_weight: 400 | 500 | 600 | 700 | 800"]
+colors = "[color] <role> = [<light>, <dark>], each #[0-9a-f]{6}; all roles are required"
+roles = ["ground", "surface", "ink", "heading", "soft", "line", "accent", "accent-soft", "on-accent-soft", "good", "good-soft", "warn", "warn-soft", "bad", "bad-soft", "code-ground", "code-ink", "link", "series-1", "series-2", "series-3"]
+typefaces = "[[typeface]] family: [A-Za-z0-9 -]{1,60}, weight: [1-9]00( [1-9]00)?, file: path of a .woff2 relative to the theme; optional"
+logo = "[logo] file: [<light>, <dark>], paths of .svg or .png relative to the theme, alt: string; optional"
+generic = "the command adds the generic family (sans-serif, monospace) and the system typefaces after the names"
+contrast = [
+  { text = ["ink", "heading", "soft", "link", "good", "warn", "bad"], on = ["ground", "surface"], at_least = 4.5 },
+  { text = ["on-accent-soft", "link"], on = ["accent-soft"], at_least = 4.5 },
+  { text = ["code-ink"], on = ["code-ground"], at_least = 4.5 },
+  { text = ["good"], on = ["good-soft"], at_least = 4.5 },
+  { text = ["warn"], on = ["warn-soft"], at_least = 4.5 },
+  { text = ["bad"], on = ["bad-soft"], at_least = 4.5 },
+  { text = ["accent", "series-1", "series-2", "series-3"], on = ["ground", "surface"], at_least = 3.0 },
+]
+requirements = ["STV-063", "STV-064", "STV-065", "STV-069"]
+
+[limits]
+section_words = 200                # each section of summary.md except the prose
+prose_words = 800                  # The contract in prose
+look_views = 3                     # error above it (STV-010)
+view_bytes = 1000000               # each file of a view, error above it (STV-037)
+theme_bytes = 1000000              # each file of a theme, error above it (STV-037)
+values_bytes = 100000               # values.toml, error above it (STV-037)
+prototype_bytes = 200000            # file, style, and script of a prototype together, error above it (STV-037)
+drawing_nodes = 12                 # error above it
+drawing_zones = 4                  # error above it
+drawing_links = 20                 # error above it; also messages
+word = "a run of characters without white space that holds a letter or digit; headings, column names, images, and the column 'Kept by' are not counted"
+requirements = ["STV-010", "STV-033", "STV-037"]
+
+[[command]]
+id = "spec-page"
+usage = "standards.py spec-page <slug>@v<N>... [--findings <file>] [--translation <slug>@v<N>:<language>=<file>]... [--hosted]"
+example = "standards.py spec-page payments-api@v2 --findings review.md > review.html"
+usage_error = "exit 2: no version, a version named twice, --findings or --hosted twice, two translations of one version, a translation of a version that is not named, a language that is no BCP 47 tag, an unknown option"
+requirements = ["STV-017", "STV-018", "STV-025", "STV-026", "STV-081"]
+
+[[output]]
+id = "page"
+format = "one HTML document, lang of the document: en"
+areas = [
+  "header: logo of the theme, title as level-1 heading, In short, Key figures, table of contents",
+  "essentials: the parts with area essentials",
+  "details: heading 'Details' and the sentence 'For reference. You do not have to read them to decide.'; the parts with area details; then 'Changes in the wording' (id wording, for N > 1) and 'Why you see these parts' (id selection)",
+  "contract: heading 'The contract' and notice.approval; per version between 'The contract begins here' and 'The contract ends here' the content of STV-024; interface catalog, values.toml, the program of a prototype, overview.md, and a translated original folded",
+  "end: name, path, and digest of the theme (STV-070)",
+]
+ids = "the id of a part is that of its block; of a section of a contract <slug>.v<N>.<n>; of a requirement <slug>.v<N>.<ID>"
+requirements = ["STV-020", "STV-021", "STV-022", "STV-023", "STV-024", "STV-066", "STV-067", "STV-068"]
+
+[[output]]
+id = "contents"
+groups = [
+  "Essentials: the parts of the essentials",
+  "Architecture: context, containers, components, network, data, flow, sequence; left out if none is there",
+  "Background: the other parts of the details",
+  "The contract: the numbered sections of the requirements; with several versions one entry per version",
+]
+requirements = ["STV-045"]
+
+[[output]]
+id = "catalog"
+groups = "one table per top-level key of a TOML or JSON catalog, in the order of the file, with the key as its heading; a list of tables below a key is a table of its own, headed <key>.<key>"
+columns = ["Entry", "Content"]
+entry = "for a list of tables: the field id, else name, else the number of the entry from 1; for a table: the key; for a single value: the key itself"
+content = "for a list of tables: every other field as <field>: <value>, one per line, in the order of the file, without a list of tables that has its own table; for a table or a single value: the value; values are written as in the file"
+source = "below the tables the unchanged text of the file as preformatted text, comments included; a catalog in another format, or one that cannot be parsed, appears only this way"
+requirements = ["STV-024", "STV-049"]
+
+[[format]]
+id = "markdown"
+elements = ["headings", "paragraphs", "ordered, unordered, and nested lists", "tables", "fenced code", "block quotes", "bold", "italic", "code", "links", "images of listed views"]
+requirements = ["STV-027", "STV-036"]
+
+[[notice]]
+id = "notice.earlier"
+text = "<slug>@v<N> was frozen before this part was required."
+requirements = ["STV-038"]
+
+[[notice]]
+id = "notice.approval"
+text = "Your approval covers this version as a whole, identified by its fingerprint. The binding text stands here; the parts above explain it."
+requirements = ["STV-024"]
+
+[[notice]]
+id = "notice.unlisted"
+text = "Not mentioned in CHANGES.md"
+requirements = ["STV-023"]
+
+[[notice]]
+id = "notice.no-findings"
+text = "No review findings were handed in."
+requirements = ["STV-025"]
+
+[[notice]]
+id = "notice.translation"
+text = "Translation. The original in the contract applies."
+requirements = ["STV-026"]
+
+[[notice]]
+id = "notice.no-script"
+text = "This is the proposal. To change it, open the page where scripts may run, or write your changes in your own words."
+requirements = ["STV-079"]
+
+[[notice]]
+id = "notice.unchanged"
+text = "You changed nothing so far. If the proposal is fine, you need no text: just approve."
+requirements = ["STV-078"]
+
+[[notice]]
+id = "notice.changed"
+text = "You changed something. The contract does not say this yet: copy the text into your reply. The agent then adapts the contract, and you get a new page to approve."
+requirements = ["STV-078", "STV-080"]
+
+[[notice]]
+id = "notice.not-saved"
+text = "Nothing is saved or sent. When you close the page, your choices are gone."
+requirements = ["STV-078"]
+
+[[notice]]
+id = "notice.copy-refused"
+text = "The browser did not allow copying. The text is selected: copy it with the keyboard."
+requirements = ["STV-078"]
+
+[[notice]]
+id = "notice.values-unused"
+text = "This file has no effect: the question 'tuning' is not answered with yes."
+requirements = ["STV-024"]
+
+[[notice]]
+id = "notice.draft"
+text = "This is a draft. Nothing is approved yet."
+requirements = ["STV-066"]
+
+[[notice]]
+id = "notice.fingerprint"
+text = "The fingerprint changes with every letter of the contract. It shows later that exactly this text was approved."
+requirements = ["STV-020"]
+
+[[message]]
+id = "page.unknown"
+text = "error: spec-page: <slug>@v<N> does not exist; fix: name a version in docs/specs/"
+exit = 1
+requirements = ["STV-019"]
+
+[[message]]
+id = "page.no-rulebook"
+text = "error: spec-page: standards/<review-parts.toml | theme.toml> is missing in this bundle; fix: add the file"
+exit = 1
+requirements = ["STV-071"]
+
+[[message]]
+id = "page.file"
+text = "error: spec-page: cannot read <file>; fix: name a readable UTF-8 file"
+exit = 1
+requirements = ["STV-025", "STV-026"]
+
+[[message]]
+id = "page.translation"
+text = "error: spec-page: <file>: <version has no summary | no title | <n> sections instead of <m> | an empty section | other images than the original | <n> rows instead of <m> in section <k> | <n> columns instead of <m> in section <k> | an empty cell in section <k> | other citations in promise <n> | another key, start value, label of an item, or column of the board than the original in section <k>>; fix: translate summary.md section by section and keep its images and citations"
+exit = 1
+requirements = ["STV-026"]
+
+[[message]]
+id = "theme.invalid"
+text = "error: <theme file>: <the file does not exist | the file is outside the repository | role '<role>' is missing | unknown field '<x>' | '<field>': <value> has the wrong form | <role> on <role> has the contrast <n>, at least <m> is needed (<light | dark>) | <path> does not exist | <path> is outside the directory of the theme | <path> is a link | <path> has <n> bytes, limit 1000000>; fix: correct the theme (<rule>)"
+exit = 1
+requirements = ["STV-065", "STV-069", "STV-037"]
+
+[[message]]
+id = "specs.answers"
+text = "error: <version>/SPEC.toml: <no [answers] | question '<id>' has no answer | unknown question '<id>' | '<id>' is not true, false, or a reason | '<id>' needs a reason for its no | an architecture answers 'architecture' with true>; fix: answer each question of the rulebook (<rule>)"
+exit = 1
+requirements = ["STV-054", "STV-055", "STV-032"]
+
+[[message]]
+id = "specs.summary"
+text = "error: <version>/summary.md: <the file is missing | no title | section '<section>' is missing, because <the part is always there | question '<id>' is answered with yes | part '<id>' needs it> | section '<section>' is there, but question '<id>' is <answered with no | not answered> | section '<section>' is empty | section '<section>' is in the wrong place | unexpected section '<section>' | section '<section>' has no table with the columns <list> | section '<section>' has no row | section '<section>' has an empty cell | <n> key figures, two to four are needed | row <n>: unknown state '<x>' | the table '<columns>' has no row '<Cause | Effect>' | place '<heading>' <does not end with :<line> | has no fenced code | has no text> | <n> images, one to three are needed, or without a screen one example as fenced code | <image> is not the file of a listed view | <image> is an alternative | no image of a screen | <n> options, two to four are needed | option '<name>': <no paragraph | no list | no point for | no point against | other criteria than the first option> | <n> recommended options, one is needed | <n> switches, one to eight are needed | switch '<name>': <no paragraph | <n> images, two are needed | item '<x>' is missing or in the wrong place | '<x>' is no key | key '<x>' is there twice | 'Starts' is not on or off> | <n> tasks, five to twenty are needed | row <n>: unknown column '<x>' | task '<x>' is there twice>; fix: follow the format of summary.md (<rule>)"
+exit = 1
+requirements = ["STV-001", "STV-003", "STV-010", "STV-032", "STV-056", "STV-058", "STV-075", "STV-077"]
+
+[[message]]
+id = "specs.promise"
+text = "error: <version>/summary.md:<line>: <no row with a promise | no citation | <ID> is not defined in requirements.md>; fix: cite the requirement that keeps the promise (<rule>)"
+exit = 1
+requirements = ["STV-004", "STV-032"]
+
+[[message]]
+id = "specs.sections"
+text = "error: <version>/<file>: section '<section>' <is missing | is empty | is there twice | has no table with the columns <list> | row <n>: unknown level '<x>' | row <n>: empty cell>; fix: write the section, or say in one sentence why it does not apply (<rule>)"
+exit = 1
+requirements = ["STV-039", "STV-041", "STV-032"]
+
+[[message]]
+id = "specs.steps"
+text = "error: <version>/<file>: <row <n> of the plan does not start with 'Step <n>:' | open point <n> names no step of the plan>; fix: number the steps and name one in 'By when' (<rule>)"
+exit = 1
+requirements = ["STV-059", "STV-032"]
+
+[[message]]
+id = "specs.verification"
+text = "error: <version>/journeys.md: <no table with the columns <list> | row <n>: unknown method '<x>' | row <n>: bad range '<x>' | row <n>: empty cell | <ID> has no proof | <ID> is not defined in requirements.md>; fix: name a method and a proof for each requirement (<rule>)"
+exit = 1
+requirements = ["STV-042", "STV-032"]
+
+[[message]]
+id = "specs.views"
+text = "error: <version>/SPEC.toml: <no view of kind <kind>, because <question '<id>' is answered with yes | part '<id>' needs it | a feature needs it or a reason> | a view of kind <kind> is there, but question '<id>' is <answered with no | not answered> | kind <kind> has a none entry and <a view | a second one | a yes to '<id>'> | kind <kind> allows no none entry | <n> views of kind prototype, one is allowed>; fix: correct the view or the answer (<rule>)"
+exit = 1
+requirements = ["STV-006", "STV-032"]
+
+[[message]]
+id = "specs.view-file"
+text = "error: <version>/SPEC.toml: view '<title or number>': <unknown kind '<x>' | unknown field '<x>' | field '<x>' is missing | field '<x>' has the wrong type | field '<x>' is not allowed here | <path> does not exist | <path> is outside the version | <path> is a link | <path> is none of <types> | <path> has <n> bytes, limit 1000000 | the prototype has <n> bytes, limit 200000>; fix: correct the entry or the file (<rule>)"
+exit = 1
+requirements = ["STV-032", "STV-037"]
+
+[[message]]
+id = "specs.drawing"
+text = "error: <version>/<file>: <not valid TOML | unknown field '<x>' | '<sort>' is no list of tables | '<x>' ends below row 7 | <node | link | zone | participant | message> <n>: <unknown field '<x>' | field '<x>' is missing | field '<x>' has the wrong form | field '<x>' has <n> characters, limit <m> | unknown node '<x>' | id '<x>' is there twice | from and to are the same> | '<x>' and '<y>' share a cell | '<x>' and '<y>' have two links | the line from '<x>' to '<y>' runs through '<z>' | the texts of <a>-<b> and <c>-<d> stand in the same place | the lines <a>-<b> and <c>-<d> run over the same piece | '<x>' needs <n> lines, there is room for <m> | zones '<x>' and '<y>' share a cell | '<x>' lies only partly in zone '<y>' | word '<x>' is longer than its line | <n> <nodes | links | zones | messages>, limit <m> | 0 nodes, at least one is needed | <n> participants, two to six are needed>; fix: correct the drawing, or split it into two (<rule>)"
+exit = 1
+requirements = ["STV-060", "STV-061", "STV-032"]
+
+[[message]]
+id = "specs.summary-long"
+text = "warning: <version>/summary.md: <count> words in <section '<section>' | the prose>, limit <limit>; fix: shorten it"
+exit = 0
+requirements = ["STV-033"]
+
+[[message]]
+id = "specs.prototype"
+text = "error: <version>/<file>: <element '<x>' is not allowed | attribute '<x>' is not allowed | contains '<x>'>; fix: put styles and the program into the files of the view (<rule>)"
+exit = 1
+requirements = ["STV-073", "STV-032"]
+
+[[message]]
+id = "specs.values"
+text = "error: <version>/values.toml: <the file is missing, because question 'tuning' is answered with yes | the file is there, but question 'tuning' is answered with no | the file is a link | the file is not readable as UTF-8 | the file has <n> bytes, limit 100000 | not valid TOML | schema is not 1 | unknown field '<x>' | <n> <values | examples>, one to eight are needed | <value | example> <n>: <unknown field '<x>' | field '<x>' is missing | field '<x>' has the wrong form | id '<x>' is there twice | start lies outside its limits | '{<x>}' is unknown | word '<x>' is the id of a value> | value '<id>' occurs in no example>; fix: correct the file (<rule>)"
+exit = 1
+requirements = ["STV-076", "STV-032"]

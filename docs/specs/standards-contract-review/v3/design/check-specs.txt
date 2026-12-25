@@ -1,0 +1,6 @@
+$ python3 scripts/standards.py check-specs --base main
+error: docs/specs/notes-undo/v1/summary.md: switch 'Trash can': 1 images, two are needed; fix: follow the format of summary.md (SPL-NNN)
+error: docs/specs/notes-undo/v1/summary.md: row 4: unknown column 'Soon'; fix: follow the format of summary.md (SPL-NNN)
+error: docs/specs/notes-undo/v1/values.toml: value 'undo-time' occurs in no example; fix: correct the file (SPL-NNN)
+error: docs/specs/notes-undo/v1/design/undo.html: element 'script' is not allowed; fix: put styles and the program into the files of the view (SPL-NNN)
+specifications: 4 error(s) (12 versions checked)
