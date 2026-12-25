@@ -2,31 +2,34 @@
 
 ## In short
 
-The standards are the common rules for all projectious.work projects, for people and for AI agents. This
-version adds one ability: a person who has to approve a contract can understand it quickly.
+The standards are the common rules for all projectious.work projects, for people and for AI agents. They get one
+more ability: a person who has to approve a contract understands it quickly.
 
 ## What changes
 
-- Each new contract starts with a summary in plain words. Before, there was none.
-- Each new contract shows the fitting diagrams and screens and names its risks, open points, and tests. Before,
-  each author decided that.
-- The tool of the standards makes a readable page from a contract. Before, the reader opened several files.
+| Topic | Before | After |
+|---|---|---|
+| Start of a contract | Technical text | A summary in plain words |
+| Pictures, risks, open points, tests | Each author decides | Part of each new contract |
+| Reading a contract | Open several files | One readable page |
 
 ![The owner writes and releases the standards. People and agents of product repositories work with an installed release. Other organisations start their own bundle from it. The product uses git and contacts no other system.](diagrams/context.svg)
 
 ## To approve
 
-- The standards product gets these two new abilities. Nothing is removed.
-- Projects have to write the summary and the diagrams for each new contract. Old contracts stay as they are.
-- Projects have to act: a new contract without the new parts fails the check. So the next release is a
-  major version.
-- No open decisions and no new risk for data: the page is made on your own computer.
+| Point | What it means |
+|---|---|
+| Two new abilities | Nothing is removed. Contracts approved earlier stay as they are. |
+| Projects have to act | They write the new parts for each new contract. So the next release is a major version. |
+| Open decisions and risks | None new. The tool makes the page on your own computer. |
 
 ## Promises
 
-- Each new contract tells you in plain words what it is about and what you approve. (`STS-049`)
-- You get one page for everything that belongs to one approval. (`STS-050`)
-- Contracts that are already approved stay valid. (`STS-049`)
+| Promise | Kept by |
+|---|---|
+| Each new contract tells you in plain words what it is about and what you approve. | `STS-049` |
+| You get one page for everything that belongs to one approval. | `STS-050` |
+| Contracts that are already approved stay valid. | `STS-049` |
 
 ## The contract in prose
 

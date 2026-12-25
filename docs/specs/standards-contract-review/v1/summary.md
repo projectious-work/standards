@@ -2,46 +2,43 @@
 
 ## In short
 
-You approve every specification. Today the important points are spread over
-technical files. In future each specification starts with a summary in plain words, and
-each request for approval brings a page that shows it first.
+You approve every specification, but today the important points are spread over technical files. In future each
+one starts with a summary in plain words, and each request for approval brings a page that shows it first.
 
 ## What changes
 
-- **Summary:** today there is none. In future it is a required part of each new version.
-- **Test descriptions, risks, open points, and more:** today every author decides. In future eleven sections are
-  fixed, and each requirement says how it is tested.
-- **Diagrams and screen designs:** today optional. In future each version shows those that fit, or says why
-  not.
-- **Review:** today an agent describes the change in its own words. In future you get a page made from the
-  specification itself, with old and new text side by side.
+| Topic | Before | After |
+|---|---|---|
+| Summary | None | Required at the start of each new contract |
+| Tests, risks, open points | Each author decides | Eleven fixed sections; each requirement says how it is tested |
+| Diagrams and screen designs | Optional | Shown, or a reason why not |
+| Review | An agent describes the change in its own words | A page made from the contract itself, with old and new text side by side |
 
-![One page from top to bottom: title with figures for changes, risks, open points, and proofs, and the links to the parts at the side. Then the management summary with subject, change, the most important screens, approval, and promises, then the risks. Below: review findings, prose, diagrams, differences, tests, and the full contract.](design/a-one-page.svg)
+![One page from top to bottom: title with figures for changes, risks, open points, and proofs, and the links to the parts at the side. Then the management summary: the subject in two sentences, a table of changes with before and after, the most important screens, a highlighted table of what to approve, and a table of promises with their requirements. Then a table of risks. Below: review findings, prose, diagrams, differences, tests, and the full contract.](design/a-one-page.svg)
 
 ![The author writes a draft with summary and views and commits it. If check-specs reports errors, the author repairs them. A reviewer who is not the author compares summary and contract; findings lead back to the author. Then the agent makes the page and asks a person. If the person wants changes, the draft changes and a new page follows. If the person approves, the version is frozen.](diagrams/flow.svg)
 
 ## To approve
 
-- The new required parts apply to every project that uses the standards, for new versions only. Existing
-  versions stay valid.
-- Each specification takes more work: a summary, fixed sections, and drawn diagrams.
-- Agents may put the page on a private page service, if your data rules allow it.
-- One long page; tabs and a step-by-step view were rejected.
-- The release is a major version, because projects must act on the new rules.
-- Accepted risk: the tool cannot see whether a summary is true. A reviewer checks.
+| Point | What it means |
+|---|---|
+| New required parts | They apply to every project that uses the standards, for new versions only. The next release is a major version. |
+| More work | Each contract needs a summary, fixed sections, and drawn diagrams. |
+| One long page | Tabs and a step-by-step view were rejected. Only technical background is folded. |
+| Page service | Agents may put the page on a private page service, if your data rules allow it. |
+| Accepted risk | The tool cannot see whether a summary is true. A reviewer checks it. |
 
 ## Promises
 
-- You learn what a contract is about, what changes, and what you approve before any technical detail.
-  (`STV-001`, `STV-002`, `STV-021`)
-- A missing diagram, screen, or section is a stated decision, never an oversight. (`STV-006`, `STV-009`,
-  `STV-039`)
-- Each requirement names how it is proven. (`STV-042`)
-- The summary itself shows the most important screens and diagrams. (`STV-010`, `STV-021`)
-- The page shows differences that the tool found itself, not only those the author mentions. (`STV-023`)
-- Your approval belongs to exactly the text you saw. If it changes, you are asked again. (`STV-020`,
-  `STV-015`)
-- The page works offline, loads nothing, and runs no program code. (`STV-029`, `STV-030`)
+| Promise | Kept by |
+|---|---|
+| Before any technical detail you learn what it is about, what changes, and what you approve. | `STV-001`, `STV-002`, `STV-021` |
+| A missing diagram, screen, or section is a stated decision, never an oversight. | `STV-006`, `STV-009`, `STV-039` |
+| Each requirement names how it is proven. | `STV-042` |
+| The summary itself shows the most important screens and diagrams. | `STV-010`, `STV-021` |
+| The page shows differences that the tool found itself, not only those the author mentions. | `STV-023` |
+| Your approval belongs to exactly the text you saw. If it changes, you are asked again. | `STV-020`, `STV-015` |
+| The page works offline, loads nothing, and runs no program code. | `STV-029`, `STV-030` |
 
 ## The contract in prose
 

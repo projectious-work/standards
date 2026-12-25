@@ -16,13 +16,14 @@ output, and the messages; this file cites their `id`s.
   the citations of `STV-004`. An image shown there SHALL suit the same reader and show no ID of the
   repository; invented IDs of an example in a mockup are allowed; the sources of a diagram (`ARC-055`) then
   stand in comments of its file.
-- **STV-003** `What changes` SHALL compare the state before with the state after; in a `v1` that means the
-  situation without the specification. `To approve` SHALL name every breaking change, cost, accepted risk,
-  and rejected main alternative that the version adds, and every decision that is still open. If there is
-  none, it SHALL say so.
-- **STV-004** `Promises` SHALL list what the user of the result can rely on, as one list with one promise per
-  item and at least one item. Each item SHALL cite in parentheses at least one requirement that
-  `requirements.md` of the version defines (format `requirement`).
+- **STV-003** `What changes` SHALL be a table that compares the state before with the state after, one row per
+  topic; in a `v1`, before means the situation without the specification. `To approve` SHALL name every
+  breaking change, cost, accepted risk, and rejected main alternative that the version adds, and every
+  decision that is still open. `To approve` SHALL be a table with one row per point; if there is none, one row
+  SHALL say so.
+- **STV-004** `Promises` SHALL be a table of what the user of the result can rely on, with one promise per row and
+  at least one row. Each row SHALL cite at least one requirement that `requirements.md` of the version defines
+  (format `requirement`).
 - **STV-005** `summary.md` SHALL be non-normative. Where it contradicts `requirements.md` or the interface
   catalog, those SHALL apply, and the contradiction SHALL be a finding that blocks the freeze.
 
@@ -111,19 +112,31 @@ output, and the messages; this file cites their `id`s.
 
 ## Page
 
-- **STV-021** The page SHALL have the parts of `output.page` in their order. The part `summary` of all versions
-  SHALL come before the full text of any other part. It SHALL show the first four sections of `summary.md`
-  with their images, and `To approve` SHALL stand out visually.
+- **STV-021** The page SHALL have the parts of `output.page` in their order, and each named version SHALL have its
+  place in the part, in the order given. The part `summary` SHALL be one summary for all versions: `In short` of
+  the first version, then one table each for `What changes`, `To approve`, and `Promises`, with the rows grouped by
+  version, and `In short` of the other versions. It SHALL show the images of the summaries after `What changes`,
+  each as a link to its view in the part `views`. `To approve` SHALL stand out visually. No other part SHALL come
+  earlier.
 - **STV-044** The header SHALL show `output.glance`: figures that the command counts itself, each with a link
   to its part. The part `risks` SHALL show the risks of all versions, highest level first, and the open
   points. The part `tests` SHALL show the table `Verification` and the journeys. A level SHALL be readable
   without its color. Risks of one level SHALL stand in the order of the versions and then of their tables,
   each with its version. A requirement has a proof if a row of `Verification` names it. In a `v1` every
   requirement counts as new.
-- **STV-045** From 1,100 CSS pixels upwards the links to the parts SHALL stay visible beside the text while the
-  reader scrolls; below that they SHALL stand under the header. Text lines SHALL hold at most 80 characters.
-  The old and the new text of a requirement SHALL stand side by side from 800 CSS pixels upwards and below
-  each other otherwise, with changed words marked by more than color.
+- **STV-045** From 1,100 CSS pixels upwards the links to the parts SHALL stay visible beside the text while
+  the reader scrolls; below that they SHALL stand under the header. Text lines SHALL hold at most 80
+  characters. In the old and the new text of a requirement, changed words SHALL be marked by more than color.
+- **STV-049** The page SHALL show as a table, with one row per entry: the requirements, with the columns ID,
+  requirement, and proof from `Verification`, a cited journey with its title; the changed requirements, with the
+  columns ID, before, and now; the entries of the interface catalog; the numbered steps of the journeys; and every
+  other list whose items all begin with bold text, with that text in the first column. The source files keep their
+  form.
+- **STV-050** Below 640 CSS pixels each table row SHALL become a block in which each cell after the first carries the
+  name of its column, so that no table needs scrolling sideways because of its columns.
+- **STV-051** The page SHALL fold only what `output.page` marks as folded, with the HTML element `details` and a label
+  that names the content. A requirement, a risk, an open point, or a review finding SHALL NOT stand in a fold. Print
+  SHALL show folded text.
 - **STV-022** The part `views` SHALL show each view with title, image, and text alternative, and each `none`
   entry with its reason. Alternatives SHALL stand apart and be marked as not chosen. A diagram without a
   current image SHALL show its source and `notice.no-image`. This notice is for diagrams only.
@@ -132,17 +145,16 @@ output, and the messages; this file cites their `id`s.
   old and new text. It SHALL list each changed file, and it SHALL show `CHANGES.md` below. An ID that differs
   but does not occur in `CHANGES.md` SHALL be marked with `notice.unlisted`. An ID inside a range (`<ID>` to
   `<ID>`) counts as named.
-- **STV-024** The part `contract` SHALL hold `requirements.md`, the interface catalog, and `overview.md` in full.
-  No part of the page SHALL be folded, so that links, search, and print reach everything. A citation of a
-  requirement on the page SHALL link to its definition where the page holds it. Each part, version, and
-  requirement SHALL have a stable `id`, so that a link or a comment can point to it.
+- **STV-024** The part `contract` SHALL hold `requirements.md`, the interface catalog, `overview.md`, and
+  `summary.md` in full. A citation of a requirement on the page SHALL link to its definition where the page holds
+  it. Each part, version, and requirement SHALL have a stable `id`, so that a link or a comment can point to it.
 - **STV-025** With `--findings <file>` the page SHALL show this Markdown file as the part `findings`. Without
   it, the part SHALL say `notice.no-findings`.
 - **STV-026** With `--translation <slug>@v<N>:<language>=<file>` the page SHALL show the translated summary in
-  place of the original in the parts `summary` and `prose`, marked with `notice.translation`, and the
-  original at the start of the part `contract`. A translation SHALL have a title and five level-2 sections in
-  the order of the format, with headings of its own language, the same images, and the same number of
-  promises with the same citations. Otherwise, or if the version has no summary, the command SHALL report
+  place of the original in the parts `summary` and `prose`, marked with `notice.translation`, and the original
+  at the start of the part `contract`. A translation SHALL have a title and five level-2 sections in the order
+  of the format, with headings of its own language, the same images, and in each table the same number of
+  rows, with the same citations. Otherwise, or if the version has no summary, the command SHALL report
   `page.translation`.
 - **STV-027** The page SHALL show Markdown of the subset `markdown`. Everything else, HTML included, SHALL
   appear as plain text, never be left out.
@@ -158,7 +170,7 @@ output, and the messages; this file cites their `id`s.
 
 - **STV-031** `check-specs` SHALL report an error for each finding of `STV-032` in a new version. A version that
   is frozen, or with `--base` frozen at the base, SHALL get no finding of this feature (`SPL-046`).
-- **STV-032** Errors SHALL be: `specs.summary` (`STV-001`, `STV-010`), `specs.promise` (`STV-004`),
+- **STV-032** Errors SHALL be: `specs.summary` (`STV-001`, `STV-003`, `STV-010`), `specs.promise` (`STV-004`),
   `specs.sections` (`STV-039`, `STV-041`), `specs.verification` (`STV-042`), `specs.views` (`STV-006`), and
   `specs.view-file` for an entry that breaks the format `view`, a file that is missing or not allowed
   (`STV-037`), or a `source_sha256` that does not match the source.

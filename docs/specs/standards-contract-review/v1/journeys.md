@@ -6,8 +6,8 @@ Each journey is observable and cites requirement IDs; messages are in `interface
 
 1. An agent drafts a new version of a concept, an architecture, and a feature, and asks for approval: the
    person gets one page for all three and a message in their language (`STV-013`, `STV-014`, `STV-017`).
-2. The page starts with the three summaries: subject, changes, approval, important screens, promises. No
-   other part comes earlier (`STV-021`).
+2. The page starts with one summary for all three: subject, changes, important screens, approval, promises, each
+   table grouped by contract. No other part comes earlier (`STV-021`).
 3. The person follows the citation of a promise and reaches the requirement (`STV-024`).
 4. The person approves in their own words. The agent records the approval with the fingerprints of the request
    in the pull request. After the freeze, `sha256sum FREEZE.sha256` gives the same values
@@ -19,7 +19,7 @@ Each journey is observable and cites requirement IDs; messages are in `interface
 
 1. No `summary.md`, a missing section, an empty section, or two sections in the wrong order: `check-specs`
    exits 1 `specs.summary` (`STV-001`, `STV-032`).
-2. A promise without a citation, or with an ID that `requirements.md` does not define: `specs.promise`
+2. `Promises` as a list instead of a table: `specs.summary` (`STV-003`, `STV-032`). A promise without a citation, or with an ID that `requirements.md` does not define: `specs.promise`
    (`STV-004`).
 3. A feature without an entry for `screen`: `specs.views`. With `none` and a reason: no finding (`STV-006`).
 4. Both a view and a `none` entry of one kind; a kind that has only an alternative: `specs.views` each
@@ -67,12 +67,15 @@ Each journey is observable and cites requirement IDs; messages are in `interface
 2. Open the page without a network: it is complete, and the browser reports no request (`STV-029`).
 3. View it at 320 and 1,440 pixels, light and dark, with the keyboard only, and in print: every part is
    readable, and nothing but tables, code, and images scrolls sideways (`STV-028`).
-4. At 1,440 pixels the links to the parts stay visible while scrolling, and old and new text stand side by
-   side; at 390 pixels they stand below each other (`STV-045`).
-5. Two runs give the same bytes on Linux, macOS, and Windows, and `git status` shows no change (`STV-018`).
-6. An unknown version: exit 1 `page.unknown`. No version, or the same one twice: exit 2 (`STV-017`,
+4. At 1,440 pixels the links to the parts stay visible while scrolling, and old and new text stand side by side.
+   At 390 pixels each table row is a block with the column names, and no table scrolls sideways (`STV-045`,
+   `STV-050`).
+5. The requirements, the changes, the interface catalog, and the journeys are tables. Only the parts marked in
+   `output.page` are folded, no requirement is, and print shows everything (`STV-049`, `STV-051`).
+6. Two runs give the same bytes on Linux, macOS, and Windows, and `git status` shows no change (`STV-018`).
+7. An unknown version: exit 1 `page.unknown`. No version, or the same one twice: exit 2 (`STV-017`,
    `STV-019`).
-7. Five versions with 100 requirements each: the page is there within 10 seconds (`STV-046`).
+8. Five versions with 100 requirements each: the page is there within 10 seconds (`STV-046`).
 
 ## V6 The rules are in the bundle
 
@@ -93,7 +96,7 @@ The journeys above are the acceptance tests. Unit tests cover the cases of each 
 | `STV-013`, `STV-014`, `STV-015` | demonstration | V1 |
 | `STV-016` | inspection | text of the Git standard is unchanged |
 | `STV-017` | test | V1, V5 |
-| `STV-018`, `STV-019`, `STV-027`, `STV-029`, `STV-030`, `STV-036`, `STV-045`, `STV-046` | test | V5 |
+| `STV-018`, `STV-019`, `STV-027`, `STV-029`, `STV-030`, `STV-036`, `STV-045`, `STV-046`, `STV-049`, `STV-050`, `STV-051` | test | V5 |
 | `STV-020`, `STV-021`, `STV-024` | test | V1 |
 | `STV-022`, `STV-023`, `STV-038`, `STV-044` | test | V3 |
 | `STV-025`, `STV-026` | test | V4 |

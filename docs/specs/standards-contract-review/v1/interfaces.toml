@@ -9,7 +9,9 @@ file = "summary.md"
 title = "# <title in plain words>"
 images = "one to three ![<alt>](<image>) in sections 1 to 4 (STV-010)"
 sections = ["## In short", "## What changes", "## To approve", "## Promises", "## The contract in prose"]
-promise = "- <text> (`<ID>`[, `<ID>`]...)"
+in_short = "one paragraph"
+columns = { "What changes" = ["Topic", "Before", "After"], "To approve" = ["Point", "What it means"], "Promises" = ["Promise", "Kept by"] }
+kept_by = "`<ID>`[, `<ID>`]..."
 requirements = ["STV-001", "STV-002", "STV-003", "STV-004", "STV-010"]
 
 [[format]]
@@ -80,7 +82,7 @@ summary_words = 300                # sections 1 to 4 together, without IDs
 prose_words = 800                  # section 5
 summary_views = 3                  # error above it (STV-010)
 view_bytes = 1000000               # error above it (STV-037)
-word = "a run of characters without white space that holds a letter or digit; headings, images, and citations in parentheses are not counted"
+word = "a run of characters without white space that holds a letter or digit; headings, column names, images, and the column 'Kept by' are not counted"
 requirements = ["STV-010", "STV-033"]
 
 [[command]]
@@ -95,17 +97,17 @@ id = "page"
 format = "one HTML document, lang of the document: en"
 parts = [
   "header: title of the first version as level-1 heading, the glance, links to the parts, one entry per version with the fields of STV-020",
-  "summary: heading 'Summary', per version",
+  "summary: heading 'Summary', once for all versions, then a table with version, basis, and fingerprint",
   "risks: heading 'Risks and open points', once for all versions",
   "findings: heading 'Review findings', once",
   "prose: heading 'The contract in prose', per version",
   "views: heading 'Diagrams and screens', per version",
-  "changes: heading 'What changed', per version; for v1 the text of notice.first",
-  "tests: heading 'How it is tested', per version",
-  "contract: heading 'Full contract', per version",
+  "changes: heading 'What changed', per version; for v1 the text of notice.first; CHANGES.md folded",
+  "tests: heading 'How it is tested', per version; the journeys folded",
+  "contract: heading 'Full contract', per version; interface catalog, overview.md, and summary.md folded",
 ]
 ids = "the id of each part is its name above; the id of a requirement is <slug>.<ID>"
-requirements = ["STV-020", "STV-021", "STV-022", "STV-023", "STV-024", "STV-028"]
+requirements = ["STV-020", "STV-021", "STV-022", "STV-023", "STV-024", "STV-028", "STV-049", "STV-051"]
 
 [[output]]
 id = "glance"
@@ -177,19 +179,19 @@ requirements = ["STV-025", "STV-026"]
 
 [[message]]
 id = "page.translation"
-text = "error: spec-page: <file>: <version has no summary | no title | <n> sections instead of 5 | an empty section | other images than the original | <n> promises instead of <m> | other citations in promise <n>>; fix: translate summary.md section by section and keep its images and citations"
+text = "error: spec-page: <file>: <version has no summary | no title | <n> sections instead of 5 | an empty section | other images than the original | <n> rows instead of <m> in section <k> | other citations in promise <n>>; fix: translate summary.md section by section and keep its images and citations"
 exit = 1
 requirements = ["STV-026"]
 
 [[message]]
 id = "specs.summary"
-text = "error: <version>/summary.md: <the file is missing | no title | section '<section>' is missing | section '<section>' is empty | section '<section>' is in the wrong place | unexpected section '<section>' | no image of a view | <n> images, limit 3 | <image> is not the image of a listed view | <image> is an alternative | no image of a screen>; fix: follow the format of summary.md (<rule>)"
+text = "error: <version>/summary.md: <the file is missing | no title | section '<section>' is missing | section '<section>' is empty | section '<section>' is in the wrong place | unexpected section '<section>' | section '<section>' has no table with the columns <list> | section '<section>' has an empty cell | no image of a view | <n> images, limit 3 | <image> is not the image of a listed view | <image> is an alternative | no image of a screen>; fix: follow the format of summary.md (<rule>)"
 exit = 1
 requirements = ["STV-001", "STV-010", "STV-032"]
 
 [[message]]
 id = "specs.promise"
-text = "error: <version>/summary.md:<line>: <no list of promises | no citation | <ID> is not defined in requirements.md>; fix: cite the requirement that keeps the promise (<rule>)"
+text = "error: <version>/summary.md:<line>: <no row with a promise | no citation | <ID> is not defined in requirements.md>; fix: cite the requirement that keeps the promise (<rule>)"
 exit = 1
 requirements = ["STV-004", "STV-032"]
 

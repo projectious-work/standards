@@ -63,9 +63,15 @@ In scope: the readable parts of a specification, the sections it must have, thei
   surface that cannot render the source, as `ARC-051` requires for a committed image.
 - **The fingerprint equals the hash of the later freeze file.** The approval then fits the frozen version
   without another file or format.
-- **No script and nothing folded.** The page can hold text from anyone who changes the repository, so it runs
-  nothing. Without a script, links into folded text and printing it depend on the browser. The full
-  contract stands at the end instead, where it does not disturb.
+- **No script, and only background is folded.** The page can hold text from anyone who changes the repository, so
+  it runs nothing. Links lead to requirements, and links into folded text depend on the browser, so
+  requirements stay open. Folding the rest makes the page about half as long.
+- **One summary for the whole request.** Three summaries one after the other repeat themselves. One set of tables
+  with the rows grouped by version is read once.
+- **Tables on the page, lists in `requirements.md`.** The owner asked for tables wherever an ID and a text stand
+  together. In Markdown a table row is one line, so a changed word in a long requirement would mark the whole line
+  in each comparison, and frozen versions use lists. The command turns the lists into tables. The short parts of
+  `summary.md` are tables in the source too.
 - **The required sections come from established templates** (section "Sources"). They go into the files that
   exist. A file for each section would scatter the contract, and one new file for all would repeat the
   overview.
@@ -129,16 +135,17 @@ Read on 2026-12-25. The sections were compared with these templates; no text or 
 - [Rust RFC template](https://github.com/rust-lang/rfcs/blob/master/0000-template.md)
 - [Design docs at Google](https://www.industrialempathy.com/posts/design-docs-at-google/)
 - [arc42 overview](https://arc42.org/overview)
-- For the layout of the page: the example "Implementation plan" of
-  [The unreasonable effectiveness of HTML](https://thariqs.github.io/html-effectiveness/) (summary strip, data
-  flow, mockups, risks with level, open questions with who decides) and
+- For the layout of the page: the example "Implementation plan", "PR writeup
+  for reviewers", and "Weekly status" of [The unreasonable effectiveness of HTML](https://thariqs.github.io/html-effectiveness/) (one short
+  summary for the whole page, a strip of figures, before and after, tables with short cells, risks with level, open
+  questions with who decides, details behind a fold) and
   [artifacts in Claude Code](https://code.claude.com/docs/en/artifacts) (comments on a page).
 
 ## Trace: architecture requirements to feature requirements
 
 | STA | STV |
 |---|---|
-| `STA-066` | `STV-017` to `STV-030`, `STV-036` to `STV-038`, `STV-044` to `STV-046` |
+| `STA-066` | `STV-017` to `STV-030`, `STV-036` to `STV-038`, `STV-044` to `STV-046`, `STV-049` to `STV-051` |
 | `STA-067` | `STV-001` to `STV-011`, `STV-031` to `STV-034`, `STV-039` to `STV-043` |
 | `STA-040`, `STA-046` | messages in `interfaces.toml` |
 | `STS-049`, `STS-050` (concept) | `STV-001` to `STV-016`, `STV-035`, `STV-039` to `STV-043`, `STV-047`, `STV-048` |

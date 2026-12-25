@@ -10,7 +10,7 @@ decisions = []
 kind = "screen"
 title = "The review page: summary first, everything else below"
 file = "design/a-one-page.svg"
-alt = "One page from top to bottom: title with figures for changes, risks, open points, and proofs, and the links to the parts at the side. Then the management summary with subject, change, the most important screens, approval, and promises, then the risks. Below: review findings, prose, diagrams, differences, tests, and the full contract."
+alt = "One page from top to bottom: title with figures for changes, risks, open points, and proofs, and the links to the parts at the side. Then the management summary: the subject in two sentences, a table of changes with before and after, the most important screens, a highlighted table of what to approve, and a table of promises with their requirements. Then a table of risks. Below: review findings, prose, diagrams, differences, tests, and the full contract."
 
 [[view]]
 kind = "screen"

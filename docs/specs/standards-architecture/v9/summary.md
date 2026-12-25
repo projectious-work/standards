@@ -2,36 +2,36 @@
 
 ## In short
 
-This contract describes how the tool of the standards is built. It is one file that runs with Python and git,
-without a network. This version adds a command that turns a specification into a readable page, and a check
-that the readable parts are there.
+The tool of the standards is one file that runs with Python and git, without a network. It gets a command that
+makes the readable page, and a check that the readable parts are there.
 
 ## What changes
 
-- A new command `spec-page` prints the page. Before, nothing in the tool made specifications readable.
-- The existing command `check-specs` also looks for the summary, the diagrams and screen designs, and the fixed
-  sections of new versions, such as risks, open points, and tests. Before, it looked only for the technical
-  files and the security section.
-- The tool gets one more building block, `review`. The other commands stay as they are.
+| Topic | Before | After |
+|---|---|---|
+| Command `spec-page` | None | Prints the readable page |
+| Command `check-specs` | Checks the technical files and the security section | Also checks the summary, the pictures, and the fixed sections |
+| Inside the tool | No part for reviews | One more building block, `review` |
 
 ![The owner, consumer maintainers, AI agents, and other organisations use the standards product. The product calls git on the same computer. The git host is not contacted.](diagrams/context.svg)
 
 ## To approve
 
-- The tool does not draw diagrams. The agent draws them, and the tool checks that a drawing fits its source.
-  Drawing inside the tool was rejected, because it would need a browser or a large library.
-- The page is not stored in the repository. It is made again whenever someone needs it.
-- Projects have to act: a new contract without the new parts fails the check. So the next release is a
-  major version. Each new version also
-  takes more work.
-- Three older questions on records, templates, and a licence stay open. They do not affect this change.
-- Accepted risk: a page can be forged. The approval therefore names a fingerprint that anyone can check.
+| Point | What it means |
+|---|---|
+| Stricter check | A new contract without the new parts fails. So the next release is a major version, and each new contract takes more work. |
+| Diagrams | The agent draws them, and the tool checks that a drawing fits its source. Drawing in the tool was rejected, because it needs a browser or a large library. |
+| Page | It is not stored in the repository. It is made again when someone needs it. |
+| Open questions | Three older ones on records, templates, and a licence. They do not affect this change. |
+| Accepted risk | A page can be forged. So the approval names a fingerprint that anyone can check. |
 
 ## Promises
 
-- The tool still works without a network and without further programs. (`STA-001`, `STA-002`)
-- The page runs nothing and loads nothing, whatever a specification contains. (`STA-066`, `STA-068`)
-- Specifications that were approved before cause no new errors. (`STA-067`)
+| Promise | Kept by |
+|---|---|
+| The tool still works without a network and without further programs. | `STA-001`, `STA-002` |
+| The page runs nothing and loads nothing, whatever a contract contains. | `STA-066`, `STA-068` |
+| Contracts approved earlier cause no new errors. | `STA-067` |
 
 ## The contract in prose
 
