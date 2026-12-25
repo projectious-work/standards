@@ -1,0 +1,38 @@
+# Agent inventory of this repository (ABL-013, ABL-014, ABL-048).
+# Models and AI services are declared in standards.toml, table [agents].
+
+[[agent]]
+id = "claude-code"
+role = "Primary agent for changes to the standards and their tool"
+goal = "Changes that the owner can approve without repeating the checks"
+definition = "AGENTS.md"
+principles = "AGENTS.md, block Company standards"
+tasks = ["write and change standards", "develop scripts/", "review changes", "prepare releases"]
+outputs = ["pull requests", "specifications", "development notes", "review findings"]
+runtime = "Claude Code, on the owner's computer or in a cloud container"
+models = "agents.models in standards.toml"
+skills = ".agents/skills/ (generated from standards/)"
+authority = "Branches and pull requests; merges, deletions, and releases need the owner"
+owner = "projectious"
+version = "the commit of AGENTS.md"
+review_cycle = "quarterly"
+
+[[agent]]
+id = "codex-cli"
+role = "Second agent, for tests only"
+goal = "Show whether the standards also work in a second harness"
+definition = "AGENTS.md"
+principles = "AGENTS.md, block Company standards"
+tasks = ["test the skills and AGENTS.md"]
+outputs = ["test results"]
+runtime = "Codex CLI"
+models = "none declared; add one to agents.models in standards.toml before use (ABL-015)"
+skills = ".agents/skills/ (generated from standards/)"
+authority = "None beyond its workspace"
+owner = "projectious"
+version = "the commit of AGENTS.md"
+review_cycle = "quarterly"
+
+# External extensions: this repository declares none. Before the first use of one, add
+# a table [[extension]] with source, version (pinned), purpose, permissions, reviewed,
+# reviewer, and owner.

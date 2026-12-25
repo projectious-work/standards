@@ -2,7 +2,7 @@
 # Copyright (c) 2026 projectious.work
 """Tests of scripts/build-standards.py: the built file is current, and each
 rule of the module tree has a finding."""
-import importlib.util, shutil, tempfile, unittest
+import contextlib, importlib.util, io, shutil, tempfile, unittest
 from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parent.parent
@@ -40,6 +40,15 @@ class ModuleTreeTest(unittest.TestCase):
         self.assertEqual(errors, [])
         self.assertEqual(text, (REPO / tool.OUTPUT).read_text(encoding="utf-8"))
         self.assertEqual(text, tool.build(self.root, errors))
+
+    def test_check_reports_how_many_modules_it_checked(self):
+        """VER-045"""
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(tool.main(["--check"]), 0)
+        count = len(list((REPO / tool.TREE).rglob("*.py")))
+        self.assertGreater(count, 0)
+        self.assertEqual(out.getvalue(), f"module tree: ok ({count} modules checked)\n")
 
     def test_import_past_the_public_api(self):
         self.edit("views/render.py", "from ..bundle import",
