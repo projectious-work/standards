@@ -93,7 +93,8 @@
   the standard wrote the tasks and answers.
 - **Reading:** with the cheaper model the skill reduced wrong or missing points
   from 9 to 1 of 64 at 4 % more tokens. Together with the first trial (5 to 0,
-  at 20 % more) this supports the release condition; the owner confirms it.
+  at 20 % more) this supports the release condition. The owner
+  accepted the trial as passed on 2026-12-25.
 
 ### By-catch
 

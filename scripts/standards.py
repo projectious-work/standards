@@ -37,6 +37,8 @@ Usage inside a consumer repository:
     python3 .standards/standards.py check-specs [--base <ref>]
     python3 .standards/standards.py config [<key>] [--explain] [--json]
                                             # settings in force
+    python3 .standards/standards.py impact <rule ID> [--json]
+                                            # what cites a rule
     python3 .standards/standards.py model-charts [--check]
                                             # draw docs/models/ from models.toml
 
@@ -76,6 +78,11 @@ setting of `settings.toml`: from `standards.toml`, else the default of a declare
 profile, else the company default. `--explain` adds the origin, the rule, and the
 policy. A value that is weaker than its policy allows does not apply; `config`
 warns, and `check` fails.
+
+`impact`, here and in a consumer repository, lists what depends on a rule: the
+skills that carry its standard, the rules that cite it, and each other place in
+the standards, the specifications, and the files of the repository. It writes
+nothing.
 
 `model-charts`, here and in a consumer repository, draws the Pareto charts and
 the matrix of `models.toml` to `docs/models/`; `--check` only compares.
@@ -144,6 +151,7 @@ usage (standards repository):
   standards.py sync [--check [--release] [--base <ref>]]
   standards.py check-specs [--base <ref>]
   standards.py config [<key>] [--explain] [--json]
+  standards.py impact <rule ID> [--json]
   standards.py model-charts [--check]
   standards.py new-standard --file <name> --prefix <PFX> --kind <kind> --title <text>
                             [--skill <name> | --on-demand <skill>]
@@ -153,7 +161,8 @@ options: -h, --help   show this help; --version   print the bundle version"""
 USAGE_CONSUMER = """\
 usage (consumer repository, as .standards/standards.py):
   standards.py check | sync | check-specs [--base <ref>] |
-               config [<key>] [--explain] [--json] | model-charts [--check]
+               config [<key>] [--explain] [--json] |
+               impact <rule ID> [--json] | model-charts [--check]
 options: -h, --help   show this help; --version   print the bundle version"""
 
 EXAMPLES_SOURCE = """\
@@ -1661,17 +1670,26 @@ def check_settings(repo, bundle, defined, retired, today=None):
 
 def lint_and_settings(repo, bundle, m, prefix, settings):
     """Bundle lint, plus standards.toml when settings is true; print all.
-    Return (lint ok, settings ok)."""
+    Return (lint ok, settings ok, counts of what was checked). A check, that
+    is, a run with settings, fails when it finds no standard or no rule."""
     warnings = []
     problems, defined, retired = lint_bundle(bundle, warnings, m)
     problems += lint_model_data(bundle)
     problems += lint_setting_data(bundle, defined, {f for _, f in m.always_on}
                                   | {f for _, _, files in m.skills for f in files})
+    standards = [f for f in standard_files(bundle) if rel(bundle, f) != "README.md"]
+    skills = m.skill_names()
+    if settings:
+        problems += [f": no {what} was checked; fix: restore the files of the bundle"
+                     for what, found in (("standard", standards), ("rule", defined))
+                     if not found]
     lint_ok = report(qualify(problems, prefix), qualify(warnings, prefix))
     settings_ok = True
     if settings:
         settings_ok = report(check_settings(repo, bundle, defined, retired))
-    return lint_ok, settings_ok
+    counts = (f"{len(standards)} standards, {len(defined)} rules, "
+              f"{len(skills)} skills checked")
+    return lint_ok, settings_ok, counts
 
 
 def gate_manifest(bundle, m, prefix):
@@ -1681,6 +1699,214 @@ def gate_manifest(bundle, m, prefix):
     if problems:
         report(qualify(problems, prefix), qualify(warnings, prefix))
         sys.exit(1)
+
+
+# ---------- impact/citations: Where a text defines and cites a rule ID ----------
+
+HEADING = re.compile(r"^#{1,6} ", re.M)
+ID_RANGE = re.compile(r"(?<![A-Z0-9-])([A-Z]{2,4}(?:-[A-Z]{1,4})?)-(\d{3})`?"
+                      r"(?:\s+to\s+|\s*\u2013\s*)`?\1-(\d{3})(?!\d)")
+
+
+def positions(text, rule):
+    """Positions in the text that cite the rule, also inside a range such as
+    `ABC-001` to `ABC-009`."""
+    found = {m.start() for m in
+             re.finditer(rf"(?<![A-Z0-9-]){re.escape(rule)}(?!\d)", text)}
+    prefix, number = rule.rsplit("-", 1)
+    found |= {m.start() for m in ID_RANGE.finditer(text)
+              if m.group(1) == prefix and m.group(2) < number < m.group(3)}
+    return sorted(found)
+
+
+def definitions(text):
+    """[(position, rule ID)] of the rules that a standard defines."""
+    prose = split_code(strip_same_length(text))[0]
+    return [(m.start(), m.group(1)) for m in BOLD_ID.finditer(prose)]
+
+
+def strip_same_length(text):
+    """The text with fenced blocks blanked and every position kept."""
+    kept = strip_fences(text).splitlines(keepends=True)
+    return "".join(line if line == old else re.sub(r"[^\n]", " ", old)
+                   for line, old in zip(kept, text.splitlines(keepends=True)))
+
+
+def retired_line(text, rule):
+    """Line of the rule's entry in `## Retired rules`, or None."""
+    entry = re.compile(rf"\s*[-*]\s+[`*]*{re.escape(rule)}[`*]*\s*:\s*retired in v")
+    return next((n for n, line in section_lines(text, "Retired rules")
+                 if entry.match(line)), None)
+
+
+def citing_rule(text, defined, pos):
+    """The rule whose text holds the position: the last one defined before it
+    with no heading in between; None outside every rule."""
+    before = [(p, rid) for p, rid in defined if p <= pos]
+    if not before or HEADING.search(text, before[-1][0], pos):
+        return None
+    return before[-1][1]
+
+
+def lines(text, found):
+    return sorted({line_of(text, p) for p in found})
+
+
+# ---------- impact/command: The command impact ----------
+
+GROUPS = (("rules", "rules that cite it"),
+          ("standards", "other text and data of the standards"),
+          ("specifications", "newest version of each specification"),
+          ("files", "other files of the repository"))
+SPEC_FILE = re.compile(rf"{SPEC_ROOT}/([^/]+)/v([1-9][0-9]*)/")
+
+
+def parse_impact(rest):
+    """(rule ID, json) of the arguments."""
+    options = [a for a in rest if a.startswith("-")]
+    ids = [a for a in rest if not a.startswith("-")]
+    if options not in ([], ["--json"]) or len(ids) != 1:
+        usage_error(f"impact: unexpected arguments {' '.join(rest)}; expected "
+                    "<rule ID> [--json]")
+    return ids[0], bool(options)
+
+
+def text_of(path):
+    """Text of a file, or None for a link, a missing or a binary file."""
+    if path.is_symlink() or not path.is_file():
+        return None
+    try:
+        text = read(path)
+    except UnicodeDecodeError:
+        return None
+    return None if "\0" in text else text
+
+
+def bundle_texts(bundle):
+    """{bundle-relative path: text}: the standards, then the data files."""
+    data = [*sorted(bundle.glob("*.toml")), *sorted((bundle / "schemas").glob("*.json"))]
+    texts = {rel(bundle, p): text_of(p) for p in [*standard_files(bundle), *data]}
+    return {name: text for name, text in texts.items() if text is not None}
+
+
+def find_rule(texts, rule):
+    """(file, line, retired) of the rule; exit 1 when no standard has it."""
+    retired = None
+    for name, text in texts.items():
+        if not name.endswith(".md"):
+            continue
+        for pos, rid in definitions(text):
+            if rid == rule:
+                return name, line_of(text, pos), False
+        n = retired_line(text, rule)
+        if n and not retired:
+            retired = name, n, True
+    if not retired:
+        finding_exit([f"impact: unknown rule ID {shown(rule)}; fix: use an ID that a "
+                      "standard defines or lists as retired"])
+    return retired
+
+
+def skills_with(bundle, m, name):
+    """Names of the skills that carry the standard, in the order of the manifest."""
+    carriers = [s for s, _, files in m.skills
+                if name in files or any(bundle / name in bundle.glob(g)
+                                        for g in m.on_demand.get(s, []))]
+    return carriers + [p[0] for p in m.procedures if p[2] == name]
+
+
+def repository_texts(repo, prefix, m):
+    """{path: text} of the files git knows or would add, without the bundle and
+    without the views that sync generates."""
+    listed = git(repo, "ls-files", "-z", "--cached", "--others", "--exclude-standard",
+                 strip=False)
+    if listed is None:
+        fail(f"impact: {repo} is not a git repository; fix: run the command in one")
+    views = tuple(f"{root}/skills/{s}" for root in (".agents", ".claude")
+                  for s in m.skill_names())
+    texts = {}
+    for path in sorted(set(listed.split("\0")) - {""}):
+        if path.startswith((prefix, *(f"{v}/" for v in views))) or path in views:
+            continue
+        text = text_of(repo / path)
+        if text is None:
+            continue
+        if path == "AGENTS.md" and m.begin in text and m.end in text:
+            start, end = text.index(m.begin), text.index(m.end)
+            text = (text[:start] + re.sub(r"[^\n]", " ", text[start:end]) + text[end:])
+        texts[path] = text
+    return texts
+
+
+def newest_versions(paths):
+    newest = {}
+    for path in paths:
+        s = SPEC_FILE.match(path)
+        if s:
+            newest[s.group(1)] = max(newest.get(s.group(1), 0), int(s.group(2)))
+    return newest
+
+
+def collect(repo, bundle, prefix, m, rule):
+    """Everything that depends on the rule, as printed with --json."""
+    texts = bundle_texts(bundle)
+    home, line, retired = find_rule(texts, rule)
+    result = {"rule": rule, "retired": retired, "file": prefix + home, "line": line,
+              "skills": skills_with(bundle, m, home),
+              "always_on": home in {f for _, f in m.always_on},
+              **{key: [] for key, _ in GROUPS}, "older_specifications": 0}
+    for name, text in texts.items():
+        defined = definitions(text) if name.endswith(".md") else []
+        own, plain = {}, []
+        for pos in positions(text, rule):
+            n, by = line_of(text, pos), citing_rule(text, defined, pos)
+            if by == rule or (name, n) == (home, line):
+                continue
+            if by:
+                own.setdefault(by, n)
+            else:
+                plain.append(pos)
+        result["rules"] += [{"rule": by, "file": prefix + name, "line": n}
+                            for by, n in own.items()]
+        result["standards"] += [{"file": prefix + name, "line": n}
+                                for n in lines(text, plain)]
+    files = repository_texts(repo, prefix, m)
+    newest = newest_versions(files)
+    for path, text in files.items():
+        found = lines(text, positions(text, rule))
+        spec = SPEC_FILE.match(path)
+        if spec and int(spec.group(2)) < newest[spec.group(1)]:
+            result["older_specifications"] += len(found)
+            continue
+        result["specifications" if spec else "files"] += [
+            {"file": path, "line": n} for n in found]
+    result["searched"] = len(texts) + len(files)
+    return result
+
+
+def printed(path):
+    return path if path.isprintable() else shown(path)
+
+
+def cmd_impact(repo, bundle, prefix, rest):
+    """Print what depends on a rule."""
+    rule, as_json = parse_impact(rest)
+    result = collect(repo, bundle, prefix, require_manifest(bundle, prefix), rule)
+    if as_json:
+        print(json.dumps(result, indent=2))
+        return
+    state = "retired, " if result["retired"] else ""
+    print(f"{rule}: {state}{result['file']}:{result['line']}")
+    print("skills with this standard: " + (", ".join(result["skills"]) or "none"))
+    print("in the AGENTS.md block: " + ("yes" if result["always_on"] else "no"))
+    for key, title in GROUPS:
+        print(f"{title}: {len(result[key])}")
+        for entry in result[key]:
+            by = f"{entry['rule']}  " if "rule" in entry else ""
+            print(f"  {by}{printed(entry['file'])}:{entry['line']}")
+    if result["older_specifications"]:
+        print(f"older specification versions, not listed: {result['older_specifications']}")
+    print(f"files searched: {result['searched']}")
 
 
 # ---------- lint/placeholders: Open {{decide: ...}} placeholders ----------
@@ -3896,6 +4122,138 @@ def check_against_base(root, base, at_base, errors):
                           "it and create the next version instead")
 
 
+# ---------- specs/landscape: The current specifications as a whole: references, overlaps, and size ----------
+
+REQUIREMENT = re.compile(r"[A-Z]{2,4}-[0-9]{3}")
+DEFINITION = re.compile(rf"\*\*({REQUIREMENT.pattern})\*\*")
+REFERENCE = re.compile(rf"(?<![\w-])({REQUIREMENT.pattern})(?![\w-])")
+SPEC_LINK = re.compile(r"\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)")
+OVERLAP = 0.6           # shared word trigrams / trigrams of the shorter requirement
+MIN_TRIGRAMS = 8        # shorter requirements are too similar by chance
+MAX_REQUIREMENTS, MAX_WORDS, MAX_BASIS = 80, 8000, 3
+
+
+def requirement_texts(text):
+    """{ID: text} of the requirements defined in requirements.md."""
+    found, current = {}, None
+    for line in strip_fences(text).splitlines():
+        m = DEFINITION.search(line)
+        if m:
+            current = m.group(1)
+            found.setdefault(current, line)
+        elif line.startswith("#"):
+            current = None
+        elif current:
+            found[current] += " " + line
+    return found
+
+
+def trigrams(text):
+    words = re.findall(r"[a-z0-9]+", DEFINITION.sub("", text).lower())
+    return set(zip(words, words[1:], words[2:]))
+
+
+def content(vdir, name):
+    """The text of a file of a version, or '' when it cannot be read; other
+    checks report a missing or broken file."""
+    try:
+        return read(vdir / name)
+    except (OSError, ValueError):
+        return ""
+
+
+def broken_references(v, known, prefixes):
+    """IDs of a specification prefix that no current version defines. The
+    overview and CHANGES.md may name retired requirements."""
+    for name in spec_files(v["dir"]):
+        if name not in ("requirements.md", "journeys.md") and \
+                not name.startswith("interfaces."):
+            continue
+        text, seen = content(v["dir"], name), set()
+        for m in REFERENCE.finditer(text):
+            ref = m.group(1)
+            if ref in seen or ref in known or ref.split("-")[0] not in prefixes:
+                continue
+            seen.add(ref)
+            yield (f"{v['where']}/{name}:{line_of(text, m.start())}: {ref} is not "
+                   "defined in this version, its basis, or a current specification; "
+                   "fix: name an existing requirement (SPL-047)")
+
+
+def broken_links(root, v):
+    for name in spec_files(v["dir"]):
+        if not name.endswith(".md"):
+            continue
+        text, _ = split_code(strip_fences(content(v["dir"], name)))
+        for m in SPEC_LINK.finditer(text):
+            target = m.group(1).partition("#")[0]
+            if not target or re.match(r"[a-zA-Z][a-zA-Z0-9+.-]*:|//", target):
+                continue
+            place = ((v["dir"] / name).parent / target).resolve()
+            if not place.is_relative_to(root.resolve()) or not place.exists():
+                yield (f"{v['where']}/{name}:{line_of(text, m.start())}: link "
+                       f"{m.group(1)} points to nothing in the repository; fix: "
+                       "correct the path (SPL-047)")
+
+
+def overlaps(current, texts):
+    """Pairs of requirements of two slugs with one ID or nearly one text."""
+    items = [(v, rid, trigrams(text)) for v in current
+             for rid, text in texts[v["slug"], v["n"]].items()]
+    for i, (a, ra, ta) in enumerate(items):
+        for b, rb, tb in items[i + 1:]:
+            if a["slug"] == b["slug"]:
+                continue
+            if ra == rb:
+                yield b, (f"{b['where']}: requirement {rb} is also defined in "
+                          f"{a['where']}; fix: give each specification its own "
+                          "prefix (SPL-048)")
+            elif min(len(ta), len(tb)) >= MIN_TRIGRAMS and \
+                    len(ta & tb) >= OVERLAP * min(len(ta), len(tb)):
+                yield None, (f"{b['where']}: requirement {rb} repeats {ra} of "
+                             f"{a['where']}; fix: keep one owner and cite it (SPL-048)")
+
+
+def too_large(v, requirements):
+    words = len(content(v["dir"], "requirements.md").split())
+    basis = v["meta"].get("basis")
+    for count, limit, what in (
+            (len(requirements), MAX_REQUIREMENTS, "requirements"),
+            (words, MAX_WORDS, "words in requirements.md"),
+            (len(basis) if isinstance(basis, list) else 0, MAX_BASIS, "basis entries")):
+        if count > limit:
+            yield (f"{v['where']}: {count} {what}, limit {limit}; fix: split it, or "
+                   "record at the next specification review why it stays whole "
+                   "(SPL-049)")
+
+
+def check_landscape(root, versions, errors, warnings):
+    """Check the newest version of each slug. A finding that a draft can still
+    repair is an error; a frozen version only gets a warning."""
+    newest = {}
+    for slug, n in versions:
+        newest[slug] = max(n, newest.get(slug, 0))
+    current = [versions[key] for key in sorted(newest.items())]
+    texts = {key: requirement_texts(content(v["dir"], "requirements.md"))
+             for key, v in versions.items()}
+    prefixes = {rid.split("-")[0] for t in texts.values() for rid in t}
+    everywhere = {rid for v in current for rid in texts[v["slug"], v["n"]]}
+
+    def report(v, message):
+        (errors if v and v["status"] == "draft" else warnings).append(message)
+
+    for v in current:
+        known, basis = set(everywhere), v["meta"].get("basis")
+        for ref in basis if isinstance(basis, list) else []:
+            slug, _, n = str(ref).partition("@v")
+            known |= set(texts.get((slug, int(n) if n.isdecimal() else 0), ()))
+        for message in (*broken_references(v, known, prefixes), *broken_links(root, v)):
+            report(v, message)
+        warnings.extend(too_large(v, texts[v["slug"], v["n"]]))
+    for v, message in overlaps(current, texts):
+        report(v, message)
+
+
 # ---------- specs/records: ADRs, development notes, and the handover file ----------
 
 ADR_NAME = re.compile(r"([0-9]{4})-([a-z0-9]+(?:-[a-z0-9]+)*)\.md")
@@ -4044,9 +4402,10 @@ def cmd_check_specs(root, base):
                       f"{SPEC_ROOT}/; fix: on a chore/ branch run "
                       f"`mkdir -p docs && git mv {LEGACY_SPEC_ROOT} {SPEC_ROOT}`")
     at_base = base_versions(root, base) if base else {}
-    versions = {}
+    versions, checked = {}, 0
     for slug, numbers in scan_specs(root, errors).items():
         for n in numbers:
+            checked += 1
             where = f"{SPEC_ROOT}/{slug}/v{n}"
             vdir = root / where
             meta = load_version(vdir, where, errors)
@@ -4089,14 +4448,21 @@ def cmd_check_specs(root, base):
         check_changes(v, errors)
     if base:
         check_against_base(root, base, at_base, errors)
+    counts = f"{checked} versions checked"
+    if not (root / SPEC_ROOT).exists():
+        counts += f": no {SPEC_ROOT}/ directory"
+    elif not checked:
+        errors.append(f"{SPEC_ROOT}/: no version was checked; fix: add a version "
+                      "or remove the empty directory")
     warnings = []
+    check_landscape(root, versions, errors, warnings)
     check_dev_notes(root, roadmap_ids(root), errors)
     check_handover(root, base, errors, warnings)
     for w in warnings:
         print(f"warning: {w}", file=sys.stderr)
     for e in errors:
         print(f"error: {e}")
-    print(f"specifications: {'ok' if not errors else f'{len(errors)} error(s)'}")
+    print(f"specifications: {'ok' if not errors else f'{len(errors)} error(s)'} ({counts})")
     sys.exit(1 if errors else 0)
 
 
@@ -4324,7 +4690,7 @@ def consumer_main(cmd, rest):
     target, bundle, lock = consumer_context()
     prefix = f"{VENDOR_DIR}/"
     if cmd == "check" and not rest:
-        failed = []
+        failed, counts = [], "0 standards, 0 rules, 0 skills checked"
         if not verify_lock(bundle, lock):
             failed.append("vendored files modified")
         m, findings = load_manifest(bundle)
@@ -4341,8 +4707,8 @@ def consumer_main(cmd, rest):
             elif not apply(target, bundle, prefix, m, lock["version"], True,
                            check=True, notes=setting_notes(target, bundle)):
                 failed.append("generated views stale")
-            lint_ok, settings_ok = lint_and_settings(target, bundle, m, prefix,
-                                                     settings=True)
+            lint_ok, settings_ok, counts = lint_and_settings(
+                target, bundle, m, prefix, settings=True)
             if not lint_ok:
                 failed.append("bundle lint")
             if not settings_ok:
@@ -4352,7 +4718,8 @@ def consumer_main(cmd, rest):
             report_placeholders(bundle, prefix, release=False)
             if not report(*check_repository(target, bundle, [VENDOR_DIR], m)):
                 failed.append("repository checks")
-        status = "ok" if not failed else "FAILED (" + ", ".join(failed) + ")"
+        status = (f"ok ({counts})" if not failed else
+                  f"FAILED ({', '.join(failed)}; {counts})")
         print(f"{label} {lock['version']}: {status}")
         sys.exit(0 if not failed else 1)
     if cmd == "sync" and not rest:
@@ -4362,10 +4729,13 @@ def consumer_main(cmd, rest):
         gate_manifest(bundle, m, prefix)
         apply(target, bundle, prefix, m, lock["version"], True, check=False,
               notes=setting_notes(target, bundle))
-        sys.exit(0 if all(lint_and_settings(target, bundle, m, prefix,
-                                            settings=False)) else 1)
+        lint_ok, settings_ok, _ = lint_and_settings(target, bundle, m, prefix,
+                                                    settings=False)
+        sys.exit(0 if lint_ok and settings_ok else 1)
     if cmd == "config":
         return cmd_config(target, bundle, rest)
+    if cmd == "impact":
+        return cmd_impact(target, bundle, prefix, rest)
     if cmd == "model-charts":
         return cmd_model_charts(target, bundle, parse_charts(rest))
     if cmd == "check-specs":
@@ -5144,7 +5514,9 @@ def cmd_sync(root, check, release, base):
                           "use an existing branch, tag, or commit"])
     ok = apply(root, bundle, SOURCE_PREFIX, m, "", False, check=check,
                notes=setting_notes(root, bundle))
-    ok = all(lint_and_settings(root, bundle, m, SOURCE_PREFIX, settings=check)) and ok
+    lint_ok, settings_ok, counts = lint_and_settings(root, bundle, m, SOURCE_PREFIX,
+                                                     settings=check)
+    ok = ok and lint_ok and settings_ok
     if check:
         problems, warnings = check_repository(root, bundle, ["standards"], m)
         lint_duplicates(bundle, warnings)
@@ -5155,6 +5527,7 @@ def cmd_sync(root, check, release, base):
             lint_vanished_ids(root, bundle, sha, base, found)
             lint_changelog(root, sha, base, found)
             ok = report(found) and ok
+        print(f"standards: {'ok' if ok else 'FAILED'} ({counts})")
     sys.exit(0 if ok else 1)
 
 
@@ -5168,6 +5541,8 @@ def source_main(root, cmd, rest):
                            "--allow-unreleased" in opts)
     if cmd == "check-specs":
         return cmd_check_specs(root, parse_base(rest))
+    if cmd == "impact":
+        return cmd_impact(root, root / "standards", SOURCE_PREFIX, rest)
     if cmd == "model-charts":
         return cmd_model_charts(root, root / "standards", parse_charts(rest))
     if cmd == "config":

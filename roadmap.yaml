@@ -85,8 +85,9 @@ groups:
       - id: RM-23
         title: Checks that report how much they checked
         summary: A person who runs the checks of the standards sees how many standards, rules, skills, and specification versions were checked, and a check that checked nothing fails.
-        status: planned
+        status: done
         specs: [standards-authoring@v4]
+        devNote: docs/dev-notes/RM-23-checked-counts.md
         dependencies: [RM-16]
   - id: architecture
     title: Architecture decisions and runtime structure
@@ -212,11 +213,69 @@ groups:
       - id: RM-45
         title: Command that shows what depends on a rule
         summary: Whoever changes a rule sees every rule, skill, and specification that cites it before the change.
-        status: planned
-        specs: []
+        status: done
+        specs: [standards@v7, standards-architecture@v8, standards-rule-impact@v1]
+        devNote: docs/dev-notes/RM-45-rule-impact-command.md
       - id: RM-46
         title: Tasks are sorted before agents get them
         summary: Teams decide on purpose which work agents only prepare, which they do alone, and which stays with people.
         status: done
         specs: []
         devNote: docs/dev-notes/RM-46-tasks-without-ai.md
+  - id: product-assurance
+    title: Security, design, and specifications of products
+    items:
+      - id: RM-30
+        title: Security rules and red-team runs for products with AI models
+        summary: A product with an AI model is protected against misled models, data leaks, and unlimited cost, and a red-team run shows it before a release.
+        status: done
+        specs: []
+        devNote: docs/dev-notes/RM-30-ai-product-security.md
+      - id: RM-31
+        title: Penetration test and security gate before a release
+        summary: A release with open security findings is not published, because a tester with the view of an attacker checked it first.
+        status: done
+        specs: []
+        devNote: docs/dev-notes/RM-31-penetration-test.md
+      - id: RM-32
+        title: Interfaces without the generic AI look
+        summary: Users see an interface that fits the product, because typical default patterns of generated designs need a reason and are looked for in a review.
+        status: done
+        specs: []
+        devNote: docs/dev-notes/RM-32-generic-ai-look.md
+      - id: RM-33
+        title: Checks and reviews of all specifications together
+        summary: Specifications stay small and connected, because broken references, repeated requirements, and size are reported and all are reviewed before a major release.
+        status: done
+        specs: []
+        devNote: docs/dev-notes/RM-33-specifications-as-a-whole.md
+      - id: RM-34
+        title: Separate Pareto lines for frontier and open models
+        summary: A project sees the best frontier models and the best open models for each cost in one chart, including models it does not use yet.
+        status: planned
+        specs: []
+      - id: RM-35
+        title: Template for new MCP servers
+        summary: A new MCP server starts from a template that already meets the rules.
+        status: planned
+        specs: []
+      - id: RM-36
+        title: Audit skill for ISO 27001
+        summary: An organization sees which evidence for ISO 27001 a repository has and which is missing.
+        status: planned
+        specs: []
+      - id: RM-37
+        title: Design procedure from brief to review
+        summary: People and agents get from a task to a reviewed design in fixed steps.
+        status: planned
+        specs: []
+      - id: RM-38
+        title: Command that sets release tags
+        summary: Release and candidate tags are set by a checked command instead of by hand.
+        status: planned
+        specs: []
+      - id: RM-39
+        title: Git graph that shows the branches behind squash merges
+        summary: The git graph shows which branch and commits a squash merge came from.
+        status: planned
+        specs: []

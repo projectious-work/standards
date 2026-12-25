@@ -14,7 +14,7 @@ id = "commands"
 path = "src/standards_tool/commands"
 owns = "Arguments and flow of install, sync, and check"
 api = ["src/standards_tool/commands/__init__.py"]
-uses = ["bundle", "foundation", "lint", "models", "repository", "scaffold", "specs", "views"]
+uses = ["bundle", "foundation", "impact", "lint", "models", "repository", "scaffold", "specs", "views"]
 
 [[module]]
 id = "scaffold"
@@ -29,6 +29,13 @@ path = "src/standards_tool/lint"
 owns = "Which rules the text of a bundle must keep"
 api = ["src/standards_tool/lint/__init__.py"]
 uses = ["bundle", "foundation"]
+
+[[module]]
+id = "impact"
+path = "src/standards_tool/impact"
+owns = "What depends on a rule"
+api = ["src/standards_tool/impact/__init__.py"]
+uses = ["bundle", "foundation", "lint"]
 
 [[module]]
 id = "views"

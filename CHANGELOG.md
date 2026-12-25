@@ -72,11 +72,36 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
   in finished sessions and pull requests and proposes how to prevent them; a person
   decides. `ABL-053` recommends a section for known pitfalls in skills. Roadmap:
   RM-44.
+- `standards.py impact <rule ID> [--json]` lists what depends on a rule: skills,
+  rules, specifications, and files that cite it. `STD-026` recommends it before a rule
+  changes. Specifications: `standards@v7`, `standards-architecture@v8`,
+  `standards-rule-impact@v1`. Roadmap: RM-45.
 - `AUS-028`: a recommendation to sort tasks into assist, automate, and avoid before
   agents get them. Roadmap: RM-46.
+- `SEC-038` to `SEC-046`: security rules for products with an AI model, such as
+  untrusted output, access decisions outside the model, and limits for cost.
+  **Breaking.** Roadmap: RM-30.
+- `SCT-022` to `SCT-025`: a penetration test before each release of a product with
+  an external surface, and no release with an open critical, high, or medium
+  finding. **Breaking.** Roadmap: RM-31.
+- `SCT-026`: a red-team run for products with an AI model. **Breaking.** Roadmap:
+  RM-30.
+- `UID-037` to `UID-040`: typical patterns of generated designs need a reason, and
+  a look review searches for them. **Breaking.** Roadmap: RM-32.
+- `SPL-047` to `SPL-051`: current specifications have no broken references and one
+  owner per requirement, stay within size limits, and are reviewed together before
+  each major release. **Breaking.** Roadmap: RM-33.
+- `check-specs` reports broken requirement IDs and links, repeated requirements, and
+  large specifications: as errors in drafts where they can be repaired, otherwise as
+  warnings. Roadmap: RM-33.
 
 ### Changed
 
+- `sync --check`, `check`, and `check-specs` state on their last line how many
+  standards, rules, skills, or specification versions they checked, and a check
+  that found nothing fails. A script that compares the whole line, such as
+  `Company standards v4.2.0: ok`, must be adapted; exit codes are unchanged.
+  Roadmap: RM-23. Spec: standards-authoring@v4.
 - `SSC-029` and `agents.review_rounds`: an approved exception to the owning rule
   can now allow a weaker value. Without one, `check` still fails. Roadmap: RM-7.
 - **Breaking:** four recommendations (SHOULD) become mandatory (MUST). Roadmap:
@@ -135,7 +160,13 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
     the harness enforces, or let it run attended.
 14. Add source, date, and author to shared notes of agents when you next change them,
     and remove instructions that came from outside.
-15. For work that must match or describe something existing, have agents follow
+15. For a product with an AI model, extend the threat model by the OWASP list
+    (`SEC-038`) and create the red-team corpus (`SCT-026`).
+16. Plan a penetration test before the next release of each product with an external
+    surface (`SCT-022`).
+17. Give a reason in `DESIGN.md` for each pattern of `UID-038` that should stay.
+18. Run `check-specs` and hold the first specification review (`SPL-050`).
+19. For work that must match or describe something existing, have agents follow
     `EVD-001` to `EVD-017`. Results finished earlier need no labels.
 
 ## [4.2.0] - 2026-12-24

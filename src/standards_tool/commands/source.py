@@ -6,6 +6,7 @@ from pathlib import Path
 
 from ..bundle import require_manifest
 from ..foundation import SOURCE_PREFIX, finding_exit, report, shown, usage_error
+from ..impact import cmd_impact
 from ..lint import (
     lint_changelog, lint_duplicates, lint_vanished_ids, report_placeholders,
     resolve_ref,
@@ -32,7 +33,9 @@ def cmd_sync(root, check, release, base):
                           "use an existing branch, tag, or commit"])
     ok = apply(root, bundle, SOURCE_PREFIX, m, "", False, check=check,
                notes=setting_notes(root, bundle))
-    ok = all(lint_and_settings(root, bundle, m, SOURCE_PREFIX, settings=check)) and ok
+    lint_ok, settings_ok, counts = lint_and_settings(root, bundle, m, SOURCE_PREFIX,
+                                                     settings=check)
+    ok = ok and lint_ok and settings_ok
     if check:
         problems, warnings = check_repository(root, bundle, ["standards"], m)
         lint_duplicates(bundle, warnings)
@@ -43,6 +46,7 @@ def cmd_sync(root, check, release, base):
             lint_vanished_ids(root, bundle, sha, base, found)
             lint_changelog(root, sha, base, found)
             ok = report(found) and ok
+        print(f"standards: {'ok' if ok else 'FAILED'} ({counts})")
     sys.exit(0 if ok else 1)
 
 
@@ -56,6 +60,8 @@ def source_main(root, cmd, rest):
                            "--allow-unreleased" in opts)
     if cmd == "check-specs":
         return cmd_check_specs(root, parse_base(rest))
+    if cmd == "impact":
+        return cmd_impact(root, root / "standards", SOURCE_PREFIX, rest)
     if cmd == "model-charts":
         return cmd_model_charts(root, root / "standards", parse_charts(rest))
     if cmd == "config":

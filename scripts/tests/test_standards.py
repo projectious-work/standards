@@ -480,6 +480,24 @@ class SpecsTest(TempDir):
         commit_all(self.repo)
         self.assertFails("kind None must be one of", base="main~1")
 
+    def test_checked_counts(self):
+        """format.checked-counts, message.no-versions (SAU-078, SAU-079)."""
+        last = lambda out: out.strip().splitlines()[-1]
+        code, out = self.run_check()
+        self.assertEqual((code, last(out)), (0, "specifications: ok (0 versions checked: "
+                                                "no docs/specs/ directory)"))
+        (self.repo / "docs/specs").mkdir(parents=True)
+        code, out = self.run_check()
+        self.assertEqual((code, last(out)), (1, "specifications: 1 error(s) (0 versions checked)"))
+        self.assertIn("error: docs/specs/: no version was checked; fix: ", out)
+        self.version("shop-concept", 1, "concept")
+        self.version("shop-architecture", 1, "architecture", ["shop-concept@v1"])
+        code, out = self.run_check()
+        self.assertEqual((code, last(out)), (0, "specifications: ok (2 versions checked)"))
+        (self.repo / "docs/specs/shop-concept/v1/overview.md").unlink()
+        code, out = self.run_check()
+        self.assertEqual((code, last(out)), (1, "specifications: 1 error(s) (2 versions checked)"))
+
     def test_legacy_spec_root(self):
         self.version("payments", 1, "concept", root="spec")
         self.assertFails("spec/: specifications ['payments'] live outside "
@@ -700,6 +718,91 @@ class SpecsTest(TempDir):
         self.assertIn("docs/specs/bad-v2: invalid slug", out)
         self.assertIn("docs/specs/README.md: unexpected file", out)
         self.assertIn("docs/specs/shop-concept/v3: missing CHANGES.md", out)
+
+    # ---------- all current specifications together (SPL-047 to SPL-049) ----------
+
+    def landscape(self, slug, text, n=1, name="requirements.md", **kw):
+        vdir = self.version(slug, n, **{"kind": "concept", **kw})
+        body = (vdir / name).read_text()
+        put(vdir / name, body + "\n" + text + "\n")
+        return vdir
+
+    def findings(self):
+        """(errors, warnings) of the landscape check alone."""
+        versions, errors, warnings = {}, [], []
+        for vdir in sorted((self.repo / "docs/specs").glob("*/v*")):
+            meta = standards.load_toml((vdir / "SPEC.toml").read_text())
+            versions[meta["slug"], meta["version"]] = {
+                "slug": meta["slug"], "n": meta["version"], "dir": vdir, "meta": meta,
+                "where": vdir.relative_to(self.repo).as_posix(), "status": meta["status"]}
+        standards.check_landscape(self.repo, versions, errors, warnings)
+        return errors, warnings
+
+    def test_broken_requirement_reference(self):
+        self.landscape("shop", "- **SHP-001** The shop SHALL open (`SHP-009`, `ABL-001`).")
+        errors, warnings = self.findings()
+        self.assertEqual(warnings, [])
+        self.assertEqual(len(errors), 1, errors)    # ABL is no specification prefix
+        self.assertIn("docs/specs/shop/v1/requirements.md:9: SHP-009 is not defined", errors[0])
+        self.assertFails("SHP-009 is not defined")
+
+    def test_frozen_version_with_broken_reference_only_warns(self):
+        vdir = self.landscape("shop", "- **SHP-001** The shop SHALL open (`SHP-009`).")
+        put(vdir / "SPEC.toml", (vdir / "SPEC.toml").read_text().replace("draft", "frozen"))
+        errors, warnings = self.findings()
+        self.assertEqual((errors, len(warnings)), ([], 1))
+
+    def test_references_that_resolve(self):
+        self.landscape("shop", "- **SHP-001** The shop SHALL open.")
+        self.landscape("shop", "- **SHP-002** The shop SHALL close.", n=2)
+        put(self.repo / "docs/specs/shop/v2/overview.md", "SHP-001 is retired.\n")
+        self.landscape("cart", "- **CRT-001** The cart SHALL follow `SHP-001` and `SHP-002`.",
+                       kind="architecture", basis=["shop@v1"])
+        self.assertEqual(self.findings(), ([], []))
+
+    def test_retired_requirement_outside_the_basis(self):
+        self.landscape("shop", "- **SHP-001** The shop SHALL open.")
+        self.landscape("shop", "- **SHP-002** The shop SHALL close.", n=2)
+        self.landscape("cart", "- **CRT-001** The cart SHALL follow `SHP-001`.",
+                       kind="architecture", basis=["shop@v2"])
+        errors, _ = self.findings()
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("SHP-001 is not defined", errors[0])
+
+    def test_broken_link(self):
+        self.landscape("shop", "[a](journeys.md) [b](gone.md) `[c](code.md)` "
+                       "[d](https://example.com) [e](#top) [f](../../../../../etc/passwd)")
+        errors, _ = self.findings()
+        self.assertEqual([e.split("link ")[1].split()[0] for e in errors],
+                         ["gone.md", "../../../../../etc/passwd"])
+
+    def test_overlapping_requirements(self):
+        text = "The shop SHALL store every order for ten years and delete it after that."
+        self.landscape("cart", f"- **CRT-001** {text}")
+        self.landscape("shop", f"- **SHP-001** {text}")
+        errors, warnings = self.findings()
+        self.assertEqual((errors, len(warnings)), ([], 1))
+        self.assertIn("SHP-001 repeats CRT-001 of docs/specs/cart/v1", warnings[0])
+        self.landscape("shop", f"- **CRT-001** {text}")
+        errors, _ = self.findings()
+        self.assertEqual(len(errors), 1)
+        self.assertIn("requirement CRT-001 is also defined in", errors[0])
+
+    def test_versions_of_one_slug_do_not_overlap(self):
+        text = "- **SHP-001** The shop SHALL store every order for ten years and delete it."
+        self.landscape("shop", text)
+        self.landscape("shop", text, n=2)
+        self.assertEqual(self.findings(), ([], []))
+
+    def test_size_limits(self):
+        rules = "\n".join(f"- **SHP-{i:03}** Rule {i}." for i in range(1, 81))
+        self.landscape("shop", rules)
+        self.assertEqual(self.findings(), ([], []))
+        self.landscape("shop", rules + "\n- **SHP-081** One more.\n" + "word " * 8000)
+        errors, warnings = self.findings()
+        self.assertEqual((errors, len(warnings)), ([], 2))
+        self.assertIn("81 requirements, limit 80", warnings[0])
+        self.assertIn("words in requirements.md, limit 8000", warnings[1])
 
 
 # ---------- YAML subset ----------
@@ -1444,7 +1547,7 @@ class InstallTest(TempDir):
         dest = self.install(self.make_source(with_graph=False))
         r = subprocess.run([sys.executable, str(dest / "standards.py"), "check"],
                            capture_output=True, text=True)
-        self.assertIn("FAILED (standards.toml missing)", r.stdout)
+        self.assertIn("FAILED (standards.toml missing; ", r.stdout)
 
     def test_install_without_git_graph(self):
         dest = self.install(self.make_source(with_graph=False))

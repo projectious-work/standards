@@ -200,6 +200,35 @@ Otherwise the affected work stops and the
 [baseline-change rule](spec-driven-development-cycle.md#7-control-discoveries-and-baseline-changes)
 applies. Released work keeps citing the version it was released against.
 
+## Specifications as a whole
+
+Single specifications can be correct and still contradict or repeat each other.
+These rules keep the current specifications, that is the newest version of each
+slug, small and connected.
+
+- **SPL-047** Every requirement ID and every relative link in a current
+  specification resolves. An ID is defined in the version itself, in its `basis`,
+  or in another current specification. Cycles cannot occur, because a `basis`
+  points only from `feature` to `architecture` to `concept` (`SPL-026`).
+- **SPL-048** One requirement has one owner (*MECE Principle*). Other
+  specifications cite its ID instead of repeating it. Each slug has its own prefix
+  for requirement IDs.
+- **SPL-049** A specification SHOULD have at most 80 requirements, 8,000 words in
+  `requirements.md`, and three entries in `basis`. A larger one is split, or the
+  next review records why it stays whole. The limits are starting values, not
+  measured ones.
+- **SPL-050** **Review.** Before each major release, and at least every 12 months, a
+  repository with specifications MUST review them as a whole:
+  1. Run `check-specs` and go through its warnings.
+  2. Compare the interface catalogs: two specifications that describe the same
+     operation, format, or setting overlap, even with different words.
+  3. For each specification decide: keep, split, merge into another, or end.
+  4. Record the result with its date in a development note, and make each
+     change a roadmap item. No specification changes in the review itself.
+- **SPL-051** A specification that ends or moves into another one gets a last
+  version. It retires all requirements, and its `overview.md` names the successor or
+  the reason. The slug stays in the tree and is not reused (`SPL-016`).
+
 ## Reading rule for agents
 
 **SPL-041** Agents read the latest frozen version of a specification and its
@@ -231,6 +260,11 @@ It fails on:
 - with `--base <ref>`: any change to a frozen version, or any deletion of a
   version directory, compared with `<ref>`.
 
+It also checks the newest version of each slug against `SPL-047` to `SPL-049`:
+broken references, requirements defined or worded twice, and size. A broken
+reference or an ID defined twice is an error in a draft. Everything else is a
+warning, because a frozen version changes only through the next one.
+
 **SPL-046** A frozen version stays valid under the rules it was frozen with. A
 version without `kind`, frozen before v3.0.0 of these standards, reads as a
 `feature` with an empty `basis` and needs no security and data section. A tag
@@ -248,9 +282,9 @@ new version meets all rules of this standard.
 
 ## Agent briefing
 
-> Kinds: `concept` → `architecture` → `feature`, linked by `basis` in
-> `SPEC.toml`; a change starts at the highest affected kind. Versions live in
-> self-sufficient `docs/specs/<slug>/vN/` (`SPEC.toml`, *EARS* requirements
-> with `## Security and data`, interface catalog, journeys). Freeze = approval,
-> `FREEZE.sha256`, squash merge, tag `spec/<slug>/vN`; frozen versions never
-> change, any change is `vN+1`. Read the latest frozen version; cite `Spec: <slug>@vN`.
+> Kinds: `concept` → `architecture` → `feature`, linked by `basis` in `SPEC.toml`; a
+> change starts at the highest affected kind. Versions live in self-sufficient
+> `docs/specs/<slug>/vN/` (*EARS* requirements with `## Security and data`, interface
+> catalog, journeys). Freeze = approval, `FREEZE.sha256`, squash merge, tag; frozen
+> versions never change, any change is `vN+1`. Read the latest frozen version; cite
+> `Spec: <slug>@vN`. One owner per requirement; review all before a major release.

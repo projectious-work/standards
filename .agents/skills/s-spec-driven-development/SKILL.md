@@ -38,12 +38,12 @@ Full standard: `standards/spec-driven-development-cycle.md`. Sections:
 
 ## Specification layout and lifecycle standard
 
-Kinds: `concept` → `architecture` → `feature`, linked by `basis` in
-`SPEC.toml`; a change starts at the highest affected kind. Versions live in
-self-sufficient `docs/specs/<slug>/vN/` (`SPEC.toml`, *EARS* requirements
-with `## Security and data`, interface catalog, journeys). Freeze = approval,
-`FREEZE.sha256`, squash merge, tag `spec/<slug>/vN`; frozen versions never
-change, any change is `vN+1`. Read the latest frozen version; cite `Spec: <slug>@vN`.
+Kinds: `concept` → `architecture` → `feature`, linked by `basis` in `SPEC.toml`; a
+change starts at the highest affected kind. Versions live in self-sufficient
+`docs/specs/<slug>/vN/` (*EARS* requirements with `## Security and data`, interface
+catalog, journeys). Freeze = approval, `FREEZE.sha256`, squash merge, tag; frozen
+versions never change, any change is `vN+1`. Read the latest frozen version; cite
+`Spec: <slug>@vN`. One owner per requirement; review all before a major release.
 
 Full standard: `standards/specification-layout-and-lifecycle.md`. Sections:
 
@@ -52,5 +52,6 @@ Full standard: `standards/specification-layout-and-lifecycle.md`. Sections:
 - Names
 - Contents of a version
 - Lifecycle
+- Specifications as a whole
 - Reading rule for agents
 - Validation
