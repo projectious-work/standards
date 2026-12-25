@@ -138,6 +138,12 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
 
 ### Fixed
 
+- Without PyYAML, `standards.py` misread some YAML in `roadmap.yaml` instead of
+  rejecting it: `[it's, b]` became one entry, a blank line inside a multi-line
+  text was lost, and a comment after an apostrophe became part of the text. The
+  reader now returns what PyYAML returns or reports the line it cannot read.
+- A very deeply nested `roadmap.yaml` is reported as an error; it ended the
+  check with a traceback.
 - `install` and `sync` refuse an `.agents` or `.claude` directory that a symlink
   moves out of the repository. Before, they wrote the skills there.
 - `git-graph.py` no longer writes its default output through a symlink.

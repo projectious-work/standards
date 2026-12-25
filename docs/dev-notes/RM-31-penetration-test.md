@@ -35,7 +35,7 @@
 | F1 | medium | `install` and `sync` wrote skills through a symlinked `.agents` or `.claude` to a directory outside the repository | fixed, retested |
 | F2 | medium | `git-graph.py` overwrote the target of a symlink named `git-graph.html`, its default output | fixed, retested |
 | F3 | low | Messages printed control characters from names and keys unescaped | fixed, retested |
-| F4 | low | Deeply nested TOML or YAML ended a check with a traceback | fixed for TOML, retested; YAML in pull request 101 |
+| F4 | low | Deeply nested TOML or YAML ended a check with a traceback | fixed, retested |
 | F5 | low | A text of 240 KB with broken links kept `check-specs` busy for more than 25 seconds | fixed, retested: under 2 seconds |
 | F6 | low | `check` and `config` read `standards.toml` and `roadmap.yaml` through a symlink to a file outside, and messages can quote its values | fixed, retested |
 

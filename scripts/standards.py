@@ -3253,7 +3253,7 @@ class YamlDuplicateKeyError(ValueError):
     """A mapping repeats a key; YAML forbids it, PyYAML keeps the last."""
 
 
-YAML_UNSUPPORTED = re.compile(r"^(?:[&*!|>{%@`]|\?\s|-(\s|$)|<<$|=$)")
+YAML_UNSUPPORTED = re.compile(r"^(?:[&*!|>{%@`,\]}]|[?-](\s|$)|<<$|=$)")
 YAML_KEY = re.compile(r"""^("[^"]*"|'[^']*'|[^\s"'#\[\]{},&*!|>%@`-][^:#]*?|-[^\s:#][^:#]*?) *:(?: +(.*)|)$""")
 
 # Implicit YAML 1.1 types as PyYAML's resolver matches them. The subset
@@ -3279,56 +3279,45 @@ YAML11_TIMESTAMP = re.compile(
     r"(?:\.[0-9]*)?(?:[ \t]*(?:Z|[-+][0-9]{1,2}(?::[0-9]{2})?))?")
 
 
-def yaml_strip_comment(text):
-    out, quote = [], None
-    for i, ch in enumerate(text):
-        if quote:
-            if ch == quote:
-                quote = None
-        elif ch in "\"'" and (i == 0 or text[i - 1] in " [,:"):
-            quote = ch
-        elif ch == "#" and (i == 0 or text[i - 1] == " "):
-            break
-        out.append(ch)
-    return "".join(out).rstrip()
+# Characters PyYAML rejects, plus the rare line breaks and the inner byte
+# order marks that only YAML treats specially.
+YAML_BAD_CHAR = re.compile("[^\t\n\x20-\x7e\xa0-\u2027\u202a-\ud7ff"
+                           "\ue000-\ufefe\uff00-\ufffd\U00010000-\U0010ffff]")
+YAML_QUOTED = re.compile(r"""'(?:[^']|'')*'|"(?:[^"\\]|\\.)*\"""", re.DOTALL)
+YAML_FLOW_PLAIN = re.compile(r"[^,\[\]{}]*")
+YAML_SPACE = re.compile(r"[ \n]*")
+# What may follow a value: blank lines and comments.
+YAML_REST = re.compile(r"(?:[ \n]|(?<=[ \n])#[^\n]*(?![^\n]))*")
 
 
-def yaml_scalar(text, n):
-    """Resolve a flow scalar or a flat flow sequence as PyYAML's safe_load
-    does for the common cases (YAML 1.1 core types)."""
-    s = text.strip()
-    if s.startswith("["):
-        if not s.endswith("]"):
-            raise YamlSubsetError(f"line {n}: unterminated flow sequence")
-        inner, items, cur, quote = s[1:-1], [], "", None
-        for ch in inner:
-            if quote:
-                quote = None if ch == quote else quote
-            elif ch in "\"'":
-                quote = ch
-            elif ch in "[]{}":
-                raise YamlSubsetError(f"line {n}: nested flow collections")
-            elif ch == ",":
-                items.append(cur)
-                cur = ""
-                continue
-            cur += ch
-        if cur.strip() or items:
-            items.append(cur)
-        if any(not x.strip() for x in items):
-            raise YamlSubsetError(f"line {n}: empty entry in flow sequence")
-        return [yaml_scalar(x, n) for x in items]
-    if s.startswith('"'):
-        if len(s) < 2 or not s.endswith('"'):
-            raise YamlSubsetError(f"line {n}: unterminated double-quoted string")
+def yaml_fold(text):
+    """Join the lines of a flow scalar: a line break becomes a space, and
+    each blank line a newline."""
+    return re.sub(r" *\n[ \n]*",
+                  lambda m: "\n" * (m.group().count("\n") - 1) or " ", text)
+
+
+def yaml_quoted(text, n):
+    """Resolve a quoted scalar, given with its quotes."""
+    if "\t" in text:
+        raise YamlSubsetError(f"line {n}: tab outside indentation")
+    body = yaml_fold(text[1:-1])
+    if text[0] == "'":
+        return body.replace("''", "'")
+    # JSON joins surrogate pairs, PyYAML does not.
+    if not re.search(r"\\u[dD][89a-fA-F]", body):
         try:
-            return json.loads(s)
+            return json.loads(f'"{body}"', strict=False)
         except ValueError:
-            raise YamlSubsetError(f"line {n}: unsupported escape in {s}")
-    if s.startswith("'"):
-        if len(s) < 2 or not s.endswith("'"):
-            raise YamlSubsetError(f"line {n}: unterminated single-quoted string")
-        return s[1:-1].replace("''", "'")
+            pass
+    raise YamlSubsetError(f"line {n}: unsupported escape in {text}")
+
+
+def yaml_plain(s, n):
+    """Resolve a plain scalar as PyYAML's safe_load does for the common
+    cases (YAML 1.1 core types)."""
+    if "\t" in s:
+        raise YamlSubsetError(f"line {n}: tab outside indentation")
     if YAML_UNSUPPORTED.match(s) or re.search(r":(\s|$)", s):
         raise YamlSubsetError(f"line {n}: unsupported YAML syntax {s[:20]!r}")
     if s in ("", "~", "null", "Null", "NULL"):
@@ -3354,59 +3343,122 @@ def yaml_scalar(text, n):
                           "if it is a string")
 
 
+def yaml_flow_sequence(text, n):
+    """Read the flat flow sequence that text starts with. Return its items
+    and the position after it."""
+    items, pos = [], YAML_SPACE.match(text, 1).end()
+    if text[pos:pos + 1] == "]":
+        return items, pos + 1
+    while True:
+        quoted = YAML_QUOTED.match(text, pos)
+        if quoted:
+            items.append(yaml_quoted(quoted.group(), n))
+            pos = YAML_SPACE.match(text, quoted.end()).end()
+        else:
+            m = YAML_FLOW_PLAIN.match(text, pos)
+            item, pos = m.group().rstrip(" \n"), m.end()
+            if not item:
+                raise YamlSubsetError(f"line {n}: empty entry or nested "
+                                      "collection in flow sequence")
+            # PyYAML rejects every "?" in a plain item.
+            if item[0] in "\"':#" or re.search(r"\?|[ \n]#", item):
+                raise YamlSubsetError(f"line {n}: unsupported syntax in flow "
+                                      f"sequence: {item[:20]!r}")
+            items.append(yaml_plain(yaml_fold(item), n))
+        end = text[pos:pos + 1]
+        if end not in (",", "]"):
+            raise YamlSubsetError(f"line {n}: expected ',' or ']' in flow "
+                                  "sequence")
+        pos = YAML_SPACE.match(text, pos + 1).end() if end == "," else pos + 1
+        if end == "]":
+            return items, pos
+
+
+def yaml_value(text, n):
+    """Resolve the text after 'key: ' or '- ', with its continuation lines:
+    a scalar or a flat flow sequence, then only comments."""
+    if text[0] == "[":
+        value, pos = yaml_flow_sequence(text, n)
+    elif text[0] in "\"'":
+        m = YAML_QUOTED.match(text)
+        if not m:
+            raise YamlSubsetError(f"line {n}: unterminated quoted string")
+        value, pos = yaml_quoted(m.group(), n), m.end()
+    else:
+        # A plain scalar ends at the first comment; quotes in it are text.
+        pos = re.search(r"[ \n]+#|[ \n]*\Z", text).start()
+        value = yaml_plain(yaml_fold(text[:pos]), n)
+    if not YAML_REST.fullmatch(text, pos):
+        raise YamlSubsetError(f"line {n}: unexpected text after the value, or "
+                              "a comment inside a multi-line scalar")
+    return value
+
+
 def load_yaml_subset(text):
     """Parse block mappings and sequences, flow sequences of scalars, and
     scalars; enough for roadmap.yaml without PyYAML. Raise YamlSubsetError
     for anything else, and YamlDuplicateKeyError for a repeated key."""
-    lines, comments = [], set()
-    for n, raw in enumerate(text.removeprefix("\ufeff").splitlines(), 1):
-        body = yaml_strip_comment(raw)
-        if body != raw.rstrip():
-            comments.add(n)
-        if not body.strip() or (not lines and body.strip() == "---"):
+    source = text.removeprefix("\ufeff").replace("\r\n", "\n")
+    bad = YAML_BAD_CHAR.search(source)
+    if bad:
+        raise YamlSubsetError(f"line {source.count(chr(10), 0, bad.start()) + 1}"
+                              f": unsupported character {bad.group()!r}")
+    raw = source.split("\n")
+    lines, started = [], False
+    for n, line in enumerate(raw, 1):
+        body = line.strip(" ")
+        if not body or body[0] == "#":
             continue
-        indent = len(body) - len(body.lstrip(" "))
-        if body[indent:indent + 1] == "\t":
-            raise YamlSubsetError(f"line {n}: tab in indentation")
-        if "\t" in body:
-            raise YamlSubsetError(f"line {n}: tab outside indentation")
-        lines.append([indent, body.strip(), n])
+        if re.match(r"(---|\.\.\.)([ \t]|$)", line):
+            if started or lines or not re.fullmatch(r"--- *( #.*)?", line):
+                raise YamlSubsetError(f"line {n}: unsupported document marker")
+            started = True
+            continue
+        lines.append([len(line) - len(line.lstrip(" ")), body, n])
 
-    def continuation(i, indent, value):
-        """Fold deeper-indented plain lines into a multi-line scalar."""
-        while i < len(lines) and lines[i][0] > indent:
-            if any(lines[i - 1][2] <= c < lines[i][2] for c in comments):
-                raise YamlSubsetError(f"line {lines[i][2]}: comment inside a "
-                                      "multi-line scalar")
-            value += " " + lines[i][1]
+    def empty(rest):
+        return not rest or rest[0] == "#"
+
+    def item(text):
+        return text == "-" or text.startswith("- ")
+
+    def scalar(i, indent, rest):
+        """Read a value that starts with rest on line i and goes on over the
+        deeper-indented lines."""
+        n = end = lines[i][2]
+        while end < len(raw):
+            body = raw[end].lstrip(" ")
+            if body and len(raw[end]) - len(body) <= indent:
+                break
+            end += 1
+        value = yaml_value("\n".join([rest, *raw[n:end]]), n)
+        while i < len(lines) and lines[i][2] <= end:
             i += 1
         return value, i
 
     def block(i, indent):
-        if lines[i][1] == "-" or lines[i][1].startswith("- "):
+        if item(lines[i][1]):
             return sequence(i, indent)
         return mapping(i, indent)
 
     def sequence(i, indent):
         out = []
-        while i < len(lines) and lines[i][0] == indent and \
-                (lines[i][1] == "-" or lines[i][1].startswith("- ")):
+        while i < len(lines) and lines[i][0] == indent and item(lines[i][1]):
             _, text, n = lines[i]
             rest = text[1:].lstrip(" ")
-            if rest == "-" or rest.startswith("- "):
+            if item(rest):
                 raise YamlSubsetError(f"line {n}: nested block sequence")
-            if not rest:
+            if empty(rest):
                 i += 1
                 if i < len(lines) and lines[i][0] > indent:
                     value, i = block(i, lines[i][0])
                 else:
                     value = None
-            elif YAML_KEY.match(rest) and not rest.startswith(("[", '"', "'")):
+            elif YAML_KEY.match(rest) and rest[0] not in "\"'":
                 lines[i] = [indent + len(text) - len(rest), rest, n]
                 value, i = mapping(i, lines[i][0])
             else:
-                value, i = continuation(i + 1, indent, rest)
-                value = yaml_scalar(value, n)
+                value, i = scalar(i, indent, rest)
             out.append(value)
         if i < len(lines) and lines[i][0] > indent:
             raise YamlSubsetError(f"line {lines[i][2]}: unexpected indentation")
@@ -3417,21 +3469,21 @@ def load_yaml_subset(text):
         while i < len(lines) and lines[i][0] == indent:
             _, text, n = lines[i]
             m = YAML_KEY.match(text)
-            if not m or text.startswith("- "):
+            if not m or item(text):
                 raise YamlSubsetError(f"line {n}: expected 'key: value'")
-            key = yaml_scalar(m.group(1), n)
+            key = m.group(1)
+            key = (yaml_quoted if key[0] in "\"'" else yaml_plain)(key, n)
             if key in out:
                 raise YamlDuplicateKeyError(f"line {n}: duplicate key {key!r}")
-            i += 1
-            if m.group(2) is not None and m.group(2).strip():
-                value, i = continuation(i, indent, m.group(2))
-                value = yaml_scalar(value, n)
-            elif i < len(lines) and (lines[i][0] > indent or (
-                    lines[i][0] == indent and (lines[i][1] == "-"
-                                               or lines[i][1].startswith("- ")))):
-                value, i = block(i, lines[i][0])
+            if not empty(m.group(2)):
+                value, i = scalar(i, indent, m.group(2))
             else:
-                value = None
+                i += 1
+                if i < len(lines) and (lines[i][0] > indent or (
+                        lines[i][0] == indent and item(lines[i][1]))):
+                    value, i = block(i, lines[i][0])
+                else:
+                    value = None
             out[key] = value
         if i < len(lines) and lines[i][0] > indent:
             raise YamlSubsetError(f"line {lines[i][2]}: unexpected indentation")
@@ -3480,10 +3532,14 @@ def load_yaml(text, subset=False):
         # itself imports only the standard library (SAU-002).
         yaml = importlib.import_module("yaml")
     except ImportError:
-        return load_yaml_subset(text)
+        yaml = None
     try:
+        if yaml is None:
+            return load_yaml_subset(text)
         return yaml.load(text.removeprefix("\ufeff"), Loader=yaml_loader(yaml))
-    except yaml.YAMLError as e:
+    except RecursionError:
+        raise ValueError("the YAML is nested too deeply") from None
+    except (yaml.YAMLError if yaml else ()) as e:
         raise ValueError(str(e).replace("\n", " "))
 
 

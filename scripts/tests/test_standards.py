@@ -5,7 +5,7 @@
 Run: python3 -m unittest discover -s scripts/tests -p 'test_standards.py' -v
 """
 import contextlib, datetime, importlib.util, io, json, os, shutil, subprocess
-import sys, tempfile, time, unittest
+import random, re, sys, tempfile, time, unittest
 from pathlib import Path
 from unittest import mock
 
@@ -927,6 +927,65 @@ class YamlSubsetTest(unittest.TestCase):
             with self.assertRaises(standards.YamlSubsetError, msg=text):
                 standards.load_yaml_subset(text)
 
+    # Text and the value PyYAML reads; the subset once read these differently.
+    SAME_AS_PYYAML = (
+        ("a: [it's, b]\n", {"a": ["it's", "b"]}),
+        ("a: [5\" disk, b, 'c, d']\n", {"a": ['5" disk', "b", "c, d"]}),
+        ("a: it is 'so # c\nb: 1\n", {"a": "it is 'so", "b": 1}),
+        ("a: x\n  'y # c\nb: 1\n", {"a": "x 'y", "b": 1}),
+        ("a: x\n\n  y\n", {"a": "x\ny"}),
+        ('a: "x\n\n  y  \n  # z"  # c\n', {"a": "x\ny # z"}),
+        ('a: "x \\" # y"\n', {"a": 'x " # y'}),
+        ("a: [x,\n  y]\n  # c\n\nb: 1\n", {"a": ["x", "y"], "b": 1}),
+        ("a: \u00a0\n", {"a": "\u00a0"}),
+        ("a: b # x\ty\r\nc: d\r\n", {"a": "b", "c": "d"}),
+        ("---\na:\n- b: 1\n  c: x\n    y\n- d\n",
+         {"a": [{"b": 1, "c": "x y"}, "d"]}),
+    )
+    # The subset once accepted these, which PyYAML rejects or reads
+    # differently.
+    NOT_IN_SUBSET = (
+        "a: 'b' 'c'\n", 'a: "b" "c"\n', "a: ['b' c]\n", "a: [b?]\n",
+        "a: [b, # c\n  d]\n", "a: [b] c\n", "a: ]\n", "- ?\n", "- }\n",
+        "a: b\x0c\n", "a: b\u2028c: d\n", "a: b\rc: d\n",
+        "---\n---\na: b\n", " ---\n", "--- a: b\n", "\t\na: b\n",
+        'a: "\\ud83d\\ude00"\n',
+    )
+
+    def test_quotes_folding_and_comments(self):
+        for text, expected in self.SAME_AS_PYYAML:
+            with self.subTest(text=text):
+                self.assertEqual(standards.load_yaml_subset(text), expected)
+        for text in self.NOT_IN_SUBSET:
+            with self.subTest(text=text), \
+                    self.assertRaises(standards.YamlSubsetError):
+                standards.load_yaml_subset(text)
+
+    @unittest.skipUnless(importlib.util.find_spec("yaml"), "needs PyYAML")
+    def test_never_differs_from_pyyaml(self):
+        """Random documents: the subset raises or returns PyYAML's value."""
+        rng = random.Random(1)
+        parts = ("a", "b", "it's", "'", '"', "\\", " ", "  ", ":", ": ", "#",
+                 " #", ",", ", ", "[", "]", "{", "}", "- ", "\n", "\n  ",
+                 "a: ", "?", "|", "&", "~", "1", "1.5", "yes", "=", "---",
+                 "'x'", '"y"', "[a, b]", "\t", "\r", "\u2028", "\xa0")
+        shapes = ("a: %\n", "a: [%]\n", "- %\n- %\n", "a: '%'\n", 'a: "%"\n',
+                  "%: b\n%\n", "a: x\n\n  %\n  %\nb: 1\n",
+                  "- a: %\n  b: [%, %]\n", 'a: "%\n\n  %"\nb: %\n')
+        compared = 0
+        for _ in range(8000):
+            text = re.sub("%", lambda m: "".join(
+                rng.choices(parts, k=rng.randint(0, 4))), rng.choice(shapes))
+            try:
+                value = standards.load_yaml(text, subset=True)
+            except ValueError:
+                continue
+            compared += 1
+            # repr also tells 1 from True and shows the order of keys
+            self.assertEqual(repr(value), repr(standards.load_yaml(text)),
+                             msg=repr(text))
+        self.assertGreater(compared, 1000)
+
     def test_yaml11_scalars_match_pyyaml(self):
         data = standards.load_yaml_subset(
             "a: yes\nb: On\nc: no\nd: OFF\ne: -.5\nf: .5\ng: 1.5e3\n"
@@ -940,6 +999,15 @@ class YamlSubsetTest(unittest.TestCase):
         for text in ("a: 1\na: 2\n", "a:\n  - b: 1\n    b: 2\n"):
             with self.assertRaises(standards.YamlDuplicateKeyError, msg=text):
                 standards.load_yaml(text, subset=True)
+
+    def test_deep_nesting_is_an_error(self):
+        flow = "a: " + "[" * 5000 + "]" * 5000 + "\n"
+        block = "".join(" " * i + "a:\n" for i in range(3000))
+        for text in (flow, block):
+            for subset in (True, False):
+                with self.subTest(text=text[:9], subset=subset), \
+                        self.assertRaises(ValueError):
+                    standards.load_yaml(text, subset=subset)
 
     def test_byte_order_mark(self):
         self.assertEqual(standards.load_yaml_subset("\ufeffa: b\n"), {"a": "b"})
