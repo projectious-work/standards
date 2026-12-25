@@ -324,7 +324,7 @@ groups:
       - id: RM-39
         title: Git graph that shows the branches behind squash merges
         summary: The git graph shows which branch and commits a squash merge came from.
-        status: in_progress
+        status: done
         specs: [standards-git-graph@v1]
         devNote: docs/dev-notes/RM-39-squash-merges-in-git-graph.md
       - id: RM-48
