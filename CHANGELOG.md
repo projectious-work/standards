@@ -8,6 +8,9 @@ All notable changes to the standards are listed here. The format follows
 
 ### Added
 
+- `UID-041` to `UID-043`: a recommended design procedure in seven steps, from the
+  brief through content, reference, variants, and choice to build and review.
+  Roadmap: RM-37.
 - `SDD-056` and `SDD-057`: before the first integration, a reviewer compares the acceptance
   tests with the contract, and the tests fail without the implementation. Roadmap: RM-57.
 - `SDD-058`: the baseline says how users get to know a new feature. Roadmap: RM-58.
