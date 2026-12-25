@@ -26,6 +26,11 @@ in a clone without tags.
 
 The owner adopted all five on 2026-12-25.
 
+Point 4 is replaced by a smaller means with the same effect: `.gitattributes` lets git
+keep the entries of both sides in `CHANGELOG.md`. The approval of the pull request decides
+on this replacement.
+
 ## Open questions
 
-- Point 4 changes `SAU-062` and needs a new version of `standards-authoring`.
+- If git's own merge is not enough, point 4 comes back. It changes `STA-037` and `SAU-062`
+  and needs new versions of `standards-architecture` and `standards-authoring`.
