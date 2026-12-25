@@ -112,6 +112,10 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
   `standards-contract-review@v1`. Roadmap: RM-47.
 - `ARC-052`: the diagram rules name two more views, `flow` and `network`. Roadmap:
   RM-47.
+- [HTML result pages](standards/html-result-pages.md) (`HTM-001` to `HTM-024`) and
+  its skill `s-html-pages`: when a result of work is worth an HTML page, which form
+  fits which purpose, how the page is built in one file, and how it is checked before
+  handover, with a frame to start from. Roadmap: RM-49.
 
 ### Changed
 

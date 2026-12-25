@@ -291,3 +291,9 @@ groups:
         summary: Readers of the specifications find each promise once and no outdated statement, because the findings of the first review are corrected.
         status: planned
         specs: []
+      - id: RM-49
+        title: Skill for good HTML pages
+        summary: People understand and decide faster, because agents show comparisons, plans, and reports as one clear page instead of long text.
+        status: in_progress
+        specs: []
+        devNote: docs/dev-notes/RM-49-html-result-pages.md

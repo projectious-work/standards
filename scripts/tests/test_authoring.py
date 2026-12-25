@@ -383,10 +383,11 @@ class ManifestTest(Base):
     def test_sau_011_company_manifest_equals_the_v3_constants(self):
         """SAU-011: the manifest holds the v3.0.0 constants in order, plus the new procedure."""
         old, new = manifest_data(GOLDEN / "bundle.toml"), manifest_data()
-        # Added after v3.0.0 (RM-10, RM-11).
-        added = [s for s in new["skill"] if s["name"] in ("s-model-routing", "s-evidence")]
+        # Added after v3.0.0 (RM-10, RM-11, RM-49).
+        added = [s for s in new["skill"] if s["name"] in ("s-model-routing", "s-evidence", "s-html-pages")]
         self.assertEqual([s["files"] for s in added],
-                         [["model-routing.md"], ["evidence-led-work.md"]])
+                         [["model-routing.md"], ["evidence-led-work.md"],
+                          ["html-result-pages.md"]])
         new["skill"] = [s for s in new["skill"] if s not in added]
         self.assertEqual((len(new["always_on"]), len(new["skill"]), len(new["procedure"])),
                          (3, 16, 10))
@@ -407,7 +408,8 @@ class ManifestTest(Base):
         # Descriptions changed after v3.0.0 (ideas, diagrams, word budget).
         reworded = {"s-roadmap", "s-architecture", "s-host-gated-release",
                     "s-application-engineering", "s-pause", "s-resume",
-                    "s-security-test", "s-ui-design"}
+                    "s-security-test", "s-ui-design", "s-git-branching",
+                    "s-repository-settings", "s-agent-building"}
         for a, b in zip(new["skill"] + new["procedure"], old["skill"] + old["procedure"]):
             if a["name"] not in reworded:
                 self.assertEqual(a["description"], b["description"], a["name"])
@@ -483,7 +485,7 @@ class ManifestTest(Base):
                    "s-resume", "s-architecture-decision", "s-repository-settings",
                    "s-model-routing", "s-security", "s-spec-driven-development",
                    "s-security-test", "s-ui-design", "s-agent-building",
-                   "s-agent-use", "s-learn", "s-evidence"}
+                   "s-agent-use", "s-learn", "s-evidence", "s-html-pages"}
         for d in sorted((REPO / ".agents/skills").iterdir()):
             if d.name in changed:
                 continue
