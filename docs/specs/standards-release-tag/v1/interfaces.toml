@@ -1,0 +1,152 @@
+# Interface catalog of standards-release-tag@v1: command, output, tag message, checks, and messages.
+
+[[command]]
+id = "release-tag"
+usage = "standards.py release-tag <version> --approved <commit> --approver <name> --channel <text> [--metadata <file>]... [--sign] [--check]"
+example = "standards.py release-tag v1.4.0 --approved refs/pull/120/head --approver Dana --channel 'review of pull request 120'"
+options = [
+  "--approved <commit>: the approved head of the release branch, as a commit ID or ref; required",
+  "--approver <name>: who approved the release; required",
+  "--channel <text>: where the approval was given; required",
+  "--metadata <file>: a further file that holds the version, path from the repository root; repeatable",
+  "--sign: sign the tag with the key of git",
+  "--check: run the checks, set no tag",
+]
+requirements = ["STL-001", "STL-002", "STL-003"]
+
+[metadata]
+files = ["pyproject.toml", "Cargo.toml", "package.json", "package-lock.json", "npm-shrinkwrap.json", "Cargo.lock", "uv.lock", "poetry.lock"]
+requirements = ["STL-011", "STL-012", "STL-013"]
+
+[[output]]
+id = "text"
+format = """
+release: <version>, commit <40 hex> on <line>
+  squash commit: <state>
+  version line: <state>
+  approved tree: <state>
+  version order: <state>
+  changelog: <state>
+  version metadata: <state>
+  release content: <state>
+  release candidate: <state>
+  approver: <state>
+<version>: tag set in this clone                        # a tag was set
+next: git push origin refs/tags/<version>               # a tag was set
+<version>: ready, no tag set (--check)                  # with --check
+"""
+state = ["ok", "FAILED", "does not apply"]
+line = "the branch as the clone knows it, for example origin/main or lts/v1"
+requirements = ["STL-003", "STL-017"]
+
+[[output]]
+id = "tag-message"
+format = """
+<version>
+
+Release-line: <main or lts/...>
+Approved-commit: <40 hex>
+Approved-tree: <40 hex>
+Approved-by: <value of --approver>
+Approval-mode: <approval.mode of the release commit, default owner>
+Approval-channel: <value of --channel>
+"""
+requirements = ["STL-015"]
+
+# Findings: 'error: release-tag: <text>' on standard output, exit 1. A list of files names at most five and
+# then 'and <n> more'. Commits in findings have 12 digits.
+[[message]]
+id = "tag.exists"
+text = "the tag <version> exists; fix: never move a tag, release a new version (GIT-039)"
+requirements = ["STL-005"]
+
+[[message]]
+id = "tag.lines"
+text = "no branch main or lts/* in <directory>; fix: run the command in a clone of the repository"
+requirements = ["STL-004"]
+
+[[message]]
+id = "tag.commit"
+text = "no commit 'chore(release): <version>' on <lines>; fix: merge the release branch, then run git fetch origin --tags"
+requirements = ["STL-004"]
+
+[[message]]
+id = "tag.twice"
+text = "<version> was released more than once: <commit> on <line>, <commit> on <line>; fix: release one of them under another version (GIT-038)"
+requirements = ["STL-004"]
+
+[[message]]
+id = "tag.approved"
+text = "--approved <value> names no commit here; fix: fetch the head of the release branch or of its pull request"
+requirements = ["STL-005"]
+
+[[message]]
+id = "tag.approved-self"
+text = "--approved names the release commit <commit> itself; fix: name the approved head of the release branch, for example refs/pull/<number>/head after fetching it"
+requirements = ["STL-005"]
+
+[[check]]
+id = "squash commit"
+text = "<commit> is a merge commit; fix: squash-merge the release branch (GIT-069)"
+requirements = ["STL-006"]
+
+[[check]]
+id = "version line"
+text = "<version> does not belong on <line>; fix: release it on the line of its version (GIT-046)"
+requirements = ["STL-007"]
+
+[[check]]
+id = "approved tree"
+text = "the release commit <commit> differs from the approved commit <commit> in <files>; fix: prepare a new release branch from the current line and have it approved (VER-038)"
+requirements = ["STL-008"]
+
+[[check]]
+id = "version order"
+text = "<version> is not higher than <tag>, which the release contains; fix: release a higher version (GIT-041, GIT-042)"
+requirements = ["STL-009"]
+
+[[check]]
+id = "changelog"
+text = "CHANGELOG.md <is missing at <commit> | has no section for <version> | : the heading of <version> has no valid date YYYY-MM-DD | : the section of <version> is empty | : <other> stands above <version> | : <other> stands below <version>>; fix: <action>"
+requirements = ["STL-010"]
+
+[[check]]
+id = "version metadata"
+text = "<file> <states version <x>, not <version without v> | cannot be read>; fix: <action>"
+requirements = ["STL-011"]
+
+[[check]]
+id = "release content"
+text = "the release commit changes <files>; fix: move the change to a branch of its own, or name a file that holds the version with --metadata (GIT-035)"
+requirements = ["STL-012"]
+
+[[check]]
+id = "release candidate"
+text = "<<version> differs from <candidate> in <files> | the candidate <candidate> was merged but has no tag here>; fix: <action>"
+requirements = ["STL-013"]
+
+[[check]]
+id = "approver"
+text = "<<name> is not in approval.approvers of standards.toml | standards.toml at <commit> is not valid TOML | approval.mode of standards.toml at <commit> is none of owner, second-person, pre-approved>; fix: <action>"
+requirements = ["STL-014"]
+
+# Operational errors: 'error: release-tag: <text>' on standard error, exit 1.
+[[message]]
+id = "git.repository"
+text = "<directory> is not a git repository; fix: run the command in one"
+requirements = ["STL-016"]
+
+[[message]]
+id = "git.identity"
+text = "git knows no name and email for the tag; fix: set user.name and user.email"
+requirements = ["STL-015"]
+
+[[message]]
+id = "git.tag"
+text = "git did not create the tag <version>; fix: check the signing key and the write access to the repository, then rerun"
+requirements = ["STL-015"]
+
+[[message]]
+id = "git.target"
+text = "the tag <version> does not point to <commit>; fix: do not push it, delete the local tag, and rerun"
+requirements = ["STL-015"]

@@ -1,0 +1,45 @@
+slug = "standards-release-tag"
+kind = "feature"
+version = 1
+status = "frozen"
+basis = ["standards-architecture@v11"]
+roadmap = ["RM-38"]
+decisions = []
+
+[answers]
+figures = false
+options = false
+plan = false
+concept = false
+incident = false
+running = false
+architecture = "The building blocks change in standards-architecture@v11, which is approved together with this version."
+module = "The new module stands in standards-architecture@v11."
+network = "The tool opens no connection. The caller fetches and publishes with git."
+data = "Only git stores something, the tag."
+process = true
+messages = "Who talks to whom stands in standards-architecture@v11."
+code = false
+breaking = "Every command works as before. The new one is optional."
+costs = false
+
+[[view]]
+kind = "screen"
+title = "A tag is set"
+file = "design/tag-set.txt"
+caption = "What you see when all is well"
+alt = "The command with its options, the release commit, one line per check with its result, and the push command as the next step. Below it, the tag with the record of the approval."
+
+[[view]]
+kind = "screen"
+title = "A check fails"
+file = "design/check-fails.txt"
+caption = "All problems at once, each with its repair"
+alt = "One line per check, two of them FAILED, and two error lines, each with cause and fix. No tag is set."
+
+[[view]]
+kind = "flow"
+title = "From the merged release to the published tag"
+file = "diagrams/flow.toml"
+caption = "Without a full pass there is no tag."
+alt = "You or an agent update the clone. The tool looks for the merged release and runs nine checks. If the release is missing or a check fails, it names cause and repair, and there is no tag. Otherwise it sets the tag in this clone, and whoever has the right publishes it."

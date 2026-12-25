@@ -40,6 +40,17 @@ cycle. The agent:
 No new alternatives, review round, or phase is required. During an active
 phase, the integration owner hands the new version to both tracks (`SDD-034`).
 
+**SDD-059** While a phase is active, the integration owner MAY collect the small
+changes to one specification in a single draft of its next version, instead of one
+version per request. In this case only, the work starts before the freeze:
+
+1. The owner's request goes into the draft on its `spec/` branch, and both tracks get
+   the changed requirements at once.
+2. The owner approves the collected draft once (`SDD-052`), and it is frozen before the
+   phase branch merges into `main` (`SPL-039`).
+3. What the owner changes in this approval is corrected in tests and code, and the
+   acceptance tests pass against the frozen version.
+
 **SDD-003** A change that alters scope, public interfaces, security,
 compatibility, or persistence, or that needs a new `concept` or
 `architecture` version, is not a small change and follows the full cycle.
@@ -84,6 +95,12 @@ also defines how it looks and feels, not only what exists:
   makes easy, what it costs, when it wins, and a reasoned recommendation;
   extending an existing feature needs one alternative with a mockup;
 - the chosen alternative phrased as testable *EARS* requirements.
+
+**SDD-058** For a feature that users have to learn, the baseline SHOULD also define how
+they get to know it: for example a hint in place, a helpful empty state (`UID-018`), or a
+short introduction that does not keep them from their task. It is a requirement and ships
+with the feature. If no introduction is needed, `Decisions and alternatives` in
+`overview.md` says why.
 
 **SDD-014** The owner approves the chosen alternative with the baseline; from then on it is
 as normative as the functional requirements.
@@ -275,6 +292,20 @@ is a separate session or sub-agent.
   and does not see the acceptance tests, test plan, or test identifiers while
   the barrier lasts.
 
+Before both branches are merged for the first time, the acceptance tests are tested
+themselves:
+
+- **SDD-056** A reviewer under the rules of `SDD-027` and `SDD-028` SHOULD compare the
+  acceptance tests with the contract: each requirement whose `Verification` names an
+  acceptance test (`SPL-060`) has one, that test would fail if the requirement were
+  broken, and no test asks for more than the contract says. The reviewer sees neither the
+  implementation nor its reasoning. Findings go only to the acceptance-test track;
+  `BUD-008` limits the rounds.
+- **SDD-057** The acceptance tests SHOULD run once on the freeze commit, without the
+  implementation. Each test of new behavior fails there, because the behavior or its
+  public interface is missing and not because the setup is broken. A test that passes
+  there covers behavior that already existed and says so, or it is corrected.
+
 **SDD-037** Both tracks start after the freeze and run in parallel. An implementer who
 cannot see the tests optimizes for the contract, not for test structure. The
 integration owner then runs the integration loop:
@@ -407,6 +438,6 @@ accepted baseline changes, gap closures, and completion approval.
 > Baseline frozen, test-ready feature versions and their `basis`; concept or architecture first.
 > Map each requirement, plan, and review independently. Ask for approval with one page from
 > `spec-page` and the fingerprints. For user-facing behavior, write acceptance tests in a fresh
-> session from the specifications only; implement in parallel without seeing them; loop until all
-> pass. Verify against the same baseline. No requirement changes silently; small changes first
-> freeze the next version.
+> session from the specifications only, have them reviewed, and see them fail first; implement in
+> parallel without seeing them; loop until all pass. Verify against the same baseline. No
+> requirement changes silently; small changes get the next version.

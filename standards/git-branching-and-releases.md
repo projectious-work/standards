@@ -149,7 +149,8 @@ tests written ahead of their implementation merge with it (`SDD-039`).
 ## Workflows
 
 - **GIT-028** **Feature.** First freeze the affected specification versions
-  in the order of `SPL-006`; then implement on `feat/`, citing
+  in the order of `SPL-006` (for small changes in an active phase see
+  `SDD-059`); then implement on `feat/`, citing
   `Spec: <slug>@v<N>`, following the
   [spec-driven cycle](spec-driven-development-cycle.md).
 - **GIT-029** **Fix.** A short `fix/` branch that cites a specification
