@@ -13,6 +13,11 @@ All notable changes to the standards are listed here. The format follows
   and sets the annotated tag with a record of the approval. It never pushes.
   `GIT-077` recommends it. Specifications: `standards@v9`,
   `standards-architecture@v11`, `standards-release-tag@v1`. Roadmap: RM-38.
+- `SDD-056` and `SDD-057`: before the first integration, a reviewer compares the acceptance
+  tests with the contract, and the tests fail without the implementation. Roadmap: RM-57.
+- `SDD-058`: the baseline says how users get to know a new feature. Roadmap: RM-58.
+- `SDD-059`: small changes during an active phase may share one version and one approval.
+  Roadmap: RM-59.
 - `ABL-054` and `ABL-055`: sample tasks show whether an agent finds the right skill, and
   a grader is first run on a known good and a known bad result. This repository has a
   set of sample tasks and the script `scripts/tests/skill_choice.py`. Roadmap: RM-52.
