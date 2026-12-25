@@ -60,6 +60,15 @@
   dark, at 1,280 and 390 pixels. axe-core found nothing in WCAG 2.2 AA at 360 and 1,280 pixels.
   Not tried: Firefox, Safari, and a screen reader.
 
+- **Security test of the redesign** (`SCT-022`, by another agent): no foreign code ran and
+  nothing was loaded. Two medium findings (F10, F11) and two low ones (F12, F13), all fixed,
+  each with a test. F10: some text that the approval covers was missing on the page, such as
+  text before the first section of `summary.md`, the text of an image, and comments in the data
+  of a drawing. F11: a theme could hide changed words by its colors, and an embedded typeface
+  can show other letters than the text has. Changed words now use pairs of colors that the check
+  of a theme covers. For typefaces, a named residual risk of the contract, the page
+  shows a warning in a typeface of the system.
+
 ## 2026-12-25 Open: trial with two people
 
 `STV-048` asks for a trial before the first release with this feature: two people who do not

@@ -104,4 +104,4 @@ id = "drawing"
 path = "src/standards_tool/drawing"
 owns = "How a diagram is made from data, and when it is readable"
 api = ["src/standards_tool/drawing/__init__.py"]
-uses = ["formats"]
+uses = ["formats", "foundation"]

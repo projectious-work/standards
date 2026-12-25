@@ -5,18 +5,19 @@ import difflib, re
 from collections import Counter
 from itertools import groupby
 
-from ..foundation import code_spans, level2_sections, read
+from ..foundation import code_spans, heading_of, level2_sections, read, strip_fences
 from ..specs import (
-    KNOWN_PARTS, PART_KINDS, PROMISES, PROSE, RANGE, SUMMARY, VERIFICATION, answers_of,
+    FIRST, KNOWN_PARTS, PART_KINDS, PROMISES, PROSE, RANGE, SUMMARY, VERIFICATION, answers_of,
     unnumbered,
 )
 from .blocks import text_blocks
 from .catalog import catalog_html
-from .essentials import earlier
+from .essentials import earlier, part_place, section_place
 from .look import fold, views_html
 from .writer import CITATION, escaped, escaped_lines, html_table
 
 PAIR_LIMIT = 100000   # pairs of equal words before and after; above it no word is matched
+OWN_SOURCE = ("risks", "open", "review")   # parts that do not come from summary.md
 JOURNEY = re.compile(r"([A-Z]+[0-9]+)[ .:]+(.*)")
 
 
@@ -231,7 +232,7 @@ def files_table(v):
         if entry["earlier"]:
             ways[entry["earlier"][0]] = "as an image"
         if entry["drawing"]:
-            ways[entry["file"]] = "as a drawing and a table"
+            ways[entry["file"]] = "as a drawing, as a table, and in full"
         elif entry["source"] is not None:
             ways[entry["file"]] = "in full"
         elif entry["picture"]:
@@ -265,6 +266,24 @@ def summary_section(v, name, translated=False):
         if heading == name:
             return v["translation"]["sections"][i][1] if translated else body
     return None
+
+
+def rest_of_summary(page, v):
+    """The text of summary.md that stands nowhere else on the page: before the
+    first section, and sections that no part shows."""
+    if v["summary"] is None or v["translation"] or not answers_of(v["meta"]):
+        return ""   # the whole file stands on the page
+    text, sections = v["summary"]["text"], level2_sections(v["summary"]["text"])
+    lines, plain = text.splitlines(), strip_fences(text).splitlines()
+    lines = lines[:sections[0][1] - 1] if sections else lines
+    if v["summary"]["title"]:
+        del lines[next(i for i, line in enumerate(plain) if heading_of(line))]
+    used = {section_place(v, {name}) for name in (FIRST, PROSE, PROMISES)}
+    used |= {part_place(v, p, page.book) for p in v["parts"] if p not in OWN_SOURCE}
+    rest = "\n".join(lines) + "".join(f"\n\n## {name}\n\n{body}" for i, (name, _, body)
+                                     in enumerate(sections) if i not in used)
+    return f"<h3>Further text of {SUMMARY}</h3><div{page.lang(v)}>" \
+        f"{page.writer(v).markdown(rest, 2)}</div>" if rest.strip() else ""
 
 
 def told(page, v, translated=False):
@@ -316,11 +335,18 @@ def contract_part(page):
                           writer.markdown(texts["overview.md"], 3)))
         if v["summary"] and (v["translation"] or not answers_of(v["meta"])):
             inner.append(fold(f"Summary ({SUMMARY})", lang, writer.markdown(texts[SUMMARY], 3)))
-        inner.append(fold("Description (SPEC.toml)", "", f'<pre tabindex="0">'
-                          f'{escaped_lines(read(v["dir"] / "SPEC.toml"))}</pre>'))
+        inner.append(rest_of_summary(page, v))
+        if v["previous"] is None and "CHANGES.md" in texts:
+            inner.append(f"<h3>CHANGES.md</h3><div{lang}>"
+                         f"{writer.markdown(texts['CHANGES.md'], 3)}</div>")
+        raw = ["SPEC.toml", *dict.fromkeys(e["file"] for e in v["views"] if e["drawing"])]
+        inner.append(fold("Description (SPEC.toml) and data of the drawings", "", "".join(
+            f'<p class="tag">{escaped(f)}</p><pre tabindex="0">'
+            f'{escaped_lines(read(v["dir"] / f))}</pre>' for f in raw)))
         inner.append(files_table(v))
         out.append(f'<div class="bound" id="{page.place(v)}"><p class="edge-of"><b>The contract '
                    f'begins here</b> <span>{page.name(v)}</span></p><div class="inside">'
+                   '<p class="note">Everything inside this frame belongs to the contract.</p>'
                    f'{"".join(inner)}</div><p class="edge-of"><b>The contract ends here</b>'
                    "</p></div>")
     return "".join(out)

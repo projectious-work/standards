@@ -6,7 +6,7 @@ import base64, hashlib, re
 from ..foundation import level2_sections
 from ..specs import FIRST, KNOWN_PARTS, PART_KINDS, answers_of, present_parts, unnumbered
 from ..theme import logo_html, theme_css
-from .essentials import MAIN_PARTS, open_html, part_html, risks_html, without_images
+from .essentials import MAIN_PARTS, open_html, part_html, risks_html, section_place, without_images
 from .evidence import contract_part, selection_part, wording_part
 from .look import embedded_image, view_figure
 from .style import STYLE
@@ -61,8 +61,8 @@ class Page:
             return entry and (embedded_image(entry["picture"], entry.get("alt", ""))
                               if entry["picture"] else escaped(entry.get("alt", "")))
 
-        def figure(path, _):
-            return self.figure(v, path, "")
+        def figure(path, alt):
+            return self.figure(v, path, alt)
 
         return Writer(cite, picture, proof, place, figure if v else None)
 
@@ -71,11 +71,18 @@ class Page:
         return next((e for e in v["views"] if path in (e.get("file"), e.get("image"))),
                     None) if v else None
 
-    def figure(self, v, path, _):
+    def figure(self, v, path, alt):
+        """The view with this file, and the text at its image where it says
+        something else than the view."""
         entry = self.view(v, path)
         if entry:
             self.seen[self.position(v)].add(entry.get("file"))
-        return entry and view_figure(self, v, entry)
+        if not entry:
+            return None
+        own = [str(entry.get(k, "")).strip() for k in ("alt", "title", "caption")]
+        note = "" if alt.strip() in ("", *own) else \
+            f'<p class="alt"{self.lang(v)}>{escaped(alt)}</p>'
+        return view_figure(self, v, entry) + note
 
     def target(self, v, rid):
         return self.targets[self.position(v)][rid]
@@ -114,9 +121,10 @@ def lead_html(page):
         title = shown["title"] if shown and shown["title"] else v["ref"]
         level, lang, writer = "h2" if i else "h1", page.lang(v, True), page.writer(v)
         text = f'<p lang="en">{escaped(v["ref"])} was frozen before this part was required.</p>'
-        for k, (name, _) in enumerate(v["summary"]["sections"] if v["summary"] else ()):
-            if name == FIRST:
-                text = writer.markdown(without_images(shown["sections"][k][1]), 3)
+        place = section_place(v, {FIRST})
+        if place is not None:
+            text = shown["sections"][place][1]
+            text = writer.markdown(text if answers_of(v["meta"]) else without_images(text), 3)
         out.append(f'<{level}{lang}>{writer.inline(title)}</{level}>{page.translation_note(v)}'
                    f'<div class="lead"{lang}>{text}</div>')
     return "".join(out)
@@ -175,6 +183,11 @@ def review_html(page):
         notes.append("This is a draft. Nothing is approved yet.")
     if page.findings is None:
         notes.append("No review findings were handed in.")
+    warning = ""
+    if page.theme.get("typeface"):
+        warning = ('<p class="note plain-type">This theme brings its own typefaces. A prepared '
+                   "typeface can show other letters than the text has. Check that the theme named "
+                   "at the end of this page is the approved one.</p>")
     figures = part_body(page, "figures") if "figures" in page.parts else ""
     theme = page.theme
     return f"""\
@@ -188,7 +201,7 @@ form-action 'none'">
 <style id="theme">{look}</style>
 <style>{STYLE}</style></head>
 <body><div class="page"><header id="header">{logo_html(theme)}
-<p class="note">{" ".join(notes)}</p>
+<p class="note">{" ".join(notes)}</p>{warning}
 {lead_html(page)}{figures}</header>
 <div class="grid"><nav aria-label="Parts of the page"><div>{contents_html(page, numbered)}</div></nav>
 <main>

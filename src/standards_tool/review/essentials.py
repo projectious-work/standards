@@ -29,12 +29,21 @@ def without_images(text):
                        if not ONLY_IMAGES.fullmatch(part))
 
 
+def section_place(v, names):
+    """The place of the first section of the summary with one of these names."""
+    sections = v["summary"]["sections"] if v["summary"] else ()
+    return next((i for i, s in enumerate(sections) if s[0] in names), None)
+
+
+def part_place(v, part, book):
+    """The place of the section that a part shows."""
+    return section_place(v, {book["blocks"][part]["name"]}
+                         | ({APPROVE} if part == "decide" else set()))
+
+
 def shown_body(v, part, book):
     """The text of a part as shown: the translation, else the original."""
-    if v["summary"] is None:
-        return None
-    names = {book["blocks"][part]["name"]} | ({APPROVE} if part == "decide" else set())
-    place = next((i for i, s in enumerate(v["summary"]["sections"]) if s[0] in names), None)
+    place = part_place(v, part, book)
     if place is None:
         return None
     body = (v["translation"] or v["summary"])["sections"][place][1]
@@ -99,13 +108,12 @@ def options_html(page, v, body):
             items = "".join(f"<li>{writer.inline(t)}</li>" for t in texts)
             return f'<div class="{css}"><b>{title}</b><ul>{items}</ul></div>'
         chosen = '<span class="badge new">Recommended</span>' if o["recommended"] else ""
-        pictures = "".join(page.figure(v, path, "") or "" for path in o["images"])
         criteria = "".join(f"<div><dt>{writer.inline(k)}</dt><dd>{writer.inline(t)}</dd></div>"
                            for k, t in o["criteria"])
         cards.append(
             f'<div class="option{" chosen" if chosen else ""}"><div>{chosen}'
             f'<{page.sub}>{writer.inline(o["name"])}</{page.sub}></div>'
-            f'<div>{writer.markdown(o["text"], 3)}{pictures}</div>'
+            f'<div>{writer.markdown(o["body"], 3)}</div>'
             f'{points("For", "for", o["for"])}{points("Against", "against", o["against"])}'
             f'<dl>{criteria}</dl></div>')
     return f'{writer.markdown(intro, 2)}<div class="options">{"".join(cards)}</div>'
@@ -115,7 +123,7 @@ def look_html(page, v, body):
     """The part look; for an earlier version the images of its summary."""
     if body is None:
         prose, _ = split_code(strip_fences(v["summary"]["text"] if v["summary"] else ""))
-        return "".join(page.figure(v, path, "") or f"<p>{escaped(alt)}</p>"
+        return "".join(page.figure(v, path, alt) or f"<p>{escaped(alt)}</p>"
                        for alt, path in ONE_IMAGE.findall(prose)) or earlier(v)
     return page.writer(v).markdown(body, 2)
 

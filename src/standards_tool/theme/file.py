@@ -5,7 +5,7 @@ import hashlib
 from pathlib import PurePosixPath
 
 from ..formats import load_toml
-from ..foundation import SETTINGS, read
+from ..foundation import SETTINGS, read_inside
 from .values import contrast_problems, value_problems
 
 THEME = "theme.toml"
@@ -36,7 +36,7 @@ def file_problem(base, path, types, place):
 def named_theme(repo):
     """The value of theme.file in standards.toml, or None."""
     try:
-        table = load_toml(read(repo / SETTINGS)).get("theme")
+        table = load_toml(read_inside(repo, repo / SETTINGS)).get("theme")
     except (OSError, ValueError):
         return None   # reported by the check of the settings
     path = table.get("file") if isinstance(table, dict) else None

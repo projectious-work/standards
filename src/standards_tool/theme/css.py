@@ -2,6 +2,7 @@
 # Copyright (c) 2026 projectious.work
 """A theme as style sheet and logo. Every value was checked before."""
 import base64, html
+from pathlib import PurePosixPath
 
 FALLBACK = {"heading": "system-ui, sans-serif", "body": "system-ui, sans-serif",
             "code": "ui-monospace, Menlo, Consolas, monospace"}
@@ -35,5 +36,5 @@ def logo_html(theme):
     alt = html.escape(logo["alt"], quote=True)
     return "".join(
         f'<img class="logo {mode}" alt="{alt}" src="data:image/'
-        f'{SIGNS[name[name.rindex("."):]]};base64,{embedded(theme["files"][name])}">'
+        f'{SIGNS[PurePosixPath(name).suffix]};base64,{embedded(theme["files"][name])}">'
         for name, mode in zip(logo["file"], ("light", "dark")))

@@ -61,7 +61,7 @@ td .tag,th .tag{display:block}
 .badge.plain{background:var(--ground);color:var(--soft);border-color:var(--line)}
 .badge.good{background:var(--good-soft);color:var(--good)}.badge.warn{background:var(--warn-soft);color:var(--warn)}
 .badge.bad{background:var(--bad-soft);color:var(--bad)}.badge.new{background:var(--accent-soft);color:var(--on-accent-soft)}
-del{background:var(--bad-soft)}ins{background:var(--good-soft);text-decoration-thickness:2px}
+del{background:var(--bad-soft);color:var(--bad)}ins{background:var(--good-soft);color:var(--good);text-decoration-thickness:2px}
 figure{margin:0 0 14px}figcaption,.alt{color:var(--soft);font-size:15px;margin-top:8px}
 .pic{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
 .pic img{display:block;max-width:100%;height:auto;margin:auto;background:#fff}
@@ -95,10 +95,11 @@ dt{color:var(--soft)}dd{margin:0;font-weight:600;text-align:right}
 .node.outside>:first-child{stroke-dasharray:6 4}
 .node.new>:first-child{fill:var(--accent-soft);stroke:var(--accent);stroke-width:3}.drawing .node.new text{fill:var(--on-accent-soft)}
 .node.main.new>:first-child{fill:var(--code-ground)}.drawing .node.main.new text{fill:var(--code-ink)}
-.tab{fill:var(--accent)}.drawing .node.new .tt{fill:var(--ground);font-size:13px;font-weight:700}
+.tab{fill:var(--accent)}.drawing .node.new.new .tt.tt{fill:var(--ground);font-size:13px;font-weight:700}
 .edge{fill:none;stroke:var(--soft);stroke-width:1.7}.edge.new{stroke:var(--accent);stroke-width:3}.edge.reply{stroke-dasharray:6 4}
 .head{fill:var(--soft)}.head.new{fill:var(--accent)}
-.el,.zt{paint-order:stroke;stroke:var(--surface);stroke-width:5px}.zt{font-weight:700;stroke:none}
+.el,.zt{paint-order:stroke;stroke:var(--surface);stroke-width:5px}.zt{font-weight:700}
+:is(del,ins) a{color:inherit}.plain-type{font-family:system-ui,sans-serif}
 .zone{fill:var(--accent-soft);fill-opacity:.35;stroke:var(--soft)}.zone.border{stroke:var(--accent);stroke-width:2;stroke-dasharray:8 5}
 .lane{stroke:var(--line);stroke-width:2}
 pre{background:var(--code-ground);color:var(--code-ink);border-radius:var(--radius);padding:16px;line-height:1.5;overflow-x:auto;max-width:100%;margin:0 0 14px}

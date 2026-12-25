@@ -2101,7 +2101,7 @@ def file_problem(base, path, types, place):
 def named_theme(repo):
     """The value of theme.file in standards.toml, or None."""
     try:
-        table = load_toml(read(repo / SETTINGS)).get("theme")
+        table = load_toml(read_inside(repo, repo / SETTINGS)).get("theme")
     except (OSError, ValueError):
         return None   # reported by the check of the settings
     path = table.get("file") if isinstance(table, dict) else None
@@ -4691,6 +4691,26 @@ def line_problems(lines, boxes, taken):
     return found
 
 
+# ---------- foundation/signs: Characters that nobody sees, made visible in every text of a page ----------
+
+FORBIDDEN = re.compile(r"[\x01-\x08\x0b-\x1f\x7f-\x9f]")   # in HTML
+# Characters that nobody sees, or that turn the direction of a text around: they could
+# make a person approve something else than an agent reads. Joiners and variation
+# selectors stay where emojis and some scripts need them: single, after a character
+# that is not Latin.
+JOINERS = "\u200c\u200d\ufe0e\ufe0f"
+UNSEEN = ("\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b\u200e\u200f"
+          "\u2028-\u202e\u2060-\u206f\u2800\u3164\ufe00-\ufe0d\ufeff\uffa0\ufff0-\ufffb"
+          "\U0001bca0-\U0001bca3\U0001d173-\U0001d17a\U000e0000-\U000e0fff")
+HIDDEN = re.compile(rf"[{UNSEEN}]|(?<![^\x00-\u024f{UNSEEN}{JOINERS}])[{JOINERS}]"
+                    rf"|(?<=[\u200c\u200d])[{JOINERS}]")
+
+
+def seen(text):
+    """The text with a visible sign for each character that nobody sees."""
+    return HIDDEN.sub(lambda m: f"[U+{ord(m.group()):04X}]", FORBIDDEN.sub("\ufffd", text))
+
+
 # ---------- drawing/drawn: A drawing as SVG. Colors come from the classes of the page ----------
 
 # Sizes in units of the picture; a text is 14 high, its name 16.
@@ -4701,7 +4721,7 @@ WIDE = 900   # a wider picture keeps its size and scrolls
 
 
 def drawn_text(value):
-    return html.escape(str(value), quote=True)
+    return html.escape(seen(str(value)), quote=True)
 
 
 def likely_width(text, size):
@@ -4713,6 +4733,7 @@ def likely_width(text, size):
 def text_lines(lines, x, y, css, anchor="middle", room=None, size=14):
     """Lines of text, the first with its base line at y. A line that may be
     wider than the room is drawn exactly as wide as the room."""
+    lines = [seen(line) for line in lines]
     spans = "".join(
         f'<tspan x="{x:g}" y="{y + i * LINE_H:g}"'
         + (f' textLength="{room:g}" lengthAdjust="spacingAndGlyphs"'
@@ -4891,17 +4912,6 @@ def link_rows(drawing):
 
 # ---------- review/writer: HTML of one text: escaped characters, links, citations, and tables ----------
 
-FORBIDDEN = re.compile(r"[\x01-\x08\x0b-\x1f\x7f-\x9f]")   # in HTML
-# Characters that nobody sees, or that turn the direction of a text around: they could
-# make a person approve something else than an agent reads. Joiners and variation
-# selectors stay where emojis and some scripts need them: single, after a character
-# that is not Latin.
-JOINERS = "\u200c\u200d\ufe0e\ufe0f"
-UNSEEN = ("\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b\u200e\u200f"
-          "\u2028-\u202e\u2060-\u206f\u2800\u3164\ufe00-\ufe0d\ufeff\uffa0\ufff0-\ufffb"
-          "\U0001bca0-\U0001bca3\U0001d173-\U0001d17a\U000e0000-\U000e0fff")
-HIDDEN = re.compile(rf"[{UNSEEN}]|(?<![^\x00-\u024f{UNSEEN}{JOINERS}])[{JOINERS}]"
-                    rf"|(?<=[\u200c\u200d])[{JOINERS}]")
 ONLY_IMAGES = re.compile(r"(?:\s*!\[[^\[\]]*\]\([^()\s]+\))+\s*")
 ONE_IMAGE = re.compile(r"!\[([^\[\]]*)\]\(([^()\s]+)\)")
 MAX_LABEL = 100   # characters of a column name that each cell repeats
@@ -4915,11 +4925,6 @@ STRONG = re.compile(r"\*\*(?=\S)((?:[^*]|\*(?!\*))+?)(?<=\S)\*\*")
 EMPHASIS = re.compile(r"(?<![\w*])\*(?=[^\s*])([^*]+?)(?<=\S)\*(?![\w*])"
                     r"|(?<!\w)_(?=[^\s_])([^_]+?)(?<=\S)_(?!\w)")
 BOLD_START = re.compile(r"\*\*(?=\S)((?:[^*]|\*(?!\*))+?)(?<=\S)\*\*:?\s*(.*)", re.S)
-
-
-def seen(text):
-    """The text with a visible sign for each character that nobody sees."""
-    return HIDDEN.sub(lambda m: f"[U+{ord(m.group()):04X}]", FORBIDDEN.sub("\ufffd", text))
 
 
 def escaped(text):
@@ -5000,7 +5005,7 @@ class Writer:
                             else f"<code>{escaped(code)}</code>")
             if m.group(4):
                 image, alt = self.picture(m.group(4)), escaped(m.group(3).strip())
-                if image and alt not in image:
+                if image and alt and alt != image and f'alt="{alt}"' not in image:
                     image += f' <span class="tag">{alt}</span>'
                 return hold(image or escaped(m.group()))
             label, target = self.inline(m.group(5), links=False), m.group(6)
@@ -5789,7 +5794,7 @@ def options_in(body):
         chosen = name.endswith("(recommended)")
         found.append({
             "name": name.removesuffix("(recommended)").strip(), "recommended": chosen,
-            "text": IMAGE.sub("", "\n".join(words)).strip(), "images": images_in(text),
+            "text": IMAGE.sub("", "\n".join(words)).strip(), "body": "\n".join(words).strip(),
             "for": [t for k, t in items if k == "For"],
             "against": [t for k, t in items if k == "Against"],
             "criteria": [(k, t) for k, t in items if k not in ("For", "Against")],
@@ -5964,7 +5969,8 @@ def check_summary(v, book, errors, warnings):
     found = level2_sections(text)
     for cause, rule in structure_problems(found, book, v["meta"]):
         report(cause, rule)
-    first, listed = {}, {e.get("file"): e for e in entries}
+    first = {}
+    listed = {e["file"]: e for e in entries if isinstance(e.get("file"), str)}
     for name, line, body in found:
         first.setdefault(name, (line, body))
     for name, part in summary_sections(book, v["meta"]).items():
@@ -6181,12 +6187,21 @@ def without_images(text):
                        if not ONLY_IMAGES.fullmatch(part))
 
 
+def section_place(v, names):
+    """The place of the first section of the summary with one of these names."""
+    sections = v["summary"]["sections"] if v["summary"] else ()
+    return next((i for i, s in enumerate(sections) if s[0] in names), None)
+
+
+def part_place(v, part, book):
+    """The place of the section that a part shows."""
+    return section_place(v, {book["blocks"][part]["name"]}
+                         | ({APPROVE} if part == "decide" else set()))
+
+
 def shown_body(v, part, book):
     """The text of a part as shown: the translation, else the original."""
-    if v["summary"] is None:
-        return None
-    names = {book["blocks"][part]["name"]} | ({APPROVE} if part == "decide" else set())
-    place = next((i for i, s in enumerate(v["summary"]["sections"]) if s[0] in names), None)
+    place = part_place(v, part, book)
     if place is None:
         return None
     body = (v["translation"] or v["summary"])["sections"][place][1]
@@ -6251,13 +6266,12 @@ def options_html(page, v, body):
             items = "".join(f"<li>{writer.inline(t)}</li>" for t in texts)
             return f'<div class="{css}"><b>{title}</b><ul>{items}</ul></div>'
         chosen = '<span class="badge new">Recommended</span>' if o["recommended"] else ""
-        pictures = "".join(page.figure(v, path, "") or "" for path in o["images"])
         criteria = "".join(f"<div><dt>{writer.inline(k)}</dt><dd>{writer.inline(t)}</dd></div>"
                            for k, t in o["criteria"])
         cards.append(
             f'<div class="option{" chosen" if chosen else ""}"><div>{chosen}'
             f'<{page.sub}>{writer.inline(o["name"])}</{page.sub}></div>'
-            f'<div>{writer.markdown(o["text"], 3)}{pictures}</div>'
+            f'<div>{writer.markdown(o["body"], 3)}</div>'
             f'{points("For", "for", o["for"])}{points("Against", "against", o["against"])}'
             f'<dl>{criteria}</dl></div>')
     return f'{writer.markdown(intro, 2)}<div class="options">{"".join(cards)}</div>'
@@ -6267,7 +6281,7 @@ def look_html(page, v, body):
     """The part look; for an earlier version the images of its summary."""
     if body is None:
         prose, _ = split_code(strip_fences(v["summary"]["text"] if v["summary"] else ""))
-        return "".join(page.figure(v, path, "") or f"<p>{escaped(alt)}</p>"
+        return "".join(page.figure(v, path, alt) or f"<p>{escaped(alt)}</p>"
                        for alt, path in ONE_IMAGE.findall(prose)) or earlier(v)
     return page.writer(v).markdown(body, 2)
 
@@ -6560,6 +6574,7 @@ def plain_name(raw):
 # ---------- review/evidence: The parts that prove it: the changes in the wording and the contract ----------
 
 PAIR_LIMIT = 100000   # pairs of equal words before and after; above it no word is matched
+OWN_SOURCE = ("risks", "open", "review")   # parts that do not come from summary.md
 JOURNEY = re.compile(r"([A-Z]+[0-9]+)[ .:]+(.*)")
 
 
@@ -6774,7 +6789,7 @@ def files_table(v):
         if entry["earlier"]:
             ways[entry["earlier"][0]] = "as an image"
         if entry["drawing"]:
-            ways[entry["file"]] = "as a drawing and a table"
+            ways[entry["file"]] = "as a drawing, as a table, and in full"
         elif entry["source"] is not None:
             ways[entry["file"]] = "in full"
         elif entry["picture"]:
@@ -6808,6 +6823,24 @@ def summary_section(v, name, translated=False):
         if heading == name:
             return v["translation"]["sections"][i][1] if translated else body
     return None
+
+
+def rest_of_summary(page, v):
+    """The text of summary.md that stands nowhere else on the page: before the
+    first section, and sections that no part shows."""
+    if v["summary"] is None or v["translation"] or not answers_of(v["meta"]):
+        return ""   # the whole file stands on the page
+    text, sections = v["summary"]["text"], level2_sections(v["summary"]["text"])
+    lines, plain = text.splitlines(), strip_fences(text).splitlines()
+    lines = lines[:sections[0][1] - 1] if sections else lines
+    if v["summary"]["title"]:
+        del lines[next(i for i, line in enumerate(plain) if heading_of(line))]
+    used = {section_place(v, {name}) for name in (FIRST, PROSE, PROMISES)}
+    used |= {part_place(v, p, page.book) for p in v["parts"] if p not in OWN_SOURCE}
+    rest = "\n".join(lines) + "".join(f"\n\n## {name}\n\n{body}" for i, (name, _, body)
+                                     in enumerate(sections) if i not in used)
+    return f"<h3>Further text of {SUMMARY}</h3><div{page.lang(v)}>" \
+        f"{page.writer(v).markdown(rest, 2)}</div>" if rest.strip() else ""
 
 
 def told(page, v, translated=False):
@@ -6859,11 +6892,18 @@ def contract_part(page):
                           writer.markdown(texts["overview.md"], 3)))
         if v["summary"] and (v["translation"] or not answers_of(v["meta"])):
             inner.append(fold(f"Summary ({SUMMARY})", lang, writer.markdown(texts[SUMMARY], 3)))
-        inner.append(fold("Description (SPEC.toml)", "", f'<pre tabindex="0">'
-                          f'{escaped_lines(read(v["dir"] / "SPEC.toml"))}</pre>'))
+        inner.append(rest_of_summary(page, v))
+        if v["previous"] is None and "CHANGES.md" in texts:
+            inner.append(f"<h3>CHANGES.md</h3><div{lang}>"
+                         f"{writer.markdown(texts['CHANGES.md'], 3)}</div>")
+        raw = ["SPEC.toml", *dict.fromkeys(e["file"] for e in v["views"] if e["drawing"])]
+        inner.append(fold("Description (SPEC.toml) and data of the drawings", "", "".join(
+            f'<p class="tag">{escaped(f)}</p><pre tabindex="0">'
+            f'{escaped_lines(read(v["dir"] / f))}</pre>' for f in raw)))
         inner.append(files_table(v))
         out.append(f'<div class="bound" id="{page.place(v)}"><p class="edge-of"><b>The contract '
                    f'begins here</b> <span>{page.name(v)}</span></p><div class="inside">'
+                   '<p class="note">Everything inside this frame belongs to the contract.</p>'
                    f'{"".join(inner)}</div><p class="edge-of"><b>The contract ends here</b>'
                    "</p></div>")
     return "".join(out)
@@ -6930,7 +6970,7 @@ td .tag,th .tag{display:block}
 .badge.plain{background:var(--ground);color:var(--soft);border-color:var(--line)}
 .badge.good{background:var(--good-soft);color:var(--good)}.badge.warn{background:var(--warn-soft);color:var(--warn)}
 .badge.bad{background:var(--bad-soft);color:var(--bad)}.badge.new{background:var(--accent-soft);color:var(--on-accent-soft)}
-del{background:var(--bad-soft)}ins{background:var(--good-soft);text-decoration-thickness:2px}
+del{background:var(--bad-soft);color:var(--bad)}ins{background:var(--good-soft);color:var(--good);text-decoration-thickness:2px}
 figure{margin:0 0 14px}figcaption,.alt{color:var(--soft);font-size:15px;margin-top:8px}
 .pic{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
 .pic img{display:block;max-width:100%;height:auto;margin:auto;background:#fff}
@@ -6964,10 +7004,11 @@ dt{color:var(--soft)}dd{margin:0;font-weight:600;text-align:right}
 .node.outside>:first-child{stroke-dasharray:6 4}
 .node.new>:first-child{fill:var(--accent-soft);stroke:var(--accent);stroke-width:3}.drawing .node.new text{fill:var(--on-accent-soft)}
 .node.main.new>:first-child{fill:var(--code-ground)}.drawing .node.main.new text{fill:var(--code-ink)}
-.tab{fill:var(--accent)}.drawing .node.new .tt{fill:var(--ground);font-size:13px;font-weight:700}
+.tab{fill:var(--accent)}.drawing .node.new.new .tt.tt{fill:var(--ground);font-size:13px;font-weight:700}
 .edge{fill:none;stroke:var(--soft);stroke-width:1.7}.edge.new{stroke:var(--accent);stroke-width:3}.edge.reply{stroke-dasharray:6 4}
 .head{fill:var(--soft)}.head.new{fill:var(--accent)}
-.el,.zt{paint-order:stroke;stroke:var(--surface);stroke-width:5px}.zt{font-weight:700;stroke:none}
+.el,.zt{paint-order:stroke;stroke:var(--surface);stroke-width:5px}.zt{font-weight:700}
+:is(del,ins) a{color:inherit}.plain-type{font-family:system-ui,sans-serif}
 .zone{fill:var(--accent-soft);fill-opacity:.35;stroke:var(--soft)}.zone.border{stroke:var(--accent);stroke-width:2;stroke-dasharray:8 5}
 .lane{stroke:var(--line);stroke-width:2}
 pre{background:var(--code-ground);color:var(--code-ink);border-radius:var(--radius);padding:16px;line-height:1.5;overflow-x:auto;max-width:100%;margin:0 0 14px}
@@ -7035,7 +7076,7 @@ def logo_html(theme):
     alt = html.escape(logo["alt"], quote=True)
     return "".join(
         f'<img class="logo {mode}" alt="{alt}" src="data:image/'
-        f'{SIGNS[name[name.rindex("."):]]};base64,{embedded(theme["files"][name])}">'
+        f'{SIGNS[PurePosixPath(name).suffix]};base64,{embedded(theme["files"][name])}">'
         for name, mode in zip(logo["file"], ("light", "dark")))
 
 
@@ -7090,8 +7131,8 @@ class Page:
             return entry and (embedded_image(entry["picture"], entry.get("alt", ""))
                               if entry["picture"] else escaped(entry.get("alt", "")))
 
-        def figure(path, _):
-            return self.figure(v, path, "")
+        def figure(path, alt):
+            return self.figure(v, path, alt)
 
         return Writer(cite, picture, proof, place, figure if v else None)
 
@@ -7100,11 +7141,18 @@ class Page:
         return next((e for e in v["views"] if path in (e.get("file"), e.get("image"))),
                     None) if v else None
 
-    def figure(self, v, path, _):
+    def figure(self, v, path, alt):
+        """The view with this file, and the text at its image where it says
+        something else than the view."""
         entry = self.view(v, path)
         if entry:
             self.seen[self.position(v)].add(entry.get("file"))
-        return entry and view_figure(self, v, entry)
+        if not entry:
+            return None
+        own = [str(entry.get(k, "")).strip() for k in ("alt", "title", "caption")]
+        note = "" if alt.strip() in ("", *own) else \
+            f'<p class="alt"{self.lang(v)}>{escaped(alt)}</p>'
+        return view_figure(self, v, entry) + note
 
     def target(self, v, rid):
         return self.targets[self.position(v)][rid]
@@ -7143,9 +7191,10 @@ def lead_html(page):
         title = shown["title"] if shown and shown["title"] else v["ref"]
         level, lang, writer = "h2" if i else "h1", page.lang(v, True), page.writer(v)
         text = f'<p lang="en">{escaped(v["ref"])} was frozen before this part was required.</p>'
-        for k, (name, _) in enumerate(v["summary"]["sections"] if v["summary"] else ()):
-            if name == FIRST:
-                text = writer.markdown(without_images(shown["sections"][k][1]), 3)
+        place = section_place(v, {FIRST})
+        if place is not None:
+            text = shown["sections"][place][1]
+            text = writer.markdown(text if answers_of(v["meta"]) else without_images(text), 3)
         out.append(f'<{level}{lang}>{writer.inline(title)}</{level}>{page.translation_note(v)}'
                    f'<div class="lead"{lang}>{text}</div>')
     return "".join(out)
@@ -7204,6 +7253,11 @@ def review_html(page):
         notes.append("This is a draft. Nothing is approved yet.")
     if page.findings is None:
         notes.append("No review findings were handed in.")
+    warning = ""
+    if page.theme.get("typeface"):
+        warning = ('<p class="note plain-type">This theme brings its own typefaces. A prepared '
+                   "typeface can show other letters than the text has. Check that the theme named "
+                   "at the end of this page is the approved one.</p>")
     figures = part_body(page, "figures") if "figures" in page.parts else ""
     theme = page.theme
     return f"""\
@@ -7217,7 +7271,7 @@ form-action 'none'">
 <style id="theme">{look}</style>
 <style>{STYLE}</style></head>
 <body><div class="page"><header id="header">{logo_html(theme)}
-<p class="note">{" ".join(notes)}</p>
+<p class="note">{" ".join(notes)}</p>{warning}
 {lead_html(page)}{figures}</header>
 <div class="grid"><nav aria-label="Parts of the page"><div>{contents_html(page, numbered)}</div></nav>
 <main>
@@ -7489,7 +7543,9 @@ def rows_or_note(text, name, columns):
 def view_content(vdir, entry):
     """A view as shown: its entry, its drawing, the bytes of its picture and of
     the one before, and the text of its source or capture; None for each that
-    it does not have."""
+    it does not have. A value of a wrong type, which only a version frozen before
+    the check can have, is shown as text."""
+    entry = {k: x if isinstance(x, (str, bool)) else str(x) for k, x in entry.items()}
     screen, file = entry.get("kind") == "screen", entry.get("file")
     drawing = picture = before = source = None
     if isinstance(file, str) and not screen and \

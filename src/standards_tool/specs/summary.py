@@ -64,7 +64,7 @@ def options_in(body):
         chosen = name.endswith("(recommended)")
         found.append({
             "name": name.removesuffix("(recommended)").strip(), "recommended": chosen,
-            "text": IMAGE.sub("", "\n".join(words)).strip(), "images": images_in(text),
+            "text": IMAGE.sub("", "\n".join(words)).strip(), "body": "\n".join(words).strip(),
             "for": [t for k, t in items if k == "For"],
             "against": [t for k, t in items if k == "Against"],
             "criteria": [(k, t) for k, t in items if k not in ("For", "Against")],
@@ -239,7 +239,8 @@ def check_summary(v, book, errors, warnings):
     found = level2_sections(text)
     for cause, rule in structure_problems(found, book, v["meta"]):
         report(cause, rule)
-    first, listed = {}, {e.get("file"): e for e in entries}
+    first = {}
+    listed = {e["file"]: e for e in entries if isinstance(e.get("file"), str)}
     for name, line, body in found:
         first.setdefault(name, (line, body))
     for name, part in summary_sections(book, v["meta"]).items():

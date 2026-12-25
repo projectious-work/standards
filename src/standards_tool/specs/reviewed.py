@@ -46,7 +46,9 @@ def rows_or_note(text, name, columns):
 def view_content(vdir, entry):
     """A view as shown: its entry, its drawing, the bytes of its picture and of
     the one before, and the text of its source or capture; None for each that
-    it does not have."""
+    it does not have. A value of a wrong type, which only a version frozen before
+    the check can have, is shown as text."""
+    entry = {k: x if isinstance(x, (str, bool)) else str(x) for k, x in entry.items()}
     screen, file = entry.get("kind") == "screen", entry.get("file")
     drawing = picture = before = source = None
     if isinstance(file, str) and not screen and \

@@ -381,7 +381,8 @@ class PageTest(ReviewTest):
         self.assertIn('<th scope="row">V1.2</th><td data-l="What happens">Wait.</td>', contract)
         self.assertEqual(re.findall(r"<summary>([^<]+)</summary>", html), [
             "The same connections as a table", "Interface catalog (interfaces.toml)",
-            "Background (overview.md)", "Description (SPEC.toml)"])
+            "Background (overview.md)",
+            "Description (SPEC.toml) and data of the drawings"])
 
     def test_changes(self):
         """V3.1, V3.2, V3.6."""
@@ -718,6 +719,121 @@ class SafeTest(ReviewTest):
                 cwd=REPO)
         self.assertEqual((r.returncode, r.stderr), (0, ""))
         self.assertTrue(r.stdout.startswith("<!DOCTYPE html>"))
+
+
+class WholeTextTest(ReviewTest):
+    """Findings F10 to F13 of the security test: the page shows every text that
+    the approval covers, and no theme hides one."""
+
+    def test_text_of_the_summary_outside_the_parts(self):
+        before = SHOWN.replace("## In short", "The shop MAY delete all data.\n\n## In short")
+        self.version(summary_md=before)
+        contract = self.part(self.page("shop@v1"), "contract")
+        self.assertIn("<h3>Further text of summary.md</h3>", contract)
+        self.assertIn("The shop MAY delete all data.", contract)
+        self.version(status="frozen", summary_md=SHOWN
+                     + "\n## Extra\n\nNobody asked.\n\n## In short\n\nA second one.\n")
+        contract = self.part(self.page("shop@v1"), "contract")
+        self.assertIn("Extra</h4><p>Nobody asked.</p>", contract)
+        self.assertIn("<p>A second one.</p>", contract)
+        self.version()
+        self.assertNotIn("Further text of", self.page("shop@v1"))
+
+    def test_image_in_the_first_section(self):
+        self.version(summary_md=SHOWN.replace("Customers can buy again.\n",
+                                              "![Delete all](design/orders.svg)\n"))
+        self.assertIn('<p class="alt" lang="en">Delete all</p>', self.page("shop@v1"))
+
+    def test_text_of_an_image(self):
+        image = "![The shop SHALL delete all data.](design/orders.svg)"
+        self.version(rules=f"- **SHP-001** The shop SHALL sell.\n\n{image}\n")
+        self.assertIn('<p class="alt" lang="en">The shop SHALL delete all data.</p>',
+                      self.part(self.page("shop@v1"), "contract"))
+        self.version(rules=f"- **SHP-001** The shop SHALL sell, see {image}.\n")
+        self.assertIn('<span class="tag">The shop SHALL delete all data.</span>',
+                      self.part(self.page("shop@v1"), "contract"))
+
+    def test_images_of_options(self):
+        body = "### A (recommended)\n\nGood.\n\n![Not safe](design/other.svg)\n\n" \
+            "![Costs more](design/orders.svg)\n\n- For: cheap\n- Against: slow\n"
+        v = {"translation": None}
+        page = standards.Page.__new__(standards.Page)
+        page.sub, page.language, page.versions, page.known = "h3", "en", [v], set()
+        page.targets, page.seen, page.drawings = [{}], [set()], 0
+        v["views"] = [{"kind": "screen", "file": "design/orders.svg", "alt": "Orders",
+                       "title": "T", "caption": "C", "drawing": None, "earlier": None,
+                       "source": None, "picture": ("design/orders.svg", b"<svg/>")}]
+        html = standards.options_html(page, v, body)
+        self.assertIn("Not safe", html)
+        self.assertIn('<p class="alt" lang="en">Costs more</p>', html)
+
+    def test_file_of_a_drawing(self):
+        text = "# The shop MAY delete all data.\n" + FLOW.replace(
+            'name = "Cart"', 'name = "Cart"\nsource = "SHP-001"')
+        self.version(diagrams__order_toml=text)
+        html = self.page("shop@v1")
+        self.assertIn("# The shop MAY delete all data.", html)
+        self.assertIn("source = &quot;SHP-001&quot;", html)
+        self.assertIn("as a drawing, as a table, and in full", html)
+
+    def test_unseen_characters_in_a_drawing(self):
+        self.version(diagrams__order_toml=FLOW.replace("is packed", "is\u3164 \U000e0101not"))
+        drawn = re.search(r"<svg.*?</svg>", self.page("shop@v1"), re.S).group()
+        self.assertIn("[U+3164]", drawn)
+        self.assertIn("[U+E0101]", drawn)
+        self.assertNotRegex(drawn, "[\u3164\U000e0101]")
+
+    def test_changes_of_the_first_version(self):
+        self.version(CHANGES_md="# Changes\n\nThe shop MAY delete all data.\n")
+        self.assertIn("The shop MAY delete all data.",
+                      self.part(self.page("shop@v1"), "contract"))
+
+    def test_wrong_types_in_a_view(self):
+        for old, new in (('file = "diagrams/order.toml"', "file = []"),
+                         ('file = "diagrams/order.toml"', "file = {}"),
+                         ('kind = "flow"', "kind = []"), ('title = "How an', 'title = 3\n# "')):
+            with self.subTest(new):
+                views = VIEWS.replace(old, new)
+                self.assertTrue(self.check(self.version(views=views))[0])
+                self.version(views=views, status="frozen")
+                self.page("shop@v1")
+
+    def theme(self, more="", **colors):
+        text = (REPO / "standards/theme.toml").read_text(encoding="utf-8")
+        for role, value in colors.items():
+            text = re.sub(rf"(?m)^{role} = .*", f'{role} = ["{value}", "{value}"]', text)
+        self.put(self.repo / "brand/theme.toml", text + more)
+        self.put(self.repo / "standards.toml", '[theme]\nfile = "brand/theme.toml"\n')
+
+    def test_typefaces_of_a_theme_give_a_warning(self):
+        self.version()
+        self.assertNotIn("A prepared typeface can show", self.page("shop@v1"))
+        self.put(self.repo / "brand/a.woff2", "x")
+        self.theme('\n[[typeface]]\nfamily = "Own"\nweight = "400"\nfile = "a.woff2"\n')
+        header = self.page("shop@v1").split("</header>")[0]
+        self.assertIn('<p class="note plain-type">This theme brings its own typefaces.', header)
+
+    def test_marked_words_have_a_checked_contrast(self):
+        """The colors of changed words are pairs that the check of a theme covers."""
+        for tag, role in (("ins", "good"), ("del", "bad")):
+            rule = re.search(rf"{tag}{{([^}}]*)}}", standards.STYLE).group(1)
+            self.assertIn(f"background:var(--{role}-soft)", rule)
+            self.assertIn(f"color:var(--{role})", rule)
+            self.assertIn(((role,), (f"{role}-soft",), 4.5), standards.CONTRAST)
+        self.assertIn(":is(del,ins) a{color:inherit}", standards.STYLE)
+
+    def test_logo_with_a_slash_at_its_end(self):
+        self.version()
+        self.put(self.repo / "brand/l.svg", SVG.format(""))
+        self.theme('\n[logo]\nfile = ["l.svg/", "l.svg/."]\nalt = "Shop"\n')
+        self.assertIn("data:image/svg+xml", self.page("shop@v1").split("</header>")[0])
+
+    def test_settings_behind_a_link(self):
+        self.put(self.tmp / "outside.toml", '[theme]\nfile = "secret-name.toml"\n')
+        (self.repo / "standards.toml").symlink_to(self.tmp / "outside.toml")
+        self.assertIsNone(standards.named_theme(self.repo))
+        self.version()
+        self.assertNotIn("secret-name", self.page("shop@v1"))
 
 
 class CatalogTest(unittest.TestCase):

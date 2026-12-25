@@ -3,6 +3,7 @@
 """A drawing as SVG. Colors come from the classes of the page."""
 import html
 
+from ..foundation import seen
 from .fields import (
     BELOW_ROOM, BESIDE_ROOM, LANE_ROOM, NAME_ROOM, TEXT_ROOM, broken, line_words, text_width, zone_words,
 )
@@ -16,7 +17,7 @@ WIDE = 900   # a wider picture keeps its size and scrolls
 
 
 def drawn_text(value):
-    return html.escape(str(value), quote=True)
+    return html.escape(seen(str(value)), quote=True)
 
 
 def likely_width(text, size):
@@ -28,6 +29,7 @@ def likely_width(text, size):
 def text_lines(lines, x, y, css, anchor="middle", room=None, size=14):
     """Lines of text, the first with its base line at y. A line that may be
     wider than the room is drawn exactly as wide as the room."""
+    lines = [seen(line) for line in lines]
     spans = "".join(
         f'<tspan x="{x:g}" y="{y + i * LINE_H:g}"'
         + (f' textLength="{room:g}" lengthAdjust="spacingAndGlyphs"'
