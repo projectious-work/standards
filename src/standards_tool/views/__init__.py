@@ -4,5 +4,5 @@
 
 Public API: the names imported below. Everything else is private.
 """
-from .plan import apply, plan_views, run_actions
+from .plan import apply, plan_views, require_view_roots, run_actions
 from .render import expected_outputs, link_dest

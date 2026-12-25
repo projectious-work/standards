@@ -19,6 +19,13 @@ def inside(repo, path):
 
 NOT_UTF8 = "not UTF-8 text; fix: save it as UTF-8"
 
+def read_inside(repo, path):
+    """The text of a file of `repo`; ValueError when it lies outside (SEC-007)."""
+    if not inside(repo, path):
+        raise ValueError(OUTSIDE)
+    return read(path)
+
+
 OUTSIDE = ("resolves outside the repository; fix: replace the symlink with a "
            "file inside the repository (SEC-007)")
 

@@ -3,7 +3,7 @@
 """The check-specs command."""
 import sys
 
-from ..foundation import SPEC_ROOT
+from ..foundation import SPEC_ROOT, report
 from .content import SECURITY_HEADING, check_basis, check_fields, has_security_section
 from .freeze import (
     base_versions, check_against_base, check_changes, check_frozen_state,
@@ -80,9 +80,6 @@ def cmd_check_specs(root, base):
     check_landscape(root, versions, errors, warnings)
     check_dev_notes(root, roadmap_ids(root), errors)
     check_handover(root, base, errors, warnings)
-    for w in warnings:
-        print(f"warning: {w}", file=sys.stderr)
-    for e in errors:
-        print(f"error: {e}")
+    report(errors, warnings)
     print(f"specifications: {'ok' if not errors else f'{len(errors)} error(s)'} ({counts})")
     sys.exit(1 if errors else 0)

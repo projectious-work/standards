@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 projectious.work
 """Usage texts, findings, and exit codes."""
-import sys
+import re, sys
 
 USAGE_SOURCE = """\
 usage (standards repository):
@@ -50,15 +50,25 @@ def usage_text():
     return USAGE_CONSUMER if CONSUMER_MODE else USAGE_SOURCE
 
 
+UNSAFE_CHARS = re.compile(r"\n(?=\S)|[\x00-\x09\x0b-\x1f\x7f-\x9f\u200e\u200f\u202a-\u202e\u2066-\u2069]")
+
+
+def plain(msg):
+    """A message without control characters. Names and values from files can
+    hold them, and they would change what a terminal shows or start a line that
+    looks like another finding. An indented line, as in an example, stays."""
+    return UNSAFE_CHARS.sub(lambda m: shown(m.group()), str(msg))
+
+
 def fail(msg):
     """Operational error: exit 1 with cause, location, and fix in msg."""
-    sys.exit(f"error: {msg}")
+    sys.exit(f"error: {plain(msg)}")
 
 
 def finding_exit(findings):
     """Print findings on stdout, one `error:` line each; exit 1."""
     for f in findings:
-        print(f"error: {f}")
+        print(f"error: {plain(f)}")
     sys.exit(1)
 
 
@@ -77,9 +87,9 @@ def qualify(problems, prefix):
 
 def report(problems, warnings=()):
     for w in warnings:
-        print(f"warning: {w}", file=sys.stderr)
+        print(f"warning: {plain(w)}", file=sys.stderr)
     for p in problems:
-        print(f"error: {p}")
+        print(f"error: {plain(p)}")
     return not problems
 
 
