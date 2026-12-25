@@ -27,3 +27,13 @@
 - **Limits:** one run of one strong model. Smaller models were not tried, and each task
   asks for one skill only. In real work an agent also has to notice by itself that it
   needs a skill.
+
+## 2026-12-25 Repair of the miss
+
+- **Change:** the description of `s-agent-building` now names "vetting external skills".
+- **Result:** 64 of 64 correct, with two new tasks each for `s-iso-audit` and
+  `s-html-pages`. One run with Claude Opus 5.6.
+- **Not solved:** external plugins and MCP servers are not named. The full wording broke
+  the limit of 1,100 always-on words once a new skill was added.
+- **Limits:** the tasks are easy for a strong model. A right answer in all of them does
+  not show that a smaller model manages it too.

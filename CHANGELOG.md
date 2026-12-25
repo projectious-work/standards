@@ -13,6 +13,9 @@ All notable changes to the standards are listed here. The format follows
   and sets the annotated tag with a record of the approval. It never pushes.
   `GIT-077` recommends it. Specifications: `standards@v9`,
   `standards-architecture@v11`, `standards-release-tag@v1`. Roadmap: RM-38.
+- `UID-041` to `UID-043`: a recommended design procedure in seven steps, from the
+  brief through content, reference, variants, and choice to build and review.
+  Roadmap: RM-37.
 - `SDD-056` and `SDD-057`: before the first integration, a reviewer compares the acceptance
   tests with the contract, and the tests fail without the implementation. Roadmap: RM-57.
 - `SDD-058`: the baseline says how users get to know a new feature. Roadmap: RM-58.
@@ -32,6 +35,11 @@ All notable changes to the standards are listed here. The format follows
 - Skill `s-iso-audit` with `ISO-006` to `ISO-016`: an evidence audit for ISO/IEC 27001
   shows for one repository which evidence exists, which is missing, and which controls
   the organization has to cover itself. It never claims conformity. Roadmap: RM-36.
+
+### Changed
+
+- The description of the skill `s-agent-building` names the review of external skills,
+  because the sample tasks showed that agents looked for it elsewhere. Roadmap: RM-52.
 
 ## [5.0.0] - 2026-12-25
 
