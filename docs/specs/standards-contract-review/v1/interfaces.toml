@@ -1,0 +1,241 @@
+# Interface catalog of standards-contract-review@v1: formats, required views, limits, command,
+# output, notices, and messages. In a message, `<rule>` is the ID of the bundle rule that states the cited
+# requirement (STV-035); tests accept any ID that the layout standard defines. `<n>` counts data rows from 1.
+# `<list>` is the column names separated by a comma and a space.
+
+[[format]]
+id = "summary"
+file = "summary.md"
+title = "# <title in plain words>"
+images = "one to three ![<alt>](<image>) in sections 1 to 4 (STV-010)"
+sections = ["## In short", "## What changes", "## To approve", "## Promises", "## The contract in prose"]
+in_short = "one paragraph (not checked)"
+columns = { "What changes" = ["Topic", "Before", "After"], "To approve" = ["Point", "What it means"], "Promises" = ["Promise", "Kept by"] }
+kept_by = "`<ID>`[, `<ID>`]..."
+requirements = ["STV-001", "STV-002", "STV-003", "STV-004", "STV-010"]
+
+[[format]]
+id = "requirement"
+file = "requirements.md"
+definition = "an ID [A-Z]{2,4}-[0-9]{3} in bold as the first text of a list item, a paragraph, or a table row, outside fenced code"
+end = "the next definition, the next heading, or for a list item the end of the item"
+compare = "the text with each run of white space read as one space"
+requirements = ["STV-004", "STV-023"]
+
+[[format]]
+id = "sections"
+heading = "level 2, exactly the name, case-sensitive; only a number before it is allowed, as in '## 11. Risks'; nothing may follow the name"
+requirements = ["STV-039", "STV-040"]
+overview_md = ["Goal", "Scope and non-goals", "Success criteria", "Assumptions and dependencies", "Decisions and alternatives", "Risks", "Open points", "Release and rollback"]
+requirements_md = ["Quality", "Security and data"]
+journeys_md = ["Verification"]
+order = "any"
+
+[[format]]
+id = "risks"
+columns = ["Risk", "Level", "Response"]
+levels = ["high", "medium", "low"]       # after the response
+none = "no table; the first word of the section is 'None'"
+requirements = ["STV-041", "STV-044"]
+
+[[format]]
+id = "open-points"
+columns = ["Point", "Who decides", "By when"]
+none = "no table; the first word of the section is 'None'"
+requirements = ["STV-041", "STV-044"]
+
+[[format]]
+id = "verification"
+columns = ["Requirements", "Method", "Proof"]
+requirement_cell = "`<ID>` or `<ID>` to `<ID>`, separated by commas; both ends of a range are defined, have the same prefix, and ascend; it covers the defined IDs between them, and gaps are no finding"
+method_cell = "one method, or several separated by commas"
+repeat = "an ID may stand in several rows"
+methods = ["test", "analysis", "inspection", "demonstration"]
+meaning = "test: run with expected results; analysis: calculation, static check, or model; inspection: a person or reviewer reads; demonstration: a person uses it"
+requirements = ["STV-042", "STV-044"]
+
+[[format]]
+id = "view"
+location = "[[view]] in SPEC.toml"
+requirements = ["STV-006", "STV-007", "STV-008", "STV-011"]
+fields = [
+  "kind: context | container | component | flow | sequence | state | deployment | network | data | screen; required",
+  "none: string, the reason; excludes every other field except kind",
+  "title: string; required without none",
+  "file: path relative to the version; required without none; diagrams/ for a diagram, design/ for a screen",
+  "alt: string, the text alternative; required without none",
+  "image: path of an .svg relative to the version; diagrams only",
+  "source_sha256: 64 hexadecimal digits; required with image",
+  "alternative: boolean, default false",
+]
+file_types = { diagram = [".mmd", ".dsl"], screen = [".svg", ".png", ".jpg", ".webp", ".txt"] }   # the extension decides
+
+# Every other kind is used where it helps (ARC-052).
+[required_views]
+concept = ["context", "flow"]
+architecture = ["context", "container", "sequence", "deployment", "network", "data"]
+feature = ["flow", "network", "data", "screen"]
+requirements = ["STV-006"]
+
+[limits]
+summary_words = 300                # sections 1 to 4 together, without IDs
+prose_words = 800                  # section 5
+summary_views = 3                  # error above it (STV-010)
+view_bytes = 1000000               # error above it (STV-037)
+word = "a run of characters without white space that holds a letter or digit; headings, column names, images, and the column 'Kept by' are not counted"
+requirements = ["STV-010", "STV-033"]
+
+[[command]]
+id = "spec-page"
+usage = "standards.py spec-page <slug>@v<N>... [--findings <file>] [--translation <slug>@v<N>:<language>=<file>]..."
+example = "standards.py spec-page payments-api@v2 --findings review.md > review.html"
+usage_error = "exit 2: no version, a version named twice, --findings twice, two translations of one version, a translation of a version that is not named, a language that is no BCP 47 tag, an unknown option"
+requirements = ["STV-017", "STV-018", "STV-025", "STV-026"]
+
+[[output]]
+id = "page"
+format = "one HTML document, lang of the document: en"
+parts = [
+  "header: title of the first version as level-1 heading, the glance, links to the parts",
+  "summary: heading 'Summary', once for all versions, in the order of STV-021",
+  "risks: heading 'Risks and open points', once for all versions",
+  "findings: heading 'Review findings', once",
+  "prose: heading 'The contract in prose', per version",
+  "views: heading 'Diagrams and screens', per version",
+  "changes: heading 'What changed', per version; for v1 the text of notice.first; CHANGES.md folded",
+  "tests: heading 'How it is tested', per version; the journeys folded",
+  "contract: heading 'Full contract', per version; interface catalog, overview.md, and summary.md folded",
+]
+ids = "the id of each part is its name above; the id of a requirement is <slug>.<ID>"
+requirements = ["STV-020", "STV-021", "STV-022", "STV-023", "STV-024", "STV-028", "STV-049", "STV-051"]
+
+[[output]]
+id = "catalog"
+groups = "one table per top-level key of a TOML or JSON catalog, in the order of the file, with the key as its heading; a list of tables below a key is a table of its own, headed <key>.<key>"
+columns = ["Entry", "Content"]
+entry = "for a list of tables: the field id, else name, else the number of the entry from 1; for a table: the key; for a single value: the key itself"
+content = "for a list of tables: every other field as <field>: <value>, one per line, in the order of the file, without a list of tables that has its own table; for a table or a single value: the value; values are written as in the file"
+source = "below the tables the unchanged text of the file as preformatted text, comments included; a catalog in another format, or one that cannot be parsed, appears only this way"
+requirements = ["STV-024", "STV-049"]
+
+[[output]]
+id = "glance"
+sum = "over all named versions; a version without the table is left out and named: not stated for <slug>@v<N>"
+figures = [
+  "requirements: <n> new, <n> changed, <n> removed",
+  "risks: <n> high, <n> medium, <n> low",
+  "open points: <n>",
+  "requirements with a proof: <n> of <n>",
+]
+requirements = ["STV-044"]
+
+[[format]]
+id = "markdown"
+elements = ["headings", "paragraphs", "ordered, unordered, and nested lists", "tables", "fenced code", "block quotes", "bold", "italic", "code", "links", "images of listed views"]
+requirements = ["STV-027", "STV-036"]
+
+[[notice]]
+id = "notice.no-summary"
+text = "<slug>@v<N> was frozen before summaries were required."
+requirements = ["STV-038"]
+
+[[notice]]
+id = "notice.no-views"
+text = "This version lists no diagrams or screens."
+requirements = ["STV-038"]
+
+[[notice]]
+id = "notice.no-table"
+text = "<slug>@v<N> was frozen before this table was required."
+requirements = ["STV-038"]
+
+[[notice]]
+id = "notice.no-image"
+text = "No current drawing of this diagram. Its source:"
+requirements = ["STV-022"]
+
+[[notice]]
+id = "notice.unlisted"
+text = "Not mentioned in CHANGES.md"
+requirements = ["STV-023"]
+
+[[notice]]
+id = "notice.no-findings"
+text = "No review findings were handed in."
+requirements = ["STV-025"]
+
+[[notice]]
+id = "notice.translation"
+text = "Translation. The original in the full contract applies."
+requirements = ["STV-026"]
+
+[[notice]]
+id = "notice.first"
+text = "First version: everything is new."
+requirements = ["STV-023"]
+
+[[message]]
+id = "page.unknown"
+text = "error: spec-page: <slug>@v<N> does not exist; fix: name a version in docs/specs/"
+exit = 1
+requirements = ["STV-019"]
+
+[[message]]
+id = "page.file"
+text = "error: spec-page: cannot read <file>; fix: name a readable UTF-8 file"
+exit = 1
+requirements = ["STV-025", "STV-026"]
+
+[[message]]
+id = "page.translation"
+text = "error: spec-page: <file>: <version has no summary | no title | <n> sections instead of 5 | an empty section | other images than the original | <n> rows instead of <m> in section <k> | <n> columns instead of <m> in section <k> | an empty cell in section <k> | other citations in promise <n>>; fix: translate summary.md section by section and keep its images and citations"
+exit = 1
+requirements = ["STV-026"]
+
+[[message]]
+id = "specs.summary"
+text = "error: <version>/summary.md: <the file is missing | no title | section '<section>' is missing | section '<section>' is empty | section '<section>' is in the wrong place | unexpected section '<section>' | section '<section>' has no table with the columns <list> | section '<section>' has no row | section '<section>' has an empty cell | no image of a view | <n> images, limit 3 | <image> is not the image of a listed view | <image> is an alternative | no image of a screen>; fix: follow the format of summary.md (<rule>)"
+exit = 1
+requirements = ["STV-001", "STV-003", "STV-004", "STV-010", "STV-032"]
+
+[[message]]
+id = "specs.promise"
+text = "error: <version>/summary.md:<line>: <no row with a promise | no citation | <ID> is not defined in requirements.md>; fix: cite the requirement that keeps the promise (<rule>)"
+exit = 1
+requirements = ["STV-004", "STV-032"]
+
+[[message]]
+id = "specs.sections"
+text = "error: <version>/<file>: section '<section>' <is missing | is empty | is there twice | has no table with the columns <list> | row <n>: unknown level '<x>' | row <n>: empty cell>; fix: write the section, or say in one sentence why it does not apply (<rule>)"
+exit = 1
+requirements = ["STV-039", "STV-041", "STV-032"]
+
+[[message]]
+id = "specs.verification"
+text = "error: <version>/journeys.md: <no table with the columns <list> | row <n>: unknown method '<x>' | row <n>: bad range '<x>' | row <n>: empty cell | <ID> has no proof | <ID> is not defined in requirements.md>; fix: name a method and a proof for each requirement (<rule>)"
+exit = 1
+requirements = ["STV-042", "STV-032"]
+
+[[message]]
+id = "specs.views"
+text = "error: <version>/SPEC.toml: <no view of kind <kind> | <kind> has views and a none entry | <kind> has two none entries>; fix: list a view, or one entry with none and the reason (<rule>)"
+exit = 1
+requirements = ["STV-006", "STV-032"]
+
+[[message]]
+id = "specs.view-file"
+text = "error: <version>/SPEC.toml: view '<title or number>': <unknown kind '<x>' | unknown field '<x>' | field '<x>' is missing | field '<x>' has the wrong type | field '<x>' is not allowed here | <path> does not exist | <path> is outside the version | <path> is a link | <path> is none of <types> | <path> has <n> bytes, limit 1000000 | source_sha256 is not the digest of <file>, expected <digest>>; fix: correct the entry or the file (<rule>)"
+exit = 1
+requirements = ["STV-032", "STV-037"]
+
+[[message]]
+id = "specs.summary-long"
+text = "warning: <version>/summary.md: <count> words in <the first four sections | the prose>, limit <limit>; fix: shorten it"
+exit = 0
+requirements = ["STV-033"]
+
+[[message]]
+id = "specs.view-image"
+text = "warning: <version>/SPEC.toml: view '<title>' has no image; fix: draw it as SVG and add image and source_sha256"
+exit = 0
+requirements = ["STV-033"]

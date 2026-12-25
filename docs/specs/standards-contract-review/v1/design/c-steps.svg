@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="960" height="620" font-family="system-ui, sans-serif"><title>Alternative C: step by step</title><rect width="960" height="620" fill="#e4e8ed"/>
+<rect x="200" y="60" width="560" height="500" rx="4" fill="#fff" stroke="#c9d0d8"/>
+<text x="240" y="105" font-size="13" fill="#5a6572" text-anchor="start">Step 3 of 6</text>
+<rect x="240" y="118" width="74" height="6" rx="3" fill="#0b5cad" stroke="none"/>
+<rect x="322" y="118" width="74" height="6" rx="3" fill="#0b5cad" stroke="none"/>
+<rect x="404" y="118" width="74" height="6" rx="3" fill="#0b5cad" stroke="none"/>
+<rect x="486" y="118" width="74" height="6" rx="3" fill="#c9d0d8" stroke="none"/>
+<rect x="568" y="118" width="74" height="6" rx="3" fill="#c9d0d8" stroke="none"/>
+<rect x="650" y="118" width="74" height="6" rx="3" fill="#c9d0d8" stroke="none"/>
+<text x="240" y="170" font-size="26" fill="#1c2430" text-anchor="start" font-weight="700">What you approve</text>
+<text x="240" y="215" font-size="17" fill="#1c2430" text-anchor="start">•  Refunds up to 50 euros without a check</text>
+<text x="240" y="249" font-size="17" fill="#1c2430" text-anchor="start">•  0.20 euros for each refund</text>
+<text x="240" y="283" font-size="17" fill="#1c2430" text-anchor="start">•  Old app versions no longer work</text>
+<rect x="240" y="480" width="120" height="44" rx="4" fill="#fff" stroke="#c9d0d8"/>
+<text x="300" y="508" font-size="15" fill="#1c2430" text-anchor="middle">Back</text>
+<rect x="600" y="480" width="120" height="44" rx="4" fill="#0b5cad" stroke="#0b5cad"/>
+<text x="660" y="508" font-size="15" fill="#fff" text-anchor="middle" font-weight="700">Next</text>
+</svg>
