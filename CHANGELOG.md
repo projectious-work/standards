@@ -69,7 +69,7 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
   the limits. **Breaking.** Roadmap: RM-42.
 - `BUD-028` to `BUD-030` and `ABL-052`: recommendations for the economical use of
   context and for prompts that providers can cache. Roadmap: RM-43.
-- Skill `s-learn` with `AUS-033` to `AUS-040`: a learning run finds recurring mistakes
+- Skill `s-learn` with `AUS-033` to `AUS-042`: a learning run finds recurring mistakes
   in finished sessions and pull requests and proposes how to prevent them; a person
   decides. `ABL-053` recommends a section for known pitfalls in skills. Roadmap:
   RM-44.
