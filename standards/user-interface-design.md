@@ -214,6 +214,36 @@ defect when nobody chose them. The brand release wins over this list (`UID-009`)
 
   The result, also "no findings", is part of the evidence of `UID-029`.
 
+## Theme of generated pages
+
+The tool generates pages, such as the page for an approval (`SDD-052`). Their content and
+their look are kept apart, so that each company can use its own look.
+
+- **UID-044** A theme is one TOML file with the look: colors by role, each for light and
+  dark, typefaces, corner radius, and a logo. Content never holds any of these values.
+- **UID-045** The setting `theme.file` in `standards.toml` names the theme of a repository.
+  Without it, `theme.toml` of the bundle applies. That one is neutral: the standards hold no
+  brand value of a company (`UID-009`). A company theme is copied from the brand release.
+- **UID-046** A theme has the fields of `theme.toml`, and no others. It MAY add typefaces and
+  a logo, with paths relative to its own file:
+
+  ```toml
+  [[typeface]]
+  family = "Example Sans"
+  weight = "400 700"
+  file = "fonts/example.woff2"
+
+  [logo]
+  file = ["logo-light.svg", "logo-dark.svg"]
+  alt = "Example company"
+  ```
+
+- **UID-047** The tool refuses a theme with a missing or unknown role, a value in another
+  form, a file that is a link, outside its directory, or larger than 1,000,000 bytes, or a
+  contrast that is too low in light or dark: 4.5 to 1 for text, 3 to 1 for `accent` and
+  `series-1` to `series-3`. A typeface or a logo can still mislead a reader, so a change of a
+  theme is reviewed (`SDD-051`), and each page names the theme and its digest.
+
 ## User-interface evidence
 
 **UID-029** The evidence of a user-interface change (`VER-014`, `VER-016`)

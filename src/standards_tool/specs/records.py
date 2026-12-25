@@ -6,7 +6,7 @@ import datetime, re
 from ..formats import load_yaml
 from ..foundation import (
     ADRS, DEV_NOTES, HANDOVER, INDEX_FILES, NOT_UTF8, OUTSIDE, ROADMAP, git, inside,
-    read, strip_fences,
+    read, read_inside, strip_fences,
 )
 
 ADR_NAME = re.compile(r"([0-9]{4})-([a-z0-9]+(?:-[a-z0-9]+)*)\.md")
@@ -72,7 +72,7 @@ def roadmap_ids(root):
     if not path.is_file():
         return set()
     try:
-        data = load_yaml(read(path))
+        data = load_yaml(read_inside(root, path))
     except ValueError:
         return None
     ids = set()

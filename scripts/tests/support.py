@@ -142,3 +142,106 @@ def tree_hash(root):
         elif p.is_file():
             out[r] = p.read_bytes()
     return out
+
+
+QUESTIONS = ("figures", "options", "plan", "concept", "incident", "running", "architecture",
+             "module", "network", "data", "process", "messages", "code", "breaking", "costs")
+REASONS = ("architecture", "module", "network", "data", "process", "messages", "breaking")
+DRAWING = """\
+[[node]]
+id = "shop"
+name = "Shop"
+column = 0
+row = 0
+"""
+SUMMARY = """\
+# A shop that works
+
+## In short
+
+Customers can buy again.
+
+## What changes
+
+| Topic | Before | After |
+|---|---|---|
+| Order | By e-mail | In the shop |
+
+## What it looks like
+
+```text
+$ buy
+paid
+```
+
+## What you decide
+
+| Point | What it means |
+|---|---|
+| Cost | 20 euros a month |
+
+## Promises
+
+| Promise | Kept by |
+|---|---|
+| The shop works | `SHP-001` |
+
+## The contract in prose
+
+The shop takes orders.
+"""
+OVERVIEW = """
+## Goal
+
+Sell.
+
+## Scope and non-goals
+
+No refunds.
+
+## Success criteria
+
+Ten orders a day.
+
+## Assumptions and dependencies
+
+None.
+
+## Decisions and alternatives
+
+None.
+
+## Risks
+
+| Risk | Level | Response |
+|---|---|---|
+| Nobody buys | low | Advertise |
+
+## Open points
+
+None.
+
+## Release and rollback
+
+Switch it on, switch it off.
+"""
+QUALITY = "\n## Quality\n\nReliability: one failure a year.\n"
+VERIFICATION = """
+## Verification
+
+| Requirements | Method | Proof |
+|---|---|---|
+| `SHP-001` | test | V1 |
+"""
+
+
+def readable(kind):
+    """The end of SPEC.toml of a small version: each answer, and the views they need."""
+    answers = {q: '"Nothing changes."' if q in REASONS else "false" for q in QUESTIONS}
+    views = '\n[[view]]\nkind = "screen"\nnone = "Nobody sees it."\n'
+    if kind == "architecture":
+        answers["architecture"] = "true"
+        views += "".join(f'\n[[view]]\nkind = "{k}"\ntitle = "The {k}"\ncaption = "One box."\n'
+                         f'file = "diagrams/{k}.toml"\nalt = "The shop."\n'
+                         for k in ("context", "container"))
+    return "\n[answers]\n" + "".join(f"{q} = {v}\n" for q, v in answers.items()) + views

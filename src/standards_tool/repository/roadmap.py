@@ -44,6 +44,9 @@ def check_roadmap(repo, bundle, problems, warnings):
     if not schema_path.is_file():
         problems.append(f"{schema_path}: missing; fix: reinstall the standards")
         return None
+    if not inside(repo, path):
+        problems.append(f"{ROADMAP}: {OUTSIDE}")
+        return None
     try:
         data = load_yaml(read(path))
     except YamlSubsetError as e:

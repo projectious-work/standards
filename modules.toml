@@ -14,7 +14,7 @@ id = "commands"
 path = "src/standards_tool/commands"
 owns = "Arguments and flow of install, sync, and check"
 api = ["src/standards_tool/commands/__init__.py"]
-uses = ["bundle", "foundation", "impact", "lint", "models", "repository", "scaffold", "specs", "views"]
+uses = ["bundle", "foundation", "impact", "lint", "models", "repository", "review", "scaffold", "specs", "theme", "views"]
 
 [[module]]
 id = "scaffold"
@@ -38,6 +38,13 @@ api = ["src/standards_tool/impact/__init__.py"]
 uses = ["bundle", "foundation", "lint"]
 
 [[module]]
+id = "review"
+path = "src/standards_tool/review"
+owns = "How the page for the approval of specification versions looks"
+api = ["src/standards_tool/review/__init__.py"]
+uses = ["drawing", "foundation", "formats", "repository", "specs", "theme"]
+
+[[module]]
 id = "views"
 path = "src/standards_tool/views"
 owns = "How skills and the AGENTS.md block are generated"
@@ -49,7 +56,7 @@ id = "repository"
 path = "src/standards_tool/repository"
 owns = "What is checked in a repository that uses the standards, and which settings apply there"
 api = ["src/standards_tool/repository/__init__.py"]
-uses = ["formats", "foundation", "models"]
+uses = ["formats", "foundation", "models", "theme"]
 
 [[module]]
 id = "models"
@@ -63,7 +70,7 @@ id = "specs"
 path = "src/standards_tool/specs"
 owns = "How specifications and their records are validated"
 api = ["src/standards_tool/specs/__init__.py"]
-uses = ["formats", "foundation"]
+uses = ["drawing", "formats", "foundation"]
 
 [[module]]
 id = "bundle"
@@ -84,3 +91,17 @@ id = "foundation"
 path = "src/standards_tool/foundation"
 owns = "How the tool prints, fails, and reaches files and git"
 api = ["src/standards_tool/foundation/__init__.py"]
+
+[[module]]
+id = "theme"
+path = "src/standards_tool/theme"
+owns = "What a theme may hold, and its style sheet"
+api = ["src/standards_tool/theme/__init__.py"]
+uses = ["formats", "foundation"]
+
+[[module]]
+id = "drawing"
+path = "src/standards_tool/drawing"
+owns = "How a diagram is made from data, and when it is readable"
+api = ["src/standards_tool/drawing/__init__.py"]
+uses = ["formats", "foundation"]

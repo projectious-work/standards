@@ -6,9 +6,20 @@ All notable changes to the standards are listed here. The format follows
 
 ## [Unreleased]
 
-The next release is a major version: agents repair failing checks instead of
-asking for approval, and only deletions and releases always need a person. Four
-recommendations become mandatory, and the migrations to v3.0.0 are removed.
+### Added
+
+- Skill `s-iso-audit` with `ISO-006` to `ISO-016`: an evidence audit for ISO/IEC 27001
+  shows for one repository which evidence exists, which is missing, and which controls
+  the organization has to cover itself. It never claims conformity. Roadmap: RM-36.
+
+## [5.0.0] - 2026-12-25
+
+Major release: agents repair failing checks instead of asking for approval, and
+only deletions and releases always need a person. New specifications start with a
+summary, and each approval comes with one page. Security rules cover products
+with an AI model and a penetration test before each release. Four recommendations
+become mandatory, and the migrations to v3.0.0 are removed. Follow the steps
+under Migration.
 
 ### Added
 
@@ -68,7 +79,7 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
   the limits. **Breaking.** Roadmap: RM-42.
 - `BUD-028` to `BUD-030` and `ABL-052`: recommendations for the economical use of
   context and for prompts that providers can cache. Roadmap: RM-43.
-- Skill `s-learn` with `AUS-033` to `AUS-040`: a learning run finds recurring mistakes
+- Skill `s-learn` with `AUS-033` to `AUS-042`: a learning run finds recurring mistakes
   in finished sessions and pull requests and proposes how to prevent them; a person
   decides. `ABL-053` recommends a section for known pitfalls in skills. Roadmap:
   RM-44.
@@ -76,6 +87,8 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
   rules, specifications, and files that cite it. `STD-026` recommends it before a rule
   changes. Specifications: `standards@v7`, `standards-architecture@v8`,
   `standards-rule-impact@v1`. Roadmap: RM-45.
+- `GIT-078`: an approval may also cover later revisions that only merge the target
+  branch and resolve conflicts, if the request for approval said so. Roadmap: RM-50.
 - `AUS-028`: a recommendation to sort tasks into assist, automate, and avoid before
   agents get them. Roadmap: RM-46.
 - `SEC-038` to `SEC-046`: security rules for products with an AI model, such as
@@ -98,9 +111,25 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
   weights, also compare models the project cannot use, and say what a token price
   means for a subscription. Run `model-charts` once after the upgrade. Roadmap:
   RM-34.
-- Skill `s-iso-audit` with `ISO-006` to `ISO-016`: an evidence audit for ISO/IEC 27001
-  shows for one repository which evidence exists, which is missing, and which controls
-  the organization has to cover itself. It never claims conformity. Roadmap: RM-36.
+- `SPL-052` to `SPL-068`: each new specification version answers 15 yes-or-no questions
+  in `SPEC.toml`. The answers decide which parts its summary (`summary.md`) has, such as
+  options, a plan, or costs, and which diagrams it needs. It also names its risks, open
+  points, and a proof for each requirement. `check-specs` reports what is missing. Versions
+  that are already frozen stay valid. **Breaking.** Roadmap: RM-47. Spec:
+  standards-contract-review@v2.
+- `standards.py spec-page <slug>@v<N>...` prints one HTML page for the person who
+  approves specifications: first what changes, how it looks, what is open, the risks, and
+  what to decide, then details, then the contract between two marks. It shows a
+  fingerprint of the content. `SDD-051` to `SDD-055` require the page with each request
+  for approval. **Breaking.** Specifications: `standards@v8`, `standards-architecture@v10`,
+  `standards-contract-review@v2`. Roadmap: RM-47.
+- `ARC-080`: a diagram of a specification is data, and the tool draws it as SVG. Mermaid is
+  no longer accepted in new specification versions; elsewhere it stays the default.
+  **Breaking.** Roadmap: RM-47.
+- `UID-044` to `UID-047`: the look of generated pages is one theme file. The setting
+  `theme.file` names that of a company; without it a neutral one applies. Roadmap: RM-47.
+- `ARC-052`: the diagram rules name two more views, `flow` and `network`. Roadmap:
+  RM-47.
 
 ### Changed
 
@@ -130,6 +159,9 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
 - **Breaking:** `BUD-013` is replaced by `BUD-022` and `BUD-023`. Changes that
   fail for the same outside cause share one repair ticket, and the owner gets one
   summary of parked changes instead of one report each. Roadmap: RM-15.
+- `check-specs` reports a missing tag of a frozen specification as a warning, and as
+  an error only on a release commit (`SPL-042`). The message also names `git fetch
+  --tags`. Roadmap: RM-50.
 
 ### Removed
 
@@ -138,6 +170,30 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
   squash merge is the only merge method, and frozen versions are never moved.
   `check-specs` still accepts frozen versions without `kind` and still reports a
   `spec/` directory. Roadmap: RM-22.
+
+### Fixed
+
+- Without PyYAML, `standards.py` misread some YAML in `roadmap.yaml` instead of
+  rejecting it: `[it's, b]` became one entry, a blank line inside a multi-line
+  text was lost, and a comment after an apostrophe became part of the text. The
+  reader now returns what PyYAML returns or reports the line it cannot read.
+- A very deeply nested `roadmap.yaml` is reported as an error; it ended the
+  check with a traceback.
+- `install` and `sync` refuse an `.agents` or `.claude` directory that a symlink
+  moves out of the repository. Before, they wrote the skills there.
+- `git-graph.py` no longer writes its default output through a symlink.
+- `check` and `config` no longer read `standards.toml` and `roadmap.yaml` through a
+  symlink to a file outside the repository.
+- Messages show control characters from file names and values escaped.
+- Deeply nested TOML and texts with very many broken links no longer crash a check
+  or make it run very long.
+- `check-specs` ends a requirement with its list item and no longer reports the text
+  after it as repeated.
+
+### Security
+
+- The fixes above for symlinks and control characters matter where you run the tool
+  in a repository that you do not trust.
 
 ### Migration
 
@@ -175,6 +231,12 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
 18. Run `check-specs` and hold the first specification review (`SPL-050`).
 19. For work that must match or describe something existing, have agents follow
     `EVD-001` to `EVD-017`. Results finished earlier need no labels.
+20. Add the answers, `summary.md`, the required sections, and the views to each
+    specification version that is not frozen yet, until `check-specs --base main` finds
+    nothing. Frozen versions need no change.
+21. If generated pages should have the look of your company, add a theme file and name it
+    in `theme.file` (`UID-045`). A bundle of your own needs `review-parts.toml` and
+    `theme.toml`.
 
 ## [4.2.0] - 2026-12-24
 

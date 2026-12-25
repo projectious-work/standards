@@ -1,0 +1,97 @@
+[[node]]
+id = "owner"
+name = "Owner of the standards"
+column = 0
+row = 0
+role = "person"
+text = "writes and releases the rules"
+source = "STA-018, STA-022"
+
+[[node]]
+id = "agent"
+name = "AI agent"
+column = 0
+row = 1
+role = "person"
+text = "follows the rules, runs the checks"
+source = "STA-066, STA-067"
+
+[[node]]
+id = "maintainer"
+name = "Maintainer of a project"
+column = 0
+row = 2
+role = "person"
+text = "installs a release"
+source = "STA-041, STA-044"
+
+[[node]]
+id = "product"
+name = "Standards product"
+column = 1
+row = 0
+height = 3
+role = "main"
+type = "the product"
+text = "rules, guides for agents, and one tool"
+source = "STA-001"
+
+[[node]]
+id = "git"
+name = "git"
+column = 2
+row = 0
+role = "outside"
+type = "on the same computer"
+text = "history and tags"
+source = "STA-052"
+
+[[node]]
+id = "company"
+name = "Company"
+column = 2
+row = 1
+role = "person"
+new = true
+text = "provides its look as a file"
+source = "STA-071"
+
+[[node]]
+id = "person"
+name = "Person who approves"
+column = 2
+row = 2
+role = "person"
+text = "reads the page and decides"
+source = "STA-066"
+
+[[link]]
+from = "owner"
+to = "product"
+text = "writes rules"
+
+[[link]]
+from = "agent"
+to = "product"
+text = "reads, checks, asks for a page"
+
+[[link]]
+from = "maintainer"
+to = "product"
+text = "installs"
+
+[[link]]
+from = "product"
+to = "git"
+text = "asks for history"
+
+[[link]]
+from = "company"
+to = "product"
+text = "colors, typefaces, logo"
+new = true
+
+[[link]]
+from = "product"
+to = "person"
+text = "page for the approval"
