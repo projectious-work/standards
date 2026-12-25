@@ -1,0 +1,24 @@
+slug = "standards"
+kind = "concept"
+version = 8
+status = "draft"
+supersedes = "standards@v7"
+basis = []
+roadmap = ["RM-47"]
+decisions = []
+
+[[view]]
+kind = "context"
+title = "Who uses the standards"
+file = "diagrams/context.mmd"
+image = "diagrams/context.svg"
+source_sha256 = "2f57bd4424ba6459b5f1a0db80d4246d2f52be60a39656bfd04001138c748ded"
+alt = "The owner writes and releases the standards. People and agents of product repositories work with an installed release. Other organisations start their own bundle from it. The product uses git and contacts no other system."
+
+[[view]]
+kind = "flow"
+title = "From an idea to an approved contract"
+file = "diagrams/flow.mmd"
+image = "diagrams/flow.svg"
+source_sha256 = "fc61d48aa1db64f1c6f33e73e81a712f4bee46a78bedaba0ebc142b9bec6d983"
+alt = "An idea becomes a roadmap item, then a contract with summary, diagrams, and screens. The check either reports what is missing or passes. A person reads the page and either asks for changes or approves. An approved contract is frozen and built."

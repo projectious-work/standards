@@ -1,0 +1,7 @@
+flowchart LR
+  accTitle: Who uses the standards
+  O(Standards owner) -- writes and releases --> P[Company standards<br/>rules, guides, and tool]
+  M(People in a project) -- install and check a release --> P
+  A(AI agent) -- reads rules and guides --> P
+  X(Other organisation) -- starts its own bundle --> P
+  P -- reads history and tags --> G[(git, on the same computer)]

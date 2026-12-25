@@ -1,0 +1,9 @@
+flowchart TD
+  accTitle: From an idea to an approved contract
+  I[Idea and roadmap item] --> C[Contract with summary,<br/>diagrams, and screens<br/>STS-049]
+  C --> K{Check finds<br/>something missing?}
+  K -- yes --> C
+  K -- no --> R[Person reads the page<br/>STS-050]
+  R --> D{Approved?}
+  D -- wants changes --> C
+  D -- yes --> F[Contract is frozen<br/>and built]

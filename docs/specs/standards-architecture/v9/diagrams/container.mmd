@@ -1,0 +1,19 @@
+flowchart TD
+  accTitle: Building blocks of the standards product
+  O("Owner<br/>[Person]") -- "runs in source mode" --> S
+  subgraph SR["Standards repository"]
+    S["standards.py<br/>[Container: Python 3.11]<br/>install, sync, check, check-specs, config, impact,<br/>spec-page, model-charts, new-standard, new-bundle"]
+    B[("standards/<br/>[Container: Markdown, TOML, JSON]")]
+    T["templates/<br/>[Container: Markdown]<br/>not vendored"]
+    U["scripts/tests/<br/>[Container: unittest]"]
+    S -- "reads" --> B
+    S -- "renders" --> T
+    U -- "tests offline" --> S
+  end
+  subgraph CR["Consumer repository"]
+    G[("Generated views<br/>[Container: Markdown]<br/>skills, AGENTS.md block")]
+    V[(".standards/<br/>[Container: vendored copy]<br/>bundle, standards.py, lock.json")]
+  end
+  S -- "sync writes" --> G
+  S -- "install writes" --> V
+  M("Consumer maintainer<br/>[Person]") -- "runs the vendored copy" --> V

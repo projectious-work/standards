@@ -1,0 +1,9 @@
+# Changes from standards-architecture@v8
+
+Rationale: the person who approves a contract understands it quickly (roadmap item RM-47).
+
+- Added: `STA-066` (command `spec-page`), `STA-067` (checks of summary and views), `STA-068` (safe page).
+- Changed: `STA-045` (names `STA-067` as the exception), `STA-051` (files named for `spec-page`).
+- Retired: none.
+
+Files that differ from v8: `SPEC.toml` (version, `supersedes`, basis, `roadmap`, views), `requirements.md` (the requirements, threat table, title, basis reference), `interfaces.toml` (module `review`, module `specs`, `command.spec-page`, `command.check-specs`, six checks, header), `journeys.md` (A14, title, basis reference), `overview.md` (title, basis references, "Changes from v8" in place of "Changes from v7", diagrams moved to files, runtime view, D-17, D-18, risk, trace, an answered question), `summary.md`, `diagrams/context.mmd`, `diagrams/context.svg`, `diagrams/container.mmd`, `diagrams/container.svg`, `diagrams/approval.mmd`, `diagrams/approval.svg`, `diagrams/deployment.mmd`, `diagrams/deployment.svg` (new).
