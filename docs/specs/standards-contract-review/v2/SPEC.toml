@@ -9,21 +9,21 @@ decisions = []
 
 [[view]]
 kind = "screen"
-title = "The new page with a company theme"
+title = "The new page with the theme of an invented company"
 file = "design/page-company.jpg"
-alt = "The top of the new page: a logo, a title, one paragraph, and four boxes with key figures on a light background. Below, the first part with a table that compares before and after, and the table of contents at the side in groups with their own headings."
+alt = "The top of the new page: a line that says this is a draft, a title, one paragraph, and four boxes with key figures on a light background. Below, the first part with a table that compares before and after, and the table of contents at the side in groups with their own headings."
 
 [[view]]
 kind = "screen"
 title = "The same page with the neutral theme"
 file = "design/page-neutral.jpg"
-alt = "The same content in the same order as with the company theme, with other typefaces and colors and without a logo."
+alt = "The same content in the same order as with the company theme, with other typefaces and colors."
 
 [[view]]
 kind = "screen"
 title = "Before: the page of version 1"
 file = "design/page-before.jpg"
-alt = "An earlier draft of the page: a dark header with five short answers and the links to the parts on the left."
+alt = "The page as version 1 defines it: a dark header with four figures, a plain list of links on the left, and one long summary in the middle."
 alternative = true
 
 [[view]]

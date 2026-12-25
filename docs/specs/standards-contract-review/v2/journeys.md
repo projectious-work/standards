@@ -9,8 +9,8 @@ Each journey is observable and cites requirement IDs; messages are in `interface
 2. The page starts with the title and one paragraph. Then come what changes, what it looks like, what is open,
    the main risks, and what the person decides, each once, with the rows grouped by contract (`STV-021`,
    `STV-053`, `STV-066`).
-3. The contract is below, between two marks for its beginning and its end; one sentence says that only this part
-   is approved (`STV-024`). The person follows the citation of a promise and reaches the requirement
+3. The contract is below, between two marks for its beginning and its end; one sentence says what
+   the approval covers (`STV-024`). The person follows the citation of a promise and reaches the requirement
    (`STV-068`).
 4. The person approves in their own words. The agent records the approval with the fingerprints of the request
    in the pull request. After the freeze, `sha256sum FREEZE.sha256` gives the same values (`STV-015`,
@@ -34,6 +34,10 @@ Each journey is observable and cites requirement IDs; messages are in `interface
    `architecture = false`: `specs.answers` each (`STV-054`, `STV-055`).
 6. `costs = false` and a section `Costs`; `costs = true` and none: `specs.summary` each (`STV-056`).
 7. The end of the details lists the 15 questions with their answers and reasons (`STV-067`).
+8. `network = "<reason>"` and a view of the kind `network`: `specs.views` (`STV-006`). `network = true` alone: the
+   context is needed; an entry `none` with a reason is enough for it (`STV-057`).
+9. A bundle without a rulebook: `check-specs` has no finding of this feature, `spec-page` exits 1
+   `page.no-rulebook` (`STV-071`).
 
 ## V3 A draft is incomplete
 
@@ -58,20 +62,20 @@ Each journey is observable and cites requirement IDs; messages are in `interface
 
 ## V4 Drawings
 
-1. A drawing with a person, the product, and a new box becomes an SVG picture. The new box has a thicker frame,
-   and the table below says "new" (`STV-060`, `STV-061`, `STV-062`).
+1. A drawing with a person, the product, and a new box becomes an SVG picture. The new box has a thicker frame
+   and the word "new" (`STV-060`, `STV-061`, `STV-062`).
 2. Longest allowed names and texts, 12 nodes, 20 links: every text stays in its box and no line crosses a box
    (`STV-061`).
-3. Two nodes on one place, a link to an unknown node, a link that would run through a third box, 13 nodes, a
-   field `color`: `specs.drawing` each (`STV-060`, `STV-061`).
+3. Two nodes in one cell, a link to an unknown node, a link that would run through a third box, two texts in one
+   gap, a word of 30 characters, 13 nodes, column 5, a field `color`: `specs.drawing` each (`STV-060`, `STV-061`).
 4. A network drawing without a port: `specs.drawing`. With all fields: the table is open and shows direction,
    protocol, port, sign-in, and data (`STV-062`).
 5. A sequence drawing shows one lane per participant and the messages in their order (`STV-060`, `STV-061`).
 
 ## V5 Another look, the same content
 
-1. The same version with the neutral theme and with a company theme: after the style sheet and the logo are
-   taken out, both pages are the same byte for byte (`STV-063`).
+1. The same version with the neutral theme and with a company theme: after the style sheet, the logo, and the line
+   that names the theme are taken out, both pages are the same byte for byte (`STV-063`, `STV-070`).
 2. Without `theme.file` the page is neutral; with it, it has the colors, typefaces, and logo of the file
    (`STV-064`).
 3. A role is missing; a light gray text on white; a color `red;} body{display:none`; a typeface outside the
@@ -83,7 +87,8 @@ Each journey is observable and cites requirement IDs; messages are in `interface
 2. `CHANGES.md` leaves out the changed one: the page marks it (`STV-023`).
 3. A `v1`: the page has no part `wording` (`STV-023`).
 4. A version frozen before this feature: the page shows what it has, with `notice.earlier` where something is
-   missing, its Mermaid diagrams as the images it holds, and the full contract (`STV-038`).
+   missing, its Mermaid diagrams as the images it holds, and the full contract. A version frozen with an older
+   rulebook: a new question is listed as `not asked` (`STV-038`).
 5. Seven risks, two of them high: the high ones stand first, five are open and all seven stand in the fold; the
    sentence above names the numbers (`STV-044`).
 6. A requirement that is only wrapped differently does not appear as changed (`STV-023`).
@@ -95,7 +100,7 @@ Each journey is observable and cites requirement IDs; messages are in `interface
 1. `--findings` with a Markdown file: the part `review` shows its text. Without the option, the header says that
    no findings were handed in (`STV-025`).
 2. `--translation` with a German summary: the page shows its sections, marked and with `lang="de"`, and the
-   original at the end of the contract (`STV-026`, `STV-028`).
+   original in the contract (`STV-026`, `STV-028`).
 3. A translation with a missing section or a changed citation: exit 1 `page.translation`, no page (`STV-026`).
    The same for a version without a summary (`STV-026`).
 
@@ -130,13 +135,14 @@ The journeys above are the acceptance tests. Unit tests cover the cases of each 
 
 | Requirements | Method | Proof |
 |---|---|---|
-| `STV-053`, `STV-054`, `STV-055`, `STV-056`, `STV-057`, `STV-067` | test | V2 |
+| `STV-053`, `STV-054`, `STV-055`, `STV-056`, `STV-057`, `STV-067`, `STV-071` | test | V2 |
 | `STV-058`, `STV-059` | test | V2, V3 |
 | `STV-001`, `STV-003`, `STV-004`, `STV-006`, `STV-010`, `STV-031`, `STV-032`, `STV-033`, `STV-037`, `STV-039`, `STV-041`, `STV-042` | test | V3 |
 | `STV-060`, `STV-061`, `STV-062` | test, inspection | V4, and a look at each drawing in a browser |
-| `STV-063`, `STV-064`, `STV-065`, `STV-069` | test | V5 |
+| `STV-063`, `STV-064`, `STV-065`, `STV-069`, `STV-070` | test | V5 |
 | `STV-002`, `STV-005`, `STV-009`, `STV-011`, `STV-040`, `STV-043` | inspection | reviewer (`STV-012`) |
 | `STV-007` | test | unit tests of `specs.view-file` |
+| `STV-003`, `STV-010`, `STV-058` | inspection | reviewer, for what a tool cannot see (`STV-032`) |
 | `STV-012` | inspection | findings in the review record |
 | `STV-013`, `STV-014`, `STV-015` | demonstration | V1 |
 | `STV-016` | inspection | text of the Git standard is unchanged |

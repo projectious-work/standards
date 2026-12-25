@@ -40,19 +40,28 @@ checks, and the page.
 
 - **A rulebook with questions decides the parts.** See the table below.
 - **The rulebook is data of the bundle.** The tool knows how to show each part; which part is there, and what its
-  question is, stands in one file. A company that maintains its own bundle can change the questions there.
+  question is, stands in one file. A company that maintains its own bundle can change names, wording, and
+  dependencies there, but not add parts, because the tool would not know how to show them.
 - **Section and answer must agree in both directions.** A yes without content and content without a yes are both
   errors. Otherwise the list of answers on the page could say something else than the page.
-- **Only three questions need a reason for a no.** A wrong no on network, stored data, or a break does the most
+- **Seven questions need a reason for a no:** those that bring a diagram, because the concept asks for the reason
+  when a diagram does not apply (`STS-049`), and the one about a break, because a wrong no there does the most
   damage. A reason for all 15 would be filled in without thinking.
+- **The views no longer depend on the kind of the specification.** Version 1 required fixed views for a concept,
+  an architecture, and a feature. The answers say it more exactly. Only an architecture must still show its
+  context and building blocks (`STV-055`), and a feature its screens or the reason (`STV-009`).
 - **The tool draws the diagrams from data.** Mermaid pictures were hard to read: small text, long lines, no fixed
   places. Drawing Mermaid also needs a browser, which the tool cannot use (`STA-001`). A drawing from boxes on a
   grid needs only the standard library, takes the colors of the theme, and cannot be out of date. The price is
   that the author chooses the places, and that a git host shows the data and no picture.
+- **The arrangement of a drawing is fixed in the contract.** An author can tell before the check whether a line
+  runs through a box, and another release gives the same answer. Text widths are assumed, not measured, because the
+  standard library cannot read a typeface; so drawings use the typefaces of the system.
 - **A drawing that would be hard to read is an error, not a warning.** Limits of 12 boxes and 20 lines force a
   second drawing in time.
 - **A theme holds roles, not rules.** It has 21 colors, typefaces, a radius, and a logo, but no style sheet. So a
-  theme cannot hide a part, move one, or load something. A company style sheet was rejected for this reason.
+  theme cannot hide a part, move one, or load something. A prepared typeface can still show wrong letters; review
+  and the digest on the page answer this. A company style sheet was rejected for this reason.
 - **The setting `theme.file` belongs to the repository, not to `spec-page`.** Other pages and charts of the
   standards can use the same theme.
 - **Promises and prose stand at the start of the contract.** A reader who decides needs changes, risks, and
@@ -84,10 +93,11 @@ The pictures of the page are in `design/`. The owner approves C with this versio
 
 | Risk | Level | Response |
 |---|---|---|
-| A wrong no hides something important | medium | The reviewer checks each answer (`STV-012`), three of them need a reason (`STV-054`), and the page lists all of them (`STV-067`) |
+| A wrong no hides something important | medium | The reviewer checks each answer (`STV-012`), seven of them need a reason (`STV-054`), and the page lists all of them (`STV-067`) |
 | A summary hides something or is wrong; the tool compares only citations | medium | The reviewer compares it with the contract (`STV-012`), and the page shows the differences the tool found itself (`STV-023`) |
 | More work per version; authors answer or fill sections without thinking | medium | A small change copies the answers and edits a few lines; most answers are one word |
 | The own drawing program needs care: every rare arrangement is a possible bug | medium | Few forms, fixed limits, and an error instead of a bad picture (`STV-061`) |
+| A theme with a prepared typeface or logo misleads the reader | low | A change of a theme is reviewed (`STV-012`), and the page names its digest (`STV-070`) |
 | A page on a page service reaches the wrong people | medium | Limit by data class and by access (`STV-047`) |
 | Someone hands over a forged page | low | The approval records the fingerprint, which anyone can compute again (`STV-015`) |
 | The limits of 200 and 800 words are not measured | low | They only cause a warning and can change with the next version |
@@ -126,8 +136,8 @@ Read on 2026-12-25. Ideas for parts and layout were compared with these sources;
 | `STA-066` | `STV-017` to `STV-030`, `STV-036` to `STV-038`, `STV-044` to `STV-046`, `STV-049` to `STV-052`, `STV-066` to `STV-068` |
 | `STA-067` | `STV-001` to `STV-011`, `STV-031` to `STV-034`, `STV-039` to `STV-043`, `STV-054` to `STV-059` |
 | `STA-068` | `STV-030`, `STV-036`, `STV-037`, `STV-069` |
-| `STA-069` | `STV-053` to `STV-057`, `STV-067` |
+| `STA-069` | `STV-053` to `STV-057`, `STV-067`, `STV-071` |
 | `STA-070` | `STV-060` to `STV-062` |
-| `STA-071` | `STV-063` to `STV-065`, `STV-069` |
+| `STA-071` | `STV-063` to `STV-065`, `STV-069` to `STV-071` |
 | `STA-040`, `STA-046` | messages in `interfaces.toml` |
-| `STS-049`, `STS-050` (concept) | `STV-001` to `STV-016`, `STV-035`, `STV-039` to `STV-043`, `STV-047`, `STV-048`, `STV-053` to `STV-057`; a question answered with no is the reason why a diagram does not apply |
+| `STS-049`, `STS-050` (concept) | `STV-001` to `STV-016`, `STV-035`, `STV-039` to `STV-043`, `STV-047`, `STV-048`, `STV-053` to `STV-057`; the reason of a no is the reason why a diagram does not apply |

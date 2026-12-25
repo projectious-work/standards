@@ -24,7 +24,7 @@ draws the diagrams itself, and takes the look from a file that each company can 
 | New setting | A project can name its theme file in its settings. A company style sheet was rejected, because it could hide content. |
 | Stricter check | A new contract without the answers fails. This belongs to the same major release as the page itself. |
 | Open questions | Three older ones on records, templates, and a licence. They do not affect this change. |
-| Accepted risk | Own drawing code can have errors in rare arrangements. It then reports an error instead of a bad picture. |
+| Accepted risks | Own drawing code can have errors in rare arrangements. A prepared typeface in a theme could mislead, so changes of a theme are reviewed. |
 
 ## Promises
 

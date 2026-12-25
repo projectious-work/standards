@@ -200,14 +200,16 @@ and crosscutting rules; this file cites their `id`s.
   from them.
 - **STA-069** Which parts the page has, their names, order, questions, and dependencies SHALL be data of the bundle
   (format `rulebook`), not of `standards.py` (`STA-006`). The tool SHALL know how each part is shown. It SHALL
-  lint this data with the bundle (`lint.review-data`): only known parts, no name or question twice, no dependency
-  on a part that is not listed.
+  lint this data with the bundle (`lint.review-data`): exactly the parts and questions the tool knows, no
+  name or question twice, dependencies only on listed parts. A bundle without this file SHALL have no check of the
+  answers, parts, and drawings, and `spec-page` SHALL say there that the file is missing.
 - **STA-070** The tool SHALL draw the diagrams of a specification itself, from data (format `drawing`), as SVG,
   with the standard library only (`STA-001`) and the output rules of `STA-004`. It SHALL refuse a drawing that it
   cannot draw readably.
 - **STA-071** Colors, typefaces, corner radius, and logo of a page SHALL come only from a theme (format `theme`):
   the file that `theme.file` in `standards.toml` names, else the neutral theme of the bundle. `standards.py`
-  SHALL hold none of these values. `check` and `sync --check` SHALL fail on a theme that does not keep the format
+  SHALL hold none of these values except the names of generic families and system typefaces as a fallback, which
+  drawings use too. `check` and `sync --check` SHALL fail on a theme that does not keep the format
   or the contrast (`repo.theme`), and on such a theme of the bundle (`lint.review-data`). The format SHALL allow
   other commands to use the same theme.
 - **STA-045** Apart from `STA-067`, `check-specs` SHALL keep validating as `SPL-042` defines.
@@ -244,7 +246,7 @@ and crosscutting rules; this file cites their `id`s.
 | Denial of service | A huge file, deep glob, or hung git stalls the check | `STA-052` | A large repository is slow, not unsafe |
 | Elevation of privilege | Repository content runs as code, or an argument becomes an option | `STA-053` | None known |
 | Elevation of privilege | Text, a drawing, or an image of a specification runs as code in the browser that opens the page | `STA-068` | None known |
-| Tampering | A theme hides or changes content of the page, or loads something | `STA-068`, `STA-071`: a theme holds only values of a fixed form | None known |
+| Tampering | A theme hides or changes content of the page, or loads something | `STA-068`, `STA-071`: a theme holds only values of a fixed form | A prepared typeface or logo can mislead; the page names the digest of the theme, and changes of it are reviewed |
 | Spoofing | Someone gets a page that does not match the repository | The page names a digest of its content that anyone can compute again | The reader has to compare it |
 
 - **STA-050** The tool SHALL resolve every write target and refuse it, with a `fix:` line, when it is a

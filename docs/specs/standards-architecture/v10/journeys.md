@@ -141,7 +141,7 @@ Journeys of `standards@v8` (J1 to J14) stay valid; these add architecture-level 
    nothing (`STA-068`).
 4. A version answers a question of the rulebook with yes: the page has the part, and without its content
    `check-specs` exits 1 `specs.summary` or `specs.views` (`STA-067`, `STA-069`). In a bundle whose rulebook has
-   another wording for the question, the page shows that wording (`STA-069`).
+   another wording for the question, the page shows that wording; in one without a rulebook, `spec-page` says so (`STA-069`).
 5. A drawing becomes a picture without a browser and without a network; one with two boxes on one place:
    `specs.drawing` (`STA-070`).
 6. `theme.file` names a theme: the page has its look and the same content. A theme with too little contrast:

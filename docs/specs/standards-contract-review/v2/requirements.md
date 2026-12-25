@@ -11,19 +11,21 @@ formats, the limits, the output, and the messages; this file cites their `id`s.
 
 ## Choice of the parts
 
-- **STV-053** The rulebook SHALL be `rulebook` with the parts `block.*`. The parts `changes`, `look`, `open`,
-  `risks`, and `decide` SHALL be on every page. Every other part SHALL be there if its question is answered with
-  yes, or if a part that is there needs it, directly or through others. The part `review` has no question: it
-  SHALL be there if `--findings` is given.
+- **STV-053** The rulebook SHALL be a file in the format `rulebook-file` with the parts `block.*`. The parts
+  `changes`, `look`, `open`, `risks`, and `decide` SHALL be on every page. Every other part SHALL be there if its
+  question is answered with yes, or if a part that is there needs it, directly or through others. The part
+  `review` has no question: it SHALL be there if `--findings` is given.
 - **STV-054** `SPEC.toml` of every version SHALL answer each question of the rulebook in the format `answers`.
   An answer is about what this version changes compared with the previous one, or, in a `v1`, with the state
-  without it. A no to a question that `rulebook.reasons` names SHALL have a reason.
+  without it. A no to a question that `rulebook.reasons` names SHALL have a reason; these are all questions that
+  bring a diagram, and the question about what stops working.
 - **STV-055** A version of the kind `architecture` SHALL answer the question `architecture` with yes.
 - **STV-056** A part that is there SHALL have its content in the version, in the format that the rulebook names
   for it. A section of `summary.md` that belongs to a part that is not there SHALL be an error, so that content
   and answers cannot contradict each other.
-- **STV-057** A part that is there only because another part needs it, and that has nothing to say, SHALL say so
-  in one row or one sentence.
+- **STV-057** A part that is there only because another part needs it, and that has nothing to say, SHALL say so: in
+  one row of its table, or, where its source is a view, with an entry `none` and the reason in place of the
+  view.
 
 ## Summary
 
@@ -73,15 +75,18 @@ formats, the limits, the output, and the messages; this file cites their `id`s.
 
 - **STV-006** `SPEC.toml` of every version SHALL list its views as `[[view]]` tables in the format `view`. For
   each part that is there and whose source is a view, it SHALL hold at least one view of the kind that the
-  rulebook names.
+  rulebook names, or the entry `none` of `STV-057`. A view whose kind belongs to a part that is not there SHALL be
+  an error. The kinds `state`, `deployment`, and `screen` belong to no part.
 - **STV-007** A view SHALL have a title, a caption, and a text alternative (`alt`). Its `file` SHALL be a drawing
   for a diagram, and an image or a text capture for a screen.
 - **STV-060** A drawing SHALL be data in the format `drawing` or, for the kind `sequence`, `drawing-sequence`:
   what stands in the picture, where, and what connects it. It SHALL contain no color, typeface, or size.
-- **STV-061** The command SHALL draw a drawing as SVG with text that can be selected. Everything the drawing
-  marks as new SHALL be recognizable without color, by a thicker frame or line and the word "new" in the table of
-  `STV-062`. No text SHALL lie outside its box, no box on another box, and no line SHALL run through a box that
-  it does not connect.
+- **STV-061** The command SHALL draw a drawing as SVG with text that can be selected, by the fixed arrangement of
+  `drawing.arrangement`. Everything the drawing marks as new SHALL be recognizable without color, by a thicker
+  frame or line and the word "new" at the box or in the text of the line. By this arrangement no box lies on
+  another, no line runs through a box that it does not connect, no two texts of lines lie on each other, and every
+  text has room in its box; a drawing that breaks this SHALL be an error. Drawings SHALL use the typefaces of the
+  system, not those of the theme, so that this does not depend on the theme.
 - **STV-062** Below each drawing the page SHALL show its connections as a table, folded; for the kind `network`
   the table SHALL be open and show direction, protocol, port, who signs in how, and which data flows.
 - **STV-010** The part `look` SHALL show one to three views of the version in the format `look`, none of them an
@@ -90,28 +95,37 @@ formats, the limits, the output, and the messages; this file cites their `id`s.
   SHALL show both side by side with the same width. Without a screen, the part SHALL show an example of the
   output or the drawing that gives the best overview.
 - **STV-009** If a version changes what a person sees, it SHALL contain screen designs of each new or changed
-  view, terminal output included.
+  view, terminal output included. A `feature` version without a screen SHALL have an entry `none` for `screen` with
+  the reason; it is allowed only where no person sees the result.
 - **STV-011** An alternative that was not chosen (`SDD-013`) SHALL have `alternative = true`. Screen designs
   SHALL show invented data only.
 
 ## Theme
 
-- **STV-063** The page SHALL take every color, typeface, corner radius, and logo from a theme in the format
-  `theme`. Neither a version nor the rest of the command SHALL contain one of these values. Two themes SHALL give
-  the same content in the same order.
+- **STV-063** The page SHALL take every color, corner radius, logo, and named typeface from a theme in the format
+  `theme`; only the names of generic families and of system typefaces as a fallback stand in the command. A version
+  SHALL contain none of these values. Two themes SHALL give the same content in the same order.
 - **STV-064** The theme SHALL be the file that `theme.file` in `standards.toml` names, else the neutral theme of
   the bundle. The standards SHALL contain no brand value of a company.
 - **STV-065** The command SHALL refuse a theme with a missing or unknown role, a value outside the format, a file
   that is missing or too large, or a contrast below the values of `theme.contrast`, in light or in dark
   (`theme.invalid`). It SHALL then print no page.
 
+- **STV-070** The end of the page SHALL name the theme, its path, and the SHA-256 over the theme file and the files
+  it names, so that a reviewer can see whether it is the approved one.
+- **STV-071** In a bundle without a rulebook, `check-specs` SHALL give no finding of this feature, and `spec-page`
+  SHALL report `page.no-rulebook`. In a bundle without a neutral theme and a repository without `theme.file`,
+  `spec-page` SHALL report the same.
+
 ## Review
 
 - **STV-012** Before a person is asked to approve a new version, a reviewer under the rules of `SDD-026` to
   `SDD-028` SHALL compare the answers, the summary, and the views with the contract: every answer is right, every
-  promise is kept by the requirements it cites, `What you decide` is complete (`STV-003`), and nothing goes
-  beyond the contract. A wrong no SHALL be a finding that blocks the freeze. On the small-change path
-  (`SDD-002`) the author SHALL do this comparison.
+  promise is kept by the requirements it cites, `What you decide` is complete (`STV-003`), pictures of the state
+  before and of the options are there where `STV-010` and `STV-058` ask for them, and nothing goes beyond the
+  contract. A wrong no SHALL be a finding that blocks the freeze. On the small-change path (`SDD-002`) the author
+  SHALL do this comparison. A change of a theme SHALL be reviewed like a change of a contract, its typefaces and
+  its logo included.
 - **STV-013** When an agent asks a person to review or approve one or more versions, it SHALL hand over one
   page made by `spec-page` from a work tree in which these versions are committed and unchanged. This SHALL
   include the small-change path, where the page accompanies the request to merge.
@@ -142,7 +156,9 @@ formats, the limits, the output, and the messages; this file cites their `id`s.
   always there, a part for each kind of diagram it lists, and the contract. The part `look` then shows the images
   of its summary, and `decide` its table `To approve`. Where something is missing, the page SHALL show
   `notice.earlier`, and an image that cannot be shown SHALL appear as its text alternative. A diagram in Mermaid
-  or Structurizr DSL SHALL be shown as the image that the version holds, else as its source.
+  or Structurizr DSL SHALL be shown as the image that the version holds, else as its source. If the rulebook has
+  changed since a version was frozen, its answers to questions that still exist SHALL decide; a question it does
+  not answer SHALL be listed as `not asked`, and an answer to a question that no longer exists with its `id`.
 - **STV-020** At the start of the contract of each version the page SHALL show the slug, version, kind, status,
   `supersedes`, `basis`, roadmap items, and the **fingerprint**: the SHA-256 of the `FREEZE.sha256` that a freeze
   of this content would write, with the `status` line of `SPEC.toml` read as `status = "frozen"`, as 64 lowercase
@@ -170,8 +186,8 @@ formats, the limits, the output, and the messages; this file cites their `id`s.
   its old and new text, changed words marked by more than color, and the list of the changed files; below, folded,
   `CHANGES.md`. An ID that differs but does not occur in `CHANGES.md` SHALL be marked with `notice.unlisted`. An
   ID inside a range (`<ID>` to `<ID>`) counts as named.
-- **STV-024** The contract of each version SHALL begin and end with a visible mark that says so, and the page
-  SHALL say that only the contract is approved. It SHALL hold, in this order: the data of `STV-020`,
+- **STV-024** The contract of each version SHALL begin and end with a visible mark that says so, and
+  `notice.approval` SHALL say what the approval covers. It SHALL hold, in this order: the data of `STV-020`,
   `The contract in prose`, `Promises`, the requirements with one numbered section for each section of
   `requirements.md`, the journeys, the interface catalog, and `overview.md`. Together with the parts this SHALL
   be the whole text of the version; nothing SHALL be left out.
@@ -205,16 +221,17 @@ formats, the limits, the output, and the messages; this file cites their `id`s.
   folded, with the HTML element `details` and a label that names the content. The definitions of the
   requirements and the parts of the essentials SHALL NOT stand in a fold. Print SHALL show folded text.
 - **STV-022** Each view SHALL be shown in the part of its kind with title, picture, caption, and text
-  alternative. Alternatives SHALL stand apart and be marked as not chosen. A view that no part shows SHALL stand
-  in the contract.
+  alternative, and an entry `none` with its reason. Alternatives SHALL stand apart and be marked as not chosen. A
+  view that no part shows SHALL stand in the contract.
 - **STV-025** With `--findings <file>` the page SHALL show this Markdown file as the part `review`. Without it,
   the header SHALL say `notice.no-findings`.
 - **STV-026** With `--translation <slug>@v<N>:<language>=<file>` the page SHALL show the translated sections of
-  the summary in place of the originals, marked with `notice.translation`, and the original `summary.md`, folded,
-  at the end of the contract. A translation SHALL have a title and the same number of level-2 sections as the
-  original in the same order, with headings of its own language, the same images, and in each table the same
-  number of rows and columns, no empty cell, and the same citations. Otherwise, or if the version has no summary,
-  the command SHALL report `page.translation`.
+  the summary in place of the originals, marked with `notice.translation`. `Promises` and `The contract in prose`
+  SHALL stand in the contract in the original, and their translation directly before its beginning; the original
+  `summary.md` SHALL stand, folded, at the end of the contract. A translation SHALL have a title and the same number
+  of level-2 sections as the original in the same order, with headings of its own language, the same images, and in
+  each table the same number of rows and columns, no empty cell, and the same citations. Otherwise, or if the
+  version has no summary, the command SHALL report `page.translation`.
 - **STV-027** The page SHALL show Markdown of the subset `markdown`. Everything else, HTML included, SHALL
   appear as plain text, never be left out.
 - **STV-028** The page SHALL meet *WCAG 2.2 AA*, have a light and a dark appearance, be usable from 320 CSS
@@ -230,12 +247,10 @@ formats, the limits, the output, and the messages; this file cites their `id`s.
 
 - **STV-031** `check-specs` SHALL report an error for each finding of `STV-032` in a new version. A version
   that is frozen, or with `--base` frozen at the base, SHALL get no finding of this feature (`SPL-046`).
-- **STV-032** Errors SHALL be: `specs.answers` (`STV-054`, `STV-055`), `specs.summary` (`STV-001`, `STV-003`,
-  `STV-010`, `STV-056`, `STV-058`, and in `Promises` a missing table or an empty cell in the column `Promise`),
-  `specs.promise` (`STV-004` otherwise: no row, no citation, or an unknown ID), `specs.sections` (`STV-039`,
-  `STV-041`), `specs.steps` (`STV-059`), `specs.verification` (`STV-042`), `specs.views` (`STV-006`),
-  `specs.view-file` for an entry that breaks the format `view` or a file that is missing or not allowed
-  (`STV-037`), and `specs.drawing` for a drawing that breaks its format or `STV-061`.
+- **STV-032** Errors SHALL be what the messages `specs.*` of `interfaces.toml` name: `specs.answers`,
+  `specs.summary`, `specs.promise`, `specs.sections`, `specs.steps`, `specs.verification`, `specs.views`,
+  `specs.view-file`, and `specs.drawing`. What a requirement asks beyond that, such as whether a picture of the
+  state before is needed (`STV-010`), is the work of the reviewer (`STV-012`).
 - **STV-033** Warnings SHALL be: `specs.summary-long` above a limit of `limits`. Warnings SHALL NOT change the
   exit status.
 - **STV-034** The checks SHALL NOT judge whether a text is easy to read, an answer is right, or a view shows the
@@ -245,8 +260,11 @@ formats, the limits, the output, and the messages; this file cites their `id`s.
 
 - **STV-035** The bundle SHALL state these rules once, with their owner: `STV-001` to `STV-011`, `STV-039` to
   `STV-043`, and `STV-053` to `STV-062` in the specification layout standard; `STV-012` to `STV-016` and
-  `STV-047` in the spec-driven development cycle; `STV-063` to `STV-065` in the user-interface standard; and the
-  formats of the drawings in the diagram rules of the architecture standard. A `flow` view is a flowchart of steps
+  `STV-047` in the spec-driven development cycle; `STV-063` to `STV-065` and `STV-070` in the user-interface standard; and the
+  formats of the drawings in the diagram rules of the architecture standard. `SPL-020`, `SPL-021`, `SPL-036`,
+  `SPL-042`, `SPL-052` to `SPL-057`, `SPL-059`, `SPL-062` to `SPL-064`, `SDD-002`, `SDD-017`, `SDD-020`, `ARC-046`,
+  `ARC-051`, `ARC-052`, and `ARC-055` SHALL be adapted to them. `ARC-051` SHALL allow drawings as a third notation
+  inside `docs/specs/`; the sources that `ARC-055` asks for stand in the field `source` of a drawing. A `flow` view is a flowchart of steps
   and decisions, the way of a failure included. A `network` view shows zones, hosts or services, and for each
   connection its direction, protocol, and port, and whether it crosses a trust boundary. Diagrams outside
   `docs/specs/` SHALL stay Mermaid or Structurizr DSL (`ARC-051`). No new skill SHALL be added.
@@ -269,16 +287,20 @@ formats, the limits, the output, and the messages; this file cites their `id`s.
 - **STV-036** The command SHALL escape all text of files and arguments for its place in the HTML, in the SVG of a
   drawing included. It SHALL embed images and logos only as `data:` URIs of `img` elements, so that no script in
   an SVG runs and nothing external loads. It SHALL turn only `https:` links and links within the page into links.
-- **STV-069** The command SHALL write a value of a theme into the style sheet only if the whole value matches the
-  pattern of its field in the format `theme`, so that no value can add a rule, a selector, or an address.
+- **STV-069** The command SHALL write a value of a theme into the style sheet only if the whole value, without a
+  line break, matches the pattern of its field in the format `theme`; names of typefaces SHALL be written as
+  quoted strings. So no value can add a rule, a selector, or an address. The name and the text alternative of a
+  theme go only into the HTML and are escaped (`STV-036`).
 - **STV-037** The command SHALL read only regular files inside the repository, and the files of `--findings`
   and `--translation`, which MAY lie elsewhere because the caller names them. It SHALL refuse a view or a file of
   a theme whose path is absolute, contains `..`, is a link, or leaves its place: the version for a view, the
   directory of the theme for a typeface or a logo. The limits of `limits` for the size of files and of drawings
   SHALL apply.
 - **STRIDE:** spoofing: a page can be forged, so the approval names the fingerprint, which anyone can compute
-  again (`STV-015`). Tampering: the command writes nothing; a theme cannot hide a part, because it holds only the
-  values of its roles and must keep the contrast (`STV-065`, `STV-069`). Repudiation: the approval with its
+  again (`STV-015`). Tampering: the command writes nothing; a theme holds only values of a fixed form and must
+  keep the contrast (`STV-065`, `STV-069`). Residual risk: a prepared typeface can show other letters than the text
+  has, and a logo can carry a text. So the page names the theme with its digest (`STV-070`), and a change of a theme
+  is reviewed (`STV-012`). Repudiation: the approval with its
   fingerprint stands in the pull request. Information disclosure: the page repeats the content of the version and
   goes only where the repository content may go; a wrong no is shown with its question (`STV-067`). Denial of
   service: limits of `STV-037`. Elevation of privilege: no content is run (`STV-030`, `STV-036`, `STA-053`).
