@@ -48,9 +48,9 @@ Full standard: `standards/secrets-data-and-cryptography.md`. Sections:
 Every direct dependency has a purpose; applications commit a lockfile,
 libraries declare ranges; test upgrades. New versions wait 7 days, security
 fixes do not. Look up a new package in its registry before installing it. Check
-licences against the table. Alerts and updates are host settings; static
-security analysis runs locally; no CI. Artifacts ship an SBOM, checksums, and
-signatures or attestations; verify them once published. Fix vulnerabilities in time.
+licences, also of embedded content, against the table. Alerts and updates are host
+settings; static security analysis runs locally; no CI. Artifacts ship an SBOM, checksums,
+and signatures or attestations; verify them once published. Fix vulnerabilities in time.
 
 Full standard: `standards/software-supply-chain.md`. Sections:
 

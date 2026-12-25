@@ -180,7 +180,7 @@ These controls are ISMS and are omitted from the tables below: 5.4, 5.5, 5.6,
 | 5.29 | Information security during disruption | `OPS-016` | partial |
 | 5.30 | ICT readiness for business continuity | `OPS-016` | partial |
 | 5.31 | Legal, statutory, regulatory and contractual requirements | `SSC-007`, `SDC-013`, `EUO-003` | partial |
-| 5.32 | Intellectual property rights | `SSC-006`, `SSC-007`, `SSC-012`, `DOC-048` | mapped |
+| 5.32 | Intellectual property rights | `SSC-006`, `SSC-007`, `SSC-012`, `SSC-033`, `SSC-034`, `SSC-035`, `DOC-048` | mapped |
 | 5.33 | Protection of records | `VER-040`, `VER-041`, `GIT-039`, `SPL-038` | partial |
 | 5.34 | Privacy and protection of PII | `SDC-007`, `SDC-010`, `SDC-013`, `SDC-014`, `SEC-005` | partial |
 | 5.36 | Compliance with policies, rules and standards for information security | `PRF-005`, `SEC-021`, `ISO-013`; [conformity checks](#conformity-checks) | mapped |
