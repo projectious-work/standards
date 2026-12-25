@@ -1,0 +1,50 @@
+slug = "standards-model-routing"
+kind = "feature"
+version = 3
+status = "frozen"
+supersedes = "standards-model-routing@v2"
+basis = ["standards-architecture@v12"]
+roadmap = ["RM-51"]
+decisions = []
+
+[answers]
+figures = false
+options = false
+plan = false
+concept = false
+incident = false
+running = true
+architecture = "The use of the look by the charts stands in standards-architecture@v12."
+module = "The module for the charts stays. That it may use the module for the look stands in standards-architecture@v12."
+network = "The command still opens no connection."
+data = "The same three files are written, now with the look in them."
+process = "It is still one command."
+messages = "Only the user and the tool take part."
+code = false
+breaking = true
+costs = false
+
+[[view]]
+kind = "screen"
+title = "The page before and after"
+file = "design/page.png"
+caption = "Invented models with the neutral look: the answer first, then the reasons"
+alt = "The new page. The heading says that Alpha Large 2 and Alpha Small 2 are each the default for 2 of 12 task types. A table follows with the default, the fallback, and the reason for each task type. Links to the matrix, the charts, and the data stand below."
+before = "design/page-before.png"
+before_alt = "The old page. The heading is Which model does which task. A list of links follows, then the matrix with slanted names of models."
+
+[[view]]
+kind = "screen"
+title = "A chart before and after"
+file = "design/chart.png"
+caption = "Same values, colors and typefaces of the theme"
+alt = "The new chart for all task types together. The horizontal axis is the cost, the vertical axis the share of accepted tasks. Two dark green points are joined by a line, and a ring marks the model in use."
+before = "design/chart-before.png"
+before_alt = "The same chart before, with blue points and an orange ring."
+
+[[view]]
+kind = "screen"
+title = "With the look of a company"
+file = "design/page-company.png"
+caption = "An invented company in the dark appearance"
+alt = "The same page on a dark violet background with the logo of an invented shop above the heading."
