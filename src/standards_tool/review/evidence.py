@@ -5,7 +5,7 @@ import difflib, re
 from collections import Counter
 from itertools import groupby
 
-from ..foundation import level2_sections
+from ..foundation import code_spans, level2_sections, read
 from ..specs import (
     DIAGRAMS, RANGE, SUMMARY, VERIFICATION, unnumbered,
 )
@@ -15,7 +15,6 @@ from .catalog import catalog_html
 from .writer import CITATION, english, escaped, escaped_lines, html_table
 
 PAIR_LIMIT = 100000   # pairs of equal words before and after; above it no word is matched
-CODE_PART = re.compile(r"(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)", re.S)
 JOURNEY = re.compile(r"([A-Z]+[0-9]+)[ .:]+(.*)")
 
 
@@ -70,9 +69,8 @@ def views_part(page):
 def pieces(text):
     """The words of a text, each a tuple of (part, whether it is code)."""
     words, glued, last = [], False, 0
-    spans = [(m.start(), m.end(), m.group(2)) for m in CODE_PART.finditer(text)]
     parts = []
-    for start, end, code in spans:
+    for start, end, code in code_spans(text):
         parts += [(text[last:start], False), (code, True)]
         last = end
     for part, code in [*parts, (text[last:], False)]:
@@ -237,6 +235,23 @@ def requirements_html(page, v):
     return f"<div{page.lang(v)}>{anchors_left}{html}</div>"
 
 
+def files_table(v):
+    """Every file the fingerprint covers, and how the page shows it."""
+    ways = {"SPEC.toml": "in full"}
+    for entry in v["views"]:
+        if entry["source"] is not None:
+            ways[entry["file"]] = "in full"
+        elif entry["picture"]:
+            ways[entry["picture"][0]] = "as an image"
+            if entry["picture"][0] != entry["file"]:
+                ways[entry["file"]] = "<strong>not shown</strong>, only its image"
+    ways |= dict.fromkeys(v["texts"], "in full")
+    rows = [[f"<code>{escaped(f)}</code>", ways.get(f, "<strong>not shown</strong>")]
+            for f in v["all_files"]]
+    return "<h4>Files that the approval covers</h4>" + html_table(
+        ["File", "On this page"], [(None, "", rows)])
+
+
 def contract_part(page):
     out = []
     for v in page.versions:
@@ -252,4 +267,7 @@ def contract_part(page):
         out.append(fold("Background (overview.md)", lang,
                         writer.markdown(texts["overview.md"], 3)))
         out += [] if v["translation"] else summary
+        out.append(fold("Description (SPEC.toml)", "", f'<pre tabindex="0">'
+                        f'{escaped_lines(read(v["dir"] / "SPEC.toml"))}</pre>'))
+        out.append(files_table(v))
     return "".join(out)

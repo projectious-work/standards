@@ -14,7 +14,7 @@ MAX_DEPTH = 20   # deeper lists and quotes stay plain text
 def text_blocks(text, depth=0):
     """The blocks of a text, each a tuple that starts with its sort:
     ("heading", level, text), ("text", text), ("table", columns, rows),
-    ("code", text), ("quote", blocks), ("list", first number or None, items);
+    ("code", text, words behind the opening fence), ("quote", blocks), ("list", first number or None, items);
     an item is a list of blocks. What the subset does not know is text."""
     lines, blocks, i = text.expandtabs(4).splitlines(), [], 0
     while i < len(lines):
@@ -68,7 +68,7 @@ def code_block(lines, i, fence):
         line = lines[i]
         inner.append(line[min(indent, len(line) - len(line.lstrip())):])
         i += 1
-    return ("code", "\n".join(inner)), i
+    return ("code", "\n".join(inner), fence.group(3).strip()), i
 
 
 def list_block(lines, i, depth):

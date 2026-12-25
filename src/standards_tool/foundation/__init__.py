@@ -14,7 +14,7 @@ from .files import (
 )
 from .git import git
 from .markdown import (
-    anchors, find_table, heading_of, level2_sections, line_of, rows_of, section_lines,
+    anchors, code_spans, find_table, heading_of, level2_sections, line_of, rows_of, section_lines,
     section_ranges, split_code, strip_fences, table_at, tables,
 )
 from .names import (

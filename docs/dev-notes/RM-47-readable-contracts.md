@@ -35,6 +35,11 @@
   on the page without a word.
 - **Accessibility:** axe-core found nothing in WCAG 2.2 AA at 320, 390, and 1,440 pixels,
   light and dark, in Chromium. Not tried: Firefox, Safari, and a screen reader.
+- **Security test** (`SCT-022`): no foreign code ran and nothing was loaded. One medium and two
+  low findings, all fixed, each with a test. The page now shows text behind an opening code
+  fence and every invisible character, lists each file that the fingerprint covers with the way
+  the page shows it, and leaves out files that Git ignores. It no longer reads a previous
+  version through a symlink. Wide tables and long runs of backticks take linear time.
 
 ## 2026-12-25 Open: trial with two people
 

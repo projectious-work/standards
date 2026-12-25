@@ -4,7 +4,7 @@
 import re
 
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
-CODE_SPAN = re.compile(r"(?<!`)(`+)(?!`)((?:(?!\n[ \t]*\n).)+?)(?<!`)\1(?!`)", re.S)
+WIDE_TABLE = 10   # columns; short rows of a wider table are not filled up
 TABLE_CELL_RULE = re.compile(r":?-+:?")  # use fullmatch
 CELL_END = re.compile(r"(?<!\\)\|")
 
@@ -30,13 +30,37 @@ def strip_fences(text, unclosed=None):
     return "".join(out)
 
 
+def code_spans(text):
+    """[(start, end, content)] of the code spans: a run of backticks and the next
+    run of the same length in the paragraph. Linear, also for many runs."""
+    spans, start = [], 0
+    for gap in [*re.finditer(r"\n(?=[ \t]*\n)", text), None]:
+        end = gap.start() if gap else len(text)
+        runs = [m.span() for m in re.compile("`+").finditer(text, start, end)]
+        later, closers = {}, {}
+        for run in reversed(runs):
+            closers[run] = later.get(run[1] - run[0])
+            later[run[1] - run[0]] = run
+        done = start
+        for run in runs:
+            closer = closers[run]
+            if run[0] >= done and closer:
+                spans.append((run[0], closer[1], text[run[1]:closer[0]]))
+                done = closer[1]
+        start = end
+    return spans
+
+
 def split_code(text):
     """Return (prose with code spans blanked, [(line, span content)])."""
-    spans = [(text.count("\n", 0, m.start()) + 1,
-              " ".join(m.group(2).split()))
-             for m in CODE_SPAN.finditer(text)]
-    prose = CODE_SPAN.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), text)
-    return prose, spans
+    spans, prose, last, line = [], [], 0, 1
+    for start, end, content in code_spans(text):
+        line += text.count("\n", last, start)
+        spans.append((line, " ".join(content.split())))
+        line += text.count("\n", start, end)
+        prose += [text[last:start], re.sub(r"[^\n]", " ", text[start:end])]
+        last = end
+    return "".join([*prose, text[last:]]), spans
 
 
 def line_of(text, pos):
@@ -113,7 +137,7 @@ def split_row(line, count=None):
 
 def table_at(lines, i):
     """(columns, [cells], index after it) of the table that starts at line i,
-    or None. Each row gets as many cells as the table has columns."""
+    or None. A row that is too short gets empty cells, except in a wide table."""
     if i + 1 >= len(lines) or "|" not in lines[i] or "-" not in lines[i + 1]:
         return None
     columns, rows, end = split_row(lines[i]), [], i + 2
@@ -123,7 +147,8 @@ def table_at(lines, i):
         return None
     while end < len(lines) and "|" in lines[end]:
         cells = split_row(lines[end], len(columns))
-        rows.append(cells + [""] * (len(columns) - len(cells)))
+        missing = len(columns) - len(cells) if len(columns) <= WIDE_TABLE else 0
+        rows.append(cells + [""] * missing)
         end += 1
     return columns, rows, end
 

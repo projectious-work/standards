@@ -886,7 +886,7 @@ def split_operands(rest):
 # ---------- foundation/markdown: Markdown: fences, code spans, sections, tables, and heading anchors ----------
 
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
-CODE_SPAN = re.compile(r"(?<!`)(`+)(?!`)((?:(?!\n[ \t]*\n).)+?)(?<!`)\1(?!`)", re.S)
+WIDE_TABLE = 10   # columns; short rows of a wider table are not filled up
 TABLE_CELL_RULE = re.compile(r":?-+:?")  # use fullmatch
 CELL_END = re.compile(r"(?<!\\)\|")
 
@@ -912,13 +912,37 @@ def strip_fences(text, unclosed=None):
     return "".join(out)
 
 
+def code_spans(text):
+    """[(start, end, content)] of the code spans: a run of backticks and the next
+    run of the same length in the paragraph. Linear, also for many runs."""
+    spans, start = [], 0
+    for gap in [*re.finditer(r"\n(?=[ \t]*\n)", text), None]:
+        end = gap.start() if gap else len(text)
+        runs = [m.span() for m in re.compile("`+").finditer(text, start, end)]
+        later, closers = {}, {}
+        for run in reversed(runs):
+            closers[run] = later.get(run[1] - run[0])
+            later[run[1] - run[0]] = run
+        done = start
+        for run in runs:
+            closer = closers[run]
+            if run[0] >= done and closer:
+                spans.append((run[0], closer[1], text[run[1]:closer[0]]))
+                done = closer[1]
+        start = end
+    return spans
+
+
 def split_code(text):
     """Return (prose with code spans blanked, [(line, span content)])."""
-    spans = [(text.count("\n", 0, m.start()) + 1,
-              " ".join(m.group(2).split()))
-             for m in CODE_SPAN.finditer(text)]
-    prose = CODE_SPAN.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), text)
-    return prose, spans
+    spans, prose, last, line = [], [], 0, 1
+    for start, end, content in code_spans(text):
+        line += text.count("\n", last, start)
+        spans.append((line, " ".join(content.split())))
+        line += text.count("\n", start, end)
+        prose += [text[last:start], re.sub(r"[^\n]", " ", text[start:end])]
+        last = end
+    return "".join([*prose, text[last:]]), spans
 
 
 def line_of(text, pos):
@@ -995,7 +1019,7 @@ def split_row(line, count=None):
 
 def table_at(lines, i):
     """(columns, [cells], index after it) of the table that starts at line i,
-    or None. Each row gets as many cells as the table has columns."""
+    or None. A row that is too short gets empty cells, except in a wide table."""
     if i + 1 >= len(lines) or "|" not in lines[i] or "-" not in lines[i + 1]:
         return None
     columns, rows, end = split_row(lines[i]), [], i + 2
@@ -1005,7 +1029,8 @@ def table_at(lines, i):
         return None
     while end < len(lines) and "|" in lines[end]:
         cells = split_row(lines[end], len(columns))
-        rows.append(cells + [""] * (len(columns) - len(cells)))
+        missing = len(columns) - len(cells) if len(columns) <= WIDE_TABLE else 0
+        rows.append(cells + [""] * missing)
         end += 1
     return columns, rows, end
 
@@ -3932,7 +3957,7 @@ MAX_DEPTH = 20   # deeper lists and quotes stay plain text
 def text_blocks(text, depth=0):
     """The blocks of a text, each a tuple that starts with its sort:
     ("heading", level, text), ("text", text), ("table", columns, rows),
-    ("code", text), ("quote", blocks), ("list", first number or None, items);
+    ("code", text, words behind the opening fence), ("quote", blocks), ("list", first number or None, items);
     an item is a list of blocks. What the subset does not know is text."""
     lines, blocks, i = text.expandtabs(4).splitlines(), [], 0
     while i < len(lines):
@@ -3986,7 +4011,7 @@ def code_block(lines, i, fence):
         line = lines[i]
         inner.append(line[min(indent, len(line) - len(line.lstrip())):])
         i += 1
-    return ("code", "\n".join(inner)), i
+    return ("code", "\n".join(inner), fence.group(3).strip()), i
 
 
 def list_block(lines, i, depth):
@@ -4026,13 +4051,22 @@ def list_block(lines, i, depth):
 
 # ---------- review/writer: HTML of one text: escaped characters, links, citations, and tables ----------
 
-# Characters that HTML does not allow, and those that turn the direction of a text
-# around and so could make a reader approve something else.
-HIDDEN = re.compile(r"[\x01-\x08\x0b-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]")
+FORBIDDEN = re.compile(r"[\x01-\x08\x0b-\x1f\x7f-\x9f]")   # in HTML
+# Characters that nobody sees, or that turn the direction of a text around: they could
+# make a person approve something else than an agent reads. Joiners and variation
+# selectors stay where emojis and some scripts need them: single, after a character
+# that is not Latin.
+JOINERS = "\u200c\u200d\ufe0e\ufe0f"
+UNSEEN = ("\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b\u200e\u200f"
+          "\u2028-\u202e\u2060-\u206f\u2800\u3164\ufe00-\ufe0d\ufeff\uffa0\ufff0-\ufffb"
+          "\U0001bca0-\U0001bca3\U0001d173-\U0001d17a\U000e0000-\U000e0fff")
+HIDDEN = re.compile(rf"[{UNSEEN}]|(?<![^\x00-\u024f{UNSEEN}{JOINERS}])[{JOINERS}]"
+                    rf"|(?<=[\u200c\u200d])[{JOINERS}]")
+MAX_LABEL = 100   # characters of a column name that each cell repeats
 CITATION = re.compile(r"[A-Z]{2,4}-[0-9]{3}")
 CODE_LINK_IMAGE = re.compile(
     r"\\([!-/:-@\[-`{-~])"
-    r"|(?<!`)(`+)(?!`)(.+?)(?<!`)\2(?!`)"
+    r"|(`+)"
     r"|!\[([^\[\]]*)\]\(([^()\s]+)\)"
     r"|\[((?:[^\[\]\\]|\\.)+)\]\(([^()\s]*(?:\([^()\s]*\)[^()\s]*)*)\)", re.S)
 STRONG = re.compile(r"\*\*(?=\S)((?:[^*]|\*(?!\*))+?)(?<=\S)\*\*")
@@ -4041,9 +4075,14 @@ EMPHASIS = re.compile(r"(?<![\w*])\*(?=[^\s*])([^*]+?)(?<=\S)\*(?![\w*])"
 BOLD_START = re.compile(r"\*\*(?=\S)((?:[^*]|\*(?!\*))+?)(?<=\S)\*\*:?\s*(.*)", re.S)
 
 
+def seen(text):
+    """The text with a visible sign for each character that nobody sees."""
+    return HIDDEN.sub(lambda m: f"[U+{ord(m.group()):04X}]", FORBIDDEN.sub("\ufffd", text))
+
+
 def escaped(text):
     """Text for an element or an attribute."""
-    return html.escape(HIDDEN.sub("\ufffd", str(text).replace("\0", "\ufffd")))
+    return html.escape(seen(str(text).replace("\0", "\ufffd")))
 
 
 def lang_of(language):
@@ -4054,7 +4093,8 @@ def html_table(columns, groups, css="", wide=False):
     """A table with one row per entry. groups: [(heading or None, lang, rows)];
     a row is a list of HTML cells, or (attributes, cells). Each cell carries
     the name of its column for narrow screens."""
-    names = [escaped(html.unescape(re.sub(r"<[^>]*>", "", c))) for c in columns]
+    names = [html.unescape(re.sub(r"<[^>]*>", "", c)) for c in columns]
+    names = [escaped(n if len(n) <= MAX_LABEL else n[:MAX_LABEL] + "\u2026") for n in names]
     focus = ' tabindex="0"' if wide else ""
     out = [f'<div class="scroll"{focus}><table class="{css or "free"}">'
            "<thead><tr>",
@@ -4110,13 +4150,16 @@ class Writer:
             if m.group(1):
                 return hold(escaped(m.group(1)))
             if m.group(2):
-                code = " ".join(m.group(3).split())
+                code = " ".join(codes[m.start()][1].split())
                 target = self.cite(code) if links and CITATION.fullmatch(code) else None
                 return hold(f'<a class="id" href="#{target}">{code}</a>' if target
                             else f"<code>{escaped(code)}</code>")
-            if m.group(5):
-                return hold(self.picture(m.group(5)) or escaped(m.group()))
-            label, target = self.inline(m.group(6), links=False), m.group(7)
+            if m.group(4):
+                image, alt = self.picture(m.group(4)), escaped(m.group(3).strip())
+                if image and alt not in image:
+                    image += f' <span class="tag">{alt}</span>'
+                return hold(image or escaped(m.group()))
+            label, target = self.inline(m.group(5), links=False), m.group(6)
             if target.startswith("#") and self.cite(target):
                 return hold(f'<a href="{escaped(target)}">{label}</a>')
             if re.match(r"https:[^\x00-\x20]", target, re.I):
@@ -4129,8 +4172,17 @@ class Writer:
         def italic(m):
             return hold(f"<em>{m.group(1) or m.group(2)}</em>")
 
-        text = CODE_LINK_IMAGE.sub(special, text.replace("\0", "\ufffd"))
-        text = html.escape(HIDDEN.sub("\ufffd", text))
+        text = text.replace("\0", "\ufffd")
+        codes = {start: (end, code) for start, end, code in code_spans(text)}
+        out, last, pos = [], 0, 0
+        while m := CODE_LINK_IMAGE.search(text, pos):
+            pos = m.end()
+            if m.group(2) and m.start() not in codes:
+                continue
+            pos = codes[m.start()][0] if m.group(2) else pos
+            out += [text[last:m.start()], special(m)]
+            last = pos
+        text = html.escape(seen("".join(out) + text[last:]))
         text = EMPHASIS.sub(italic, STRONG.sub(styled, text))
         while held and "\0" in text:
             text = re.sub(r"\0([0-9]+)\0", lambda m: held[int(m.group(1))], text)
@@ -4168,7 +4220,8 @@ class Writer:
             elif sort == "table":
                 out.append(self.table(*content))
             elif sort == "code":
-                out.append(f'<pre tabindex="0">{escaped_lines(content[0])}</pre>')
+                info = f'<p class="tag">{escaped(content[1])}</p>' if content[1] else ""
+                out.append(f'{info}<pre tabindex="0">{escaped_lines(content[0])}</pre>')
             elif sort == "quote":
                 out.append(f"<blockquote>{self.blocks(content[0], shift)}</blockquote>")
             else:
@@ -5432,7 +5485,6 @@ def plain_name(raw):
 # ---------- review/evidence: The parts that prove it: views, changes, tests, and the full contract ----------
 
 PAIR_LIMIT = 100000   # pairs of equal words before and after; above it no word is matched
-CODE_PART = re.compile(r"(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)", re.S)
 JOURNEY = re.compile(r"([A-Z]+[0-9]+)[ .:]+(.*)")
 
 
@@ -5487,9 +5539,8 @@ def views_part(page):
 def pieces(text):
     """The words of a text, each a tuple of (part, whether it is code)."""
     words, glued, last = [], False, 0
-    spans = [(m.start(), m.end(), m.group(2)) for m in CODE_PART.finditer(text)]
     parts = []
-    for start, end, code in spans:
+    for start, end, code in code_spans(text):
         parts += [(text[last:start], False), (code, True)]
         last = end
     for part, code in [*parts, (text[last:], False)]:
@@ -5654,6 +5705,23 @@ def requirements_html(page, v):
     return f"<div{page.lang(v)}>{anchors_left}{html}</div>"
 
 
+def files_table(v):
+    """Every file the fingerprint covers, and how the page shows it."""
+    ways = {"SPEC.toml": "in full"}
+    for entry in v["views"]:
+        if entry["source"] is not None:
+            ways[entry["file"]] = "in full"
+        elif entry["picture"]:
+            ways[entry["picture"][0]] = "as an image"
+            if entry["picture"][0] != entry["file"]:
+                ways[entry["file"]] = "<strong>not shown</strong>, only its image"
+    ways |= dict.fromkeys(v["texts"], "in full")
+    rows = [[f"<code>{escaped(f)}</code>", ways.get(f, "<strong>not shown</strong>")]
+            for f in v["all_files"]]
+    return "<h4>Files that the approval covers</h4>" + html_table(
+        ["File", "On this page"], [(None, "", rows)])
+
+
 def contract_part(page):
     out = []
     for v in page.versions:
@@ -5669,6 +5737,9 @@ def contract_part(page):
         out.append(fold("Background (overview.md)", lang,
                         writer.markdown(texts["overview.md"], 3)))
         out += [] if v["translation"] else summary
+        out.append(fold("Description (SPEC.toml)", "", f'<pre tabindex="0">'
+                        f'{escaped_lines(read(v["dir"] / "SPEC.toml"))}</pre>'))
+        out.append(files_table(v))
     return "".join(out)
 
 
@@ -6256,16 +6327,22 @@ def load_reviewed(root, slug, n, errors):
     where, found = f"{SPEC_ROOT}/{slug}/v{n}", []
     exists = n in scan_specs(root, found).get(slug, [])
     places = (where, f"{SPEC_ROOT}/{slug}/v{n - 1}")
-    problems = [f for f in found if f.startswith(tuple(f"{p}/" for p in places))
+    problems = [f for f in found if f.startswith(tuple(p + c for p in places for c in "/:"))
                 or f.startswith(f"{SPEC_ROOT}/{slug}: is a symlink")]
     if not exists:
         errors.extend(problems)
         return None
     vdir = root / where
     meta = load_version(vdir, where, problems)
-    catalogs = sorted(p.name for p in vdir.glob("interfaces.*")
-                      if p.is_file() and p.suffix in CATALOG_SUFFIXES)
+    files = spec_files(vdir)   # what the fingerprint covers, and nothing else
+    catalogs = [f for f in files if f.startswith("interfaces.")
+                and f.endswith(CATALOG_SUFFIXES) and "/" not in f]
     names = [*SPEC_REQUIRED[1:], SUMMARY, "CHANGES.md", *catalogs]
+    problems += [f"{where}/{f}: git ignores this file; fix: change .gitignore"
+                 for f in ("SPEC.toml", *names) if f not in files and (vdir / f).is_file()]
+    if not catalogs and not any("missing interfaces" in p for p in problems):
+        problems.append(f"{where}: git ignores the interface catalog; fix: change "
+                        ".gitignore")
     old = vdir.parent / f"v{n - 1}"
     problems += text_problems(vdir, where, names)
     problems += text_problems(old, places[1], ["requirements.md"])
@@ -6285,7 +6362,7 @@ def load_reviewed(root, slug, n, errors):
     texts = {f: read(vdir / f) for f in names if (vdir / f).is_file()}
     text = texts.get(SUMMARY)
     v.update(
-        texts=texts, catalogs=catalogs,
+        texts=texts, catalogs=catalogs, all_files=files,
         summary=None if text is None else
         {"title": summary_title(text), "text": text,
          "sections": [(name, body) for name, _, body in level2_sections(text)]},

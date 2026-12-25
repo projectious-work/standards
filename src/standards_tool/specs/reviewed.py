@@ -71,16 +71,22 @@ def load_reviewed(root, slug, n, errors):
     where, found = f"{SPEC_ROOT}/{slug}/v{n}", []
     exists = n in scan_specs(root, found).get(slug, [])
     places = (where, f"{SPEC_ROOT}/{slug}/v{n - 1}")
-    problems = [f for f in found if f.startswith(tuple(f"{p}/" for p in places))
+    problems = [f for f in found if f.startswith(tuple(p + c for p in places for c in "/:"))
                 or f.startswith(f"{SPEC_ROOT}/{slug}: is a symlink")]
     if not exists:
         errors.extend(problems)
         return None
     vdir = root / where
     meta = load_version(vdir, where, problems)
-    catalogs = sorted(p.name for p in vdir.glob("interfaces.*")
-                      if p.is_file() and p.suffix in CATALOG_SUFFIXES)
+    files = spec_files(vdir)   # what the fingerprint covers, and nothing else
+    catalogs = [f for f in files if f.startswith("interfaces.")
+                and f.endswith(CATALOG_SUFFIXES) and "/" not in f]
     names = [*SPEC_REQUIRED[1:], SUMMARY, "CHANGES.md", *catalogs]
+    problems += [f"{where}/{f}: git ignores this file; fix: change .gitignore"
+                 for f in ("SPEC.toml", *names) if f not in files and (vdir / f).is_file()]
+    if not catalogs and not any("missing interfaces" in p for p in problems):
+        problems.append(f"{where}: git ignores the interface catalog; fix: change "
+                        ".gitignore")
     old = vdir.parent / f"v{n - 1}"
     problems += text_problems(vdir, where, names)
     problems += text_problems(old, places[1], ["requirements.md"])
@@ -100,7 +106,7 @@ def load_reviewed(root, slug, n, errors):
     texts = {f: read(vdir / f) for f in names if (vdir / f).is_file()}
     text = texts.get(SUMMARY)
     v.update(
-        texts=texts, catalogs=catalogs,
+        texts=texts, catalogs=catalogs, all_files=files,
         summary=None if text is None else
         {"title": summary_title(text), "text": text,
          "sections": [(name, body) for name, _, body in level2_sections(text)]},

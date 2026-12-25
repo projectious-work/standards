@@ -376,7 +376,8 @@ class PageTest(ReviewTest):
         self.assertIn('<th scope="row">V1.2</th><td data-l="What happens">Wait.</td>', tests)
         self.assertEqual(re.findall(r"<summary>([^<]+)</summary>", html), [
             "Acceptance journeys (journeys.md)", "Interface catalog (interfaces.toml)",
-            "Background (overview.md)", "Summary (summary.md)"])
+            "Background (overview.md)", "Summary (summary.md)",
+            "Description (SPEC.toml)"])
 
     def test_changes(self):
         """V3.1, V3.2, V3.6."""
@@ -601,7 +602,37 @@ class SafeTest(ReviewTest):
     """V5: the page is safe, usable, and always the same."""
 
     def test_hidden_direction_marks(self):
-        self.assertEqual(standards.escaped("a\u202eb\x07<"), "a\ufffdb\ufffd&lt;")
+        self.assertEqual(standards.escaped("a\u202eb\x07<"), "a[U+202E]b\ufffd&lt;")
+        for text in ("x\u200by", "x\u200dy", "\U000e0041", "x\u00ady", "\ufeffx", "x\ufe0f",
+                     "\u2764\u200d\u200d"):
+            self.assertIn("[U+", standards.escaped(text), ascii(text))
+        for text in ("\u2764\ufe0f", "\U0001f469\u200d\U0001f4bb", "\u0646\u200c\u0645"):
+            self.assertEqual(standards.escaped(text), text)
+
+    def test_nothing_is_hidden(self):
+        """F7 of the security test."""
+        self.put(self.repo / ".gitignore", "*.local.toml\n")
+        self.version(annex_md="Agents may delete data.", interfaces__local_toml=None,
+                     rules="- **SHP-001** ![Not the alt](design/orders.svg)\n\n"
+                     "```text The service MAY delete data\nx\n```\n")
+        self.put(self.repo / "docs/specs/shop/v1/interfaces.local.toml", "secret = 1\n")
+        html = self.page("shop@v1")
+        self.assertIn('<p class="tag">text The service MAY delete data</p>', html)
+        self.assertIn("Not the alt", html)
+        self.assertIn('<code>annex.md</code></th><td data-l="On this page"><strong>not shown',
+                      html)
+        self.assertNotIn("secret", html)
+        self.assertIn("Description (SPEC.toml)", html)
+        self.put(self.repo / ".gitignore", "summary.md\n")
+        self.assertIn("summary.md: git ignores this file", self.page("shop@v1", code=1))
+
+    def test_linked_version_before(self):
+        """F8 of the security test."""
+        self.version()
+        self.version(n=2)
+        (self.repo / "docs/specs/shop/v1").rename(self.tmp / "old")
+        os.symlink(self.tmp / "old", self.repo / "docs/specs/shop/v1")
+        self.assertIn("docs/specs/shop/v1: is a symlink", self.page("shop@v2", code=1))
 
     def test_untrusted_text(self):
         evil = "<script>alert(1)</script><img src=x onerror=alert(1)>"
@@ -691,7 +722,14 @@ class SafeTest(ReviewTest):
                 standards.level2_sections(shown)
                 standards.tables(shown)
                 standards.images_in(shown)
-        self.assertLess(time.monotonic() - start, 60)
+        writer = standards.Writer(lambda _: None, lambda _: None)
+        runs = " ".join("`" * n for n in range(1, 700))
+        wide = "|".join("a" * 3000) + "\n" + "|".join("-" * 3000) + "\n" + "a|\n" * 3000
+        label = f"|{'x' * 60000}|b|\n|-|-|\n" + "a|b\n" * 3000
+        for text in (runs, wide, label):   # F9 of the security test
+            self.assertLess(len(writer.markdown(text, 1)), 3000000)
+            standards.images_in(text)
+        self.assertLess(time.monotonic() - start, 30)
 
     def test_command_in_the_repository(self):
         r = run(REPO / "scripts/standards.py", "spec-page", "standards-contract-review@v1",
@@ -770,7 +808,7 @@ class MarkdownTest(unittest.TestCase):
                 ("3. a\nb\n4. c", '<ol start="3"><li>a\nb</li><li>c</li></ol>'),
                 ("text\n2024. more", "<p>text\n2024. more</p>"),
                 ("> a\n> - b", "<blockquote><p>a</p><ul><li>b</li></ul></blockquote>"),
-                ("```x\n<a>\n\n```\nend", '<pre tabindex="0">&lt;a&gt;\n</pre><p>end</p>'),
+                ("```x\n<a>\n\n```\nend", '<p class="tag">x</p><pre tabindex="0">&lt;a&gt;\n</pre><p>end</p>'),
                 ("## A # b ##", "<h2>A # b</h2>"),
                 ("<!-- c -->\n\n---\n\n[a][b]", "<p>&lt;!-- c --&gt;</p><p>---</p><p>[a][b]</p>"),
                 (r"\*a\* \| [l](https://e.org)", '<p>*a* | <a href="https://e.org" '
