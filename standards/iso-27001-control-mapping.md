@@ -52,7 +52,7 @@ sample it without asking the team.
 | Vulnerability handling and fix deadlines | `SSC-018`, `SSC-028` | Raw scanner output, normalized disposition, fix or `accepted` disposition with dates | Release record; findings with their `SEC-023` disposition |
 | Runbook | `OPS-015`, `OPS-016` | Runbook with a dated restore test and recovery targets | Operations documentation of the instance |
 | Access and approval records | `GIT-060`, `GIT-062`, `VER-040` | Approver, approval channel, approved revision; pre-approved class and check results | Pull request and release record |
-| Security test run | `SCT-007`, `SCT-008`, `SCT-018`, `SCT-021` | Test plan, run record (`LOG-014`), findings with status, severity, and disposition | Release preparation evidence |
+| Security test run | `SCT-007`, `SCT-008`, `SCT-018`, `SCT-021` to `SCT-026` | Test plan, run record (`LOG-014`), penetration test and red-team results, findings with status, severity, and disposition | Release preparation evidence |
 | Rule exceptions | `PRF-005`, `PRF-036` | Rule ID, reason, approving person, expiry | `standards.toml` |
 
 ## Document control
@@ -151,10 +151,10 @@ All 14 physical controls are ISMS.
 | 8.22 | Segregation of networks | `OPS-010`, `OPS-011` | partial |
 | 8.24 | Use of cryptography | `SDC-016`, `SDC-017`, `SDC-018`, `SDC-019`, `SDC-020`, `SDC-021`, `SDC-022` | mapped |
 | 8.25 | Secure development life cycle | `SEC-019`; [spec-driven cycle](spec-driven-development-cycle.md), [Git](git-branching-and-releases.md), [verification](software-verification-and-release-engineering.md) | mapped |
-| 8.26 | Application security requirements | `SEC-001`, `SEC-002`, `SPL-029` | mapped |
+| 8.26 | Application security requirements | `SEC-001`, `SEC-002`, `SEC-038` to `SEC-046`, `SPL-029` | mapped |
 | 8.27 | Secure system architecture and engineering principles | `ARC-008`, `SEC-004`, `ANI-006`, `ANI-013` | mapped |
 | 8.28 | Secure coding | `SEC-006`, `SEC-007`, `SEC-008`, `SEC-009`, `SEC-029`, `SEC-030`, `SEC-031`, `SEC-032`, `SEC-033`, `ARC-027`, `ARC-028`; [language guides](language-guides.md) | mapped |
-| 8.29 | Security testing in development and acceptance | `SEC-003`, `SEC-025`, `SSC-026`, `ANI-050`, `ANI-052`, `SCT-007` to `SCT-014` | mapped |
+| 8.29 | Security testing in development and acceptance | `SEC-003`, `SEC-025`, `SSC-026`, `ANI-050`, `ANI-052`, `SCT-007` to `SCT-014`, `SCT-022` to `SCT-026` | mapped |
 | 8.30 | Outsourced development | `GIT-050`, `VER-015` | partial |
 | 8.31 | Separation of development, test and production environments | `OPS-017`, `OPS-018`, `SSC-016`, `GIT-043` | mapped |
 | 8.32 | Change management | `GIT-050`, `GIT-074`, `GIT-075`, `VER-014`, `VER-015`, `OPS-020`; [change classification](compatibility-and-machine-interfaces.md#change-classification) | mapped |
