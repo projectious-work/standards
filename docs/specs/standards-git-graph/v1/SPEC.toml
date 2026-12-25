@@ -1,0 +1,29 @@
+slug = "standards-git-graph"
+kind = "feature"
+version = 1
+status = "draft"
+basis = ["standards-architecture@v9"]
+roadmap = ["RM-39"]
+decisions = []
+
+[[view]]
+kind = "screen"
+title = "History with the branches behind squash merges"
+file = "design/history.png"
+alt = "The tab History of an invented shop. Three squash merges on the main line are squares. A dashed line leads from each square to the last commit of its pull request, and the commits of the branch stand below it on a line of their own. The details of pull request 42 are open and list its three commits as buttons."
+
+[[view]]
+kind = "flow"
+title = "How a commit is linked to its pull request"
+file = "diagrams/flow.mmd"
+image = "diagrams/flow.svg"
+source_sha256 = "aa0b19dc48741b58087cf44e912c9d8d15504a5648ac9f3ba1f032c3403a1a11"
+alt = "If the title of a commit does not end in a number, it is shown as before. If it does, but the commits of that pull request were not fetched, the page shows the command that fetches them. If they were fetched and the commit is the squash merge of this pull request, it becomes a square with a dashed line to the commits of the branch. Otherwise it is shown as before."
+
+[[view]]
+kind = "network"
+none = "The script opens no connection; the user fetches with git (STG-016)."
+
+[[view]]
+kind = "data"
+none = "The script stores nothing but the page; it reads commits and references of the repository."

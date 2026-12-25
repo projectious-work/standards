@@ -1,0 +1,9 @@
+flowchart TD
+  accTitle: How a commit is linked to its pull request
+  %% Sources: A STG-001; B STG-002; C STG-003, STG-004, STG-005; D STG-015; E STG-006 to STG-013
+  A{Does the title end<br/>in a number like #42?} -- no --> N[Shown as before]
+  A -- yes --> B{Were the commits of pull<br/>request 42 fetched?}
+  B -- no --> D[Shown as before, with a note<br/>and the command that fetches them]
+  B -- yes --> C{Is it the squash merge<br/>of this pull request?}
+  C -- no --> N
+  C -- yes --> E[Square with a dashed line<br/>to the commits of the branch]
