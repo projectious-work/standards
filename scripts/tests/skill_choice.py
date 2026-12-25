@@ -11,6 +11,7 @@ answers. Give it to the model in a session without access to this repository
 (ABL-044) and save its JSON answer. `grade` compares and exits 1 on a miss.
 """
 import json
+import random
 import sys
 import tomllib
 from pathlib import Path
@@ -26,7 +27,11 @@ def load_skills():
 
 
 def load_cases():
-    return tomllib.loads(CASES.read_text("utf-8"))["case"]
+    """The cases in a fixed mixed order: the file groups them by skill, and that
+    order would give the answers away."""
+    cases = tomllib.loads(CASES.read_text("utf-8"))["case"]
+    random.Random(1).shuffle(cases)
+    return cases
 
 
 def prompt(skills, cases):

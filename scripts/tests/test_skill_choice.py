@@ -28,6 +28,11 @@ class SkillChoiceTest(unittest.TestCase):
             self.assertIn(case["task"], text)
             self.assertNotRegex(case["task"], r"\bs-[a-z]")
 
+    def test_order_is_fixed_and_does_not_group_by_skill(self):
+        self.assertEqual(self.cases, sc.load_cases())
+        order = [c["expect"] for c in self.cases]
+        self.assertLess(sum(a == b for a, b in zip(order, order[1:])), 5)
+
     def test_grader_separates_good_from_bad_answers(self):
         """The control cases of ABL-055."""
         self.assertEqual(sc.grade(self.cases, self.right), [])

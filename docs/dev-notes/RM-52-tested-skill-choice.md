@@ -10,5 +10,20 @@
 - **A new skill needs two tasks:** a unit test fails without them.
 - **Control cases:** the unit tests show that the grader accepts the right answers and
   rejects empty, constant, and single wrong ones (`ABL-055`).
-- **Not run yet:** no model has answered the tasks, so nothing is known about how good
-  the descriptions are. The tasks and their answers come from one author.
+- **Limit:** the tasks and their answers come from one author.
+
+## 2026-12-25 First run with a model
+
+- **Setup:** one run, Claude Opus 5.6 as a sub-agent that read only the prompt. The
+  tasks now stand in a mixed order, because the file groups them by skill and that
+  order gave the answers away.
+- **Result:** 59 of 60 correct, also all four tasks that need no skill.
+- **The miss:** "I found a finished skill on the web. What do I have to check before we
+  use it?" (in German) went to `s-security` instead of `s-agent-building`. The rules
+  `ABL-046` to `ABL-048` answer it, but the description of `s-agent-building` does not
+  mention skills from outside.
+- **Next:** add that to the description once the open changes to it are merged, and run
+  the tasks again.
+- **Limits:** one run of one strong model. Smaller models were not tried, and each task
+  asks for one skill only. In real work an agent also has to notice by itself that it
+  needs a skill.
