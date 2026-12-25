@@ -5,7 +5,8 @@ import re
 
 from ..formats import load_toml
 from ..foundation import (
-    NOT_UTF8, OUTSIDE, SETTINGS, inside, line_of, read, strip_fences,
+    NOT_UTF8, OUTSIDE, SETTINGS, inside, line_of, read, read_inside,
+    strip_fences,
 )
 
 DESIGN_FILE = "DESIGN.md"
@@ -38,7 +39,7 @@ def check_design(repo, problems, warnings):
     declares the ui profile or a [design] table."""
     path = repo / SETTINGS
     try:
-        data = load_toml(read(path)) if path.is_file() else {}
+        data = load_toml(read_inside(repo, path)) if path.is_file() else {}
     except ValueError:
         return  # reported by check_settings
     repository, design = data.get("repository"), data.get("design")

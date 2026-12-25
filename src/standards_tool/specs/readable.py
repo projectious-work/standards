@@ -142,17 +142,10 @@ def text_problems(vdir, where, files=(SUMMARY, *REQUIRED_SECTIONS)):
 
 def check_readable(v, errors, warnings):
     """Everything a person needs to read and approve a new version."""
-    found, noted = text_problems(v["dir"], v["where"]), []
-    if not found:
-        check_summary(v, found, noted)
-        check_sections(v, found)
-        check_verification(v, found)
-    check_views(v, found, noted)
-    errors.extend(map(printable_line, found))
-    warnings.extend(map(printable_line, noted))
-
-
-def printable_line(finding):
-    """The finding without control characters from the files."""
-    return "".join(c if c.isprintable() else c.encode("unicode_escape").decode("ascii")
-                   for c in finding)
+    unreadable = text_problems(v["dir"], v["where"])
+    errors.extend(unreadable)
+    if not unreadable:
+        check_summary(v, errors, warnings)
+        check_sections(v, errors)
+        check_verification(v, errors)
+    check_views(v, errors, warnings)

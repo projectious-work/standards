@@ -125,6 +125,13 @@ def inside(repo, path):
 
 NOT_UTF8 = "not UTF-8 text; fix: save it as UTF-8"
 
+def read_inside(repo, path):
+    """The text of a file of `repo`; ValueError when it lies outside (SEC-007)."""
+    if not inside(repo, path):
+        raise ValueError(OUTSIDE)
+    return read(path)
+
+
 OUTSIDE = ("resolves outside the repository; fix: replace the symlink with a "
            "file inside the repository (SEC-007)")
 
@@ -210,15 +217,25 @@ def usage_text():
     return USAGE_CONSUMER if CONSUMER_MODE else USAGE_SOURCE
 
 
+UNSAFE_CHARS = re.compile(r"\n(?=\S)|[\x00-\x09\x0b-\x1f\x7f-\x9f\u200e\u200f\u202a-\u202e\u2066-\u2069]")
+
+
+def plain(msg):
+    """A message without control characters. Names and values from files can
+    hold them, and they would change what a terminal shows or start a line that
+    looks like another finding. An indented line, as in an example, stays."""
+    return UNSAFE_CHARS.sub(lambda m: shown(m.group()), str(msg))
+
+
 def fail(msg):
     """Operational error: exit 1 with cause, location, and fix in msg."""
-    sys.exit(f"error: {msg}")
+    sys.exit(f"error: {plain(msg)}")
 
 
 def finding_exit(findings):
     """Print findings on stdout, one `error:` line each; exit 1."""
     for f in findings:
-        print(f"error: {f}")
+        print(f"error: {plain(f)}")
     sys.exit(1)
 
 
@@ -237,9 +254,9 @@ def qualify(problems, prefix):
 
 def report(problems, warnings=()):
     for w in warnings:
-        print(f"warning: {w}", file=sys.stderr)
+        print(f"warning: {plain(w)}", file=sys.stderr)
     for p in problems:
-        print(f"error: {p}")
+        print(f"error: {plain(p)}")
     return not problems
 
 
@@ -431,7 +448,10 @@ def load_toml(text):
         fail(f"reading TOML needs Python 3.11 or later (tomllib), but this is "
              f"Python {sys.version.split()[0]}; fix: run the command with "
              "python3.11 or newer")
-    return tomllib.loads(text.removeprefix("\ufeff"))
+    try:
+        return tomllib.loads(text.removeprefix("\ufeff"))
+    except RecursionError:
+        raise ValueError("nested too deeply") from None
 
 
 def json_eq(a, b):
@@ -1610,8 +1630,8 @@ def writing_language(repo):
     else the company default."""
     path = repo / SETTINGS
     try:
-        value = lookup(load_toml(read(path)), "writing.language") if path.is_file() \
-            else None
+        value = lookup(load_toml(read_inside(repo, path)), "writing.language") \
+            if path.is_file() else None
     except ValueError:
         value = None
     return value if isinstance(value, str) and value else "en"
@@ -1628,7 +1648,7 @@ def setting_notes(repo, bundle):
     differ from the company default. None for a file that breaks the schema."""
     path = repo / SETTINGS
     try:
-        data = load_toml(read(path)) if path.is_file() else {}
+        data = load_toml(read_inside(repo, path)) if path.is_file() else {}
     except ValueError:
         return {}
     if settings_schema_errors(bundle, data):
@@ -1723,6 +1743,8 @@ def check_settings(repo, bundle, defined, retired, today=None):
                 f"for example:\n{example}"]
     if not schema_path.is_file():
         return [f"{schema_path}: missing; fix: reinstall the standards"]
+    if not inside(repo, path):
+        return [f"{SETTINGS}: {OUTSIDE}"]
     try:
         data = load_toml(read(path))
     except ValueError as e:
@@ -2778,7 +2800,7 @@ def declared_agents(repo):
     """(model identifiers, services) of the [agents] table, or None when
     standards.toml cannot be read; that is reported by the settings check."""
     try:
-        agents = load_toml(read(repo / SETTINGS)).get("agents", {})
+        agents = load_toml(read_inside(repo, repo / SETTINGS)).get("agents", {})
         return list(agents.get("models", {}).values()), list(agents.get("ai_services", []))
     except (OSError, ValueError, AttributeError, TypeError):
         return None
@@ -3008,7 +3030,7 @@ def check_agents_table(repo, warnings):
     if not path.is_file():
         return  # reported by check_settings
     try:
-        data = load_toml(read(path))
+        data = load_toml(read_inside(repo, path))
     except ValueError:
         return
     if "agents" not in data:
@@ -3049,7 +3071,7 @@ def check_design(repo, problems, warnings):
     declares the ui profile or a [design] table."""
     path = repo / SETTINGS
     try:
-        data = load_toml(read(path)) if path.is_file() else {}
+        data = load_toml(read_inside(repo, path)) if path.is_file() else {}
     except ValueError:
         return  # reported by check_settings
     repository, design = data.get("repository"), data.get("design")
@@ -3178,7 +3200,7 @@ def modularization_level(repo):
     check_settings and counts as the default here."""
     path = repo / SETTINGS
     try:
-        data = load_toml(read(path)) if path.is_file() else {}
+        data = load_toml(read_inside(repo, path)) if path.is_file() else {}
     except ValueError:
         return "minimal"
     table = data.get("architecture")
@@ -3325,7 +3347,7 @@ class YamlDuplicateKeyError(ValueError):
     """A mapping repeats a key; YAML forbids it, PyYAML keeps the last."""
 
 
-YAML_UNSUPPORTED = re.compile(r"^(?:[&*!|>{%@`]|\?\s|-(\s|$)|<<$|=$)")
+YAML_UNSUPPORTED = re.compile(r"^(?:[&*!|>{%@`,\]}]|[?-](\s|$)|<<$|=$)")
 YAML_KEY = re.compile(r"""^("[^"]*"|'[^']*'|[^\s"'#\[\]{},&*!|>%@`-][^:#]*?|-[^\s:#][^:#]*?) *:(?: +(.*)|)$""")
 
 # Implicit YAML 1.1 types as PyYAML's resolver matches them. The subset
@@ -3351,56 +3373,45 @@ YAML11_TIMESTAMP = re.compile(
     r"(?:\.[0-9]*)?(?:[ \t]*(?:Z|[-+][0-9]{1,2}(?::[0-9]{2})?))?")
 
 
-def yaml_strip_comment(text):
-    out, quote = [], None
-    for i, ch in enumerate(text):
-        if quote:
-            if ch == quote:
-                quote = None
-        elif ch in "\"'" and (i == 0 or text[i - 1] in " [,:"):
-            quote = ch
-        elif ch == "#" and (i == 0 or text[i - 1] == " "):
-            break
-        out.append(ch)
-    return "".join(out).rstrip()
+# Characters PyYAML rejects, plus the rare line breaks and the inner byte
+# order marks that only YAML treats specially.
+YAML_BAD_CHAR = re.compile("[^\t\n\x20-\x7e\xa0-\u2027\u202a-\ud7ff"
+                           "\ue000-\ufefe\uff00-\ufffd\U00010000-\U0010ffff]")
+YAML_QUOTED = re.compile(r"""'(?:[^']|'')*'|"(?:[^"\\]|\\.)*\"""", re.DOTALL)
+YAML_FLOW_PLAIN = re.compile(r"[^,\[\]{}]*")
+YAML_SPACE = re.compile(r"[ \n]*")
+# What may follow a value: blank lines and comments.
+YAML_REST = re.compile(r"(?:[ \n]|(?<=[ \n])#[^\n]*(?![^\n]))*")
 
 
-def yaml_scalar(text, n):
-    """Resolve a flow scalar or a flat flow sequence as PyYAML's safe_load
-    does for the common cases (YAML 1.1 core types)."""
-    s = text.strip()
-    if s.startswith("["):
-        if not s.endswith("]"):
-            raise YamlSubsetError(f"line {n}: unterminated flow sequence")
-        inner, items, cur, quote = s[1:-1], [], "", None
-        for ch in inner:
-            if quote:
-                quote = None if ch == quote else quote
-            elif ch in "\"'":
-                quote = ch
-            elif ch in "[]{}":
-                raise YamlSubsetError(f"line {n}: nested flow collections")
-            elif ch == ",":
-                items.append(cur)
-                cur = ""
-                continue
-            cur += ch
-        if cur.strip() or items:
-            items.append(cur)
-        if any(not x.strip() for x in items):
-            raise YamlSubsetError(f"line {n}: empty entry in flow sequence")
-        return [yaml_scalar(x, n) for x in items]
-    if s.startswith('"'):
-        if len(s) < 2 or not s.endswith('"'):
-            raise YamlSubsetError(f"line {n}: unterminated double-quoted string")
+def yaml_fold(text):
+    """Join the lines of a flow scalar: a line break becomes a space, and
+    each blank line a newline."""
+    return re.sub(r" *\n[ \n]*",
+                  lambda m: "\n" * (m.group().count("\n") - 1) or " ", text)
+
+
+def yaml_quoted(text, n):
+    """Resolve a quoted scalar, given with its quotes."""
+    if "\t" in text:
+        raise YamlSubsetError(f"line {n}: tab outside indentation")
+    body = yaml_fold(text[1:-1])
+    if text[0] == "'":
+        return body.replace("''", "'")
+    # JSON joins surrogate pairs, PyYAML does not.
+    if not re.search(r"\\u[dD][89a-fA-F]", body):
         try:
-            return json.loads(s)
+            return json.loads(f'"{body}"', strict=False)
         except ValueError:
-            raise YamlSubsetError(f"line {n}: unsupported escape in {s}")
-    if s.startswith("'"):
-        if len(s) < 2 or not s.endswith("'"):
-            raise YamlSubsetError(f"line {n}: unterminated single-quoted string")
-        return s[1:-1].replace("''", "'")
+            pass
+    raise YamlSubsetError(f"line {n}: unsupported escape in {text}")
+
+
+def yaml_plain(s, n):
+    """Resolve a plain scalar as PyYAML's safe_load does for the common
+    cases (YAML 1.1 core types)."""
+    if "\t" in s:
+        raise YamlSubsetError(f"line {n}: tab outside indentation")
     if YAML_UNSUPPORTED.match(s) or re.search(r":(\s|$)", s):
         raise YamlSubsetError(f"line {n}: unsupported YAML syntax {s[:20]!r}")
     if s in ("", "~", "null", "Null", "NULL"):
@@ -3426,59 +3437,122 @@ def yaml_scalar(text, n):
                           "if it is a string")
 
 
+def yaml_flow_sequence(text, n):
+    """Read the flat flow sequence that text starts with. Return its items
+    and the position after it."""
+    items, pos = [], YAML_SPACE.match(text, 1).end()
+    if text[pos:pos + 1] == "]":
+        return items, pos + 1
+    while True:
+        quoted = YAML_QUOTED.match(text, pos)
+        if quoted:
+            items.append(yaml_quoted(quoted.group(), n))
+            pos = YAML_SPACE.match(text, quoted.end()).end()
+        else:
+            m = YAML_FLOW_PLAIN.match(text, pos)
+            item, pos = m.group().rstrip(" \n"), m.end()
+            if not item:
+                raise YamlSubsetError(f"line {n}: empty entry or nested "
+                                      "collection in flow sequence")
+            # PyYAML rejects every "?" in a plain item.
+            if item[0] in "\"':#" or re.search(r"\?|[ \n]#", item):
+                raise YamlSubsetError(f"line {n}: unsupported syntax in flow "
+                                      f"sequence: {item[:20]!r}")
+            items.append(yaml_plain(yaml_fold(item), n))
+        end = text[pos:pos + 1]
+        if end not in (",", "]"):
+            raise YamlSubsetError(f"line {n}: expected ',' or ']' in flow "
+                                  "sequence")
+        pos = YAML_SPACE.match(text, pos + 1).end() if end == "," else pos + 1
+        if end == "]":
+            return items, pos
+
+
+def yaml_value(text, n):
+    """Resolve the text after 'key: ' or '- ', with its continuation lines:
+    a scalar or a flat flow sequence, then only comments."""
+    if text[0] == "[":
+        value, pos = yaml_flow_sequence(text, n)
+    elif text[0] in "\"'":
+        m = YAML_QUOTED.match(text)
+        if not m:
+            raise YamlSubsetError(f"line {n}: unterminated quoted string")
+        value, pos = yaml_quoted(m.group(), n), m.end()
+    else:
+        # A plain scalar ends at the first comment; quotes in it are text.
+        pos = re.search(r"[ \n]+#|[ \n]*\Z", text).start()
+        value = yaml_plain(yaml_fold(text[:pos]), n)
+    if not YAML_REST.fullmatch(text, pos):
+        raise YamlSubsetError(f"line {n}: unexpected text after the value, or "
+                              "a comment inside a multi-line scalar")
+    return value
+
+
 def load_yaml_subset(text):
     """Parse block mappings and sequences, flow sequences of scalars, and
     scalars; enough for roadmap.yaml without PyYAML. Raise YamlSubsetError
     for anything else, and YamlDuplicateKeyError for a repeated key."""
-    lines, comments = [], set()
-    for n, raw in enumerate(text.removeprefix("\ufeff").splitlines(), 1):
-        body = yaml_strip_comment(raw)
-        if body != raw.rstrip():
-            comments.add(n)
-        if not body.strip() or (not lines and body.strip() == "---"):
+    source = text.removeprefix("\ufeff").replace("\r\n", "\n")
+    bad = YAML_BAD_CHAR.search(source)
+    if bad:
+        raise YamlSubsetError(f"line {source.count(chr(10), 0, bad.start()) + 1}"
+                              f": unsupported character {bad.group()!r}")
+    raw = source.split("\n")
+    lines, started = [], False
+    for n, line in enumerate(raw, 1):
+        body = line.strip(" ")
+        if not body or body[0] == "#":
             continue
-        indent = len(body) - len(body.lstrip(" "))
-        if body[indent:indent + 1] == "\t":
-            raise YamlSubsetError(f"line {n}: tab in indentation")
-        if "\t" in body:
-            raise YamlSubsetError(f"line {n}: tab outside indentation")
-        lines.append([indent, body.strip(), n])
+        if re.match(r"(---|\.\.\.)([ \t]|$)", line):
+            if started or lines or not re.fullmatch(r"--- *( #.*)?", line):
+                raise YamlSubsetError(f"line {n}: unsupported document marker")
+            started = True
+            continue
+        lines.append([len(line) - len(line.lstrip(" ")), body, n])
 
-    def continuation(i, indent, value):
-        """Fold deeper-indented plain lines into a multi-line scalar."""
-        while i < len(lines) and lines[i][0] > indent:
-            if any(lines[i - 1][2] <= c < lines[i][2] for c in comments):
-                raise YamlSubsetError(f"line {lines[i][2]}: comment inside a "
-                                      "multi-line scalar")
-            value += " " + lines[i][1]
+    def empty(rest):
+        return not rest or rest[0] == "#"
+
+    def item(text):
+        return text == "-" or text.startswith("- ")
+
+    def scalar(i, indent, rest):
+        """Read a value that starts with rest on line i and goes on over the
+        deeper-indented lines."""
+        n = end = lines[i][2]
+        while end < len(raw):
+            body = raw[end].lstrip(" ")
+            if body and len(raw[end]) - len(body) <= indent:
+                break
+            end += 1
+        value = yaml_value("\n".join([rest, *raw[n:end]]), n)
+        while i < len(lines) and lines[i][2] <= end:
             i += 1
         return value, i
 
     def block(i, indent):
-        if lines[i][1] == "-" or lines[i][1].startswith("- "):
+        if item(lines[i][1]):
             return sequence(i, indent)
         return mapping(i, indent)
 
     def sequence(i, indent):
         out = []
-        while i < len(lines) and lines[i][0] == indent and \
-                (lines[i][1] == "-" or lines[i][1].startswith("- ")):
+        while i < len(lines) and lines[i][0] == indent and item(lines[i][1]):
             _, text, n = lines[i]
             rest = text[1:].lstrip(" ")
-            if rest == "-" or rest.startswith("- "):
+            if item(rest):
                 raise YamlSubsetError(f"line {n}: nested block sequence")
-            if not rest:
+            if empty(rest):
                 i += 1
                 if i < len(lines) and lines[i][0] > indent:
                     value, i = block(i, lines[i][0])
                 else:
                     value = None
-            elif YAML_KEY.match(rest) and not rest.startswith(("[", '"', "'")):
+            elif YAML_KEY.match(rest) and rest[0] not in "\"'":
                 lines[i] = [indent + len(text) - len(rest), rest, n]
                 value, i = mapping(i, lines[i][0])
             else:
-                value, i = continuation(i + 1, indent, rest)
-                value = yaml_scalar(value, n)
+                value, i = scalar(i, indent, rest)
             out.append(value)
         if i < len(lines) and lines[i][0] > indent:
             raise YamlSubsetError(f"line {lines[i][2]}: unexpected indentation")
@@ -3489,21 +3563,21 @@ def load_yaml_subset(text):
         while i < len(lines) and lines[i][0] == indent:
             _, text, n = lines[i]
             m = YAML_KEY.match(text)
-            if not m or text.startswith("- "):
+            if not m or item(text):
                 raise YamlSubsetError(f"line {n}: expected 'key: value'")
-            key = yaml_scalar(m.group(1), n)
+            key = m.group(1)
+            key = (yaml_quoted if key[0] in "\"'" else yaml_plain)(key, n)
             if key in out:
                 raise YamlDuplicateKeyError(f"line {n}: duplicate key {key!r}")
-            i += 1
-            if m.group(2) is not None and m.group(2).strip():
-                value, i = continuation(i, indent, m.group(2))
-                value = yaml_scalar(value, n)
-            elif i < len(lines) and (lines[i][0] > indent or (
-                    lines[i][0] == indent and (lines[i][1] == "-"
-                                               or lines[i][1].startswith("- ")))):
-                value, i = block(i, lines[i][0])
+            if not empty(m.group(2)):
+                value, i = scalar(i, indent, m.group(2))
             else:
-                value = None
+                i += 1
+                if i < len(lines) and (lines[i][0] > indent or (
+                        lines[i][0] == indent and item(lines[i][1]))):
+                    value, i = block(i, lines[i][0])
+                else:
+                    value = None
             out[key] = value
         if i < len(lines) and lines[i][0] > indent:
             raise YamlSubsetError(f"line {lines[i][2]}: unexpected indentation")
@@ -3552,10 +3626,14 @@ def load_yaml(text, subset=False):
         # itself imports only the standard library (SAU-002).
         yaml = importlib.import_module("yaml")
     except ImportError:
-        return load_yaml_subset(text)
+        yaml = None
     try:
+        if yaml is None:
+            return load_yaml_subset(text)
         return yaml.load(text.removeprefix("\ufeff"), Loader=yaml_loader(yaml))
-    except yaml.YAMLError as e:
+    except RecursionError:
+        raise ValueError("the YAML is nested too deeply") from None
+    except (yaml.YAMLError if yaml else ()) as e:
         raise ValueError(str(e).replace("\n", " "))
 
 
@@ -3596,6 +3674,9 @@ def check_roadmap(repo, bundle, problems, warnings):
         return None
     if not schema_path.is_file():
         problems.append(f"{schema_path}: missing; fix: reinstall the standards")
+        return None
+    if not inside(repo, path):
+        problems.append(f"{ROADMAP}: {OUTSIDE}")
         return None
     try:
         data = load_yaml(read(path))
@@ -3774,6 +3855,8 @@ def settings_data(repo, bundle):
         print(f"warning: {SETTINGS}: missing, the defaults apply; fix: create it "
               "(PRF-001)", file=sys.stderr)
         return {}
+    if not inside(repo, path):
+        finding_exit([f"{SETTINGS}: {OUTSIDE}"])
     try:
         data = load_toml(read(path))
     except ValueError as e:
@@ -3931,6 +4014,9 @@ def list_block(lines, i, depth):
 
 # ---------- review/writer: HTML of one text: escaped characters, links, citations, and tables ----------
 
+# Characters that HTML does not allow, and those that turn the direction of a text
+# around and so could make a reader approve something else.
+HIDDEN = re.compile(r"[\x01-\x08\x0b-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]")
 CITATION = re.compile(r"[A-Z]{2,4}-[0-9]{3}")
 CODE_LINK_IMAGE = re.compile(
     r"\\([!-/:-@\[-`{-~])"
@@ -3944,9 +4030,8 @@ BOLD_START = re.compile(r"\*\*(?=\S)((?:[^*]|\*(?!\*))+?)(?<=\S)\*\*:?\s*(.*)", 
 
 
 def escaped(text):
-    """Text for an element or an attribute, without characters that HTML
-    does not allow."""
-    return html.escape(re.sub(r"[\x00-\x08\x0b-\x1f\x7f]", "\ufffd", str(text)))
+    """Text for an element or an attribute."""
+    return html.escape(HIDDEN.sub("\ufffd", str(text).replace("\0", "\ufffd")))
 
 
 def lang_of(language):
@@ -4024,7 +4109,7 @@ class Writer:
             return hold(f"<em>{m.group(1) or m.group(2)}</em>")
 
         text = CODE_LINK_IMAGE.sub(special, text.replace("\0", "\ufffd"))
-        text = html.escape(re.sub(r"[\x01-\x08\x0b-\x1f\x7f]", "\ufffd", text))
+        text = html.escape(HIDDEN.sub("\ufffd", text))
         text = EMPHASIS.sub(italic, STRONG.sub(styled, text))
         while held and "\0" in text:
             text = re.sub(r"\0([0-9]+)\0", lambda m: held[int(m.group(1))], text)
@@ -4427,21 +4512,27 @@ def load_version(vdir, where, errors):
 REQUIREMENT = re.compile(r"[A-Z]{2,4}-[0-9]{3}")
 DEFINITION = re.compile(rf"\*\*({REQUIREMENT.pattern})\*\*")
 REFERENCE = re.compile(rf"(?<![\w-])({REQUIREMENT.pattern})(?![\w-])")
-SPEC_LINK = re.compile(r"\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)")
+# The limits keep the search linear in a hostile text.
+SPEC_LINK = re.compile(r"\]\(\s{0,9}<?([^)\s>]{1,1000}+)>?(?:\s{1,9}\"[^\"]{0,1000}+\")?\s{0,9}\)")
+ITEM = re.compile(r"(\s*)(?:[-*+]|[0-9]{1,9}[.)])\s")
 OVERLAP = 0.6           # shared word trigrams / trigrams of the shorter requirement
 MIN_TRIGRAMS = 8        # shorter requirements are too similar by chance
 MAX_REQUIREMENTS, MAX_WORDS, MAX_BASIS = 80, 8000, 3
 
 
 def requirement_texts(text):
-    """{ID: text} of the requirements defined in requirements.md."""
-    found, current = {}, None
+    """{ID: text} of the requirements defined in requirements.md. A requirement
+    in a list ends with its item."""
+    found, current, indent = {}, None, 0
     for line in strip_fences(text).splitlines():
         m = DEFINITION.search(line)
         if m:
             current = m.group(1)
             found.setdefault(current, line)
-        elif line.startswith("#"):
+            item = ITEM.match(line)
+            indent = len(item.group(1)) if item else -1
+        elif line.startswith("#") or (
+                (item := ITEM.match(line)) and len(item.group(1)) <= indent):
             current = None
         elif current:
             found[current] += " " + line
@@ -4882,20 +4973,13 @@ def text_problems(vdir, where, files=(SUMMARY, *REQUIRED_SECTIONS)):
 
 def check_readable(v, errors, warnings):
     """Everything a person needs to read and approve a new version."""
-    found, noted = text_problems(v["dir"], v["where"]), []
-    if not found:
-        check_summary(v, found, noted)
-        check_sections(v, found)
-        check_verification(v, found)
-    check_views(v, found, noted)
-    errors.extend(map(printable_line, found))
-    warnings.extend(map(printable_line, noted))
-
-
-def printable_line(finding):
-    """The finding without control characters from the files."""
-    return "".join(c if c.isprintable() else c.encode("unicode_escape").decode("ascii")
-                   for c in finding)
+    unreadable = text_problems(v["dir"], v["where"])
+    errors.extend(unreadable)
+    if not unreadable:
+        check_summary(v, errors, warnings)
+        check_sections(v, errors)
+        check_verification(v, errors)
+    check_views(v, errors, warnings)
 
 
 # ---------- review/approval: The parts a person reads to decide: summary, risks, findings, and prose ----------
@@ -6399,7 +6483,7 @@ def roadmap_ids(root):
     if not path.is_file():
         return set()
     try:
-        data = load_yaml(read(path))
+        data = load_yaml(read_inside(root, path))
     except ValueError:
         return None
     ids = set()
@@ -6539,10 +6623,7 @@ def cmd_check_specs(root, base):
     check_landscape(root, versions, errors, warnings)
     check_dev_notes(root, roadmap_ids(root), errors)
     check_handover(root, base, errors, warnings)
-    for w in warnings:
-        print(f"warning: {w}", file=sys.stderr)
-    for e in errors:
-        print(f"error: {e}")
+    report(errors, warnings)
     print(f"specifications: {'ok' if not errors else f'{len(errors)} error(s)'} ({counts})")
     sys.exit(1 if errors else 0)
 
@@ -6679,6 +6760,15 @@ def link_dest(skill):
 
 # ---------- views/plan: Comparing and writing the generated views ----------
 
+def require_view_roots(target):
+    """Refuse a directory of the views that a symlink moves out of `target`,
+    so that nothing is written or removed there (SEC-007)."""
+    outside = [d for d in (".agents/skills", ".claude/skills")
+               if not inside(target, target / d)]
+    if outside:
+        finding_exit([symlink_finding(d) for d in outside])
+
+
 def is_generated_skill_dir(d, m):
     skill = d / "SKILL.md"
     return (d.is_dir() and not d.is_symlink() and skill.is_file()
@@ -6693,6 +6783,7 @@ def is_generated_link(l):
 def plan_views(target, src, prefix, m, version, consumer, notes=None):
     """Actions that bring the generated views of `target` up to date:
     [(kind, path, argument)]; kind is write, link, rmdir, or unlink."""
+    require_view_roots(target)
     outputs = expected_outputs(target, src, prefix, m, version, consumer, notes)
     known = set(m.skill_names())
     actions = []
@@ -6890,6 +6981,7 @@ def cmd_install(source_root, target, allow_unreleased):
                  "tag or pass --allow-unreleased")
         version = f"unreleased-{commit[:12]}"
     files = bundle_sources(source_root)
+    require_view_roots(target)
     dest = target / VENDOR_DIR
     if dest.is_symlink():
         fail(f"{dest} is a symlink; remove it and rerun")

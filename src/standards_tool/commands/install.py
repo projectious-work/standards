@@ -7,7 +7,7 @@ from pathlib import Path
 from ..bundle import lock_data, require_manifest
 from ..foundation import LOCK, SOURCE_PREFIX, VENDOR_DIR, fail, git, read, write
 from ..repository import setting_notes
-from ..views import apply
+from ..views import apply, require_view_roots
 from .release import bundle_sources, release_tag
 
 
@@ -29,6 +29,7 @@ def cmd_install(source_root, target, allow_unreleased):
                  "tag or pass --allow-unreleased")
         version = f"unreleased-{commit[:12]}"
     files = bundle_sources(source_root)
+    require_view_roots(target)
     dest = target / VENDOR_DIR
     if dest.is_symlink():
         fail(f"{dest} is a symlink; remove it and rerun")

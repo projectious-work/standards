@@ -4,7 +4,7 @@
 import datetime, json, re
 
 from ..formats import check_schema_keywords, load_toml, validate
-from ..foundation import SETTINGS, SETTINGS_SCHEMA, read
+from ..foundation import OUTSIDE, SETTINGS, SETTINGS_SCHEMA, inside, read
 from .tunable import policy_findings
 
 SETTINGS_EXAMPLE = """\
@@ -27,6 +27,8 @@ def check_settings(repo, bundle, defined, retired, today=None):
                 f"for example:\n{example}"]
     if not schema_path.is_file():
         return [f"{schema_path}: missing; fix: reinstall the standards"]
+    if not inside(repo, path):
+        return [f"{SETTINGS}: {OUTSIDE}"]
     try:
         data = load_toml(read(path))
     except ValueError as e:

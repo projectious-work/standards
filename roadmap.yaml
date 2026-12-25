@@ -286,3 +286,8 @@ groups:
         summary: The git graph shows which branch and commits a squash merge came from.
         status: planned
         specs: []
+      - id: RM-48
+        title: Specifications say only what holds today
+        summary: Readers of the specifications find each promise once and no outdated statement, because the findings of the first review are corrected.
+        status: planned
+        specs: []

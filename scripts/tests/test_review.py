@@ -315,8 +315,10 @@ class CheckTest(ReviewTest):
 
     def test_control_characters_do_not_reach_the_terminal(self):
         views = VIEWS.replace('kind = "flow"', 'kind = "a\\u001b[31m\\nb"')
-        errors = self.finds("unknown kind 'a\\x1b[31m\\nb'", views=views)
-        self.assertTrue(all(e.isprintable() for e in errors))
+        self.version(views=views)
+        out = self.page("shop@v1", code=1)
+        self.assertIn(r"unknown kind 'a\x1b[31m\nb'", out)
+        self.assertTrue(all(line.isprintable() for line in out.splitlines()))
 
     def test_file_that_is_no_text(self):
         vdir = self.version()
@@ -519,7 +521,7 @@ class SafeTest(ReviewTest):
             views=views, summary_md=SHOWN.replace("Customers can", f"{evil} can").replace(
                 "| Order |", f"| {bad} |"),
             rules=f"- **SHP-001** {evil} [x](javascript:alert(1)) [y](https://e.org/?a=1&b=\"2) "
-                  "[z](http://e.org) `<i>` \x01 ![pic](https://e.org/a.png)\n"
+                  "[z](http://e.org) `<i>` \x01 \u202egnp ![pic](https://e.org/a.png)\n"
                   "- **<svg onload=x>** topic\n",
             design__orders_svg=SVG.format("<script>alert(1)</script>"),
             interfaces_toml=f"[a]\nb = '''{evil}''' # {evil}\n", interfaces_json='{"<b>": "<i>"}',

@@ -16,7 +16,10 @@ def load_toml(text):
         fail(f"reading TOML needs Python 3.11 or later (tomllib), but this is "
              f"Python {sys.version.split()[0]}; fix: run the command with "
              "python3.11 or newer")
-    return tomllib.loads(text.removeprefix("\ufeff"))
+    try:
+        return tomllib.loads(text.removeprefix("\ufeff"))
+    except RecursionError:
+        raise ValueError("nested too deeply") from None
 
 
 def json_eq(a, b):

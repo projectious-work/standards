@@ -5,6 +5,9 @@ import html, re
 
 from .blocks import text_blocks
 
+# Characters that HTML does not allow, and those that turn the direction of a text
+# around and so could make a reader approve something else.
+HIDDEN = re.compile(r"[\x01-\x08\x0b-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]")
 CITATION = re.compile(r"[A-Z]{2,4}-[0-9]{3}")
 CODE_LINK_IMAGE = re.compile(
     r"\\([!-/:-@\[-`{-~])"
@@ -18,9 +21,8 @@ BOLD_START = re.compile(r"\*\*(?=\S)((?:[^*]|\*(?!\*))+?)(?<=\S)\*\*:?\s*(.*)", 
 
 
 def escaped(text):
-    """Text for an element or an attribute, without characters that HTML
-    does not allow."""
-    return html.escape(re.sub(r"[\x00-\x08\x0b-\x1f\x7f]", "\ufffd", str(text)))
+    """Text for an element or an attribute."""
+    return html.escape(HIDDEN.sub("\ufffd", str(text).replace("\0", "\ufffd")))
 
 
 def lang_of(language):
@@ -98,7 +100,7 @@ class Writer:
             return hold(f"<em>{m.group(1) or m.group(2)}</em>")
 
         text = CODE_LINK_IMAGE.sub(special, text.replace("\0", "\ufffd"))
-        text = html.escape(re.sub(r"[\x01-\x08\x0b-\x1f\x7f]", "\ufffd", text))
+        text = html.escape(HIDDEN.sub("\ufffd", text))
         text = EMPHASIS.sub(italic, STRONG.sub(styled, text))
         while held and "\0" in text:
             text = re.sub(r"\0([0-9]+)\0", lambda m: held[int(m.group(1))], text)

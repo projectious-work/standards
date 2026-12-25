@@ -150,6 +150,30 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
   `check-specs` still accepts frozen versions without `kind` and still reports a
   `spec/` directory. Roadmap: RM-22.
 
+### Fixed
+
+- Without PyYAML, `standards.py` misread some YAML in `roadmap.yaml` instead of
+  rejecting it: `[it's, b]` became one entry, a blank line inside a multi-line
+  text was lost, and a comment after an apostrophe became part of the text. The
+  reader now returns what PyYAML returns or reports the line it cannot read.
+- A very deeply nested `roadmap.yaml` is reported as an error; it ended the
+  check with a traceback.
+- `install` and `sync` refuse an `.agents` or `.claude` directory that a symlink
+  moves out of the repository. Before, they wrote the skills there.
+- `git-graph.py` no longer writes its default output through a symlink.
+- `check` and `config` no longer read `standards.toml` and `roadmap.yaml` through a
+  symlink to a file outside the repository.
+- Messages show control characters from file names and values escaped.
+- Deeply nested TOML and texts with very many broken links no longer crash a check
+  or make it run very long.
+- `check-specs` ends a requirement with its list item and no longer reports the text
+  after it as repeated.
+
+### Security
+
+- The fixes above for symlinks and control characters matter where you run the tool
+  in a repository that you do not trust.
+
 ### Migration
 
 1. Replace references to `GIT-058` and `BUD-013` in your own documents.
