@@ -477,13 +477,14 @@ class ManifestTest(Base):
         """SAU-014: skills whose standards did not change since v3.0.0 are byte-identical."""
         # s-release-engineering: its standard renamed a heading to Purpose and scope (SAU-070).
         # s-spec-driven-development: migrations.md was removed (RM-22).
+        # s-mcp-server: ANI-073 names the server template (RM-35).
         changed = {"s-roadmap", "s-public-docs", "s-standard-design", "s-release-engineering",
                    "s-git-branching", "s-architecture", "s-architecture-diagram",
                    "s-host-gated-release", "s-application-engineering", "s-pause",
                    "s-resume", "s-architecture-decision", "s-repository-settings",
                    "s-model-routing", "s-security", "s-spec-driven-development",
                    "s-security-test", "s-ui-design", "s-agent-building",
-                   "s-agent-use", "s-learn", "s-evidence"}
+                   "s-agent-use", "s-learn", "s-evidence", "s-mcp-server"}
         for d in sorted((REPO / ".agents/skills").iterdir()):
             if d.name in changed:
                 continue
