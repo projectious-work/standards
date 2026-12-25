@@ -1,0 +1,77 @@
+[[participant]]
+id = "person"
+name = "Person"
+role = "person"
+
+[[participant]]
+id = "agent"
+name = "Agent"
+
+[[participant]]
+id = "releases"
+name = "releases"
+type = "module"
+role = "main"
+new = true
+
+[[participant]]
+id = "git"
+name = "git"
+type = "same computer"
+role = "outside"
+
+[[message]]
+from = "person"
+to = "agent"
+text = "approves the release, it is merged"
+
+[[message]]
+from = "agent"
+to = "git"
+text = "fetches branches and tags"
+
+[[message]]
+from = "agent"
+to = "releases"
+text = "asks for the tag"
+new = true
+source = "STA-072"
+
+[[message]]
+from = "releases"
+to = "git"
+text = "asks for the release and its files"
+new = true
+
+[[message]]
+from = "git"
+to = "releases"
+text = "history of the clone"
+reply = true
+new = true
+
+[[message]]
+from = "releases"
+to = "releases"
+text = "compares release and approval"
+new = true
+source = "STA-072"
+
+[[message]]
+from = "releases"
+to = "git"
+text = "sets the tag, only if all is well"
+new = true
+source = "STA-073"
+
+[[message]]
+from = "releases"
+to = "agent"
+text = "results, or only the errors"
+reply = true
+new = true
+
+[[message]]
+from = "agent"
+to = "person"
+text = "asks to publish, if it may not do so"

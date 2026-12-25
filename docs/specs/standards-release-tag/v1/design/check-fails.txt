@@ -1,0 +1,14 @@
+$ python3 .standards/standards.py release-tag v1.1.0 \
+    --approved refs/pull/7/head --approver Dana --channel "review of pull request 7"
+release: v1.1.0, commit 22aad57f143a380481ef283fead1616a7bf2b142 on main
+  squash commit: ok
+  version line: does not apply
+  approved tree: ok
+  version order: ok
+  changelog: FAILED
+  version metadata: does not apply
+  release content: FAILED
+  release candidate: does not apply
+  approver: ok
+error: release-tag: CHANGELOG.md: the heading of v1.1.0 has no valid date YYYY-MM-DD; fix: release with a dated entry for v1.1.0 (GIT-035, RDO-012)
+error: release-tag: the release commit changes app.txt; fix: move the change to a branch of its own, or name a file that holds the version with --metadata (GIT-035)
