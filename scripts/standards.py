@@ -5506,7 +5506,8 @@ def view_html(page, v, n, entry, chosen=True):
         figure = f'<pre tabindex="0">{escaped_lines(entry["source"])}</pre>'
     else:
         figure = ""
-    return (f'<div id="{view_id(v, n)}"{page.lang(v)}><h4>{'' if chosen else english('Not chosen:') + ' '}{title}</h4>{notice}{figure}'
+    mark = "" if chosen else english("Not chosen:") + " "
+    return (f'<div id="{view_id(v, n)}"{page.lang(v)}><h4>{mark}{title}</h4>{notice}{figure}'
             f'<p class="alt">{alt}</p></div>')
 
 
