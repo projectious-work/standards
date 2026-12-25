@@ -125,6 +125,11 @@ name = "s-roadmap"
 description = "Ideas, roadmap, and development evidence. Use when recording an idea in docs/ideas/, changing roadmap.yaml or item status, linking tickets, or writing docs/dev-notes/. Not for release tags (s-git-branching) or release evidence (s-release-engineering)."
 files = ["product-roadmap-and-development-evidence.md"]
 
+[[skill]]
+name = "s-evidence"
+description = "Work whose result must match or describe something existing: migration, UI rebuilt from screenshots, reverse engineering, performance analysis, research. Not for refactoring (s-architecture) or pull-request proof (s-release-engineering)."
+files = ["evidence-led-work.md"]
+
 # Procedure skills: the skill holds the section's introduction and the
 # subsection's rules verbatim.
 
