@@ -941,6 +941,15 @@ class YamlSubsetTest(unittest.TestCase):
             with self.assertRaises(standards.YamlDuplicateKeyError, msg=text):
                 standards.load_yaml(text, subset=True)
 
+    def test_deep_nesting_is_an_error(self):
+        flow = "a: " + "[" * 5000 + "]" * 5000 + "\n"
+        block = "".join(" " * i + "a:\n" for i in range(3000))
+        for text in (flow, block):
+            for subset in (True, False):
+                with self.subTest(text=text[:9], subset=subset), \
+                        self.assertRaises(ValueError):
+                    standards.load_yaml(text, subset=subset)
+
     def test_byte_order_mark(self):
         self.assertEqual(standards.load_yaml_subset("\ufeffa: b\n"), {"a": "b"})
         self.assertEqual(standards.load_toml('\ufeffa = "b"\n'), {"a": "b"})

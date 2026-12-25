@@ -3510,10 +3510,14 @@ def load_yaml(text, subset=False):
         # itself imports only the standard library (SAU-002).
         yaml = importlib.import_module("yaml")
     except ImportError:
-        return load_yaml_subset(text)
+        yaml = None
     try:
+        if yaml is None:
+            return load_yaml_subset(text)
         return yaml.load(text.removeprefix("\ufeff"), Loader=yaml_loader(yaml))
-    except yaml.YAMLError as e:
+    except RecursionError:
+        raise ValueError("the YAML is nested too deeply") from None
+    except (yaml.YAMLError if yaml else ()) as e:
         raise ValueError(str(e).replace("\n", " "))
 
 
