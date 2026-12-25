@@ -1,0 +1,39 @@
+slug = "standards-architecture"
+kind = "architecture"
+version = 12
+status = "frozen"
+supersedes = "standards-architecture@v11"
+basis = ["standards@v9"]
+roadmap = ["RM-51"]
+decisions = []
+
+[answers]
+figures = false
+options = false
+plan = false
+concept = false
+incident = false
+running = true
+architecture = true
+module = "No module is added or removed. The module for the charts may now use the one for the look."
+network = "Both scripts open no connection, as before."
+data = "Nothing new is stored. The pages contain colors, typefaces, and the logo of the theme."
+process = "The steps of both commands stay the same."
+messages = "Only the caller and the script take part."
+code = false
+breaking = true
+costs = false
+
+[[view]]
+kind = "context"
+title = "The product and those who use it"
+file = "diagrams/context.toml"
+caption = "New: the look of the company now also reaches the charts and the history page."
+alt = "The owner, agents, and maintainers use the standards product. It takes the look of a company from a file. New is that the charts for the choice of models and the history page have this look too, and not only the page for the person who approves."
+
+[[view]]
+kind = "container"
+title = "What the product consists of"
+file = "diagrams/container.toml"
+caption = "New: three kinds of pages share one theme, and the history script asks the tool for it."
+alt = "The tool reads the rules and the theme. It installs a copy in a project and makes the approval page and the charts. New is that the charts take the theme, and that the history script gets the look from the tool before it makes the history page."

@@ -1,0 +1,107 @@
+[[node]]
+id = "theme"
+name = "Theme"
+column = 0
+row = 0
+type = "data file"
+text = "colors, typefaces, logo"
+source = "STA-071"
+
+[[node]]
+id = "rules"
+name = "Rules and data"
+column = 0
+row = 1
+type = "text files"
+text = "what the standards say"
+source = "STA-005"
+
+[[node]]
+id = "history"
+name = "History script"
+column = 1
+row = 0
+type = "one Python file"
+text = "shows how a repository came about"
+source = "STA-074"
+
+[[node]]
+id = "tool"
+name = "Tool"
+column = 1
+row = 1
+height = 3
+role = "main"
+type = "one Python file"
+text = "installs, checks, makes pages"
+source = "STA-001, STA-003"
+
+[[node]]
+id = "hpage"
+name = "History page"
+column = 2
+row = 0
+type = "one HTML file"
+source = "STA-071"
+
+[[node]]
+id = "charts"
+name = "Charts of the models"
+column = 2
+row = 1
+type = "page and pictures"
+source = "STA-061"
+
+[[node]]
+id = "page"
+name = "Approval page"
+column = 2
+row = 2
+type = "one HTML file"
+source = "STA-066"
+
+[[node]]
+id = "copy"
+name = "Copy in a project"
+column = 2
+row = 3
+type = "rules, tool, script"
+text = "with guides for agents"
+source = "STA-041"
+
+[[link]]
+from = "theme"
+to = "tool"
+text = "look"
+
+[[link]]
+from = "rules"
+to = "tool"
+text = "read"
+
+[[link]]
+from = "tool"
+to = "history"
+text = "look"
+new = true
+
+[[link]]
+from = "history"
+to = "hpage"
+text = "writes"
+
+[[link]]
+from = "tool"
+to = "charts"
+text = "draws, now with the look"
+new = true
+
+[[link]]
+from = "tool"
+to = "page"
+text = "prints"
+
+[[link]]
+from = "tool"
+to = "copy"
+text = "installs"
