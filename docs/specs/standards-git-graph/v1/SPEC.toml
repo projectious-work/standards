@@ -2,7 +2,7 @@ slug = "standards-git-graph"
 kind = "feature"
 version = 1
 status = "draft"
-basis = ["standards-architecture@v10"]
+basis = ["standards-architecture@v11"]
 roadmap = ["RM-39"]
 decisions = []
 

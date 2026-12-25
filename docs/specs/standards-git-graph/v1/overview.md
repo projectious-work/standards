@@ -1,6 +1,6 @@
 # standards-git-graph: overview (feature, v1)
 
-Non-normative. Basis: `standards-architecture@v10`. Roadmap item RM-39; idea
+Non-normative. Basis: `standards-architecture@v11`. Roadmap item RM-39; idea
 `docs/ideas/2026-12-24-git-graph-squash-merges.md`.
 
 ## Goal
@@ -29,7 +29,7 @@ In scope: the link from a squash merge to the commits of its pull request, on th
 
 - The host keeps `refs/pull/<n>/head` after the merge and ends the title of a squash merge with the number.
   GitHub does both by default; a person can change the title.
-- `standards-architecture@v10` is frozen. The script stays one file beside `standards.py`.
+- `standards-architecture@v11` is frozen. The script stays one file beside `standards.py`.
 
 ## Decisions and alternatives
 
