@@ -383,10 +383,11 @@ class ManifestTest(Base):
     def test_sau_011_company_manifest_equals_the_v3_constants(self):
         """SAU-011: the manifest holds the v3.0.0 constants in order, plus the new procedure."""
         old, new = manifest_data(GOLDEN / "bundle.toml"), manifest_data()
-        # Added after v3.0.0 (RM-11).
-        routing = [s for s in new["skill"] if s["name"] == "s-model-routing"]
-        self.assertEqual([s["files"] for s in routing], [["model-routing.md"]])
-        new["skill"] = [s for s in new["skill"] if s not in routing]
+        # Added after v3.0.0 (RM-10, RM-11).
+        added = [s for s in new["skill"] if s["name"] in ("s-model-routing", "s-evidence")]
+        self.assertEqual([s["files"] for s in added],
+                         [["model-routing.md"], ["evidence-led-work.md"]])
+        new["skill"] = [s for s in new["skill"] if s not in added]
         self.assertEqual((len(new["always_on"]), len(new["skill"]), len(new["procedure"])),
                          (3, 16, 10))
         self.assertEqual(new["always_on"], old["always_on"])
@@ -482,7 +483,7 @@ class ManifestTest(Base):
                    "s-resume", "s-architecture-decision", "s-repository-settings",
                    "s-model-routing", "s-security", "s-spec-driven-development",
                    "s-security-test", "s-ui-design", "s-agent-building",
-                   "s-agent-use", "s-learn"}
+                   "s-agent-use", "s-learn", "s-evidence"}
         for d in sorted((REPO / ".agents/skills").iterdir()):
             if d.name in changed:
                 continue

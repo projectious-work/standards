@@ -12,6 +12,12 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
 
 ### Added
 
+- [Evidence-led work](standards/evidence-led-work.md) (`EVD-001` to `EVD-017`)
+  and its skill `s-evidence`: a result that must match or describe something
+  existing, such as a migration, a rebuilt interface, or research, names its
+  reference in a fixed version, labels each part `measured`, `cited`,
+  `estimated`, `inferred`, or `guessed`, and lists the remaining differences.
+  **Breaking.** Roadmap: RM-10.
 - `PRF-039` to `PRF-042`: layered settings. The new file `settings.toml` of the
   bundle lists values that a repository may tune in `standards.toml`, each with
   its owning rule, default, and policy. Nine numbers are new or now listed
@@ -160,6 +166,8 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
     surface (`SCT-022`).
 17. Give a reason in `DESIGN.md` for each pattern of `UID-038` that should stay.
 18. Run `check-specs` and hold the first specification review (`SPL-050`).
+19. For work that must match or describe something existing, have agents follow
+    `EVD-001` to `EVD-017`. Results finished earlier need no labels.
 
 ## [4.2.0] - 2026-12-24
 
