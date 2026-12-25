@@ -9,12 +9,14 @@ templates, `new-standard`, `new-bundle`, placeholders, and seven new checks.
 ## Changes from v8
 
 One change for roadmap item RM-47: contracts become readable for the person who approves them. The command
-`spec-page` prints a page (`STA-066`, `STA-068`, D-17, D-18), and `check-specs` checks the summary and the
-views of new versions (`STA-067`). The new module `review` holds the page. The feature specification
+`spec-page` prints a page (`STA-066`, `STA-068`, D-17, D-18), and `check-specs` checks the summary, the
+required sections, and the views of new versions (`STA-067`). The new module `review` holds the page. The feature specification
 `standards-contract-review` defines the details. The diagrams of sections 3 and 5 moved to `diagrams/`,
 and a sequence and a deployment diagram are new.
 
-## 1. Introduction and quality goals
+## 1. Goal
+
+One tool delivers and checks the standards everywhere, offline and with the same result. Its quality goals:
 
 | Goal (*ISO/IEC 25010*) | Meaning here | Requirements |
 |---|---|---|
@@ -24,15 +26,20 @@ and a sequence and a deployment diagram are new.
 | Actionable errors (usability) | Every error names file, cause, fix; exit status distinguishes failure from misuse | `STA-040`, `STA-046` |
 | Small always-on footprint (efficiency of agent context) | At most 1,100 words always loaded | `STA-009`, `STA-047` |
 
-## 2. Constraints
+## Success criteria
+
+- The same release gives the same files on every computer; the tests compare the bytes (`STA-004`, `STA-049`).
+- A consumer needs nothing but Python and git for install and check (`STA-001`, `STA-048`).
+
+## 2. Assumptions and dependencies
 
 Python 3.11 or later and git; one stdlib-only shipped file; no CI; the owner approves every merge; text is
 public-safe; a repository uses exactly one bundle (`STS-011`); output must stay compatible with
 generated views of release v3.0.0 (`STA-011`).
 
-## 3. Context and scope (C4 context)
+## 3. Scope and non-goals
 
-Diagram: `diagrams/context.mmd`.
+C4 context view. Diagram: `diagrams/context.mmd`.
 
 Out of scope: hosting, MCP servers, runtime policy enforcement (`STS-007`, `STS-008`).
 
@@ -76,7 +83,8 @@ catalog holds the public APIs.
 4. **sync --check [--release] [--base ref]** (source): as 2, plus new lints; placeholders are
    warnings, or errors with `--release`; with `--base`, read standards at `<ref>` through git to find
    vanished IDs and the changelog rule.
-5. **check-specs [--base ref]**: as `SPL-042`; for each new version also the summary and the views.
+5. **check-specs [--base ref]**: as `SPL-042`; for each new version also the summary, the
+   required sections, and the views.
    **spec-page**: load the named versions, run the same checks on them, compare each with its predecessor,
    render, print. Diagram of an approval: `diagrams/approval.mmd`.
 6. **new-standard**: require source mode and manifest; validate arguments; render the template; compute
@@ -110,7 +118,7 @@ Error format and exit codes, determinism, path containment, no network, atomic e
 in the catalog). Rule IDs, briefings, and anchors follow the meta-standard. Schema validation uses the
 tool's own validator for `standards.toml`, `roadmap.yaml`, and the manifest.
 
-## 9. Decisions
+## 9. Decisions and alternatives
 
 Local ids `D-NN`; none is an ADR yet (see open questions).
 
@@ -144,21 +152,41 @@ Deviations from the recommendations, with reason:
 - `new-standard` needs `--skill` or `--on-demand` unless the kind fixes the placement.
 - `new-bundle` also copies `templates/`, so the new owner can run `new-standard` there.
 
-## 10. Quality requirements, risks, and technical debt
+## 10. Quality requirements
 
 Quality scenarios are `STA-046` to `STA-049`; goals in section 1.
 
-| Risk or debt | Handling |
-|---|---|
-| Existing standards fail new checks: `host-gated-release-conformance.md`, `human-controlled-host-phase-execution.md`, and `software-verification-and-release-engineering.md` lack `## Purpose and scope`; some files use italics without the anchor line | The feature that implements this version fixes them in the same release |
-| Moving constants to data changes generated output | Golden test `STA-049`; marker kept (`STA-011`) |
-| Drawn diagrams can be older than their source | A digest of the source is checked in each new version (`STA-067`) |
-| Unsigned releases | Accepted (`standards@v8`); install diff reviewed in the consumer's pull request |
-| The built file and its source can drift apart | `build-standards.py --check` and a unit test compare them (`STA-054`) |
-| Nobody acts on the warning for an overdue flag | Accepted; it names the flag, the owner, and the days, and repeats in every check until the flag is removed or its date is renewed in a reviewed change |
-| The tree costs agents more on changes that cross modules (pilot: 20% more tokens on one such task, 7% overall) | Accepted for checked boundaries; measured again in larger repositories |
-| Nobody refreshes an old `models.toml` | Accepted; every check repeats the warning, and each value shows its date |
-| Placeholder text counts toward the always-on words | Skeleton descriptions are short; the cap check still applies |
+## 11. Risks
+
+Technical debt is included.
+
+| Risk | Level | Response |
+|---|---|---|
+| Existing standards fail new checks: `host-gated-release-conformance.md`, `human-controlled-host-phase-execution.md`, and `software-verification-and-release-engineering.md` lack `## Purpose and scope`; some files use italics without the anchor line | low | The feature that implements this version fixes them in the same release |
+| Moving constants to data changes generated output | low | Golden test `STA-049`; marker kept (`STA-011`) |
+| Drawn diagrams can be older than their source | medium | A digest of the source is checked in each new version (`STA-067`) |
+| Unsigned releases | medium | Accepted (`standards@v8`); install diff reviewed in the consumer's pull request |
+| The built file and its source can drift apart | low | `build-standards.py --check` and a unit test compare them (`STA-054`) |
+| Nobody acts on the warning for an overdue flag | low | Accepted; it names the flag, the owner, and the days, and repeats in every check until the flag is removed or its date is renewed in a reviewed change |
+| The tree costs agents more on changes that cross modules (pilot: 20% more tokens on one such task, 7% overall) | medium | Accepted for checked boundaries; measured again in larger repositories |
+| Nobody refreshes an old `models.toml` | low | Accepted; every check repeats the warning, and each value shows its date |
+| Placeholder text counts toward the always-on words | low | Skeleton descriptions are short; the cap check still applies |
+
+## Open points
+
+They come from earlier versions and change no requirement of this one.
+
+| Point | Who decides | By when |
+|---|---|---|
+| Record D-01 to D-18 as ADRs? `docs/adrs/` does not exist yet, and `SPEC.toml` lists none | owner | next architecture version |
+| Confirm the required sections per kind of standard (`kind.*`) and the prefixes `SPC`, `GIT`, `VER` | owner | next architecture version |
+| Which licence does `new-bundle` write for the text of a new bundle? `LICENSE-CODE` (MIT) covers the script only | owner | before the first external bundle |
+
+## Release and rollback
+
+The release is major (`standards@v8`). A consumer runs `install` with the new release. To go back, it runs
+`install` with the previous one: the files of `.standards/` and the generated views are replaced as a whole
+(`STA-041`, `STA-043`).
 
 ## Trace: concept requirements to architecture elements
 
@@ -191,11 +219,3 @@ Quality scenarios are `STA-046` to `STA-049`; goals in section 1.
 | 048 | `STA-065`; `command.impact` |
 | 049, 050 | `STA-066` to `STA-068`; `command.spec-page`, `check.specs.*` |
 | 043, 044, 045 | `STA-059` to `STA-061`; `format.model-file`, `format.model-data`, `command.model-charts`, `check.repo.model-file`, `check.repo.model-age` |
-
-## Open questions for the owner
-
-1. Record D-01 to D-08 as ADRs (`docs/adrs/` does not exist yet)? `SPEC.toml` lists none.
-2. Confirm the required sections per kind (`kind.*` in the catalog) and the skeleton prefixes
-   `SPC`, `GIT`, `VER`.
-3. Which licence does `new-bundle` write for the new bundle's text? `LICENSE-CODE` (MIT) covers the
-   script only.

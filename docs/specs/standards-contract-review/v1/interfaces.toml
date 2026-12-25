@@ -1,5 +1,7 @@
 # Interface catalog of standards-contract-review@v1: formats, required views, limits, command,
-# output, notices, and messages.
+# output, notices, and messages. In a message, `<rule>` is the ID of the bundle rule that states the cited
+# requirement (STV-035); tests accept any ID that the layout standard defines. `<n>` counts data rows from 1.
+# `<list>` is the column names separated by a comma and a space.
 
 [[format]]
 id = "summary"
@@ -17,6 +19,38 @@ definition = "an ID [A-Z]{2,4}-[0-9]{3} in bold as the first text of a list item
 end = "the next definition, the next heading, or for a list item the end of the item"
 compare = "the text with each run of white space read as one space"
 requirements = ["STV-004", "STV-023"]
+
+[[format]]
+id = "sections"
+heading = "level 2, exactly the name, case-sensitive; only a number before it is allowed, as in '## 11. Risks'; nothing may follow the name"
+requirements = ["STV-039", "STV-040"]
+overview_md = ["Goal", "Scope and non-goals", "Success criteria", "Assumptions and dependencies", "Decisions and alternatives", "Risks", "Open points", "Release and rollback"]
+requirements_md = ["Quality", "Security and data"]
+journeys_md = ["Verification"]
+order = "any"
+
+[[format]]
+id = "risks"
+columns = ["Risk", "Level", "Response"]
+levels = ["high", "medium", "low"]       # after the response
+none = "no table; the first word of the section is 'None'"
+requirements = ["STV-041", "STV-044"]
+
+[[format]]
+id = "open-points"
+columns = ["Point", "Who decides", "By when"]
+none = "no table; the first word of the section is 'None'"
+requirements = ["STV-041", "STV-044"]
+
+[[format]]
+id = "verification"
+columns = ["Requirements", "Method", "Proof"]
+requirement_cell = "`<ID>` or `<ID>` to `<ID>`, separated by commas; both ends of a range are defined, have the same prefix, and ascend; it covers the defined IDs between them, and gaps are no finding"
+method_cell = "one method, or several separated by commas"
+repeat = "an ID may stand in several rows"
+methods = ["test", "analysis", "inspection", "demonstration"]
+meaning = "test: run with expected results; analysis: calculation, static check, or model; inspection: a person or reviewer reads; demonstration: a person uses it"
+requirements = ["STV-042", "STV-044"]
 
 [[format]]
 id = "view"
@@ -60,16 +94,29 @@ requirements = ["STV-017", "STV-018", "STV-025", "STV-026"]
 id = "page"
 format = "one HTML document, lang of the document: en"
 parts = [
-  "header: title of the first version as level-1 heading, one row per version with the fields of STV-020, links to the parts",
+  "header: title of the first version as level-1 heading, the glance, links to the parts, one entry per version with the fields of STV-020",
   "summary: heading 'Summary', per version",
+  "risks: heading 'Risks and open points', once for all versions",
   "findings: heading 'Review findings', once",
   "prose: heading 'The contract in prose', per version",
   "views: heading 'Diagrams and screens', per version",
   "changes: heading 'What changed', per version; for v1 the text of notice.first",
+  "tests: heading 'How it is tested', per version",
   "contract: heading 'Full contract', per version",
 ]
 ids = "the id of each part is its name above; the id of a requirement is <slug>.<ID>"
 requirements = ["STV-020", "STV-021", "STV-022", "STV-023", "STV-024", "STV-028"]
+
+[[output]]
+id = "glance"
+sum = "over all named versions; a version without the table is left out and named: not stated for <slug>@v<N>"
+figures = [
+  "requirements: <n> new, <n> changed, <n> removed",
+  "risks: <n> high, <n> medium, <n> low",
+  "open points: <n>",
+  "requirements with a proof: <n> of <n>",
+]
+requirements = ["STV-044"]
 
 [[format]]
 id = "markdown"
@@ -84,6 +131,11 @@ requirements = ["STV-038"]
 [[notice]]
 id = "notice.no-views"
 text = "This version lists no diagrams or screens."
+requirements = ["STV-038"]
+
+[[notice]]
+id = "notice.no-table"
+text = "<slug>@v<N> was frozen before this table was required."
 requirements = ["STV-038"]
 
 [[notice]]
@@ -140,6 +192,18 @@ id = "specs.promise"
 text = "error: <version>/summary.md:<line>: <no list of promises | no citation | <ID> is not defined in requirements.md>; fix: cite the requirement that keeps the promise (<rule>)"
 exit = 1
 requirements = ["STV-004", "STV-032"]
+
+[[message]]
+id = "specs.sections"
+text = "error: <version>/<file>: section '<section>' <is missing | is empty | is there twice | has no table with the columns <list> | row <n>: unknown level '<x>' | row <n>: empty cell>; fix: write the section, or say in one sentence why it does not apply (<rule>)"
+exit = 1
+requirements = ["STV-039", "STV-041", "STV-032"]
+
+[[message]]
+id = "specs.verification"
+text = "error: <version>/journeys.md: <no table with the columns <list> | row <n>: unknown method '<x>' | row <n>: bad range '<x>' | row <n>: empty cell | <ID> has no proof | <ID> is not defined in requirements.md>; fix: name a method and a proof for each requirement (<rule>)"
+exit = 1
+requirements = ["STV-042", "STV-032"]
 
 [[message]]
 id = "specs.views"

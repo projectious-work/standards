@@ -12,7 +12,7 @@ kind = "context"
 title = "Context of the standards product"
 file = "diagrams/context.mmd"
 image = "diagrams/context.svg"
-source_sha256 = "42c18b253330d7c24961631544bfcc3e8863b860b90f2193010cdd8a5bdb968b"
+source_sha256 = "aa3f3aa9233ea99177913510f6f9cd736f77116c6dac1b0103a9552c73bb4ad0"
 alt = "The owner, consumer maintainers, AI agents, and other organisations use the standards product. The product calls git on the same computer. The git host is not contacted."
 
 [[view]]
@@ -20,7 +20,7 @@ kind = "container"
 title = "Building blocks of the standards product"
 file = "diagrams/container.mmd"
 image = "diagrams/container.svg"
-source_sha256 = "9bab2b2a3cdb71c15e1c8b7dfc786110c5cd00c1164590abd167b7aaaa8777eb"
+source_sha256 = "99efd51a2962958bf5e08020ce2fa73b7972f5e756b31873234e7d70ac55c583"
 alt = "In the standards repository, the tool standards.py reads the bundle and the templates. In a consumer repository it writes the installed copy and the generated views. The maintainer there runs the installed copy."
 
 [[view]]

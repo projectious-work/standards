@@ -10,13 +10,13 @@ decisions = []
 kind = "screen"
 title = "The review page: summary first, everything else below"
 file = "design/a-one-page.svg"
-alt = "One page from top to bottom: title with status and fingerprint, then the management summary with subject, change, approval, the most important screens, and promises. Below: review findings, prose, diagrams, differences, and the full contract."
+alt = "One page from top to bottom: title with figures for changes, risks, open points, and proofs, and the links to the parts at the side. Then the management summary with subject, change, the most important screens, approval, and promises, then the risks. Below: review findings, prose, diagrams, differences, tests, and the full contract."
 
 [[view]]
 kind = "screen"
 title = "Messages of check-specs"
 file = "design/check-specs.txt"
-alt = "One example of each new message: errors for the summary, a promise, a missing view, and an outdated drawing, and two warnings."
+alt = "One example of each new message of check-specs: two warnings, for a long summary and a diagram without an image, and six errors, for a missing summary section, a wrong citation, a missing view, a missing file, a missing section, and a requirement without a proof."
 
 [[view]]
 kind = "screen"

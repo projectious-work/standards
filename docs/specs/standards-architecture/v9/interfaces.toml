@@ -315,7 +315,7 @@ id = "check-specs"
 usage = "standards.py check-specs [--base <ref>]"
 mode = "source and consumer"
 status = "existing"
-effect = "validates docs/specs/ per SPL-042, and the summary and views of new versions"
+effect = "validates docs/specs/ per SPL-042, and the summary, sections, and views of new versions"
 requirements = ["STA-045", "STA-067"]
 
 [[command]]
@@ -513,6 +513,20 @@ id = "specs.view-image"
 severity = "warning"
 needs = "a version that is a draft or not frozen at --base"
 message = "<version>/SPEC.toml: <cause>; fix: <action>"
+requirements = ["STA-067"]
+
+[[check]]
+id = "specs.sections"
+severity = "error"
+needs = "a version that is a draft or not frozen at --base"
+message = "<version>/<file>: <cause>; fix: <action>"
+requirements = ["STA-067"]
+
+[[check]]
+id = "specs.verification"
+severity = "error"
+needs = "a version that is a draft or not frozen at --base"
+message = "<version>/journeys.md: <cause>; fix: <action>"
 requirements = ["STA-067"]
 
 # Crosscutting rules.

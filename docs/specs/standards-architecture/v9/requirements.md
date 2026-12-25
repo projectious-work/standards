@@ -194,20 +194,22 @@ and crosscutting rules; this file cites their `id`s.
   repository, in both modes, and SHALL print it. It SHALL write nothing, use only the files of the
   repository and the files named as arguments, and embed images instead of drawing them. The page SHALL
   load nothing and contain no script.
-- **STA-067** `check-specs` SHALL also check the summary and the views of each version that is a draft or,
-  with `--base`, not yet frozen at the base (errors `specs.summary`, `specs.promise`, `specs.views`,
+- **STA-067** `check-specs` SHALL also check the summary, the required sections, and the views of each version that is a draft or,
+  with `--base`, not yet frozen at the base (errors `specs.summary`, `specs.promise`, `specs.sections`,
+  `specs.verification`, `specs.views`,
   `specs.view-file`; warnings `specs.summary-long`, `specs.view-image`). A version frozen before SHALL get
   no finding from them.
 - **STA-045** Apart from `STA-067`, `check-specs` SHALL keep validating as `SPL-042` defines.
 
 ## Quality
 
-- **STA-046** Every error SHALL name the file and the fix (goal: actionable errors).
-- **STA-047** The always-on footprint SHALL be at most 1,100 words and every skill description at most 40
+- **STA-046** Usability: every error, for all checks in `interfaces.toml`, SHALL name the file and the fix (goal:
+  actionable errors).
+- **STA-047** Performance efficiency: the always-on footprint SHALL be at most 1,100 words and every skill description at most 40
   words (goal: small footprint); the limits come from the manifest.
-- **STA-048** A bundle, including one made by `new-bundle`, SHALL need no file from the source
+- **STA-048** Portability: a bundle, including one made by `new-bundle`, SHALL need no file from the source
   repository at check time (goal: self-sufficiency).
-- **STA-049** The unit tests SHALL cover every command, every check in `interfaces.toml`, and the
+- **STA-049** Reliability: the unit tests SHALL cover every command, every check in `interfaces.toml`, and the
   byte-identity of `sync` output for the company manifest, and SHALL run offline with
   `python3 -m unittest discover scripts/tests`.
 

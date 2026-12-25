@@ -4,7 +4,7 @@ Normative, *EARS* style. IDs `STV-NNN` are unique in this slug, never reused. Ba
 `standards-architecture@v9` (`STA-NNN`). Terms of the basis apply. Additional terms: **version** = a
 directory `docs/specs/<slug>/v<N>/`; **view** = a diagram or a screen design; **reader** = the person who is
 asked to approve; **page** = the output of `spec-page`; **new version** = a draft, or with `--base` a version
-that is not frozen at the base. `interfaces.toml` holds the formats, the required views, the limits, the
+that is not frozen at the base. `interfaces.toml` holds the formats, the required sections and views, the limits, the
 output, and the messages; this file cites their `id`s.
 
 ## Summary
@@ -13,8 +13,9 @@ output, and the messages; this file cites their `id`s.
   level-2 sections of the format, in its order, none empty.
 - **STV-002** The first four sections SHALL be written for a reader who does not know the code. They SHALL
   explain each technical term they cannot avoid, and they SHALL contain no rule ID or requirement ID except
-  the citations of `STV-004`. An image shown there SHALL suit the same reader and show no ID; the sources of
-  a diagram (`ARC-055`) then stand in comments of its file.
+  the citations of `STV-004`. An image shown there SHALL suit the same reader and show no ID of the
+  repository; invented IDs of an example in a mockup are allowed; the sources of a diagram (`ARC-055`) then
+  stand in comments of its file.
 - **STV-003** `What changes` SHALL compare the state before with the state after; in a `v1` that means the
   situation without the specification. `To approve` SHALL name every breaking change, cost, accepted risk,
   and rejected main alternative that the version adds, and every decision that is still open. If there is
@@ -25,6 +26,26 @@ output, and the messages; this file cites their `id`s.
 - **STV-005** `summary.md` SHALL be non-normative. Where it contradicts `requirements.md` or the interface
   catalog, those SHALL apply, and the contradiction SHALL be a finding that blocks the freeze.
 
+## Required sections
+
+- **STV-039** Every version SHALL contain the sections of the format `sections`, each with content. A section
+  that does not apply SHALL say so and why in one sentence. Further sections MAY stand beside them. For
+  `Risks`, `Open points`, and `Verification` the rules of `STV-041` and `STV-042` apply instead. Names of
+  sections and columns, levels, methods, and the word `None` SHALL be English in every `writing.language`.
+- **STV-040** `Success criteria` SHALL name results that can be measured or observed after the release, and how.
+  `Scope and non-goals` SHALL name what a reader could expect and does not get. `Release and rollback` SHALL
+  name what existing users have to do, and how the change can be taken back.
+- **STV-041** `Risks` and `Open points` SHALL each hold one table in the format `risks` or `open-points`, or no
+  table and a first paragraph whose first word is `None`. Other text MAY stand before and after the table. An
+  open point that could change a requirement SHALL block the freeze (`SDD-011`); any other SHALL name who
+  decides and by when.
+- **STV-042** `Verification` SHALL be a table in the format `verification` that names, for each requirement
+  the version defines, at least one method and the proof: an acceptance journey, a test layer, or a review
+  step. The journeys SHALL cover the normal case, the limits, and the failures of what the version adds. Every
+  version SHALL have this table.
+- **STV-043** `Quality` SHALL state the quality requirements with a measurable value, each under its
+  *ISO/IEC 25010* characteristic (`SDD-019`).
+
 ## Views
 
 - **STV-006** `SPEC.toml` of every version SHALL list its views as `[[view]]` tables in the format `view`.
@@ -33,15 +54,15 @@ output, and the messages; this file cites their `id`s.
 - **STV-007** A view SHALL have a title and a text alternative (`alt`). Its `file` SHALL be the source: Mermaid
   or Structurizr DSL for a diagram, an image or a text capture for a screen.
 - **STV-008** A diagram SHOULD have an `image`, an SVG drawn from its source, together with `source_sha256`,
-  the SHA-256 of the source it was drawn from. A screen in SVG, PNG, JPEG, WebP, or text SHALL be its own
-  image.
+  the SHA-256 of the source it was drawn from. A screen in SVG, PNG, JPEG, or WebP SHALL be its own image. A
+  text capture has no image; the page SHALL show it as preformatted text.
 - **STV-009** If a `feature` version changes what a person sees, it SHALL contain screen designs of each new
   or changed view, terminal output included. A `none` entry for `screen` SHALL be allowed only where no
   person sees the result.
 - **STV-010** The first four sections of `summary.md` SHALL show one to three views of the version as Markdown
-  images, `![<alt>](<image>)`, each the image of a listed view that is not an alternative. If the version
-  has screen designs in an image format, at least one of them SHALL be among these. A version in which no
-  view has an image SHALL need none.
+  images, `![<alt>](<image>)`, each the image of a listed view that is not an alternative. If the version has
+  screen designs in an image format, at least one of them SHALL be among these. A version in which no view has
+  an image SHALL need none. A text capture does not count as an image here.
 - **STV-011** An alternative that was not chosen (`SDD-013`) SHALL have `alternative = true`. Screen designs
   SHALL show invented data only.
 
@@ -57,6 +78,10 @@ output, and the messages; this file cites their `id`s.
 - **STV-014** The message with the page SHALL say in the language of the reader what the contract is about,
   what changes, and what is to be approved. If the reader uses another language than `writing.language`, the
   agent SHALL add a translation of the summary (`STV-026`).
+- **STV-047** Where the environment of the agent offers private pages on which the reader can comment, the
+  agent SHOULD hand over the page there, and SHALL answer each comment with a change or a reason. It SHALL do
+  so only if that service may receive the class of the repository (`SDC-026`), and access SHALL be limited to
+  the people who may read the repository. Otherwise it SHALL hand over the file.
 - **STV-015** The request SHALL name the fingerprint of each version. The agent SHALL record the approval
   together with these fingerprints in the pull request; the person need not repeat them. If the content of a
   version changes afterwards, other than its `status` and `FREEZE.sha256`, the agent SHALL make a new page
@@ -76,7 +101,9 @@ output, and the messages; this file cites their `id`s.
 - **STV-038** For a frozen version without `summary.md`, `<slug>@v<N>` SHALL stand in place of the title, the
   part `summary` SHALL show `notice.no-summary`, and the part `prose` SHALL leave the version out. Without
   `[[view]]`, the part `views` SHALL show `notice.no-views`. A frozen version that has errors of `STV-032`
-  SHALL still give a page; an image that cannot be shown SHALL appear as its text alternative.
+  SHALL still give a page; an image that cannot be shown SHALL appear as its text alternative. Where such a
+  version has no table in the format `risks`, `open-points`, or `verification`, the parts `risks` and `tests`
+  SHALL show `notice.no-table` for it.
 - **STV-020** For each version the page SHALL show the slug, version, kind, status, `supersedes`, `basis`,
   roadmap items, and the **fingerprint**: the SHA-256 of the `FREEZE.sha256` that a freeze of this content
   would write, with the `status` line of `SPEC.toml` read as `status = "frozen"`, as 64 lowercase
@@ -85,18 +112,30 @@ output, and the messages; this file cites their `id`s.
 ## Page
 
 - **STV-021** The page SHALL have the parts of `output.page` in their order. The part `summary` of all versions
-  SHALL come before any other part of any version. It SHALL show the first four sections of `summary.md`
+  SHALL come before the full text of any other part. It SHALL show the first four sections of `summary.md`
   with their images, and `To approve` SHALL stand out visually.
+- **STV-044** The header SHALL show `output.glance`: figures that the command counts itself, each with a link
+  to its part. The part `risks` SHALL show the risks of all versions, highest level first, and the open
+  points. The part `tests` SHALL show the table `Verification` and the journeys. A level SHALL be readable
+  without its color. Risks of one level SHALL stand in the order of the versions and then of their tables,
+  each with its version. A requirement has a proof if a row of `Verification` names it. In a `v1` every
+  requirement counts as new.
+- **STV-045** From 1,100 CSS pixels upwards the links to the parts SHALL stay visible beside the text while the
+  reader scrolls; below that they SHALL stand under the header. Text lines SHALL hold at most 80 characters.
+  The old and the new text of a requirement SHALL stand side by side from 800 CSS pixels upwards and below
+  each other otherwise, with changed words marked by more than color.
 - **STV-022** The part `views` SHALL show each view with title, image, and text alternative, and each `none`
   entry with its reason. Alternatives SHALL stand apart and be marked as not chosen. A diagram without a
-  current image SHALL show its source and `notice.no-image`.
+  current image SHALL show its source and `notice.no-image`. This notice is for diagrams only.
 - **STV-023** For `N > 1` the part `changes` SHALL show the requirements that were added, changed, or removed
   against `v<N-1>`, found by comparing the two `requirements.md` in the format `requirement`, each with its
   old and new text. It SHALL list each changed file, and it SHALL show `CHANGES.md` below. An ID that differs
-  but does not occur in `CHANGES.md` SHALL be marked with `notice.unlisted`.
-- **STV-024** The part `contract` SHALL hold `requirements.md`, `journeys.md`, the interface catalog, and
-  `overview.md` in full. No part of the page SHALL be folded, so that links, search, and print reach
-  everything. A citation of a requirement on the page SHALL link to its definition where the page holds it.
+  but does not occur in `CHANGES.md` SHALL be marked with `notice.unlisted`. An ID inside a range (`<ID>` to
+  `<ID>`) counts as named.
+- **STV-024** The part `contract` SHALL hold `requirements.md`, the interface catalog, and `overview.md` in full.
+  No part of the page SHALL be folded, so that links, search, and print reach everything. A citation of a
+  requirement on the page SHALL link to its definition where the page holds it. Each part, version, and
+  requirement SHALL have a stable `id`, so that a link or a comment can point to it.
 - **STV-025** With `--findings <file>` the page SHALL show this Markdown file as the part `findings`. Without
   it, the part SHALL say `notice.no-findings`.
 - **STV-026** With `--translation <slug>@v<N>:<language>=<file>` the page SHALL show the translated summary in
@@ -120,8 +159,9 @@ output, and the messages; this file cites their `id`s.
 - **STV-031** `check-specs` SHALL report an error for each finding of `STV-032` in a new version. A version that
   is frozen, or with `--base` frozen at the base, SHALL get no finding of this feature (`SPL-046`).
 - **STV-032** Errors SHALL be: `specs.summary` (`STV-001`, `STV-010`), `specs.promise` (`STV-004`),
-  `specs.views` (`STV-006`), and `specs.view-file` for an entry that breaks the format `view`, a file that is
-  missing or not allowed (`STV-037`), or a `source_sha256` that does not match the source.
+  `specs.sections` (`STV-039`, `STV-041`), `specs.verification` (`STV-042`), `specs.views` (`STV-006`), and
+  `specs.view-file` for an entry that breaks the format `view`, a file that is missing or not allowed
+  (`STV-037`), or a `source_sha256` that does not match the source.
 - **STV-033** Warnings SHALL be: `specs.summary-long` above a limit of `limits`, and `specs.view-image` for a
   diagram without `image`. Warnings SHALL NOT change the exit status.
 - **STV-034** The checks SHALL NOT judge whether a text is easy to read or a view is right. That is the work of
@@ -129,13 +169,23 @@ output, and the messages; this file cites their `id`s.
 
 ## Rules in the standards
 
-- **STV-035** The bundle SHALL state these rules once, with their owner: `STV-001` to `STV-011` in the
-  specification layout standard, with the table of required views; `STV-012` to `STV-016` in the spec-driven
-  development cycle; and the view kinds `flow` and `network` in the diagram rules of the architecture
-  standard. A `flow` view is a flowchart of steps and decisions. A `network` view shows zones, hosts or
-  services, and for each connection its direction, protocol, and port, and whether it crosses a trust
-  boundary. `SPL-020`, `SPL-021`, `SPL-036`, `SPL-042`, `SDD-002`, `ARC-051`, and `ARC-052` SHALL be adapted
-  to them. No new skill SHALL be added.
+- **STV-035** The bundle SHALL state these rules once, with their owner: `STV-001` to `STV-011` and `STV-039`
+  to `STV-043` in the specification layout standard, with the table of required views; `STV-012` to `STV-016`
+  and `STV-047` in the spec-driven development cycle; and the view kinds `flow` and `network` in the diagram
+  rules of the architecture standard. A `flow` view is a flowchart of steps and decisions. A `network` view
+  shows zones, hosts or services, and for each connection its direction, protocol, and port, and whether it
+  crosses a trust boundary. `SPL-020`, `SPL-021`, `SPL-036`, `SPL-042`, `SDD-002`, `SDD-017`, `SDD-020`,
+  `ARC-046`, `ARC-051`, `ARC-052`, and `ARC-055` SHALL be adapted to them. No new skill SHALL be added.
+
+## Quality
+
+- **STV-046** Performance efficiency: for five versions with 100 requirements each, `spec-page` SHALL finish
+  within 10 seconds on a computer that is at most five years old.
+- **STV-048** Usability: a reader who does not know the contract SHALL be able to say after three minutes with
+  the page what it is about, what changes, and what is to be approved. Before the first release with this
+  feature, two people who do not know the contract SHALL try this, and both SHALL name all three correctly.
+  Otherwise the page or the summary is changed and the trial repeated. The result SHALL stand in the
+  development note of RM-47.
 
 ## Security and data
 
@@ -154,7 +204,9 @@ output, and the messages; this file cites their `id`s.
   stands in the pull request. Information disclosure: the page repeats the content of the version and goes
   only where the repository content may go. Denial of service: size limit of `STV-037`. Elevation of
   privilege: no content is run (`STV-030`, `STV-036`, `STA-053`).
-- **Data:** none stored or sent; the page has the class of the repository (`repository.classification`). A page
+- **Data:** the command stores and sends nothing. Under `STV-047` the agent stores the page with a page
+  service; the class limit of `SDC-026` applies, and the agent deletes the page there when the version is frozen
+  or dropped. Apart from that, the page has the class of the repository (`repository.classification`). A page
   that is no longer needed is deleted by whoever saved it.
 - **Secrets, authentication, authorization:** none; the approval stays a control of the git host.
 - **Cryptography:** SHA-256 for the fingerprint, `source_sha256`, and the hash of the style sheet (`SDC-018`,

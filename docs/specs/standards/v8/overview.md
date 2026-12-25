@@ -9,6 +9,11 @@ A version was written for those who build it; diagrams and screen designs were o
 on 2026-12-25 for a summary in plain words, the fitting diagrams and screens in each contract, and an HTML
 page with each review.
 
+## Goal
+
+People and agents in all repositories work by the same rules, and the person who approves a contract
+understands it.
+
 ## Context
 
 projectious.work runs many repositories worked on by people and AI agents. Rules kept per repository
@@ -17,7 +22,7 @@ Markdown with stable rule IDs, and delivers them as a pinned, vendored release: 
 (authoritative), generated skills (on demand), and a small always-on block (always loaded).
 The three levels follow *Progressive Disclosure*; the always-on cap protects agent context.
 
-## Rationale
+## Decisions and alternatives
 
 - **Stable rule IDs** make reviews, exceptions, and control mappings citable, and let a rule be
   retired without breaking references.
@@ -29,7 +34,7 @@ The three levels follow *Progressive Disclosure*; the always-on cap protects age
 - **A meta-standard and a bootstrap path** let the owner extend the bundle by its own rules and let
   others reuse the method without the company content.
 
-## Boundaries
+## Scope and non-goals
 
 - MCP servers, tool catalogs, and marketplaces are separate products; the standards may state how
   to build or run them but never ship them.
@@ -40,9 +45,32 @@ The three levels follow *Progressive Disclosure*; the always-on cap protects age
 - Architecture decisions (module layout, file formats beyond those public today, how `new-standard`
   and `new-bundle` work) belong to the architecture specification (`standards@v8` basis).
 
-## Release level
+## Success criteria
+
+- A repository adopts a release in one pull request, and its `check` exits 0 (`STS-016`, `STS-021`).
+- Each approval of a new specification rests on one page that starts with the summary (`STS-050`).
+
+## Assumptions and dependencies
+
+- Agents read `AGENTS.md` and the skills. An agent that does not read them does not follow the rules.
+- A git host records the approval of the owner. The tool itself never contacts it.
+
+## Risks
+
+| Risk | Level | Response |
+|---|---|---|
+| The rules grow until agents no longer follow them | medium | Limit for the always-on text (`STS-015`), one owner per topic (`STS-013`) |
+| New required parts slow down small changes | medium | A section that does not apply needs one sentence; old versions stay valid (`STS-049`) |
+| A forged release is installed | low | Accepted: the consumer reviews the install diff in a pull request |
+
+## Open points
+
+None. The questions of the architecture are listed there.
+
+## Release and rollback
 
 `STS-049` obliges every repository to act for its new specification versions: the release is major.
+A repository can stay on its release or install an older one again; frozen specifications stay valid in both.
 
 ## Decisions of 2026-12-06 reflected here
 

@@ -126,7 +126,9 @@ Normative, *EARS* style. IDs `STS-NNN` are unique in this slug, never reused.
 
 - **STS-049** Each new specification version SHALL start with a summary in plain words (what it is about,
   what changes, what is to be approved, what it promises, and the contract in prose) and SHALL show the
-  diagrams and screen designs that fit its kind, or give the reason why one does not apply. The check of
+  diagrams and screen designs that fit its kind, or give the reason why one does not apply. It SHALL state its goal, limits, success
+  criteria, assumptions, decisions, risks, open points, quality, and way back, and for each requirement how it
+  is verified. The check of
   specifications SHALL fail when one is missing. Versions frozen before SHALL stay valid.
 - **STS-050** People and agents SHALL be able to have the tool make, offline, one readable HTML page of the
   specification versions a person is asked to approve. It SHALL start with the summaries, show what
@@ -166,6 +168,13 @@ Normative, *EARS* style. IDs `STS-NNN` are unique in this slug, never reused.
   than attribution and licences.
 - **STS-035** When a skeleton standard is removed, the check SHALL fail while another standard
   references its IDs.
+
+## Quality
+
+- Performance efficiency: at most 1,100 words are always loaded (`STS-015`).
+- Portability: Python 3.11 or later and git are enough (`STS-024`).
+- Reliability: a second `sync` changes nothing (`STS-019`). The scenarios with their measures are in the
+  architecture specification.
 
 ## Security and data
 

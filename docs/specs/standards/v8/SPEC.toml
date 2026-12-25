@@ -12,7 +12,7 @@ kind = "context"
 title = "Who uses the standards"
 file = "diagrams/context.mmd"
 image = "diagrams/context.svg"
-source_sha256 = "2f57bd4424ba6459b5f1a0db80d4246d2f52be60a39656bfd04001138c748ded"
+source_sha256 = "78cb0a2c986eaf01f39174ed520e3c978a3a476eec0f38533249efc9b113beec"
 alt = "The owner writes and releases the standards. People and agents of product repositories work with an installed release. Other organisations start their own bundle from it. The product uses git and contacts no other system."
 
 [[view]]

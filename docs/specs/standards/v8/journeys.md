@@ -115,3 +115,30 @@ Each journey is observable; the cited requirements make it testable.
 2. The owner sees the most important screens and diagrams in the summary and the changed requirements
    below (`STS-049`, `STS-050`).
 3. A draft without a summary or a required diagram: `check-specs` exits 1 (`STS-049`).
+
+## Verification
+
+The journeys above are the acceptance tests. Unit tests cover the cases of each message.
+
+| Requirements | Method | Proof |
+|---|---|---|
+| `STS-001`, `STS-002`, `STS-003`, `STS-005`, `STS-006`, `STS-007`, `STS-008`, `STS-009`, `STS-013`, `STS-024`, `STS-038` | inspection | review of the text and the release |
+| `STS-004`, `STS-016`, `STS-017`, `STS-020` | test | J1 |
+| `STS-010`, `STS-030`, `STS-031` | test | J7 |
+| `STS-011`, `STS-032`, `STS-033`, `STS-034`, `STS-035` | test | J8 |
+| `STS-012` | test | J4, J5, J6 |
+| `STS-014` | test | J5, J6, J7 |
+| `STS-015`, `STS-025`, `STS-036`, `STS-037` | test | J4 |
+| `STS-018` | test | J2 |
+| `STS-019` | test | J2, J5 |
+| `STS-021` | test | J1, J3 |
+| `STS-022`, `STS-023` | test | J3 |
+| `STS-026`, `STS-028` | test | J5 |
+| `STS-027` | test | J5, J8 |
+| `STS-029` | test | J2, J6, J7 |
+| `STS-039`, `STS-040` | test | J9 |
+| `STS-041`, `STS-042` | test | J10 |
+| `STS-043`, `STS-044`, `STS-045` | test | J11 |
+| `STS-046`, `STS-047` | test | J12 |
+| `STS-048` | test | J13 |
+| `STS-049`, `STS-050` | test | J14 |

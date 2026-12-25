@@ -8,7 +8,8 @@ version adds one ability: a person who has to approve a contract can understand 
 ## What changes
 
 - Each new contract starts with a summary in plain words. Before, there was none.
-- Each new contract shows the diagrams and screen designs that fit it. Before, they were optional.
+- Each new contract shows the fitting diagrams and screens and names its risks, open points, and tests. Before,
+  each author decided that.
 - The tool of the standards makes a readable page from a contract. Before, the reader opened several files.
 
 ![The owner writes and releases the standards. People and agents of product repositories work with an installed release. Other organisations start their own bundle from it. The product uses git and contacts no other system.](diagrams/context.svg)

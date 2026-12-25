@@ -138,3 +138,31 @@ Journeys of `standards@v8` (J1 to J14) stay valid; these add architecture-level 
 2. A draft without `summary.md`: `check-specs` exits 1 `specs.summary`; without a required view:
    `specs.views`. A version frozen at the base: no finding (`STA-067`).
 3. A requirement with HTML and an SVG with a script: the page shows them and runs nothing (`STA-068`).
+
+## Verification
+
+The journeys above are the acceptance tests. Unit tests cover the cases of each message.
+
+| Requirements | Method | Proof |
+|---|---|---|
+| `STA-001`, `STA-005`, `STA-012`, `STA-013`, `STA-014`, `STA-017`, `STA-021`, `STA-028`, `STA-029`, `STA-040`, `STA-045`, `STA-046`, `STA-047`, `STA-048`, `STA-049`, `STA-051`, `STA-052` | test | unit tests of the command or check |
+| `STA-002`, `STA-050`, `STA-053` | test | A7 |
+| `STA-003`, `STA-004`, `STA-010`, `STA-016`, `STA-041`, `STA-042`, `STA-044` | test | A2 |
+| `STA-006`, `STA-007`, `STA-008`, `STA-009`, `STA-011` | test | A1 |
+| `STA-015`, `STA-019`, `STA-020` | test | A3 |
+| `STA-018` | test | A3, A6 |
+| `STA-022`, `STA-023`, `STA-024`, `STA-025`, `STA-027` | test | A6 |
+| `STA-030` | test | A3, A4 |
+| `STA-031` | test | A4, A6 |
+| `STA-032`, `STA-033`, `STA-034`, `STA-035` | test | A5 |
+| `STA-036`, `STA-037`, `STA-038` | test | A4 |
+| `STA-039` | test | A4, A7 |
+| `STA-043` | test | A1, A2 |
+| `STA-054`, `STA-055`, `STA-056` | test | A8 |
+| `STA-057` | test | A9 |
+| `STA-058` | test | A10 |
+| `STA-059`, `STA-060`, `STA-061` | test | A11 |
+| `STA-062`, `STA-063`, `STA-064` | test | A12 |
+| `STA-065` | test | A13 |
+| `STA-066`, `STA-067`, `STA-068` | test | A14 |
+| `STA-026` | inspection | review of the skeletons |

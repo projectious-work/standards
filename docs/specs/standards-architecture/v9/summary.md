@@ -9,8 +9,9 @@ that the readable parts are there.
 ## What changes
 
 - A new command `spec-page` prints the page. Before, nothing in the tool made specifications readable.
-- The existing command `check-specs` also looks for the summary, the diagrams, and the screen designs of new
-  versions. Before, it looked only for the technical files.
+- The existing command `check-specs` also looks for the summary, the diagrams and screen designs, and the fixed
+  sections of new versions, such as risks, open points, and tests. Before, it looked only for the technical
+  files and the security section.
 - The tool gets one more building block, `review`. The other commands stay as they are.
 
 ![The owner, consumer maintainers, AI agents, and other organisations use the standards product. The product calls git on the same computer. The git host is not contacted.](diagrams/context.svg)
