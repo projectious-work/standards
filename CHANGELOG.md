@@ -8,6 +8,9 @@ All notable changes to the standards are listed here. The format follows
 
 ### Added
 
+- `ANI-073`: a new MCP server in Python should start from the
+  [MCP server template](https://github.com/projectious-work/mcp-server-template), a
+  small working server with tests, evaluation, and packaging. Roadmap: RM-35.
 - `standards.py release-tag <version>` checks a merged release or release candidate
   against the approved commit, the changelog, the version, and its last candidate,
   and sets the annotated tag with a record of the approval. It never pushes.
