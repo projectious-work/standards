@@ -6,6 +6,15 @@ All notable changes to the standards are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `ABL-054` and `ABL-055`: sample tasks show whether an agent finds the right skill, and
+  a grader is first run on a known good and a known bad result. This repository has 60
+  sample tasks and the script `scripts/tests/skill_choice.py`. Roadmap: RM-52.
+- `UID-048` to `UID-053`: when a form checks its fields, input that survives an error,
+  the submit button, unsaved changes, and undo instead of confirmation. Roadmap: RM-53.
+- `EVD-018`: a visual result is also laid over its reference. Roadmap: RM-54.
+
 ## [5.0.0] - 2026-12-25
 
 Major release: agents repair failing checks instead of asking for approval, and
@@ -124,12 +133,6 @@ under Migration.
   `theme.file` names that of a company; without it a neutral one applies. Roadmap: RM-47.
 - `ARC-052`: the diagram rules name two more views, `flow` and `network`. Roadmap:
   RM-47.
-- `ABL-054` and `ABL-055`: sample tasks show whether an agent finds the right skill, and
-  a grader is first run on a known good and a known bad result. This repository has 60
-  sample tasks and the script `scripts/tests/skill_choice.py`. Roadmap: RM-52.
-- `UID-048` to `UID-053`: when a form checks its fields, input that survives an error,
-  the submit button, unsaved changes, and undo instead of confirmation. Roadmap: RM-53.
-- `EVD-018`: a visual result is also laid over its reference. Roadmap: RM-54.
 
 ### Changed
 
