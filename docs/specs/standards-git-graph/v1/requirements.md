@@ -2,8 +2,8 @@
 
 Normative, *EARS* style. IDs `STG-NNN` are unique in this slug, never reused. Basis:
 `standards-architecture@v9` (`STA-NNN`). Terms of the basis apply. Additional terms: **script** =
-`git-graph.py`; **page** = the HTML file it writes; **number** = `n` in a title that ends in `(#n)`, without
-leading zeros; **head** = the commit that the reference `refs/pull/<n>/head` names; **loaded** = selected by
+`git-graph.py`; **page** = the HTML file it writes; **number** = `n` in a title that ends in `(#n)`, with at
+most nine digits and without leading zeros; **head** = the commit that the reference `refs/pull/<n>/head` names; **loaded** = selected by
 the options of the script and within `--max-commits`; **squash merge** = a commit that is linked under
 `STG-001` to `STG-005`. `interfaces.toml` holds the references, marks, and texts; this file cites their `id`s.
 This version covers the squash merges only. The rest of the page has no specification and stays as it is.
@@ -14,14 +14,18 @@ This version covers the squash merges only. The rest of the page has no specific
   its title ends in a number.
 - **STG-002** The script SHALL link such a commit to the head of its number if the reference exists and the
   head is loaded. Other references below `refs/pull/` SHALL be ignored for links and badges.
-- **STG-003** If the commit is reachable from the head, or the head from the commit, the script SHALL NOT link
-  them.
-- **STG-004** If several loaded commits have the same number, the script SHALL consider only one of them: the
-  oldest that is not marked as a cherry-pick (`git cherry-pick -x`), or the oldest if all are marked.
+- **STG-003** The script SHALL NOT link a commit to a head if one of them is reachable from the other. It
+  SHALL NOT link a commit that is reachable only from heads: with `--branch` the commit SHALL be selected by
+  one of these branches, otherwise it SHALL be reachable from a branch, a tag, or `HEAD`.
+- **STG-004** If several commits with the same number remain after `STG-001` to `STG-003`, the script SHALL
+  link only one of them. It SHALL prefer first a commit that is not marked as a cherry-pick
+  (`git cherry-pick -x`), then one whose commit time is not before that of the head, then the oldest by commit
+  time.
 - **STG-005** If links form a cycle together with the parents of the commits, the script SHALL drop the links
-  of the commits in and below the cycle and still show every commit once.
+  that lie on a cycle or between two cycles, and only these. Every commit SHALL still appear once.
 - **STG-006** When `--branch` is given, the script SHALL also load the commits of the pull requests whose
-  number a commit of these branches has, and no others.
+  number a commit of these branches has, and no others. The commits of pull requests SHALL count towards
+  `--max-commits`.
 
 ## History
 
@@ -41,7 +45,8 @@ This version covers the squash merges only. The rest of the page has no specific
   how many more there are.
 - **STG-013** If the parent of the squash merge or a parent of a listed commit is not loaded, or a listed
   commit is the first one of a shallow clone, the details SHALL show `text.incomplete`.
-- **STG-014** The details of a head SHALL lead to its squash merge.
+- **STG-014** The details of a head SHALL lead to each of its squash merges. There are several if two pull
+  requests have the same head, for example for `main` and an `lts/*` line.
 
 ## Without the commits
 
@@ -53,7 +58,7 @@ This version covers the squash merges only. The rest of the page has no specific
 ## Quality
 
 - **STG-017** Performance efficiency: linking and arranging 5,000 squash merges with one commit each SHALL
-  take at most 10 seconds on a computer that is at most five years old.
+  take at most 10 seconds on a computer that is at most five years old, whatever the order of the commits.
 - **STG-018** Usability: everything of `STG-007` and `STG-011` to `STG-015` SHALL be readable in the light and
   the dark appearance and at a width of 360 CSS pixels without cut-off text in the details. The buttons SHALL
   work with the keyboard.
@@ -63,11 +68,13 @@ This version covers the squash merges only. The rest of the page has no specific
 - **Surfaces and trust boundaries:** one new input, the references `refs/pull/<n>/head` and their commits.
   Anyone who may open a pull request writes them, so titles, authors, and numbers are untrusted text. The page
   is opened in a browser.
-- **STG-016** The script SHALL open no network connection and change nothing in the repository. It SHALL
-  escape the new text for its place in the page, whose Content Security Policy SHALL stay as strict as before:
-  only its own script and style sheet, by hash.
-- **STRIDE:** spoofing: a title can name the number of another pull request; `STG-003` and `STG-004` prevent
-  the common cases, and the page shows the title and all commits, so a reader can see it. Tampering,
+- **STG-016** The script SHALL open no network connection, also in a partial clone, where git would fetch
+  missing files by itself, and change nothing in the repository. A changelog missing for this reason SHALL
+  count as absent. The script SHALL escape the new text for its place in the page, whose Content Security
+  Policy SHALL stay as strict as before: only its own script and style sheet, by hash.
+- **STRIDE:** spoofing: a title can name the number of another pull request. Someone who can only open pull
+  requests cannot create a link (`STG-003`). Whoever writes the title of a commit on a branch can; the page
+  shows title and commits, so a reader can see it. Tampering,
   repudiation: nothing is changed. Information disclosure: the page now also holds the commits of pull
   requests that the user fetched, which can contain more than the main line; it has the class of the
   repository. Denial of service: `--max-commits` limits the number of commits, `STG-005` ends every cycle.

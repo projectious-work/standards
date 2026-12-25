@@ -19,16 +19,19 @@ more. In future the history page shows these commits again.
 
 | Point | What it means |
 |---|---|
-| One extra command | The page fetches nothing itself. Whoever wants to see the branches runs the command first. |
-| Number instead of name | The page shows the pull request number. The name of a deleted branch is known only to the host. |
+| Number instead of name | The page shows the number of the pull request, not the name of the deleted branch. |
 | Hosts | It works with GitHub, Gitea, and Forgejo, not with GitLab or Bitbucket. |
-| Accepted risk | A title written by hand can name the wrong pull request. The page excludes the common cases, not all. |
+| One extra command | You run it before. It fetches all pull requests, also abandoned ones, and they stay in your copy. |
+| Note for everyone | Without the commits, a note with the command stands above the graph, also where the numbers are tickets. |
+| Asking the host directly was rejected | It would show the branch name, but need access and a connection. |
+| Accepted risk | A title written by hand can name the wrong pull request. Only common cases are excluded. |
+| Accepted risk | A page you pass on contains the fetched commits, also of open work. |
 
 ## Promises
 
 | Promise | Kept by |
 |---|---|
-| You see which commits a squash merge came from and can jump to each of them. | `STG-007`, `STG-011` |
+| You see which commits a squash merge came from. The details list the newest 100 and lead to each of them. | `STG-007`, `STG-011`, `STG-012` |
 | If the commits are missing, the page says so and names the command. | `STG-015` |
 | If the history is cut off, the list says that it may be inexact. | `STG-013` |
 | The page works offline, and creating it changes nothing in the repository. | `STG-016` |
@@ -41,7 +44,7 @@ commits, but not how each of them came about.
 
 GitHub keeps the commits of every pull request, even after the branch was deleted. One git command fetches
 them. If they are there, the script connects the two sides: the title of a squash merge ends in the number of
-its pull request, and the fetched commits carry the same number.
+its pull request, and git keeps the fetched commits under the same number.
 
 In the graph a squash merge is then a square. A dashed line leads from it to the last commit of its branch,
 and the branch runs beside the main line, as with an ordinary merge. The details list the commits, newest
@@ -50,5 +53,5 @@ merge. Whoever creates the page for the main line only still gets the branches t
 work.
 
 A number in a title can also mean something else, for example a ticket. The script therefore links only what
-fits: one commit per pull request, never a commit that is itself part of it. Where the commits were not
+fits: one commit per pull request, only from a branch or tag, never one that is itself part of it. Where the commits were not
 fetched, nothing is claimed. The page shows the ordinary dot and names the command.

@@ -20,7 +20,8 @@ Each journey is observable and cites requirement IDs; texts are in `interfaces.t
 
 1. Create the page without the references: no square, no dashed line; the note names the count and the command,
    the details of the commit name the number (`STG-015`).
-2. Fetch and create the page again: the note is gone, the branches are there (`STG-015`, `STG-007`).
+2. Fetch and create the page again: the branches are there, and the note no longer counts their squash merges.
+   It stays for numbers of tickets (`STG-015`, `STG-007`).
 3. With `--max-commits 1` the squash merge is loaded and its head is not: no link, and the details say so
    (`STG-002`, `STG-015`).
 
@@ -29,18 +30,23 @@ Each journey is observable and cites requirement IDs; texts are in `interfaces.t
 1. These are not linked: a commit inside the pull request it names, a commit made after its pull request was
    already contained, a number in the middle of the title, a merge commit (`STG-001`, `STG-003`).
 2. A cherry-pick keeps the number of the squash merge: only the squash merge is linked (`STG-004`).
-3. Two commits name each other's pull request in a circle: the page shows every commit once, without these
-   links (`STG-005`).
-4. `refs/pull/<n>/merge` exists: it creates neither link nor badge (`STG-002`).
+3. The number also stands in the title of a commit of the branch, of an older commit on `main`, of a commit in
+   another open pull request, and of a cherry-pick without a mark: only the squash merge is linked
+   (`STG-003`, `STG-004`).
+4. Two commits name each other's pull request in a circle: the page shows every commit once, without these
+   two links and with all others (`STG-005`).
+5. `refs/pull/<n>/merge` exists: it creates neither link nor badge (`STG-002`). A number with
+   5,000 digits is no number (`STG-001`).
 
 ## G5 Limits
 
 1. A pull request with 101 commits: 100 are listed, the text names one more (`STG-012`).
 2. History cut off by `--max-commits` or by a shallow clone: the list says that it can hold commits from before
    the branch (`STG-013`).
-3. 5,000 squash merges are linked and arranged within the time limit (`STG-017`).
+3. 5,000 squash merges are linked and arranged within the time limit: main line first, branches first, and
+   beside a long line that was never merged (`STG-017`).
 4. A title with HTML in a pull request appears as text; nothing is loaded or run, and `git status` and the
-   references are unchanged (`STG-016`).
+   references are unchanged. In a partial clone git starts no fetch (`STG-016`).
 5. Look at the page in both appearances and at 360 CSS pixels, and use the buttons with the keyboard
    (`STG-018`).
 
@@ -55,6 +61,6 @@ Each journey is observable and cites requirement IDs; texts are in `interfaces.t
 | `STG-011`, `STG-013` | test, demonstration | Unit test of the list with Node.js; G1, G5 in a browser |
 | `STG-012` | demonstration | G5 in a browser |
 | `STG-015` | test, demonstration | Unit tests of the script; G3 in a browser |
-| `STG-016` | test, inspection | Unit tests of the page; G5; review of the code |
+| `STG-016` | test, inspection | Unit tests of the page and of a partial clone; G5; review of the code |
 | `STG-017` | test | Unit test with 5,000 squash merges |
 | `STG-018` | demonstration | G5 in a browser |
