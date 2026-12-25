@@ -390,6 +390,6 @@ groups:
       - id: RM-56
         title: Aleph Alpha in the list of compared model providers
         summary: The model comparison of a project also covers Aleph Alpha, where comparable values exist.
-        status: planned
-        target: v5.1.0
-        specs: []
+        status: done
+        specs: [standards-model-routing@v4]
+        devNote: docs/dev-notes/RM-56-aleph-alpha.md

@@ -17,6 +17,7 @@ input_share = 0.8
 
 # Base list: providers, never versions, prices, or scores (MRT-018).
 base = [
+  "Aleph Alpha",
   "Anthropic",
   "DeepSeek",
   "Google",

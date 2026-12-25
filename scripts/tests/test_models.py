@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 projectious.work
 """Tests of models.toml and model-charts (feature specification
-standards-model-routing@v3), in a temporary repository."""
+standards-model-routing@v4), in a temporary repository."""
 import base64, contextlib, datetime, hashlib, html.parser, io, re, shutil, sys, tempfile
 import tomllib, unittest
 import xml.etree.ElementTree
@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from support import REPO, standards
 
 BUNDLE = REPO / "standards"
-SPEC = tomllib.loads((REPO / "docs/specs/standards-model-routing/v3/interfaces.toml").read_text())
+SPEC = tomllib.loads((REPO / "docs/specs/standards-model-routing/v4/interfaces.toml").read_text())
 FILE_FORMAT, DATA_FORMAT = SPEC["format"]
 EXAMPLE = FILE_FORMAT["example"]
 SETTINGS = "schema = 1\n[agents]\n" + "\n".join(
