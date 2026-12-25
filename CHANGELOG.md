@@ -13,6 +13,14 @@ All notable changes to the standards are listed here. The format follows
   and sets the annotated tag with a record of the approval. It never pushes.
   `GIT-077` recommends it. Specifications: `standards@v9`,
   `standards-architecture@v11`, `standards-release-tag@v1`. Roadmap: RM-38.
+- [HTML result pages](standards/html-result-pages.md) (`HTM-001` to `HTM-034`) and
+  its skill `s-html-pages`: when a result of work is worth an HTML page, which views
+  its content calls for, how the page is built in one file with an exchangeable theme
+  for the look of a company, and how it is checked before handover, with a frame to
+  start from. Roadmap: RM-49.
+- Skill `s-iso-audit` with `ISO-006` to `ISO-016`: an evidence audit for ISO/IEC 27001
+  shows for one repository which evidence exists, which is missing, and which controls
+  the organization has to cover itself. It never claims conformity. Roadmap: RM-36.
 
 ## [5.0.0] - 2026-12-25
 

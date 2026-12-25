@@ -1,7 +1,7 @@
 slug = "standards-release-tag"
 kind = "feature"
 version = 1
-status = "draft"
+status = "frozen"
 basis = ["standards-architecture@v11"]
 roadmap = ["RM-38"]
 decisions = []

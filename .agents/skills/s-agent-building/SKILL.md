@@ -1,6 +1,6 @@
 ---
 name: s-agent-building
-description: Building agents. Use when defining an agent, sub-agent, skill, inventory entry, standards.toml [agents], AGENTS.md, or harness pointer files: persona, instructions, tools, model, evaluation. Not for delegating or running agent work (s-agent-use).
+description: Defining an agent, sub-agent, skill, inventory entry, standards.toml [agents], AGENTS.md, or harness pointer files: persona, instructions, tools, model, evaluation. Not for delegating or running agent work (s-agent-use).
 ---
 
 # s-agent-building

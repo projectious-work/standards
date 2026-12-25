@@ -1,7 +1,7 @@
 slug = "standards"
 kind = "concept"
 version = 9
-status = "draft"
+status = "frozen"
 supersedes = "standards@v8"
 basis = []
 roadmap = ["RM-38"]

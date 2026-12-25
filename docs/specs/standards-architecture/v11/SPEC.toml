@@ -1,7 +1,7 @@
 slug = "standards-architecture"
 kind = "architecture"
 version = 11
-status = "draft"
+status = "frozen"
 supersedes = "standards-architecture@v10"
 basis = ["standards@v9"]
 roadmap = ["RM-38"]

@@ -1,6 +1,6 @@
 ---
 name: s-security
-description: Security rules: untrusted input, paths, subprocesses, sessions, authorization, secrets, classified data, cryptography, dependencies, licences, signing, vulnerabilities, ISO 27001. Not for reviews (s-security-review), tests (s-security-test), or MCP tools (s-agent-interfaces).
+description: Security rules: untrusted input, paths, subprocesses, sessions, authorization, secrets, classified data, cryptography, dependencies, licences, signing, vulnerabilities. Not for reviews (s-security-review), tests (s-security-test), or MCP tools (s-agent-interfaces).
 ---
 
 # s-security
