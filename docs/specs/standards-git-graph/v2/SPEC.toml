@@ -1,0 +1,50 @@
+slug = "standards-git-graph"
+kind = "feature"
+version = 2
+status = "frozen"
+supersedes = "standards-git-graph@v1"
+basis = ["standards-architecture@v12"]
+roadmap = ["RM-51"]
+decisions = []
+
+[answers]
+figures = false
+options = false
+plan = false
+concept = false
+incident = false
+running = true
+architecture = "The use of the tool by the script stands in standards-architecture@v12."
+module = "The change stays inside the existing script git-graph.py."
+network = "The page and the script still open no connection."
+data = "The page also contains the look of the company. Nothing else is stored."
+process = "Creating the page takes the same single command."
+messages = "Only the user and the script take part."
+code = false
+breaking = true
+costs = false
+
+[[view]]
+kind = "screen"
+title = "The history before and after"
+file = "design/history.png"
+caption = "An invented shop with the neutral look: the main line has its own color, and the marks are explained as drawings"
+alt = "The tab History of an invented shop. The main line on the left is dark green, all other branches are gray. Above the list stands a legend with drawn marks for commit, merge, squash merge, cherry-pick, and first commit. The heading says How shop came about."
+before = "design/history-before.png"
+before_alt = "The same history before: each branch has another color, and three lines of small text explain marks and keys."
+
+[[view]]
+kind = "screen"
+title = "On a phone"
+file = "design/phone.png"
+caption = "Each commit has two lines, and the filters are folded"
+alt = "The same history on a phone. Below the folded filters and the legend, each commit has its labels and title on one line, and its hash and date on the next. Most titles are complete."
+before = "design/phone-before.png"
+before_alt = "The same history on a phone before: the filters fill a third of the screen, and most titles are cut after two words."
+
+[[view]]
+kind = "screen"
+title = "With the look of a company"
+file = "design/history-company.png"
+caption = "An invented company in the dark appearance: same content, own colors and logo"
+alt = "The same history on a dark violet background, with the logo of an invented shop at the top left, square corners, and violet lines."
