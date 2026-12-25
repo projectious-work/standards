@@ -225,8 +225,8 @@ and crosscutting rules; this file cites their `id`s.
   repository whose history it shows.
 - **STA-075** On a page with parts that the reader operates, `spec-page` SHALL embed one script of its own, the same for
   every page, which takes its data from the page and sends nothing. A prototype of a specification SHALL run only in
-  a frame of the browser without access to the page, to storage, or to a network, and only after the reader
-  starts it. The tool itself SHALL NOT run a prototype (`STA-053`).
+  a frame of the browser without access to the page or to storage, and only after the reader starts it. In the frame it
+  SHALL NOT be able to load a file or to send a request. The tool itself SHALL NOT run a prototype (`STA-053`).
 - **STA-072** The command `release-tag` SHALL find a merged release in the history that git holds, check it
   against the approved commit, and set its annotated tag in the clone, in both modes. With `--check`, or when a
   check fails, it SHALL set no tag. It SHALL NOT contact a remote, and SHALL NOT move or delete a tag.
@@ -270,7 +270,7 @@ and crosscutting rules; this file cites their `id`s.
 | Denial of service | A huge file, deep glob, or hung git stalls the check | `STA-052` | A large repository is slow, not unsafe |
 | Elevation of privilege | Repository content runs as code, or an argument becomes an option | `STA-053` | None known |
 | Elevation of privilege | Text, a drawing, or an image of a specification runs as code in the browser that opens the page | `STA-068` | None known |
-| Elevation of privilege | The program of a prototype reads or changes the page, or contacts someone | `STA-075`, `STA-068`: a sandboxed frame with its own origin and policy, tested with hostile programs | It can mislead inside its frame or stop the page with an endless loop; a reviewer reads it first |
+| Elevation of privilege | The program of a prototype reads or changes the page, or contacts someone | `STA-075`, `STA-068`: a sandboxed frame with its own origin and policy, tested with hostile programs | It can mislead inside its frame or stop the page with an endless loop. In Firefox and Safari it can make the browser contact an address and hide in it what the reader has set. A reviewer reads it first |
 | Elevation of privilege | On a page service, a script gets into the page although the text was escaped | Escaping (`STA-068`), the policy of the service | With `--hosted` the page has no list of scripts of its own |
 | Tampering | A theme hides or changes content of the page, or loads something | `STA-068`, `STA-071`: a theme holds only values of a fixed form | A prepared typeface or logo can mislead; the page names the digest of the theme, and changes of it are reviewed |
 | Elevation of privilege | The history page runs a `standards.py` that the shown repository contains | `STA-074`: only the file beside the script, which an install replaces together with it | Whoever can change that directory can change `git-graph.py` as well |
@@ -294,7 +294,9 @@ and crosscutting rules; this file cites their `id`s.
   elements only, and the Content Security Policy of the page SHALL forbid connections and every script except
   those named here, allowed by hash: the own script of the history page of `git-graph.py`, the script of `STA-075`, and in its
   frame the program of a prototype. Only with `--hosted`, for a page service with scripts of its own, SHALL the policy
-  of the approval page leave scripts and connections to that service; the policy of the frame SHALL stay.
+  of the approval page leave scripts, connections, styles, and images to that service; the policy of the frame SHALL stay.
+  The list of hashes covers the page as a whole; that the program of a prototype runs only in its frame, the page
+  ensures by holding it only as escaped text.
 - **Data:** the standards text, `.standards/`, `lock.json`, generated skills, the `AGENTS.md` block,
   `bundle.toml`. Class: public. A consumer's `standards.toml` and `docs/` keep that repository's class.
   No data store besides repository files; retention and deletion are git operations.

@@ -175,7 +175,8 @@ Technical debt is included.
 | Moving constants to data changes generated output | low | Golden test `STA-049`; marker kept (`STA-011`) |
 | The own drawing code has errors in rare arrangements | medium | Few forms, fixed limits, and an error instead of a bad picture (`STA-070`) |
 | The built file grows by two modules | low | The limits for the size of a module apply to the source; the built file has none |
-| A prototype finds a way out of its frame through a defect of the browser | low | The frame, its policy, and that of the page would all have to fail; the page holds nothing secret beyond the specification |
+| A prototype finds a way out of its frame through a defect of the browser | low | The page holds nothing secret beyond the specification; hostile programs are tested in three browser engines |
+| A prototype gives away what the reader has set by contacting an address, which Firefox and Safari allow | low | It never sees the page; a reviewer reads its program first (`standards-contract-review@v3`) |
 | The script of the page has errors that the Python tests do not see | medium | The feature tests it in a browser; without the script the page shows the whole proposal |
 | Someone copied `git-graph.py` alone into another place, and it stops working | low | The message says that both files belong together; an install always brings both |
 | Unsigned releases | medium | Accepted (`standards@v9`); install diff reviewed in the consumer's pull request |

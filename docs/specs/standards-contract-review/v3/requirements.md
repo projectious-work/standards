@@ -18,12 +18,13 @@ formats, the limits, the output, and the messages; this file cites their `id`s.
   `changes`, `look`, `open`, `risks`, and `decide` SHALL be on every page. Every other part SHALL be there if its
   question is answered with yes, or if a part that is there needs it, directly or through others. The part
   `review` has no question: it SHALL be there if `--findings` is given. A rulebook MAY leave out operated parts
-  together with their questions; a version in such a bundle then cannot have these parts.
+  together with their questions; a version in such a bundle then cannot have these parts. The rulebook SHALL NOT
+  name an operated part as something that another part needs.
 - **STV-054** `SPEC.toml` of every version SHALL answer each question of the rulebook in the format `answers`.
   An answer is about what this version changes compared with the previous one, or, in a `v1`, with the state
   without it. A no to a question that `rulebook.reasons` names SHALL have a reason; these are all questions that
   bring a diagram, and the question about what stops working. A question that `rulebook.optional` names MAY stay
-  without an answer, which counts as no; these are the questions of the operated parts.
+  without an answer, which counts as no; these are the questions of the operated parts, and the tool holds this list.
 - **STV-055** A version of the kind `architecture` SHALL answer the question `architecture` with yes.
 - **STV-056** A part that is there SHALL have its content in the version, in the format that the rulebook names
   for it. A section of `summary.md` that belongs to a part that is not there SHALL be an error, so that content
@@ -108,11 +109,11 @@ formats, the limits, the output, and the messages; this file cites their `id`s.
 
 ## Parts that the reader operates
 
-- **STV-072** An operated part SHALL first show the proposal. The reader SHALL be able to change it in the page and to
-  go back to the proposal with one button. The part SHALL say in words whether something was changed, and link to
-  the text of `STV-078`. Everything SHALL work with the keyboard; dragging SHALL have a second way.
-  An operated part SHALL NOT be the only place that says something the contract depends on: the start
-  values, texts, numbers, and the tasks under `Now` SHALL agree with `requirements.md` or be named there by their ID.
+- **STV-072** An operated part other than `prototype` SHALL first show the proposal. The reader SHALL be able to change it in
+  the page and to go back to the proposal with one button. The part SHALL say in words whether something was changed, and
+  link to the text of `STV-078`. In every operated part everything SHALL work with the keyboard; dragging SHALL have a
+  second way. An operated part SHALL NOT be the only place that says something the contract depends on:
+  `requirements.md` SHALL state the same start values, texts, and numbers.
 - **STV-073** The part `prototype` SHALL show exactly one view of the kind `prototype` in the format `prototype`: a
   small program that shows an interaction or a movement with invented data. It SHALL first show the still picture of
   the view. Its program SHALL start only when the reader chooses *Start*, and *Stop* SHALL remove it. The part SHALL
@@ -132,6 +133,7 @@ formats, the limits, the output, and the messages; this file cites their `id`s.
   text in the format `choices`, in a field from which it can be selected, with a button that copies it. The text SHALL
   mark each choice as proposed or changed and name the version and its fingerprint. The page SHALL say that it
   neither saves nor sends the choices, and that the text alone is no approval.
+  If the browser refuses to copy, the page SHALL select the text and show `notice.copy-refused`.
 - **STV-079** Without a script, and in print, each operated part SHALL show its choices without controls: the still
   picture, both pictures of each switch with its start value, the values with their examples, and the tasks in their
   columns. Without a script these are the proposal, and one sentence SHALL say how to change it.
@@ -159,8 +161,9 @@ formats, the limits, the output, and the messages; this file cites their `id`s.
   `SDD-028` SHALL compare the answers, the summary, and the views with the contract: every answer is right, every
   promise is kept by the requirements it cites, `What you decide` is complete (`STV-003`), pictures of the state
   before and of the options are there where `STV-010` and `STV-058` ask for them, and nothing goes beyond the
-  contract. The reviewer SHALL run a prototype, compare it with the requirements, and read its program. A wrong no,
-  a question of `rulebook.optional` that should have been answered with yes included, SHALL be a finding that blocks the freeze. On the small-change path (`SDD-002`) the author
+  contract. The reviewer SHALL run a prototype, compare it with the requirements, and read its program. A wrong no
+  SHALL be a finding that blocks the freeze. A question of `rulebook.optional` without an answer that calls for a yes
+  SHALL be a remark that blocks nothing. On the small-change path (`SDD-002`) the author
   SHALL do this comparison. A change of a theme SHALL be reviewed like a change of a contract, its typefaces and
   its logo included.
 - **STV-013** When an agent asks a person to review or approve one or more versions, it SHALL hand over one
@@ -190,8 +193,8 @@ formats, the limits, the output, and the messages; this file cites their `id`s.
 - **STV-017** `spec-page <slug>@v<N>...` SHALL print `output.page` for the named versions, in the order given,
   in both modes. Both drafts and frozen versions SHALL be possible.
 - **STV-081** With `--hosted` the page SHALL be the same except for its Content Security Policy, which then is
-  `policy.hosted`: it leaves scripts and connections to the policy of the page service and still forbids that a
-  frame opens an address. The policy inside the frame of a prototype SHALL stay as it is.
+  `policy.hosted`: it still forbids that a frame opens an address, embedded objects, another base address, and
+  sending a form, and leaves everything else, scripts and connections above all, to the policy of the page service. The policy inside the frame of a prototype SHALL stay as it is.
 - **STV-018** The command SHALL write no file. It SHALL print UTF-8 with `\n` as line end on every platform.
   The same files and arguments SHALL give the same bytes (`STA-004`).
 - **STV-019** The command SHALL read the work tree. If a named version does not exist, it SHALL report
@@ -203,7 +206,7 @@ formats, the limits, the output, and the messages; this file cites their `id`s.
   `notice.earlier`, and an image that cannot be shown SHALL appear as its text alternative. A diagram in Mermaid
   or Structurizr DSL SHALL be shown as the image that the version holds, else as its source. If the rulebook has
   changed since a version was frozen, its answers to questions that still exist SHALL decide; a question it does
-  not answer SHALL be listed as `not asked`, a question of `rulebook.optional` without an answer as `not answered`, and an answer to a question that no longer exists with its `id`.
+  not answer SHALL be listed as `not asked`, and an answer to a question that no longer exists with its `id`.
 - **STV-020** At the start of the contract of each version the page SHALL show the slug, version, kind, status,
   `supersedes`, `basis`, roadmap items, and the **fingerprint**: the SHA-256 of the `FREEZE.sha256` that a freeze
   of this content would write, with the `status` line of `SPEC.toml` read as `status = "frozen"`, as 64 lowercase
@@ -225,7 +228,8 @@ formats, the limits, the output, and the messages; this file cites their `id`s.
   SHALL be readable without its color.
 - **STV-067** The last part of the details SHALL list every question of the rulebook with the answer of each
   version, the reason if there is one, and the parts that follow from it, so that the reader sees what the page
-  leaves out.
+  leaves out. In a version that is not frozen, a question of `rulebook.optional` without an answer SHALL be listed as
+  `not answered`.
 - **STV-023** For `N > 1` the details SHALL hold the part `wording`: the requirements that were added, changed,
   or removed against `v<N-1>`, found by comparing the two `requirements.md` in the format `requirement`, each with
   its old and new text, changed words marked by more than color, and the list of the changed files; below, folded,
@@ -234,7 +238,7 @@ formats, the limits, the output, and the messages; this file cites their `id`s.
 - **STV-024** The contract of each version SHALL begin and end with a visible mark that says so, and
   `notice.approval` SHALL say what the approval covers. It SHALL hold, in this order: the data of `STV-020`,
   `The contract in prose`, `Promises`, the requirements with one numbered section for each section of
-  `requirements.md`, the journeys, the interface catalog, the file `values.toml` if there is one, the program of a prototype as text, folded, and
+  `requirements.md`, the journeys, the interface catalog, the file `values.toml` if the part `tuner` is there, the program of a prototype as text, folded, and
   `overview.md`. Together with the parts this SHALL
   be the whole text of the version; nothing SHALL be left out.
 - **STV-068** A citation of a requirement on the page SHALL link to its definition where the page holds it. Each
@@ -276,7 +280,9 @@ formats, the limits, the output, and the messages; this file cites their `id`s.
   SHALL stand in the contract in the original, and their translation directly before its beginning; the original
   `summary.md` SHALL stand, folded, at the end of the contract. A translation SHALL have a title and the same number
   of level-2 sections as the original in the same order, with headings of its own language, the same images, and in
-  each table the same number of rows and columns, no empty cell, and the same citations. Otherwise, or if the
+  each table the same number of rows and columns, no empty cell, and the same citations. The words that a format fixes, such as
+  `Starts: on` or a column of the board, and the keys of switches SHALL stay as in the original; texts of
+  `values.toml` SHALL appear in the original language. Otherwise, or if the
   version has no summary, the command SHALL report `page.translation`.
 - **STV-027** The page SHALL show Markdown of the subset `markdown`. Everything else, HTML included, SHALL
   appear as plain text, never be left out.
@@ -292,8 +298,9 @@ formats, the limits, the output, and the messages; this file cites their `id`s.
   elements of the page, and write text only as text. The Content Security Policy SHALL allow only the own style
   sheets and scripts of the page and of its prototypes, by hash, and embedded images and typefaces (`policy.file`).
 - **STV-074** A prototype SHALL run only in a frame that `prototype.frame` defines: with an origin of its own, without
-  access to the page, to storage, or to a network, without windows, dialogs, or forms, and with its own Content
-  Security Policy inside the frame. The page SHALL state this in one sentence.
+  access to the page or to storage, without windows, dialogs, or forms, and with its own Content Security Policy inside
+  the frame. It SHALL NOT be able to load a file, to send a request, to open a data channel, or to write to the
+  clipboard by itself. What stays possible is named under *STRIDE*; the page SHALL say both with `prototype.frame.notice`.
 
 ## Checks
 
@@ -357,9 +364,12 @@ formats, the limits, the output, and the messages; this file cites their `id`s.
   fingerprint stands in the pull request. Information disclosure: the page repeats the content of the version and
   goes only where the repository content may go; a wrong no is shown with its question (`STV-067`). Denial of
   service: limits of `STV-037`. Elevation of privilege: outside the frame no content of a version is run (`STV-030`, `STV-036`, `STA-053`);
-  inside it the program of a prototype runs without any right (`STV-074`), and only after *Start*. Residual risks: a
+  inside it the program of a prototype runs only after *Start* and only with what `STV-074` leaves it. Residual risks: in
+  Firefox and in the engine of Safari it can still make the browser look up a name or open an empty connection to an
+  address, and hide in that address what the reader has set, but nothing of the page, which it cannot read. No policy
+  of a page that was tried prevents this. When the reader copies something inside the frame, it can change what is copied. A
   prototype can show misleading text inside its frame, and one with an endless loop can stop the page until it is
-  closed. So the reviewer reads the program (`STV-012`), and the choices are lost at worst. With `--hosted` the page
+  closed. So the reviewer reads the program (`STV-012`) and looks for addresses in it. With `--hosted` the page
   service decides which scripts run; escaping (`STV-036`) is then the only protection of the page outside the frame.
 - **Data:** the command and the page store and send nothing; choices are gone when the page is closed. Under `STV-047` the agent stores the page with a page
   service; the class limit of `SDC-026` applies, and the agent deletes the page there when the version is

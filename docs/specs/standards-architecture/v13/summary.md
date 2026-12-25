@@ -25,7 +25,8 @@ contain some, if there is something to try or to set, and only what is named her
 | Program code on the approval page | The strict rule "no script" becomes "only the named scripts". The browser refuses every other one. |
 | Code from a contract | Only a prototype may bring code, and only into its frame. Prototypes without code were rejected, because they show no movement. |
 | Looser protection for page services | The caller has to ask for it. The frame of a prototype stays sealed. |
-| Accepted risk | A defect of the browser could open the frame. The page holds nothing beyond the contract. |
+| Accepted risk: a faulty prototype | It can freeze the page or show something wrong inside its frame. |
+| Accepted risk: a malicious prototype | In Firefox and Safari it could contact an address and so give away what you have set. A defect of a browser could open the frame. The page holds nothing beyond the contract, and a second agent reads each program first. |
 | Open questions | Three older ones on records, templates, and a licence. They do not affect this change. |
 
 ## Promises
@@ -33,6 +34,7 @@ contain some, if there is something to try or to set, and only what is named her
 | Promise | Kept by |
 |---|---|
 | The page loads nothing and sends nothing. | `STA-066`, `STA-075` |
+| A prototype cannot read the page, and cannot load or send files. | `STA-075` |
 | Text of a contract never runs as a program outside the frame. | `STA-068` |
 | The tool still works without a network and without further programs. | `STA-001`, `STA-002` |
 
@@ -48,7 +50,8 @@ tool and is the same on every page. The page brings a list of the allowed script
 and the browser runs no other one.
 
 A contract may bring a prototype, a small program that shows a behavior. The tool only passes it on and never runs it.
-The browser runs it in a frame without any right: it cannot see the page, stored data, or a network.
+The browser runs it in a sealed frame: it cannot see the page or stored data, and can neither load nor send files. In some
+browsers it can still contact an address; so a second agent reads each program first.
 
 Some services show such pages and add scripts for their own functions. For them the caller can ask for a page whose
 list leaves scripts to the service. The text of the contract is still written so that the browser never takes it for

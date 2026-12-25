@@ -157,7 +157,7 @@ Journeys of `standards@v9` (J1 to J15) stay valid; these add architecture-level 
 10. `standards.toml` is not valid TOML, or `theme.file` is a number: `spec-page`, `model-charts`, and `git-graph.py`
    exit 1 `theme.settings` without a page (`STA-071`).
 11. A version with a prototype, switches, values, and tasks: the reader operates them, and the page sends nothing. A
-    prototype that tries to reach the page or a network does not succeed, also with `--hosted`. A page without such
+    prototype that tries to read the page, to load a file, or to send a request does not succeed, also with `--hosted`. A page without such
     parts has no script (`STA-066`, `STA-068`, `STA-075`).
 12. A rulebook without the operated parts: `sync --check` has no finding (`STA-069`).
 

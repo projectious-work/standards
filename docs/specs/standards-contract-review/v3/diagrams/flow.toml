@@ -22,8 +22,8 @@ source = "STV-072"
 [[node]]
 id = "changed"
 name = "Changed anything?"
-column = 2
-row = 0
+column = 1
+row = 1
 role = "decision"
 new = true
 text = "the page says it"
@@ -32,8 +32,8 @@ source = "STV-078"
 [[node]]
 id = "approve"
 name = "Approve"
-column = 3
-row = 0
+column = 2
+row = 1
 type = "you"
 role = "person"
 text = "exactly this text"
@@ -51,8 +51,8 @@ source = "STV-012"
 [[node]]
 id = "adapt"
 name = "Adapt the contract"
-column = 1
-row = 1
+column = 0
+row = 2
 type = "agent"
 new = true
 text = "your choices are the new proposal"
@@ -61,8 +61,8 @@ source = "STV-080"
 [[node]]
 id = "copy"
 name = "Copy the text"
-column = 2
-row = 1
+column = 1
+row = 2
 type = "you"
 role = "person"
 new = true

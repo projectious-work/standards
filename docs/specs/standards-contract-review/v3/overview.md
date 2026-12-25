@@ -38,7 +38,7 @@ checks, and the page.
 ## Assumptions and dependencies
 
 - The person who approves has a current browser. No network is needed.
-- `standards-architecture@v13` freezes first, and its predecessor v12 before it.
+- `standards-architecture@v13` freezes first, which replaces v12.
 - Version 2 is in release v5.0.0. Its contracts and rulebooks stay valid.
 
 ## Decisions and alternatives
@@ -81,16 +81,21 @@ checks, and the page.
   repository. So this text is never run; switches, values, and tasks are data that the one script reads from the page.
   Only background is folded.
 - **A prototype has code of its own, in a sealed frame.** See the table below. The browser gives the frame an origin of
-  its own and no right except to run its program. A trial on 2026-12-25 in Chromium tried 14 ways out; none
-  reached the page or the network. One was open without the policy of the page: a frame can open an address by
-  itself. So `policy.hosted` keeps the rule for frames.
+  its own and few rights except to run its program. Trials on 2026-12-25 in Chromium, Firefox 140, and WebKitGTK 2.52 tried
+  to get out. No way led to the page. Three gaps came up. A frame can open an address by itself, so `policy.hosted` keeps the
+  rule for frames. A program could send data by WebRTC and write to the clipboard, so a prefix takes both
+  away, which held in the trials. In Firefox and WebKit a program can announce an address, and the browser connects to it or
+  looks up its name; nothing found prevents this, so it is an accepted risk.
+- **The known gap is accepted, not hidden.** Giving prototypes no values was rejected: they could not show what the reader sets.
+  Searching the program for forbidden words was rejected as a protection: whoever wants to can write them differently.
 - **The prototype starts by hand.** Nothing moves unasked, a print shows the picture, and a faulty program does not
   stop a page that is only read.
 - **One text for all choices, at the decision.** A text per part was rejected: the reader would copy up to three.
 - **A changed choice changes the contract first.** Taking the choices as an approval with changes was rejected:
   nobody would have seen the approved text, and the fingerprint would not fit.
 - **The four new questions may stay unanswered.** Otherwise each contract in work would fail the check after a
-  minor release. The page shows them as not answered, and the reviewer looks at them.
+  minor release. The page shows them as not answered, and the reviewer remarks on them without
+  blocking the freeze.
 - **`--hosted` is an option.** Page services add scripts of their own, for comments for example; the strict policy
   blocks them, as a trial with a page of version 2 showed. Leaving the policy out for everyone was rejected: a file that is
   opened locally has no other protection.
@@ -124,6 +129,7 @@ The pictures of the page are in `design/`. The owner approves C with this versio
 | A wrong no hides something important | medium | The reviewer checks each answer (`STV-012`), seven of them need a reason (`STV-054`), and the page lists all of them (`STV-067`) |
 | A summary hides something or is wrong; the tool compares only citations | medium | The reviewer compares it with the contract (`STV-012`), and the page shows the differences the tool found itself (`STV-023`) |
 | A prototype misleads in its frame, or behaves differently from the contract | medium | The reviewer runs it and reads its program (`STV-012`); the page says that the contract applies (`STV-073`) |
+| A program gives away what the reader has set, hidden in an address that it announces | low | It never sees the page. The reviewer looks for addresses in the program (`STV-012`), and the page names the gap (`STV-074`) |
 | A program with an endless loop stops the page | low | It starts only by hand (`STV-073`); the reader closes the page and loses only unsaved choices |
 | On a page service with `--hosted` only the escaping protects the page | low | Tests with hostile text (`STV-036`); the service has a policy of its own |
 | The reader sets something and approves without the text | medium | The page says that nothing is saved and that the contract does not know the change yet (`STV-078`) |
@@ -166,7 +172,7 @@ Read on 2026-12-25. Ideas for parts and layout were compared with these sources;
   The comparison section by section is in version 1.
 - Operated parts: examples 07, 08, 18, 19, and 20 of the same collection, chosen by the owner.
 - Frame and policy: [HTML standard, sandboxing](https://html.spec.whatwg.org/multipage/browsers.html#sandboxing)
-  and [Content Security Policy Level 3](https://www.w3.org/TR/CSP3/); not read for this version, the behavior was tried in the browser.
+  and [Content Security Policy Level 3](https://www.w3.org/TR/CSP3/); not read for this version, the behavior was tried in the browsers.
 - Contrast values: [WCAG 2.2](https://www.w3.org/TR/WCAG22/), 1.4.3 and 1.4.11.
 
 ## Trace: architecture requirements to feature requirements

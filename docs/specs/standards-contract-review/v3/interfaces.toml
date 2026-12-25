@@ -9,7 +9,7 @@ file = "standards/review-parts.toml"
 order = "the order of the blocks below is the order on the page"
 always = ["changes", "look", "open", "risks", "decide"]
 reasons = ["architecture", "module", "network", "data", "process", "messages", "breaking"]   # questions whose no needs a reason
-optional = ["interaction", "flags", "tuning", "backlog"]   # may stay without an answer, which counts as no; their parts may be missing in a bundle
+optional = ["interaction", "flags", "tuning", "backlog"]   # may stay without an answer, which counts as no; their parts may be missing in a bundle; this list is part of the tool, not of the file
 requirements = ["STV-053", "STV-054", "STV-055"]
 
 [[question]]
@@ -411,7 +411,7 @@ fields = [
   "schema = 1",
   "reasons: list of question ids",
   "[[question]] id, text: string; each question once",
-  "[[block]] id, name, shows: string; needs: list of block ids; each block once; their order is the order on the page",
+  "[[block]] id, name, shows: string; needs: list of block ids, none of an operated part; each block once; their order is the order on the page",
 ]
 fixed = "the ids of blocks and questions, and area, when, source, and content of each block, are those of this catalog and are part of the tool; the file holds neither more nor fewer blocks and questions, except that an operated part may be missing together with its question"
 free = "a bundle may change name, shows, text, order inside an area, needs, and reasons"
@@ -520,7 +520,7 @@ id = "prototype"
 files = "file: the elements of the body as HTML; style: its style sheet; script: its program; still: a picture of its first state"
 html = "no element script, style, link, meta, base, title, iframe, frame, object, embed, or template; no attribute style and none that begins with 'on'; the policy of the frame would block them"
 style = "does not contain '</style'"
-script = "does not contain '</script' or '<!--'; it runs at the end of the body, in the browser as it is, without a library from outside"
+script = "does not contain '</script' or '<!--'; it runs at the end of the body, directly behind prototype.frame.prefix in the same script element, in the browser as it is, without a library from outside; 'use strict' works only inside a function"
 count = "exactly one view of this kind; an entry none is not allowed"
 values = "the script may listen to the event message: event.source is parent, event.data is an object with the present choices, <key of a switch> = true or false and <id of a value> = string or number. It comes once after the start and again after each change; without switches and values it is empty"
 requirements = ["STV-073", "STV-074"]
@@ -528,15 +528,20 @@ requirements = ["STV-073", "STV-074"]
 [prototype.frame]
 element = "an iframe made by the script of the page when the reader chooses Start, removed by Stop, made anew by Start again"
 sandbox = "allow-scripts"          # exactly this; so no same origin, no forms, windows, dialogs, or navigation of the page
-content = "srcdoc: a document with policy.frame, a viewport, the style sheet, the elements, and the script"
-notice = "The prototype runs in a sealed frame: it can neither read nor change this page, and it reaches no network. It explains the contract; where they differ, the contract applies."
+content = "srcdoc: a document with policy.frame, a viewport, the style sheet, the elements, and one script element with the prefix, directly followed by the program; its hash covers both, so the program cannot run without the prefix, not even in a frame inside the frame"
+prefix = """
+for (const name of ["RTCPeerConnection", "webkitRTCPeerConnection", "mozRTCPeerConnection"]) delete window[name];
+delete Document.prototype.execCommand;
+"""
+prefix_reason = "the policy does not cover data channels between browsers (WebRTC), and a click in the frame would allow writing to the clipboard"
+notice = "The prototype runs in a sealed frame: it can neither read nor change this page, and the browser stops it from loading or sending files. Some browsers still let it contact an address, so a reviewer has to read its program first. It explains the contract; where they differ, the contract applies."
 requirements = ["STV-073", "STV-074"]
 
 [policy]
-file = "default-src 'none'; img-src data:; font-src data:; style-src <hashes>; script-src <hash of the script of the page and of each prototype>; base-uri 'none'; form-action 'none'"
+file = "default-src 'none'; img-src data:; font-src data:; style-src <hashes>; script-src <hash of the script of the page and, for each prototype, of prefix and program together>; base-uri 'none'; form-action 'none'"
 file_without_script = "as file, without script-src, on a page without an operated part"
-hosted = "frame-src 'none'; object-src 'none'; base-uri 'none'"
-frame = "default-src 'none'; img-src data:; style-src <hash>; script-src <hash>; form-action 'none'"
+hosted = "frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+frame = "default-src 'none'; img-src data:; style-src <hash>; script-src <hash of prefix and program together>; form-action 'none'"
 requirements = ["STV-030", "STV-074", "STV-081"]
 
 [[format]]
@@ -544,12 +549,13 @@ id = "flags"
 content = "one to eight switches, each a level-3 heading with its name, one paragraph that says what it does, two images, and one list"
 images = "the first shows the state off, the second the state on; each the file of a listed screen view that is not an alternative; the same view may stand in several switches"
 items = "'Key: `<[a-z][a-z0-9-]*>`', 'Starts: on' or 'Starts: off', 'Removed: <when>', in this order, each once; no other item"
+translation = "Key, Starts with its value, and the word Removed stay as in the original; everything else is translated"
 keys = "unique, also among the ids of values.toml"
 requirements = ["STV-075"]
 
 [[format]]
 id = "values"
-file = "values.toml in the version, allowed only if the part tuner is there"
+file = "values.toml in the version, read only if the part tuner is there; with tuning = false it is an error, and without an answer it has no meaning"
 top = ["schema = 1", "[[value]], one to eight", "[[example]], one to eight"]
 value = [
   "id: [a-z][a-z0-9-]*, at most 40 characters, unique; required",
@@ -558,14 +564,15 @@ value = [
   "start: the proposal, a string for text, a number for number; required",
   "hint: string, one line, at most 120 characters",
   "longest: 1 to 300, the most characters; for text, required; start keeps it",
-  "least, most, step: integers or decimal numbers; for number, required; least < most, step > 0, start lies between them on a step",
+  "least, most, step: integers or decimal numbers; for number, required; least < most, step > 0, start lies between them on a step; a number is shown and compared as a decimal number with a point, without an exponent and without zeros at its end",
   "unit: string, one line, at most 20 characters; for number, optional",
 ]
 example = [
   "name: string, one line, at most 60 characters; required",
-  "text: string, at most 300 characters; {<id>} stands for a value, {<word>} for a word of fill; required",
-  "fill: table of <word> = string, optional; put in after the values, so a value may contain {<word>} too",
+  "text: string, at most 300 characters; {<id>} stands for a value, {<word>} for a word of fill, both in the form of an id; required",
+  "fill: table of <word> = string, optional; no word is the id of a value",
 ]
+filling = "first every {<id>} in one pass, then every {<word>} in one pass; so a value may contain {<word>}, and an {<id>} inside a value stays as it is"
 unknown = "a name in braces that is neither an id nor a word stays as it is; in text it is an error"
 used = "each value occurs in at least one example"
 requirements = ["STV-076", "STV-037"]
@@ -589,15 +596,16 @@ text = "Choose Undo within {undo-time} seconds."
 
 [[format]]
 id = "priority"
-content = "table: Task, Why, Proposal; two to twenty rows, each task once"
+content = "table: Task, Why, Proposal; five to twenty rows, each task once"
 proposal = ["Now", "Next", "Later", "Not"]
 order = "the rows of one column stand in the order of the table, most important first"
+translation = "the column Proposal stays as in the original"
 meaning = "Now: part of this version; Next: directly after it; Later: wanted, without a date; Not: will not be done"
 requirements = ["STV-077"]
 
 [[format]]
 id = "choices"
-language = "English; names as the page shows them, in a translation the translated ones"
+language = "English; names as the page shows them: those of switches and tasks in a translation the translated ones, those of values always as in values.toml"
 block = "one block per version with an operated part other than prototype, in the order of the versions, separated by an empty line"
 lines = [
   "My choices for <slug>@v<N>",
@@ -716,6 +724,7 @@ prose_words = 800                  # The contract in prose
 look_views = 3                     # error above it (STV-010)
 view_bytes = 1000000               # each file of a view, error above it (STV-037)
 theme_bytes = 1000000              # each file of a theme, error above it (STV-037)
+values_bytes = 100000               # values.toml, error above it (STV-037)
 prototype_bytes = 200000            # file, style, and script of a prototype together, error above it (STV-037)
 drawing_nodes = 12                 # error above it
 drawing_zones = 4                  # error above it
@@ -813,6 +822,11 @@ text = "Nothing is saved or sent. When you close the page, your choices are gone
 requirements = ["STV-078"]
 
 [[notice]]
+id = "notice.copy-refused"
+text = "The browser did not allow copying. The text is selected: copy it with the keyboard."
+requirements = ["STV-078"]
+
+[[notice]]
 id = "notice.draft"
 text = "This is a draft. Nothing is approved yet."
 requirements = ["STV-066"]
@@ -842,7 +856,7 @@ requirements = ["STV-025", "STV-026"]
 
 [[message]]
 id = "page.translation"
-text = "error: spec-page: <file>: <version has no summary | no title | <n> sections instead of <m> | an empty section | other images than the original | <n> rows instead of <m> in section <k> | <n> columns instead of <m> in section <k> | an empty cell in section <k> | other citations in promise <n>>; fix: translate summary.md section by section and keep its images and citations"
+text = "error: spec-page: <file>: <version has no summary | no title | <n> sections instead of <m> | an empty section | other images than the original | <n> rows instead of <m> in section <k> | <n> columns instead of <m> in section <k> | an empty cell in section <k> | other citations in promise <n> | another key, start value, or column of the board than the original in section <k>>; fix: translate summary.md section by section and keep its images and citations"
 exit = 1
 requirements = ["STV-026"]
 
@@ -860,7 +874,7 @@ requirements = ["STV-054", "STV-055", "STV-032"]
 
 [[message]]
 id = "specs.summary"
-text = "error: <version>/summary.md: <the file is missing | no title | section '<section>' is missing, because <the part is always there | question '<id>' is answered with yes | part '<id>' needs it> | section '<section>' is there, but question '<id>' is answered with no | section '<section>' is empty | section '<section>' is in the wrong place | unexpected section '<section>' | section '<section>' has no table with the columns <list> | section '<section>' has no row | section '<section>' has an empty cell | <n> key figures, two to four are needed | row <n>: unknown state '<x>' | the table '<columns>' has no row '<Cause | Effect>' | place '<heading>' <does not end with :<line> | has no fenced code | has no text> | <n> images, one to three are needed, or without a screen one example as fenced code | <image> is not the file of a listed view | <image> is an alternative | no image of a screen | <n> options, two to four are needed | option '<name>': <no paragraph | no list | no point for | no point against | other criteria than the first option> | <n> recommended options, one is needed | <n> switches, one to eight are needed | switch '<name>': <no paragraph | <n> images, two are needed | item '<x>' is missing or in the wrong place | '<x>' is no key | key '<x>' is there twice | 'Starts' is not on or off> | <n> tasks, two to twenty are needed | row <n>: unknown column '<x>' | task '<x>' is there twice>; fix: follow the format of summary.md (<rule>)"
+text = "error: <version>/summary.md: <the file is missing | no title | section '<section>' is missing, because <the part is always there | question '<id>' is answered with yes | part '<id>' needs it> | section '<section>' is there, but question '<id>' is answered with no | section '<section>' is empty | section '<section>' is in the wrong place | unexpected section '<section>' | section '<section>' has no table with the columns <list> | section '<section>' has no row | section '<section>' has an empty cell | <n> key figures, two to four are needed | row <n>: unknown state '<x>' | the table '<columns>' has no row '<Cause | Effect>' | place '<heading>' <does not end with :<line> | has no fenced code | has no text> | <n> images, one to three are needed, or without a screen one example as fenced code | <image> is not the file of a listed view | <image> is an alternative | no image of a screen | <n> options, two to four are needed | option '<name>': <no paragraph | no list | no point for | no point against | other criteria than the first option> | <n> recommended options, one is needed | <n> switches, one to eight are needed | switch '<name>': <no paragraph | <n> images, two are needed | item '<x>' is missing or in the wrong place | '<x>' is no key | key '<x>' is there twice | 'Starts' is not on or off> | <n> tasks, five to twenty are needed | row <n>: unknown column '<x>' | task '<x>' is there twice>; fix: follow the format of summary.md (<rule>)"
 exit = 1
 requirements = ["STV-001", "STV-003", "STV-010", "STV-032", "STV-056", "STV-058", "STV-075", "STV-077"]
 
@@ -890,7 +904,7 @@ requirements = ["STV-042", "STV-032"]
 
 [[message]]
 id = "specs.views"
-text = "error: <version>/SPEC.toml: <no view of kind <kind>, because <question '<id>' is answered with yes | part '<id>' needs it | a feature needs it or a reason> | a view of kind <kind> is there, but question '<id>' is answered with no | kind <kind> has a none entry and <a view | a second one | a yes to '<id>'> | kind <kind> allows no none entry>; fix: correct the view or the answer (<rule>)"
+text = "error: <version>/SPEC.toml: <no view of kind <kind>, because <question '<id>' is answered with yes | part '<id>' needs it | a feature needs it or a reason> | a view of kind <kind> is there, but question '<id>' is answered with no | kind <kind> has a none entry and <a view | a second one | a yes to '<id>'> | kind <kind> allows no none entry | <n> views of kind prototype, one is allowed>; fix: correct the view or the answer (<rule>)"
 exit = 1
 requirements = ["STV-006", "STV-032"]
 
@@ -920,6 +934,6 @@ requirements = ["STV-073", "STV-032"]
 
 [[message]]
 id = "specs.values"
-text = "error: <version>/values.toml: <the file is missing, because question 'tuning' is answered with yes | the file is there, but question 'tuning' is not answered with yes | not valid TOML | schema is not 1 | unknown field '<x>' | <n> <values | examples>, one to eight are needed | <value | example> <n>: <unknown field '<x>' | field '<x>' is missing | field '<x>' has the wrong form | id '<x>' is there twice | start lies outside its limits | '{<x>}' is unknown> | value '<id>' occurs in no example>; fix: correct the file (<rule>)"
+text = "error: <version>/values.toml: <the file is missing, because question 'tuning' is answered with yes | the file is there, but question 'tuning' is answered with no | the file is a link | the file is not readable as UTF-8 | the file has <n> bytes, limit 100000 | not valid TOML | schema is not 1 | unknown field '<x>' | <n> <values | examples>, one to eight are needed | <value | example> <n>: <unknown field '<x>' | field '<x>' is missing | field '<x>' has the wrong form | id '<x>' is there twice | start lies outside its limits | '{<x>}' is unknown | word '<x>' is the id of a value> | value '<id>' occurs in no example>; fix: correct the file (<rule>)"
 exit = 1
 requirements = ["STV-076", "STV-032"]

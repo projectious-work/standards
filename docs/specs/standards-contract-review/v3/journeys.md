@@ -143,15 +143,19 @@ Each journey is observable and cites requirement IDs; messages are in `interface
 5. The reader enters `<b>{x}</b>` as a text: it appears literally everywhere (`STV-030`, `STV-076`).
 6. They hand back changed choices: the agent makes them the proposal of the version, has it reviewed, and shows a new
    page with another fingerprint. Without changes, "approved" is enough (`STV-080`).
-7. The page without scripts, and in print: the proposal is complete, no control is visible, and one sentence says how to
-   change it (`STV-079`).
+7. The page without scripts shows the whole proposal, no control, and one sentence on how to change it. In print it shows
+   the choices as they are at that moment, also without controls (`STV-079`).
 8. Two versions with switches on one page: the text has one block for each, with its own fingerprint (`STV-078`).
+9. The browser refuses to copy: the text is selected, and a sentence says so (`STV-078`).
+10. A translation in which a start value or a column of the board differs: `page.translation` (`STV-026`).
 
 ## V11 The prototype stays in its frame
 
 1. A prototype that tries to read the page, storage, and cookies, to open a window, to leave the page, to send a form, to
-   load a file, a picture, and a frame, to connect, and to open an address in its own frame: nothing reaches
-   the network, and the page and the choices stay as they are; the same with `--hosted` (`STV-074`, `STV-081`).
+   load a file, a picture, and a frame, to connect, also with WebRTC and from a frame inside its frame, to write to the
+   clipboard after a click, and to open an address in its own frame: no request and no packet arrives, and the page, the
+   clipboard, and the choices stay as they are; the same with `--hosted` (`STV-074`, `STV-081`). Announcing an address
+   (`preconnect`) and a link to a name may cause an empty connection or a lookup; the test records in which browser.
 2. It sends messages to the page: nothing happens (`STV-073`).
 3. A page without an operated part contains no `script` element (`STV-030`). Two pages with different versions hold
    the same script of the tool (`STV-030`).
@@ -167,7 +171,7 @@ Each journey is observable and cites requirement IDs; messages are in `interface
 2. `tuning = true` without `values.toml`; a start value outside its limits; a value that no example uses; the file
    although the answer is no: `specs.values` each (`STV-076`, `STV-056`).
 3. A version without an answer to the four optional questions: no finding, and the list of answers says *not answered*
-   (`STV-054`, `STV-067`, `STV-038`).
+   (`STV-054`, `STV-067`). A file `values.toml` in it is not read (`STV-076`).
 4. A bundle whose rulebook has the 15 questions of version 2 only: everything works as before; `flags = true` is an
    unknown question there (`STV-053`).
 

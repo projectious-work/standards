@@ -22,7 +22,7 @@ numbers, and put tasks in order. At the end stands one text with your choices, w
 | Texts and numbers | You write what should change | You set them and see the effect at once |
 | Order of work | A list | A board: Now, Next, Later, Not |
 | Program code on the page | None | Only on pages with such a part |
-| Comments on claude.ai | Probably blocked by the page itself | Possible |
+| Comments on claude.ai | Blocked by the page itself in a trial | Possible |
 
 ## What it looks like
 
@@ -64,16 +64,17 @@ A click leads from one picture to the next.
 | Program code on the page | Pages with one of the four parts contain one fixed script of the tool. All others stay without. |
 | Prototype with its own program | It runs only after you choose *Start*, and shut off. Pictures to click through are rejected; you chose this on the sample page. |
 | Your changes are no approval | If you change something, the contract is adapted first, and you get a new page. |
-| Four new questions may stay open | So nobody has to change a contract in work. A second agent checks whether an answer is missing. |
+| Four new questions may stay open | So nobody has to change a contract in work. A second agent points out a missing answer, but that blocks nothing. |
 | Looser protection on claude.ai | There the page leaves it to the service which scripts run. Otherwise comments do not work. |
-| Accepted risks | A faulty prototype can freeze the page, and one can show something wrong inside its frame. A second agent tries it and reads its program first. |
+| Accepted risk: a faulty prototype | It can freeze the page or show something wrong inside its frame. |
+| Accepted risk: a malicious prototype | In Firefox and Safari it could contact an address and so give away what you have set, but never the content of the page. A second agent reads its program first. |
 
 ## Terms and idea explained
 
 A **prototype** is a small sample that behaves like the later product but does nothing real.
 
 A **sealed frame** is a window inside the page. The browser lets the program in it run, but it cannot read or change the
-page around it, open other pages, or reach a network.
+page around it, open other pages, or load and send files.
 
 An example: a contract says that a deleted note can be brought back for 6 seconds. You choose *Start*, delete a
 note, and find 6 seconds too short. You set 10; the prototype now waits 10 seconds. You copy the text at the end into your
@@ -85,7 +86,7 @@ reply. The agent writes 10 seconds into the contract and shows you the new page,
 |---|---|
 | You see the proposal first and can always go back to it. | `STV-072` |
 | Changed choices never count as an approval. | `STV-080` |
-| A prototype cannot read or change the page and reaches no network. | `STV-074` |
+| A prototype cannot read or change the page, and cannot load or send files. | `STV-074` |
 | The page saves and sends nothing. | `STV-029`, `STV-078` |
 | Everything works with the keyboard, and the proposal can be read without a script and in print. | `STV-072`, `STV-079` |
 | Pages without such a part contain no program code. | `STV-030` |
@@ -98,8 +99,9 @@ such as "Can something be switched on and off?", and appears only if the author 
 questions may stay unanswered, so that contracts in work do not suddenly fail their check.
 
 The prototype is a small program with invented data. The page shows a still picture first. When the reader chooses
-*Start*, the program runs in a sealed frame. There it has no access to the page, to stored data, or to a network, and
-it can open no window. It explains the contract; where both differ, the contract applies.
+*Start*, the program runs in a sealed frame. There it has no access to the page or to stored data. It can open no
+window and can neither load nor send files. One gap stays: in some browsers a program can contact an address and hide
+in it what you have set. So a second agent reads every program before you see the page. A prototype explains the contract; where both differ, the contract applies.
 
 The part for switches shows for each one what users see when it is off and when it is on, and when the switch will be
 removed. The reader chooses the start value. The part for texts and numbers has an input for each value and shows
@@ -116,5 +118,5 @@ except the program of a prototype in its frame. A page without one of these part
 browser gets a list of the allowed scripts with the page and refuses every other one.
 
 Services such as claude.ai add scripts of their own, for comments for example. The strict list blocks them. For these
-services the page can be made with an option that leaves the choice of scripts to the service. The frame of the
+services the page can be made with an option that leaves this choice to the service. The frame of the
 prototype stays sealed there too.
