@@ -11,6 +11,11 @@ All notable changes to the standards are listed here. The format follows
 - `UID-041` to `UID-043`: a recommended design procedure in seven steps, from the
   brief through content, reference, variants, and choice to build and review.
   Roadmap: RM-37.
+- `SDD-056` and `SDD-057`: before the first integration, a reviewer compares the acceptance
+  tests with the contract, and the tests fail without the implementation. Roadmap: RM-57.
+- `SDD-058`: the baseline says how users get to know a new feature. Roadmap: RM-58.
+- `SDD-059`: small changes during an active phase may share one version and one approval.
+  Roadmap: RM-59.
 - `ABL-054` and `ABL-055`: sample tasks show whether an agent finds the right skill, and
   a grader is first run on a known good and a known bad result. This repository has a
   set of sample tasks and the script `scripts/tests/skill_choice.py`. Roadmap: RM-52.
