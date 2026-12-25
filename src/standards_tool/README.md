@@ -14,7 +14,7 @@ row, open that directory's `__init__.py`, then only the file you need.
 | `views/` | Generated skills, links, and the `AGENTS.md` block. |
 | `repository/` | Checks of a repository, and `config`: `standards.toml` with its layers, `roadmap.yaml`, `DESIGN.md`, harness files, TODO markers. |
 | `models/` | `models.toml`: its checks, quality and cost values, Pareto fronts, and the charts of `model-charts`. |
-| `specs/` | `check-specs`: specifications, freezes, ADRs, development notes, handover. |
+| `specs/` | `check-specs`: specifications, freezes, references and overlaps between them, ADRs, development notes, handover. |
 | `bundle/` | What a bundle is: files, manifest, briefings, lock. |
 | `formats/` | TOML, JSON Schema, YAML subset. |
 | `foundation/` | Shared helpers: console and usage texts, files, git, Markdown, shared names. |

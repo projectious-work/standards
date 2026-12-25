@@ -11,18 +11,19 @@ Binding company standard. The rules below are the summary; the linked file is au
 
 ## Application security standard
 
-Threat-model every external surface with *STRIDE*; check web interfaces
-against the *OWASP Top 10*. Validate input where it enters; encode output for
-its context; argument arrays, not shell strings. Errors and logs expose
-nothing private. Lock down headers, CORS, cookies, CSRF, redirects, outbound
-URLs, tokens, and limits; authorize identity and tenant, never by IP. Report
-every review finding with rule ID, location, severity, status, disposition.
+Threat-model every external surface with *STRIDE*; check web interfaces against
+the *OWASP Top 10*. Validate input where it enters; encode output for its context;
+argument arrays, not shell strings. Errors and logs expose nothing private. Lock
+down headers, CORS, cookies, CSRF, redirects, outbound URLs, tokens, and limits;
+authorize identity and tenant, never by IP. AI products: model output is untrusted,
+code decides access. Report every finding with rule ID, location, severity, status, disposition.
 
 Full standard: `standards/application-security.md`. Sections:
 
 - Security model
 - Input, filesystem, and process safety
 - Web and identity
+- Products with AI models
 - Security review of a change
 - Security regressions and response
 
@@ -64,8 +65,8 @@ Test only this repository, local instances, and runbook-listed test
 instances; production only passively; no third parties or public listeners.
 Stop when out of scope. Keep a test plan per class; fuzz untrusted parsers;
 test the authorization matrix across tenants or principals. Mark findings reproduced, static, or
-unconfirmed; never drop one. Evidence is differential and reproducible,
-with canaries, not real secrets.
+unconfirmed; never drop one. Evidence is reproducible, with canaries.
+Before a release: penetration test, plus red-team run for AI models.
 
 Full standard: `standards/security-testing.md`. Sections:
 
