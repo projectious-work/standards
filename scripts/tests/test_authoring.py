@@ -1475,6 +1475,53 @@ class ConsumerTest(Base):
         self.assertIn("modified: .standards/bundle.toml", c.stdout)
         self.assertIn("FAILED (vendored files modified", c.stdout)
 
+    def counts(self, bundle):
+        """The counts of format.checked-counts, taken without the tool's own functions."""
+        files = [p for p in bundle.rglob("*.md") if p.name != "README.md"
+                 and not {"sources", "schemas"} & set(p.relative_to(bundle).parts)]
+        ids = {i for p in files for i in
+               re.findall(r"\*\*([A-Z]{2,4}(?:-[A-Z]{1,4})?-\d{3})\*\*", p.read_text())}
+        data = manifest_data(bundle / "bundle.toml")
+        skills = len(data["skill"]) + len(data["procedure"])
+        return f"{len(files)} standards, {len(ids)} rules, {skills} skills checked"
+
+    def test_checked_counts(self):
+        """format.checked-counts (SAU-068, SAU-078): both checks end with what they checked."""
+        want = self.counts(self.std)
+        self.assertRegex(want, r"^[1-9]\d+ standards, [1-9]\d+ rules, [1-9]\d* skills checked$")
+        r = self.check()
+        self.assertOk(r)
+        self.assertEqual(lines(r)[-1], f"standards: ok ({want})")
+        target, r = self.install()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        c = run(target / ".standards/standards.py", "check", cwd=target)
+        self.assertEqual(lines(c)[-1], f"Company standards v3.1.0-test: ok ({want})")
+        (target / "standards.toml").unlink()
+        c = run(target / ".standards/standards.py", "check", cwd=target)
+        self.assertEqual(c.returncode, 1)
+        self.assertEqual(lines(c)[-1], "Company standards v3.1.0-test: FAILED "
+                                       f"(standards.toml missing; {want})")
+        (target / ".standards/bundle.toml").write_text("schema = 1\n")
+        c = run(target / ".standards/standards.py", "check", cwd=target)
+        self.assertEqual(c.returncode, 1, c.stdout + c.stderr)
+        self.assertRegex(lines(c)[-1], r"manifest invalid.*; 0 standards, 0 rules, "
+                                       r"0 skills checked\)$")
+        self.edit("standards/refactoring.md",
+                  lambda t: t.replace("## Purpose and scope", "## Purpose", 1))
+        r = self.check()
+        self.assertEqual(r.returncode, 1)
+        self.assertEqual(lines(r)[-1], f"standards: FAILED ({want})")
+        self.assertNotIn("checked", self.tool("sync").stdout)
+
+    def test_nothing_checked(self):
+        """message.nothing-checked (SAU-079): a bundle without a standard or a rule fails."""
+        for p in self.std.rglob("*.md"):
+            if p.name != "README.md":
+                p.write_text(re.sub(r"\*\*([A-Z-]+\d{3})\*\*", r"\1", p.read_text()))
+        r = self.check()
+        self.assertFinding(r, "standards/: no rule was checked; fix: ")
+        self.assertNotIn("no standard was checked", r.stdout)
+
     def test_flag_registry_commands(self):
         """standards-flags@v1 (STF-001, STF-010): check and sync --check, with and without
         --release, warn about an overdue flag on stderr and fail only on an incomplete entry."""
