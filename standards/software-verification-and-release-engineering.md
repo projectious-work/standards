@@ -87,6 +87,15 @@ found that way become permanent regression examples.
 have fuzz tests or tests by *Property-Based Testing*. Crashing inputs become
 permanent regression examples.
 
+**VER-047** Tests of critical code SHOULD be checked with mutation testing: a
+tool builds small faults into the code, and at least one test must fail for each.
+Code is critical when an unnoticed fault breaches security, loses or corrupts
+data, or causes a wrong payment.
+- The run covers the changed critical code, not the whole repository.
+- A fault that no test finds leads to a new test, or to a note why it does not
+  change the behavior.
+- The score is evidence for the review. It is not a gate with a fixed threshold.
+
 **VER-013** Distributed or concurrent protocols (replication, locking,
 cross-device notification, retry and ordering guarantees) MAY be specified
 and model-checked with formal methods, for example TLA+; the model lives with

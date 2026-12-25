@@ -70,6 +70,18 @@ groups:
         status: done
         specs: []
         devNote: docs/dev-notes/RM-22-remove-migrations.md
+      - id: RM-18
+        title: External skills, plugins, and MCP servers are treated as dependencies
+        summary: An external extension cannot reach an agent unreviewed or change unnoticed, because it is pinned, reviewed, and listed before use.
+        status: done
+        specs: []
+        devNote: docs/dev-notes/RM-18-external-agent-extensions.md
+      - id: RM-19
+        title: Unattended agents run in a limited environment
+        summary: An agent that nobody watches can write only in its workspace and cannot loosen its own limits.
+        status: done
+        specs: []
+        devNote: docs/dev-notes/RM-19-isolation-of-unattended-agents.md
       - id: RM-23
         title: Checks that report how much they checked
         summary: A person who runs the checks of the standards sees how many standards, rules, skills, and specification versions were checked, and a check that checked nothing fails.
@@ -143,3 +155,68 @@ groups:
         specs: []
         issues: [74, 75]
         devNote: docs/dev-notes/RM-14-licence-scope.md
+      - id: RM-17
+        title: New package versions wait and new packages are looked up
+        summary: A malicious release or an invented package name does not reach a product, because new versions wait seven days and new packages are checked in the registry.
+        status: done
+        specs: []
+        devNote: docs/dev-notes/RM-17-package-waiting-time.md
+  - id: assurance
+    title: Evidence for tests and legal duties
+    items:
+      - id: RM-20
+        title: Checklist for EU duties of products
+        summary: A product finds out before its release which duties of the Cyber Resilience Act and the AI Act it touches, and what is still open.
+        status: done
+        specs: []
+        devNote: docs/dev-notes/RM-20-eu-obligations.md
+      - id: RM-21
+        title: Mutation testing shows whether tests find faults
+        summary: Reviewers of critical code see whether its tests would notice a fault, not only that they pass.
+        status: done
+        specs: []
+        devNote: docs/dev-notes/RM-21-mutation-testing.md
+  - id: agent-operation
+    title: Safe and economical work with agents
+    items:
+      - id: RM-40
+        title: AI services receive only data they may see
+        summary: Confidential data does not reach an AI service that nobody approved for it, because each declared service names the highest data class it may receive.
+        status: done
+        specs: []
+        devNote: docs/dev-notes/RM-40-ai-service-data-classes.md
+      - id: RM-41
+        title: Agent memory with source, date, and expiry
+        summary: Agents do not act on outdated or planted notes, because each note says where it comes from, how long it holds, and never carries instructions from outside.
+        status: done
+        specs: []
+        devNote: docs/dev-notes/RM-41-agent-memory-rules.md
+      - id: RM-42
+        title: Hard limits for unattended agents
+        summary: An agent that nobody watches cannot run up costs or repeat the same step without end, because the environment stops it.
+        status: done
+        specs: []
+        devNote: docs/dev-notes/RM-42-limits-for-unattended-runs.md
+      - id: RM-43
+        title: Economical use of context
+        summary: Agents cost less and stay accurate in long work, because they load only what they need and record their state before a cut.
+        status: done
+        specs: []
+        devNote: docs/dev-notes/RM-43-economical-context.md
+      - id: RM-44
+        title: Learning run over finished work
+        summary: The same mistake does not come back in every session, because a regular run finds recurring causes and a person decides how to prevent them.
+        status: done
+        specs: []
+        devNote: docs/dev-notes/RM-44-learning-run.md
+      - id: RM-45
+        title: Command that shows what depends on a rule
+        summary: Whoever changes a rule sees every rule, skill, and specification that cites it before the change.
+        status: planned
+        specs: []
+      - id: RM-46
+        title: Tasks are sorted before agents get them
+        summary: Teams decide on purpose which work agents only prepare, which they do alone, and which stays with people.
+        status: done
+        specs: []
+        devNote: docs/dev-notes/RM-46-tasks-without-ai.md

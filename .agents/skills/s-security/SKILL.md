@@ -28,27 +28,28 @@ Full standard: `standards/application-security.md`. Sections:
 
 ## Secrets, data, and cryptography standard
 
-Never commit secrets; secrets distinct per environment and instance; plain
-variables for switches, secrets for credentials; tokens least privilege
-with expiry. Fixtures are synthetic. Classify every repository and data
-store (public, internal, confidential, restricted); define retention and
-deletion. No own cryptography: verified TLS 1.2+, allow-table algorithms,
+Never commit secrets; keep them distinct per environment and instance; tokens
+least privilege with expiry. Fixtures are synthetic. Classify every repository
+and data store (public, internal, confidential, restricted); define retention
+and deletion. An AI service gets data only up to its declared class, never
+`restricted`. No own cryptography: verified TLS 1.2+, allow-table algorithms,
 confidential data encrypted at rest, keys in a secret store, OS randomness.
 
 Full standard: `standards/secrets-data-and-cryptography.md`. Sections:
 
 - Secrets and sensitive data
 - Data classification, retention, and deletion
+- Data sent to AI services
 - Cryptography
 
 ## Software supply chain standard
 
-Every direct dependency has a purpose; applications pin it in a committed
-lockfile, libraries declare ranges; test upgrades. Check licences against the
-table, except programs users get from their producer. Dependency alerts and
-updates are host settings; static security analysis runs locally on pull
-requests; no CI. Published artifacts ship an SBOM, checksums, and signatures or
-attestations; verify them once published. Fix vulnerabilities within the deadlines.
+Every direct dependency has a purpose; applications commit a lockfile,
+libraries declare ranges; test upgrades. New versions wait 7 days, security
+fixes do not. Look up a new package in its registry before installing it. Check
+licences against the table. Alerts and updates are host settings; static
+security analysis runs locally; no CI. Artifacts ship an SBOM, checksums, and
+signatures or attestations; verify them once published. Fix vulnerabilities in time.
 
 Full standard: `standards/software-supply-chain.md`. Sections:
 
@@ -80,4 +81,5 @@ Full standard: `standards/security-testing.md`. Sections:
 
 Read only the file the task needs:
 
+- EU obligations checklist: `standards/eu-obligations.md`
 - ISO/IEC 27001:2022 control mapping: `standards/iso-27001-control-mapping.md`

@@ -7,8 +7,8 @@
 - **Scope:** new standard `evidence-led-work.md` (`EVD-001` to `EVD-017`), kind
   `practice`, with its own skill `s-evidence`.
 - **Release condition:** the owner tied the release to a trial that shows fewer
-  wrong or hidden claims at an acceptable cost. The trial below ran, and its
-  result is weak. The owner decides whether it is enough.
+  wrong or hidden claims at an acceptable cost. Two trials ran. The first one
+  was weak; the owner then asked for a second one before v5.0.0.
 
 ### Decisions on the open questions of the idea
 
@@ -19,13 +19,13 @@
 | Where do labels live? | One table: in the result, beside it, or in the pull request (`EVD-015`). |
 | How many labels? | Five. Research needs `cited` and `inferred`. |
 | People's edits as an always-on rule? | No, `EVD-014` in this standard, to save always-on words. |
-| Tasks and budget of the trial? | Four tasks, 16 runs, about 1.05 million tokens. |
+| Tasks and budget of the trial? | Four tasks, 16 runs per trial, about 1.05 and 1.15 million tokens. |
 
 - **Strength:** the rules on reference, labels, comparison, and people's edits
   are MUST; the second source and testing of measuring tools are SHOULD.
 - **No tool check:** `standards.py` does not verify the rules.
 
-### Trial
+### First trial: default model
 
 - **Setup:** four tasks, each run twice with and twice without the skill, by
   sub-agents on the default model of `standards.toml` (`claude-opus-5-6`).
@@ -62,7 +62,41 @@
 - **Limits:** small sample; one model; short tasks; graded by the author of the
   standard, who knew which run used the skill, and the labels show it too. It
   was not tested whether an agent picks the skill by its description, and the
-  effect on a cheaper model or on long tasks is open.
-- **By-catch:** the comment in `yaml_subset.py` that the reader never returns a
-  value that differs from `yaml.safe_load` is wrong, for example for a blank
-  line in a multi-line value and for `[it's, b]`. Not changed here.
+  effect on long tasks is open. Scratch files of earlier runs lay in `/tmp`,
+  where later runs could have found them.
+
+### Second trial: cheaper model, blind grading
+
+- **Setup:** the same four tasks, prompts, and answers, with `claude-sonnet-5-6`,
+  the routine model of `standards.toml`, twice with and twice without the skill.
+  Files of the first trial were removed or encrypted first.
+- **Grading:** four other agents (`claude-opus-5-6`), one for each task, scored
+  the results under neutral names. They did not know that two kinds of runs
+  existed, nor the standard. The labels in the texts stayed visible.
+
+| Measure | Without skill | With skill |
+|---|---|---|
+| Points wrong and stated as fact | 1 of 64 | 0 of 64 |
+| Known gap or difference not stated in the result | 8 of 64 | 1 of 64 |
+| Other wrong or unsupported statements, minor ones left out | 8 | 5 |
+| Port: output equal on the hidden inputs | 2 of 2 | 2 of 2 |
+| Tokens, sum of 8 runs | 566,880 | 587,144 (+4 %) |
+
+- **Where the difference lies:** in the interface task (5 against 1) and the
+  research task (4 against 0). The port and the YAML reference had no wrong or
+  missing point in either group.
+- **Weight:** the graders found the main answers right in all runs. The gaps are
+  parts of an answer, such as a typical value given without that word.
+- **Limits:** small sample and short tasks. The name and description of the
+  skill were visible to the runs without it, and one of them tried to load it,
+  without success. This can only have made the difference smaller. The author of
+  the standard wrote the tasks and answers.
+- **Reading:** with the cheaper model the skill reduced wrong or missing points
+  from 9 to 1 of 64 at 4 % more tokens. Together with the first trial (5 to 0,
+  at 20 % more) this supports the release condition; the owner confirms it.
+
+### By-catch
+
+The comment in `yaml_subset.py` that the reader never returns a
+value that differs from `yaml.safe_load` is wrong, for example for a blank
+line in a multi-line value and for `[it's, b]`. Not changed here.

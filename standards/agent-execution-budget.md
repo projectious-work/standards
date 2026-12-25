@@ -2,8 +2,8 @@
 
 ## Purpose and scope
 
-This standard limits how AI agents spend parallelism, review rounds,
-verification runs, and waiting time. It applies to every projectious.work repository and to every
+This standard limits how AI agents spend parallelism, money, context, review
+rounds, verification runs, and waiting time. It applies to every projectious.work repository and to every
 harness that dispatches sub-agents or drives verification loops.
 
 The
@@ -63,6 +63,38 @@ say how a repository changes them.
   ([model routing](model-routing.md#evidence)). Recurring waste
   becomes an improvement item and, where possible, a check (`ABL-025`).
 
+## Limits for unattended runs
+
+A run is unattended when no person confirms the agent's individual actions, for
+example in a scheduled run or with automatic approval switched on.
+
+- **BUD-024** Every unattended run MUST have a cost limit and a maximum number of
+  tool calls. The cost limit is an amount of money or, where the harness does not
+  report money, a number of tokens. Both are written in the agent definition or in
+  the configuration of the run. The use of sub-agents counts toward them.
+- **BUD-025** An unattended run MUST stop when the agent makes the same tool call
+  with the same arguments **5 times in a row**.
+- **BUD-026** The harness or the environment MUST enforce `BUD-024` and `BUD-025`; an
+  instruction in a prompt does not count. The agent cannot raise its own limits.
+  Where nothing can enforce them, the agent runs attended.
+- **BUD-027** A run that reaches a limit MUST end as failed or incomplete, never as
+  successful. It reports the limit and the state of the work. A person, or a rule
+  that a person set before, decides whether it continues.
+
+## Use of context
+
+A long context costs more with every call and makes answers worse.
+
+- **BUD-028** A new, unrelated task SHOULD start in a new session. A follow-up stays
+  with the agent that holds the context (`BUD-017`).
+- **BUD-029** Long output SHOULD be filtered before it enters the context: search
+  first, then read the section that is needed; for a log, read the failure and not
+  the whole run. The full output stays available in a file. A filter that hides
+  errors or skipped items is not allowed (`VER-045`).
+- **BUD-030** Before the context is compacted or cleared, the agent SHOULD record the
+  state in a file or ticket: goal, decisions, what is done and checked, open points,
+  and the next action. For a break in the work, that is the handover (`AUS-023`).
+
 ## Review and verification loops
 
 - **BUD-008** An external or independent review gate runs at most **2
@@ -110,8 +142,8 @@ say how a repository changes them.
 ## Agent briefing
 
 > At most 3 sub-agents at once, in waves; keep core work yourself. Cheapest
-> model that does the task reliably (`models.toml`, if present), default
-> effort; small or known work yourself, follow-ups to the agent holding the context. Narrow, self-sufficient
-> briefs. Review gates get at most 2 rounds (`agents.review_rounds`), failed
-> verifications 1 rerun. After 2 failed repairs, park the change with a ticket;
-> one summary to the owner. Push batches, not findings. Never poll.
+> reliable model (`models.toml`, if present), default effort; follow-ups to the
+> agent holding the context, new tasks in a new session. Filter long output. Review
+> gates: 2 rounds (`agents.review_rounds`); failed verifications: 1 rerun. After 2
+> failed repairs, park the change with a ticket; one summary to the owner. Unattended
+> runs need enforced cost and call limits. Push batches. Never poll.

@@ -1063,6 +1063,17 @@ class RepositoryChecksTest(TempDir):
                          ["#e05232", "#FFF", "rgb(", "hsla("])
         self.assertHas(warnings, "DESIGN.md:9: color literal #e05232")
 
+    def test_service_data_class_schema(self):
+        """SDC-026: public, internal, or confidential; restricted is never allowed."""
+        schema = json.loads((self.BUNDLE / standards.SETTINGS_SCHEMA).read_text())
+        for value, ok in (("public", True), ("internal", True), ("confidential", True),
+                          ("restricted", False), ("secret", False)):
+            errors = []
+            standards.validate({"schema": 1, "repository": {"profiles": ["library"]},
+                                "agents": {"service_data_class": {"Service A": value}}},
+                               schema, schema, [], errors)
+            self.assertEqual(not errors, ok, (value, errors))
+
     def test_design_settings_schema(self):
         schema = json.loads((self.BUNDLE / standards.SETTINGS_SCHEMA).read_text())
         base = {"schema": 1, "repository": {"profiles": ["ui"]}}
