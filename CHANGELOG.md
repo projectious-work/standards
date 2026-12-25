@@ -6,10 +6,22 @@ All notable changes to the standards are listed here. The format follows
 
 ## [Unreleased]
 
-The next release is a major version: agents repair failing checks instead of
-asking for approval, and only deletions and releases always need a person. New
-specifications start with a summary, and each approval comes with one page. Four
-recommendations become mandatory, and the migrations to v3.0.0 are removed.
+### Added
+
+- `SDD-056` and `SDD-057`: before the first integration, a reviewer compares the acceptance
+  tests with the contract, and the tests fail without the implementation. Roadmap: RM-55.
+- `SDD-058`: the baseline says how users get to know a new feature. Roadmap: RM-56.
+- `SDD-059`: small changes during an active phase may share one version and one approval.
+  Roadmap: RM-57.
+
+## [5.0.0] - 2026-12-25
+
+Major release: agents repair failing checks instead of asking for approval, and
+only deletions and releases always need a person. New specifications start with a
+summary, and each approval comes with one page. Security rules cover products
+with an AI model and a penetration test before each release. Four recommendations
+become mandatory, and the migrations to v3.0.0 are removed. Follow the steps
+under Migration.
 
 ### Added
 
@@ -120,11 +132,6 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
   `theme.file` names that of a company; without it a neutral one applies. Roadmap: RM-47.
 - `ARC-052`: the diagram rules name two more views, `flow` and `network`. Roadmap:
   RM-47.
-- `SDD-056` and `SDD-057`: before the first integration, a reviewer compares the acceptance
-  tests with the contract, and the tests fail without the implementation. Roadmap: RM-55.
-- `SDD-058`: the baseline says how users get to know a new feature. Roadmap: RM-56.
-- `SDD-059`: small changes during an active phase may share one version and one approval.
-  Roadmap: RM-57.
 
 ### Changed
 
