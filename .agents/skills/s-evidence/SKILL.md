@@ -1,6 +1,6 @@
 ---
 name: s-evidence
-description: Work whose result must match or describe something existing: migration, port, UI rebuilt from screenshots, reverse engineering, performance analysis, research. Labels, comparison, known gaps. Not for refactoring (s-architecture) or pull-request proof (s-release-engineering).
+description: Work whose result must match or describe something existing: migration, UI rebuilt from screenshots, reverse engineering, performance analysis, research. Not for refactoring (s-architecture) or pull-request proof (s-release-engineering).
 ---
 
 # s-evidence
