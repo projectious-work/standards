@@ -96,8 +96,7 @@ def drawing(**sorts):
 
 
 def node(name, column, row=0, **more):
-    return {"id": name.lower().replace(" ", "-"), "name": name, "column": column, "row": row,
-            **more}
+    return {"id": name.lower().replace(" ", "-"), "name": name, "column": column, "row": row} | more
 
 
 def link(start, end, text="x", **more):
@@ -518,7 +517,8 @@ class ApprovalTest(Case):
         self.assertEqual(base64.b64decode(data).decode(), svg("orders"))
 
     def test_before_and_after(self):
-        """V1.2: STV-010. Both pictures side by side, each with its text."""
+        """V1.2: STV-010, STV-022. Both pictures side by side, each with its text, below the
+        title of the view."""
         version = Version("pay", "feature", "PAY", basis=["shop@v1"])
         version.files["design/old.svg"] = svg("old")
         version.view("Screen orders").update(before="design/old.svg", before_alt="As it was.")
@@ -602,7 +602,7 @@ class ApprovalTest(Case):
         self.assertNotEqual(after, before)
 
     def test_own_specifications_are_valid_and_give_a_page(self):
-        """V1.1, V1.4, V2.9: STV-017, STV-020, STV-031. The versions that define this feature."""
+        """V1.1, V1.4, V3.9: STV-017, STV-020, STV-031. The versions that define this feature."""
         names = ("standards-architecture@v10", "standards-contract-review@v2")
         places = ["docs/specs/" + name.replace("@", "/") for name in names]
         for name in ("standards@v8", *names):
@@ -715,12 +715,33 @@ class PartsTest(Case):
         self.assertOrder(page["options"].text(), "First", "Way 1.", "Good 1", "Bad 1", "Effort",
                          "Recommended Second", "Third")
         self.assertOrder(page["milestones"].text(), "now", "Step 1: Build", "It runs", "Step 2")
+        self.assertRegex(page.css(), r"\.options\{display:grid;[^}]*repeat\(auto-fit")
+        cards = [e for e in page["options"].all("div") if e.attrs.get("class", "").startswith("option")]
+        self.assertEqual([e.attrs["class"] for e in cards],
+                         ["options", "option", "option chosen", "option"])
+
+    def test_translated_options(self):
+        """V7.2, V2.4: STV-026, STV-058. The same cards with the texts of the translation."""
+        version, = self.put(self.planned())
+        text = version.build()["summary.md"]
+        for old, new in (("(recommended)", "(empfohlen)"), ("- For:", "- Dafür:"),
+                         ("- Against:", "- Dagegen:"), ("- Effort:", "- Aufwand:"),
+                         ("Way 2.", "Weg 2.")):
+            text = text.replace(old, new)
+        path = self.file("de.md", text)
+        part = self.page("shop@v1", "--translation", f"shop@v1:de={path}")["options"]
+        cards = [e for e in part.all("div") if e.attrs.get("class", "") in ("option", "option chosen")]
+        self.assertEqual(["Recommended" in e.text() for e in cards], [False, True, False])
+        self.assertOrder(cards[1].text(), "Second", "Weg 2.", "Dafür", "Good 2", "Dagegen", "Bad 2",
+                         "Aufwand")
+        self.assertNotIn("empfohlen", part.text())
 
     def test_broken_options_and_steps(self):
         """V3.5: STV-058, STV-059."""
         for old, new, detail in (
                 ("### First", "### First (recommended)", "2 recommended options"),
                 ("- Against: Bad 1\n", "", "option 'First': no point against"),
+                ("- For: Good 1\n", "- For: Good 1\n- Cheap\n", "option 'First': no list"),
                 ("- Effort: 3\n", "- Time: 3\n",
                  "option 'Third': other criteria than the first option")):
             with self.subTest(detail):
@@ -732,6 +753,11 @@ class PartsTest(Case):
                 self.assertFinding(result, "specs.summary", version, ".*")
         version = self.planned()
         version.points = [("Colour", "the owner", "2027-01-31")]
+        self.put(version)
+        self.assertFinding(self.check(), "specs.steps", version,
+                           "open point 1 names no step of the plan", file="overview.md")
+        version = self.planned()
+        version.points = [("Colour", "the owner", "Step 3")]
         self.put(version)
         self.assertFinding(self.check(), "specs.steps", version,
                            "open point 1 names no step of the plan", file="overview.md")
@@ -823,7 +849,7 @@ class IncompleteDraftTest(Case):
         self.assertClean(self.check())
 
     def test_summary_file_and_its_sections(self):
-        """V2.1: STV-001, STV-032."""
+        """V3.1: STV-001, STV-032."""
         def swapped(v):
             text = v.summary()
             a, b, c = (text.index(f"## {head}") for head in HEADS[3:])
@@ -843,7 +869,7 @@ class IncompleteDraftTest(Case):
         self.assertFinding(self.check(), "specs.summary", version, "the file is missing")
 
     def test_tables_of_the_summary(self):
-        """V2.2: STV-003, STV-004, STV-032."""
+        """V3.2: STV-003, STV-004, STV-032."""
         self.assertCases("specs.summary", Version, [
             ("section 'Promises' has no table with the columns Promise, Kept by",
              lambda v: v.change("summary.md", table(COLUMNS[2], v.promises),
@@ -858,7 +884,7 @@ class IncompleteDraftTest(Case):
              lambda v: v.promises.append(("", "`SHO-001`")))])
 
     def test_citations_of_the_promises(self):
-        """V2.2: STV-004. The message names the line of the row."""
+        """V3.2: STV-004. The message names the line of the row."""
         self.assertCases("specs.promise", Version, [
             ("no row with a promise", lambda v: setattr(v, "promises", []))], line=r"\d+")
         for cell, detail in (("nothing", "no citation"), ("", "no citation"),
@@ -873,7 +899,7 @@ class IncompleteDraftTest(Case):
                 self.assertFinding(self.check(), "specs.promise", version, detail, line=line)
 
     def test_what_counts_as_a_definition(self):
-        """V2.2, V2.7: STV-004, STV-042, format requirement. Paragraphs and table rows
+        """V3.2, V3.7: STV-004, STV-042, format requirement. Paragraphs and table rows
         define a requirement, fenced code does not."""
         version = Version()
         version.promises.append(("All forms count.", "`SHO-010`, `SHO-011`"))
@@ -959,7 +985,7 @@ class IncompleteDraftTest(Case):
         self.assertClean(self.check())
 
     def test_view_that_is_a_link(self):
-        """V2.5: STV-037. A symbolic link is refused even when it stays in the version."""
+        """V3.4: STV-037. A symbolic link is refused even when it stays in the version."""
         version = self.feature()
         version.screen("linked")
         place = version.write(self.repo)
@@ -969,7 +995,7 @@ class IncompleteDraftTest(Case):
                            r"view 'Screen linked': design/linked\.svg is a link")
 
     def test_fields_of_views(self):
-        """V2.5: STV-006, STV-007, STV-032, format view."""
+        """V3.4: STV-006, STV-007, STV-032, format view."""
         edit = lambda title, **fields: lambda v: v.view(title).update(fields)
         screen, flow = "Screen orders", "Diagram main"
         self.assertCases("specs.view-file", self.feature, [
@@ -988,7 +1014,7 @@ class IncompleteDraftTest(Case):
              edit(screen, image="design/orders.svg"))])
 
     def test_required_sections(self):
-        """V2.6: STV-039, STV-041."""
+        """V3.6: STV-039, STV-041."""
         self.assertCases("specs.sections", Version, [
             ("section 'Risks' is missing",
              lambda v: v.change("overview.md", "## 11. Risks", "## Dangers")),
@@ -1011,7 +1037,7 @@ class IncompleteDraftTest(Case):
                 "requirements.md", "## Quality", "## Speed"))], file="requirements.md")
 
     def test_none_and_tables_are_both_valid(self):
-        """V2.6: STV-041. `None, because ...` or a table, with other text beside it."""
+        """V3.6: STV-041. `None, because ...` or a table, with other text beside it."""
         self.assertIn("None, because", Version().build()["overview.md"])
         version = Version()
         version.risks, version.points = [], [("Colour", "the owner", "2027-01-31")]
@@ -1020,7 +1046,7 @@ class IncompleteDraftTest(Case):
         self.assertClean(self.check())
 
     def test_verification(self):
-        """V2.7: STV-042. A range covers the requirements between its ends."""
+        """V3.7: STV-042. A range covers the requirements between its ends."""
         def rows_are(*lines):
             return lambda v: setattr(v, "verification", list(lines))
 
@@ -1080,6 +1106,16 @@ class IncompleteDraftTest(Case):
 
 # ---------- V4 Drawings ----------
 
+def box_of(picture, name):
+    """(x, y, width, height, lines of text) of the box with this name."""
+    for group in picture.all("g"):
+        shape = group.all("rect", "path")[0]
+        if "node" in group.attrs.get("class", "") and name in group.text():
+            return (*(float(shape.attrs[k]) for k in ("x", "y", "width", "height")),
+                    [t for t in group.all("tspan") if t.text() != "new"])
+    raise AssertionError(name)
+
+
 class DrawingTest(Case):
     def drawn(self, data, kind="flow", question="process"):
         version = Version()
@@ -1107,6 +1143,46 @@ class DrawingTest(Case):
         self.assertIsNotNone(table_.inside("details"))
         self.assertEqual(rows(table_, ("From", "To", "What happens"))[1],
                          ["Shop <1>", "Bank", "asks new"])
+        edges = [e for e in svg_.all("path") if "edge" in e.attrs.get("class", "")]
+        self.assertEqual([e.attrs["class"] for e in edges], ["edge old", "edge new"])
+        for edge, left, right in zip(edges, ("Buyer", "Shop <1>"), ("Shop <1>", "Bank")):
+            start, end = map(float, re.fullmatch(r"M(\S+) \S+H(\S+)", edge.attrs["d"]).groups())
+            a, b = box_of(svg_, left), box_of(svg_, right)
+            self.assertEqual((start, end), (a[0] + a[2], b[0]))   # from edge to edge
+            self.assertIn("marker-end", edge.attrs)
+        self.assertRegex(page.css(), r"\.node\.new>:first-child\{[^}]*stroke-width:3")
+        self.assertRegex(page.css(), r"\.edge\.new\{[^}]*stroke-width:3")
+
+    def test_largest_drawing(self):
+        """V4.2: STV-061. Every text is short enough for its line, and no line touches a box
+        that it does not connect."""
+        cells = ((0, 0), (1, 0), (3, 0), (4, 0), (0, 1), (3, 1), (2, 2), (3, 2), (4, 2), (1, 3),
+                 (3, 3), (1, 4))
+        ways = "5-2 6-7 7-8 3-2 10-7 1-0 5-7 11-9 4-0 10-8 5-8 5-6 8-3 4-1 10-9 6-9 2-1 11-6 9-4 1-9"
+        text = "one two three four five six seven eight"
+        self.put(self.drawn(drawing(
+            node=[node(f"Largest name {i:02} two lines at all", c, r, id=f"b{i}",
+                       type="twenty-two characters.", text=("many words in here " * 4)[:70].strip())
+                  for i, (c, r) in enumerate(cells)],
+            link=[link(*(f"b{i}" for i in way.split("-")), text) for way in ways.split()])))
+        self.assertClean(self.check())
+        picture = self.page("shop@v1")["flow"].all("svg")[1]
+        boxes = [box_of(picture, f"Largest name {i:02}") for i in range(12)]
+        for x, y, w, h, inside in boxes:
+            self.assertEqual(len(inside), 7)
+            for line in inside:
+                self.assertTrue(x < float(line.attrs["x"]) < x + w)
+                self.assertTrue(y + 10 < float(line.attrs["y"]) < y + h)
+        edges = [e.attrs["d"] for e in picture.all("path") if "edge" in e.attrs.get("class", "")]
+        self.assertEqual(len(edges), 20)
+        for d in edges:
+            x1, y1 = map(float, re.match(r"M(\S+) ([\d.]+)", d).groups())
+            for sort, end in re.findall(r"([HV])([\d.]+)", d):
+                x2, y2 = (float(end), y1) if sort == "H" else (x1, float(end))
+                for x, y, w, h, _ in boxes:
+                    self.assertFalse(min(x1, x2) < x + w and max(x1, x2) > x
+                                     and min(y1, y2) < y + h and max(y1, y2) > y, d)
+                x1, y1 = x2, y2
 
     def test_refused_drawings(self):
         """V4.3: STV-060, STV-061."""
@@ -1120,7 +1196,16 @@ class DrawingTest(Case):
                 ("13 nodes, limit 12", dict(node=[
                     node(f"N{i}", i % 4, i // 4) for i in range(13)])),
                 ("node 1: field 'column' has the wrong form", dict(node=[node("A", 5)])),
-                ("node 1: unknown field 'color'", dict(node=[node("A", 0, color="red")]))):
+                ("node 1: unknown field 'color'", dict(node=[node("A", 0, color="red")])),
+                ("the texts of a-b and a-c stand in the same place", dict(
+                    node=[*two, node("C", 1, 1)], link=[link("a", "b"), link("a", "c")])),
+                ("the lines a-c and b-c2 run over the same piece", dict(
+                    node=[node("A", 0), node("B", 0, 1), node("C", 1, 2), node("C2", 1, 3)],
+                    link=[link("a", "c"), link("b", "c2")])),
+                ("zones 'X' and 'Y' share a cell", dict(node=two, zone=[
+                    {"name": n, "columns": [0, 1], "rows": [0, 0]} for n in "XY"])),
+                ("'a' lies only partly in zone 'X'", dict(node=[node("A", 0, height=2)], zone=[
+                    {"name": "X", "columns": [0, 0], "rows": [0, 0]}]))):
             with self.subTest(detail):
                 version = self.drawn(drawing(**data))
                 self.put(version)
@@ -1148,6 +1233,20 @@ class DrawingTest(Case):
         self.assertIsNone(found.inside("details"))
         self.assertEqual(rows(found, columns), [["Browser", "Shop", "asks", "one way", "HTTPS",
                                                  "443", "token", "orders", "yes"]])
+        picture = self.page("shop@v1")["network"].all("svg")[0]
+        frame, = [e for e in picture.all("rect") if "zone" in e.attrs.get("class", "")]
+        self.assertEqual(frame.attrs["class"], "zone border")
+        self.assertIn("(trust boundary)", picture.text())
+        x, y, w, h, _ = box_of(picture, "Shop")
+        fx, fy, fw, fh = (float(frame.attrs[k]) for k in ("x", "y", "width", "height"))
+        self.assertTrue(fx < x and fy < y and x + w < fx + fw and y + h < fy + fh)
+        self.assertGreater(fx, box_of(picture, "Browser")[0] + 178)
+        self.assertRegex(self.page("shop@v1").css(), r"\.zone\.border\{[^}]*stroke-dasharray")
+        version = make(**full, both=True)
+        version.views.append({"kind": "context", "none": "Small."})
+        self.put(version)
+        found, = tables(self.page("shop@v1")["network"], columns)
+        self.assertEqual(rows(found, columns)[0][3], "both ways")
 
     def test_sequence(self):
         """V4.5: STV-060, STV-061."""
@@ -1160,18 +1259,30 @@ class DrawingTest(Case):
         self.assertClean(self.check())
         picture = self.page("shop@v1")["sequence"].all("svg")[0]
         self.assertOrder(picture.text(), "orders", "thanks")
-        for name in ("Buyer", "Shop"):
-            self.assertIn(name, picture.text())
+        lanes = [e for e in picture.all("path") if e.attrs.get("class") == "lane"]
+        middles = [x + w / 2 for x, _, w, _, _ in (box_of(picture, n) for n in ("Buyer", "Shop"))]
+        self.assertEqual([float(re.match(r"M(\S+)", e.attrs["d"]).group(1)) for e in lanes], middles)
+        ways = [tuple(map(float, re.fullmatch(r"M(\S+) (\S+)H(\S+)", e.attrs["d"]).groups()))
+                for e in picture.all("path") if "edge" in e.attrs.get("class", "")]
+        self.assertEqual([(a, b) for a, _, b in ways], [tuple(middles), tuple(middles[::-1])])
+        self.assertLess(ways[0][1], ways[1][1])
+        long = " ".join(c * 15 for c in "wxyz")[:60]
+        version.files["diagrams/extra.toml"] = drawing(
+            participant=[{"id": "a", "name": "Buyer"}, {"id": "b", "name": "Shop"}],
+            message=[link("a", "b", long)])
+        self.put(version)
+        self.assertFinding(self.check(), "specs.drawing", version,
+                           "'a-b' needs 4 lines, there is room for 3", file="diagrams/extra.toml")
 
 
 # ---------- V5 Another look, the same content ----------
 
 class ThemeTest(Case):
-    def theme(self, old="", new=""):
+    def theme(self, old="", new="", more=""):
         """A company theme in docs/theme.toml, with one change."""
         text = (self.repo / "standards/theme.toml").read_text()
         text = text.replace('name = "Neutral"', 'name = "Sample"').replace("#2f5d62", "#8a1f7a")
-        text += '\n[logo]\nfile = ["logo.svg", "logo.svg"]\nalt = "Sample company"\n'
+        text += '\n[logo]\nfile = ["logo.svg", "logo.svg"]\nalt = "Sample company"\n' + more
         self.assertIn(old, text)
         (self.repo / "docs/theme.toml").write_text(text.replace(old, new, 1) if old else text)
         (self.repo / "docs/logo.svg").write_text(svg("logo"))
@@ -1188,6 +1299,7 @@ class ThemeTest(Case):
         company = self.tool("shop@v1").stdout.decode()
         self.assertIn("Theme: Sample, docs/theme.toml, SHA-256", company)
         self.assertIn("#8a1f7a", company)
+        self.assertIn(self.digest("docs/theme.toml", "docs/logo.svg", "docs/logo.svg"), company)
         self.assertEqual(Page(company.encode())["header"].all("img")[0].attrs["alt"],
                          "Sample company")
 
@@ -1198,6 +1310,16 @@ class ThemeTest(Case):
             return re.sub(r"<footer>.*?</footer>", "", html, flags=re.S)
 
         self.assertEqual(bare(neutral), bare(company))
+        (self.repo / "docs/own.woff2").write_bytes(b"typeface")
+        self.theme('body = ["Segoe UI"', 'body = ["Own"', more='\n[[typeface]]\nfamily = "Own"\n'
+                   'weight = "400"\nfile = "own.woff2"\n')
+        own = self.tool("shop@v1").stdout.decode()
+        self.assertEqual(bare(neutral), bare(own))
+        self.assertIn('@font-face{font-family:"Own"', own)
+        self.assertIn('--font-body:"Own"', own)
+
+    def digest(self, *files):
+        return hashlib.sha256(b"".join((self.repo / f).read_bytes() for f in files)).hexdigest()
 
     def test_refused_themes(self):
         """V5.3: STV-065, STV-069, STV-037."""
@@ -1205,6 +1327,10 @@ class ThemeTest(Case):
         for detail, old, new in (
                 ("role 'ink' is missing", "\nink = ", "\n# ink = "),
                 ("soft on ground has the contrast", '"#62655c"', '"#cccccc"'),
+                (r"soft on ground has the contrast .* \(dark\)", '"#a9aca3"', '"#444444"'),
+                ("unknown field 'color.shade'", "\nink = ", '\nshade = ["#000000", "#ffffff"]\nink = '),
+                ("is outside the directory of the theme", "\n[logo]", '\n[[typeface]]\nfamily = "A"\n'
+                 'weight = "400"\nfile = "../own.woff2"\n\n[logo]'),
                 ("has the wrong form", '"#33352f"', '"red;} body{display:none"'),
                 ("is outside the directory of the theme", '["logo.svg"', '["../logo.svg"')):
             with self.subTest(detail):
@@ -1216,7 +1342,17 @@ class ThemeTest(Case):
         self.theme()
         (self.repo / "docs/logo.svg").unlink()
         os.symlink("theme.toml", self.repo / "docs/logo.svg")
-        self.assertIn(b"logo.svg is a link", self.tool("shop@v1").stdout)
+        def refused(cause):
+            result = self.tool("shop@v1")
+            self.assertNoPage(result, None)
+            self.assertIn(f"error: docs/theme.toml: {cause}; fix: correct the theme (UID-",
+                          result.stdout.decode())
+        refused("logo.svg is a link")
+        (self.repo / "docs/logo.svg").unlink()
+        (self.repo / "docs/logo.svg").write_text(" " * 1000001)
+        refused("logo.svg has 1000001 bytes, limit 1000000")
+        (self.repo / "docs/theme.toml").unlink()
+        refused("the file does not exist")
 
 
 # ---------- V6 The page shows what really changed ----------
@@ -1262,7 +1398,7 @@ class ChangesTest(Case):
         return found
 
     def test_added_changed_and_removed(self):
-        """V3.1, V3.2, V3.6: STV-023, STV-049. Old and new text; the unlisted ID is marked;
+        """V6.1, V6.2, V6.6: STV-023, STV-049. Old and new text; the unlisted ID is marked;
         a requirement that is only wrapped differently is not there."""
         self.two_versions()
         page = self.page("pay@v2")
@@ -1286,7 +1422,7 @@ class ChangesTest(Case):
         self.assertTrue(tables(part, ("ID", "Requirement")))
 
     def test_changed_words_are_marked(self):
-        """V3.1: STV-045. The changed word has an element of its own in both texts."""
+        """V6.1: STV-023. The changed word has an element of its own in both texts."""
         self.two_versions()
         row = self.changes(self.page("pay@v2"))["PAY-001"][1]
         for word in ("thirty", "fourteen"):
@@ -1295,7 +1431,7 @@ class ChangesTest(Case):
             self.assertNotIn("The buyer", holder.text())
 
     def test_changed_files_and_changes_md(self):
-        """V3.1: STV-023, STV-051. The files that differ, and CHANGES.md folded below."""
+        """V6.1: STV-023, STV-051. The files that differ, and CHANGES.md folded below."""
         self.two_versions()
         part = self.page("pay@v2")["wording"]
         shown = part.text(skip=("details",))
@@ -1338,10 +1474,9 @@ class ChangesTest(Case):
         found = rows(page["risks"], ("Risk", "Level", "Response", "Contract"))
         self.assertEqual([row[0] for row in found], ["Flood", "Theft", "Loss", "Fire"])
         self.assertIn("pay@v1", found[1][3])
-        points = rows(page["open"], ("Point", "Who decides", "By when", "Contract"))
+        self.assertEqual(len(tables(page["open"], ("Point", "Who decides", "By when"))), 1)
+        self.assertOrder(page["open"].text(), "shop@v1", "Colour", "pay@v1", "Name")
         self.assertIn("2 open points.", page["open"].text())
-        self.assertIn("2027-01-31", points[0][2])
-        self.assertIn("pay@v1", points[1][3])
 
     def test_version_frozen_before_the_feature(self):
         """V6.4: STV-038. Name as title, the notice, and the full contract."""
@@ -1422,7 +1557,7 @@ class ChangesTest(Case):
 
 class FindingsAndTranslationTest(Case):
     def test_findings(self):
-        """V4.1: STV-021, STV-025. The file stands in its part, after the summary."""
+        """V7.1: STV-021, STV-025. The file stands in its part, after the summary."""
         self.put(Version())
         path = self.file("review.md", "# Round 1\n\n1. The **Größe** is unclear <b>here</b>.\n")
         page = self.page("shop@v1", "--findings", path)
@@ -1434,7 +1569,7 @@ class FindingsAndTranslationTest(Case):
         self.assertIn(NO_FINDINGS, self.page("shop@v1")["header"].text())
 
     def test_unreadable_files(self):
-        """V4.1, V4.4: STV-025, STV-026, message page.file."""
+        """V7.1, V7.3: STV-025, STV-026, message page.file."""
         self.put(Version())
         gone, broken = str(TOOL["tmp"] / "gone.md"), self.file("latin.md", b"Gr\xf6\xdfe\n")
         for path in (gone, broken):
@@ -1477,7 +1612,7 @@ class FindingsAndTranslationTest(Case):
         self.assertEqual(part.deepest("Jede Zahlung in pay").lang(), "de")
 
     def test_translation_that_does_not_fit(self):
-        """V4.4: STV-026, message page.translation. No page."""
+        """V7.3: STV-026, message page.translation. No page."""
         version, = self.put(Version())
         good = version.translation
         row = ("Kosten", "Zu viel.")
@@ -1500,7 +1635,7 @@ class FindingsAndTranslationTest(Case):
                     "section and keep its images and citations"))
 
     def test_translation_of_a_version_without_summary(self):
-        """V4.4: STV-026."""
+        """V7.3: STV-026."""
         self.put(Version(old=True), freeze=True)
         path = self.file("de.md", Version().translation())
         self.assertNoPage(self.tool("shop@v1", "--translation", f"shop@v1:de={path}"), (
@@ -1508,7 +1643,7 @@ class FindingsAndTranslationTest(Case):
             "section by section and keep its images and citations"))
 
     def test_language_of_the_repository(self):
-        """V4.2: STV-028. Text of a version carries `writing.language`; headings are English."""
+        """V7.2: STV-028. Text of a version carries `writing.language`; headings are English."""
         settings = self.repo / "standards.toml"
         text = settings.read_text()
         self.assertIn('language = "en"', text)
@@ -1543,7 +1678,7 @@ class SafePageTest(Case):
         return self.page("shop@v1", "--findings", path)
 
     def test_text_is_shown_and_nothing_runs(self):
-        """V5.1: STV-027, STV-030, STV-036."""
+        """V8.1: STV-027, STV-030, STV-036."""
         page = self.hostile()
         self.assertEqual(page.root.all("script", "iframe", "object", "embed", "base",
                                        "form", "link"), [])
@@ -1562,7 +1697,7 @@ class SafePageTest(Case):
         self.assertIn('Orders <img src=x onerror="alert(1)">', page["header"].text())
 
     def test_only_https_and_internal_links(self):
-        """V5.1: STV-036. Every link inside the page has its target."""
+        """V8.1: STV-036. Every link inside the page has its target."""
         page = self.hostile()
         links = [a.attrs["href"] for a in page.root.all("a") if "href" in a.attrs]
         self.assertIn("https://example.org/b", links)
@@ -1572,7 +1707,7 @@ class SafePageTest(Case):
                 self.assertIn(link[1:], page.ids)
 
     def test_page_loads_nothing(self):
-        """V5.2: STV-029, STV-036. Images are data URIs; the style sheet names no address."""
+        """V8.2: STV-029, STV-036. Images are data URIs; the style sheet names no address."""
         page = self.hostile()
         images = page.root.all("img")
         self.assertTrue(images)
@@ -1584,7 +1719,7 @@ class SafePageTest(Case):
         self.assertNotRegex(page.css(), r"(?i)@import|url\((?!\s*['\"]?data:)")
 
     def test_content_security_policy(self):
-        """V5.1: STV-030. Only the own style sheet, by its hash, and embedded images."""
+        """V8.1: STV-030. Only the own style sheet, by its hash, and embedded images."""
         page = self.hostile()
         policies = [m.attrs["content"] for m in page.root.all("meta")
                     if m.attrs.get("http-equiv", "").lower() == "content-security-policy"]
@@ -1604,7 +1739,7 @@ class SafePageTest(Case):
         self.assertEqual([n.tag for n in page.root.walk() if "style" in n.attrs], [])
 
     def test_ids_are_unique(self):
-        """V5.1, V1.3: STV-024. Every id stands once, and each requirement has its own."""
+        """V8.1, V1.3: STV-024. Every id stands once, and each requirement has its own."""
         self.put(*chain())
         page = self.page("shop@v1", "core@v1", "pay@v1")
         self.assertEqual([i for i, nodes in page.ids.items() if len(nodes) > 1], [])
@@ -1613,7 +1748,7 @@ class SafePageTest(Case):
                 self.assertIn(f"{slug}.v1.{prefix}-00{n}", page.ids)
 
     def test_requirements_catalog_and_journeys_are_tables(self):
-        """V5.5: STV-049, output.catalog."""
+        """V8.5: STV-049, output.catalog."""
         self.put(Version())
         page = self.page("shop@v1")
         contract = page["contract"]
@@ -1642,7 +1777,7 @@ class SafePageTest(Case):
                          "operations.call", "POST", "# Catalog of shop: a comment")
 
     def test_catalog_in_another_format(self):
-        """V5.5: output.catalog. A YAML catalog appears only as its text."""
+        """V8.5: output.catalog. A YAML catalog appears only as its text."""
         version = Version()
         del version.files["interfaces.toml"]
         version.files["interfaces.yaml"] = "message:\n  - id: a <b>\n    exit: 0\n"
@@ -1669,7 +1804,7 @@ class SafePageTest(Case):
             self.assertIsNone(page["contract"].deepest(text).inside("details"), text)
 
     def test_cells_carry_the_name_of_their_column(self):
-        """V5.4 (the part a program can check): STV-050."""
+        """V8.5 (the part a program can check): STV-050."""
         self.put(*chain())
         page = self.page("shop@v1", "pay@v1")
         checked = 0
@@ -1689,7 +1824,7 @@ class SafePageTest(Case):
         self.assertGreater(checked, 20)
 
     def test_same_bytes_and_no_change(self):
-        """V5.6: STV-018. UTF-8 and \\n whatever the environment says; nothing is written."""
+        """V8.7: STV-018. UTF-8 and \\n whatever the environment says; nothing is written."""
         version = Version()
         version.short = "Größe, žluťoučký, 注文 and → arrows."
         self.put(version)
@@ -1708,14 +1843,14 @@ class SafePageTest(Case):
         self.assertEqual(status(), before)
 
     def test_unknown_version(self):
-        """V5.7: STV-019, message page.unknown. No page, also when others exist."""
+        """V8.8: STV-019, message page.unknown. No page, also when others exist."""
         self.put(Version())
         for name in ("shop@v2", "nothing@v1"):
             self.assertNoPage(self.tool("shop@v1", name), (
                 f"error: spec-page: {name} does not exist; fix: name a version in docs/specs/"))
 
     def test_draft_with_an_error_gives_the_finding(self):
-        """V5.7, V2: STV-019. The finding of check-specs in place of the page."""
+        """V8.8, V3: STV-019. The finding of check-specs in place of the page."""
         version = Version()
         version.promises = [("Something.", "`SHO-099`")]
         self.put(version)
@@ -1726,7 +1861,7 @@ class SafePageTest(Case):
         self.assertNoPage(self.tool("shop@v1"), None)
 
     def test_usage_errors(self):
-        """V5.7: STV-017, command spec-page: exit 2 and no page."""
+        """V8.8: STV-017, command spec-page: exit 2 and no page."""
         version, = self.put(Version())
         path = self.file("de.md", version.translation())
         german = ("--translation", f"shop@v1:de={path}")
@@ -1741,7 +1876,7 @@ class SafePageTest(Case):
                 self.assertNoPage(self.tool(*args), None, code=2)
 
     def test_five_large_versions(self):
-        """V5.8: STV-046. Five versions with 100 requirements each within 10 seconds."""
+        """V8.9: STV-046. Five versions with 100 requirements each within 10 seconds."""
         self.put(Version())
         names = []
         for letter in "ABCDE":

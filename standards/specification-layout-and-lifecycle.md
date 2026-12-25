@@ -288,7 +288,7 @@ The whole contract told as a text.
   | `What changes` | `Topic`, `Before`, `After` |
   | `Plan` | `Step`, `Result`, `When` |
   | `What you decide` | `Point`, `What it means` |
-  | `What happened` | `Time`, `What happened`; also a table `Topic`, `Content` with the rows `Cause` and `Effect` |
+  | `What happened` | `Time`, `What happened`; also a table `Topic`, `Finding` with the rows `Cause` and `Effect` |
   | `Status` | `Step`, `State` (`done`, `in progress`, `not started`, `stopped`), `Deviation` |
   | `Data` | `Data`, `Kept for`, `About people` |
   | `How it is tested` | `What`, `How it is tested` |

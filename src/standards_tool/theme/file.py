@@ -48,7 +48,9 @@ def theme_at(base, path, place, errors):
     problems in errors."""
     problem = file_problem(base, path, (".toml",), place)
     if problem:
-        errors.append(problem)
+        own = {f"{path} does not exist": "the file does not exist",
+               f"{path} is outside {place}": f"the file is outside {place}"}
+        errors.append(own.get(problem, problem))
         return None
     file = base / path
     raw, found = file.read_bytes(), []

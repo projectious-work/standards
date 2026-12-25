@@ -4,7 +4,7 @@
 import re
 
 from ..foundation import (
-    find_table, heading_of, level2_sections, read, rows_of, split_code, strip_fences, tables,
+    fence_count, find_table, heading_of, level2_sections, read, rows_of, split_code, strip_fences, tables,
 )
 from .parts import CITED, OPEN_POINTS, requirement_blocks, unnumbered
 from .pictures import view_entries
@@ -48,15 +48,18 @@ def level3_sections(body):
 
 
 def options_in(body):
-    """The options of a section: name, recommended, text, images, for, against,
-    and the other criteria as [(name, value)]."""
+    """The options of a section: name, recommended, text, its list as
+    [(name, value)], and from it for, against, and the other criteria."""
     found = []
     for name, text in level3_sections(body)[1]:
-        items, words = [], []
+        items, words, loose = [], [], False
         for line in text.splitlines():
             m = OPTION_ITEM.fullmatch(line)
             if m:
                 items.append([m.group(1).strip(), m.group(2)])
+            elif re.match(r"[-*+] ", line):
+                loose = True
+                items.append(["", line[2:].strip()])
             elif items and line.strip():
                 items[-1][1] += " " + line.strip()
             else:
@@ -68,7 +71,7 @@ def options_in(body):
             "for": [t for k, t in items if k == "For"],
             "against": [t for k, t in items if k == "Against"],
             "criteria": [(k, t) for k, t in items if k not in ("For", "Against")],
-            "items": bool(items)})
+            "items": items, "loose": loose})
     return found
 
 
@@ -80,7 +83,7 @@ def option_problems(body):
     if options and chosen != 1:
         yield f"{chosen} recommended options, one is needed"
     for o in options:
-        causes = [("no paragraph", not o["text"]), ("no list", not o["items"]),
+        causes = [("no paragraph", not o["text"]), ("no list", not o["items"] or o["loose"]),
                   ("no point for", o["items"] and not o["for"]),
                   ("no point against", o["items"] and not o["against"]),
                   ("other criteria than the first option", [k for k, _ in o["criteria"]]
@@ -152,7 +155,10 @@ def table_problems_of(name, part, body):
         yield from (f"row {n}: unknown state '{cells[1]}'" for n, cells in enumerate(rows, 1)
                     if cells[1] and cells[1] not in STEP_STATES)
     if part == "incident":
-        topics = [cells[0] for cells in rows_of(body, ("Topic", "Finding")) or []]
+        found = rows_of(body, ("Topic", "Finding")) or []
+        topics = [cells[0] for cells in found]
+        if any(not cell for cells in found for cell in cells):
+            yield f"section '{name}' has an empty cell"
         yield from (f"the table 'Topic, Finding' has no row '{topic}'"
                     for topic in ("Cause", "Effect") if topic not in topics)
 
@@ -177,7 +183,7 @@ def image_problems(body, entries):
     """Problems of the pictures in the part look."""
     images = images_in(body)
     listed = {e.get("file"): e for e in entries if isinstance(e.get("file"), str)}
-    if not images and no_screen(entries) and strip_fences(body) != body:
+    if not images and no_screen(entries) and fence_count(body) == 1:
         return
     if not 1 <= len(images) <= LOOK_VIEWS:
         yield (f"{len(images)} images, one to three are needed, or without a screen one "

@@ -183,11 +183,6 @@ def review_html(page):
         notes.append("This is a draft. Nothing is approved yet.")
     if page.findings is None:
         notes.append("No review findings were handed in.")
-    warning = ""
-    if page.theme.get("typeface"):
-        warning = ('<p class="note plain-type">This theme brings its own typefaces. A prepared '
-                   "typeface can show other letters than the text has. Check that the theme named "
-                   "at the end of this page is the approved one.</p>")
     figures = part_body(page, "figures") if "figures" in page.parts else ""
     theme = page.theme
     return f"""\
@@ -201,7 +196,9 @@ form-action 'none'">
 <style id="theme">{look}</style>
 <style>{STYLE}</style></head>
 <body><div class="page"><header id="header">{logo_html(theme)}
-<p class="note">{" ".join(notes)}</p>{warning}
+<p class="note">{" ".join(notes)}</p><p class="note plain-type">This theme brings its own \
+typefaces. A prepared typeface can show other letters than the text has. Check that the theme named \
+at the end of this page is the approved one.</p>
 {lead_html(page)}{figures}</header>
 <div class="grid"><nav aria-label="Parts of the page"><div>{contents_html(page, numbered)}</div></nav>
 <main>

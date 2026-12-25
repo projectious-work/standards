@@ -97,24 +97,43 @@ TABLES = {"changes": table_as("compare"), "decide": decision_list, "figures": fi
           "migration": table_as("pair"), "costs": table_as("costs")}
 
 
+def translated_options(v, body, book):
+    """The options of a translation: its texts, and what each is from the original
+    by position. None when they do not have the same lists."""
+    source = v["summary"]["sections"][part_place(v, "options", book)][1]
+    shown, options = options_in(body), options_in(source)
+    if [len(o["items"]) for o in shown] != [len(o["items"]) for o in options]:
+        return None
+    return [{**o, "recommended": old["recommended"], "sorts": [k for k, _ in old["items"]],
+             "name": re.sub(r"\s*\([^()]*\)$", "", o["name"]) if old["recommended"] else o["name"]}
+            for o, old in zip(shown, options)]
+
+
 def options_html(page, v, body):
     """The options side by side."""
-    if v["translation"]:
-        return page.writer(v).markdown(body, 2)
     writer, cards = page.writer(v), []
+    options = translated_options(v, body, page.book) if v["translation"] else options_in(body)
+    if options is None:
+        return writer.markdown(body, 2)
     intro = level3_sections(body)[0]
-    for o in options_in(body):
-        def points(title, css, texts):
-            items = "".join(f"<li>{writer.inline(t)}</li>" for t in texts)
-            return f'<div class="{css}"><b>{title}</b><ul>{items}</ul></div>'
-        chosen = '<span class="badge new">Recommended</span>' if o["recommended"] else ""
+    for o in options:
+        sorts = o.get("sorts") or [k for k, _ in o["items"]]
+        items = list(zip(sorts, o["items"]))
+
+        def points(sort, css):
+            own = [item for k, item in items if k == sort]
+            title = writer.inline(own[0][0]) if own else sort
+            texts = "".join(f"<li>{writer.inline(t)}</li>" for _, t in own)
+            return f'<div class="{css}"><b>{title}</b><ul>{texts}</ul></div>'
+        chosen = '<span class="badge new" lang="en">Recommended</span>' \
+            if o["recommended"] else ""
         criteria = "".join(f"<div><dt>{writer.inline(k)}</dt><dd>{writer.inline(t)}</dd></div>"
-                           for k, t in o["criteria"])
+                           for sort, (k, t) in items if sort not in ("For", "Against"))
         cards.append(
             f'<div class="option{" chosen" if chosen else ""}"><div>{chosen}'
             f'<{page.sub}>{writer.inline(o["name"])}</{page.sub}></div>'
             f'<div>{writer.markdown(o["body"], 3)}</div>'
-            f'{points("For", "for", o["for"])}{points("Against", "against", o["against"])}'
+            f'{points("For", "for")}{points("Against", "against")}'
             f'<dl>{criteria}</dl></div>')
     return f'{writer.markdown(intro, 2)}<div class="options">{"".join(cards)}</div>'
 
@@ -198,14 +217,14 @@ def risks_html(page):
 
 
 def open_html(page):
-    rows = []
+    groups, total = [], 0
     for v in page.versions:
-        writer = page.writer(v)
-        for cells in v["open_points"] if isinstance(v["open_points"], list) else ():
-            row = [said(page, v, writer.inline(c)) for c in cells]
-            rows.append([*row, page.name(v)] if page.several else row)
-    columns = [*OPEN_POINTS, "Contract"] if page.several else list(OPEN_POINTS)
-    count = f"{len(rows)} open point{'' if len(rows) == 1 else 's'}."
-    table = html_table(columns, [(None, "", rows)], "open") if rows else ""
+        points, writer = v["open_points"], page.writer(v)
+        if isinstance(points, list) and points:
+            total += len(points)
+            groups.append((page.name(v) if page.several else None, "", [
+                [said(page, v, writer.inline(c)) for c in cells] for cells in points]))
+    count = f"{total} open point{'' if total == 1 else 's'}."
+    table = html_table(list(OPEN_POINTS), groups, "open") if groups else ""
     return f'<p class="intro">{count}</p>{table}{texts_instead(page, "open_points")}'
 

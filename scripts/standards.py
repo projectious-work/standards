@@ -913,6 +913,18 @@ def strip_fences(text, unclosed=None):
     return "".join(out)
 
 
+def fence_count(text):
+    """The number of fenced code blocks."""
+    count, fence = 0, None
+    for line in text.splitlines():
+        m = FENCE.match(line)
+        if fence is None and m:
+            count, fence = count + 1, m.group(1)
+        elif m and m.group(1).startswith(fence) and not line.strip().lstrip(fence[0]):
+            fence = None
+    return count
+
+
 def code_spans(text):
     """[(start, end, content)] of the code spans: a run of backticks and the next
     run of the same length in the paragraph. Linear, also for many runs."""
@@ -2113,7 +2125,9 @@ def theme_at(base, path, place, errors):
     problems in errors."""
     problem = file_problem(base, path, (".toml",), place)
     if problem:
-        errors.append(problem)
+        own = {f"{path} does not exist": "the file does not exist",
+               f"{path} is outside {place}": f"the file is outside {place}"}
+        errors.append(own.get(problem, problem))
         return None
     file = base / path
     raw, found = file.read_bytes(), []
@@ -4563,7 +4577,7 @@ def reference_problems(sort, entries, boxes, own):
 def lane_problems(drawing):
     boxes, lines = drawing["participant"], drawing["message"]
     found = [] if 2 <= len(boxes) <= MOST["participant"] else \
-        [f"{len(boxes)} participants, two to {MOST['participant']} are needed"]
+        [f"{len(boxes)} participants, two to six are needed"]
     found += reference_problems("message", lines, boxes, True)
     for box in boxes:
         found += box_problems(box)
@@ -4607,7 +4621,8 @@ def cells_crossed(a, b):
 
 def pieces_of(a, b):
     """The pieces of rows and strips that a line runs over. A row piece is a
-    gap or a cell of a row; a strip stands beside a column, on one side."""
+    gap or a cell of a row; a strip stands beside a column, on one side. The end of
+    a line with a corner has a height of its own in its row, so it shares no piece."""
     sort, start, end = route(a, b)
     if sort == "below":
         low, high = sorted((a, b), key=lambda box: box["row"])
@@ -4618,7 +4633,6 @@ def pieces_of(a, b):
     if sort == "corner":
         low, high = sorted((start, end))
         pieces |= {("strip", b["column"], side, r) for r in range(low, high)}
-        pieces.add(("end", b["column"], side, end))
     return pieces
 
 
@@ -4714,8 +4728,10 @@ def seen(text):
 # ---------- drawing/drawn: A drawing as SVG. Colors come from the classes of the page ----------
 
 # Sizes in units of the picture; a text is 14 high, its name 16.
-BOX_W, GAP_W, BOX_H, GAP_H, EDGE = 178, 134, 148, 46, 14
+BOX_W, GAP_W, BOX_H, GAP_H, EDGE = 178, 134, 148, 58, 14
 STRIP, ZONE_HEAD, LINE_H = 16, 48, 17
+ZONE_EDGE = 8      # between a box and the frame of its zone; a strip runs outside of it
+CORNER_END = 28    # a line with a corner ends this far beside the middle of a row
 LANE_W, HEAD_H = 206, 92
 WIDE = 900   # a wider picture keeps its size and scrolls
 
@@ -4752,7 +4768,7 @@ def box_svg(box, x, y, w, h):
                 f'L{x + w:g} {y + h / 2:g} {x + w - 14:g} {y + h:g}H{x + 14:g}z"/>'
     else:
         shape = f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" ' \
-                f'rx="{26 if role == "person" else 6}"/>'
+                + ('rx="26"/>' if role == "person" else "/>")
     high = LINE_H * (len(names) + len(kinds) + len(texts)) + (6 if texts else 0)
     top, mid = y + (h - high) / 2 + 13, x + w / 2
     out = [shape, text_lines(names, mid, top, "nn", room=w - 14, size=17)]
@@ -4762,7 +4778,7 @@ def box_svg(box, x, y, w, h):
     out.append(text_lines(texts, mid, top, "nx", room=w - 14))
     if box.get("new"):
         out.append(f'<rect class="tab" x="{x + w - 46:g}" y="{y - 10:g}" width="38" '
-                   f'height="19" rx="4"/>'
+                   'height="19"/>'
                    + text_lines(["new"], x + w - 27, y + 4, "tt"))
     return f'<g class="{css}">{"".join(out)}</g>'
 
@@ -4808,9 +4824,6 @@ def draw_grid(drawing, name, title):
         tops.append(y)
         y += BOX_H + GAP_H
     width = 2 * side + columns * BOX_W + (columns - 1) * GAP_W
-    if any(route(boxes[k["from"]], boxes[k["to"]])[:2] == ("below", columns - 1)
-           for k in drawing["link"]):
-        width += GAP_W / 2 - 18   # room for the text of a line in the last column
     height = y - GAP_H + EDGE + (18 if zones else 0)
 
     def left(c):
@@ -4820,46 +4833,57 @@ def draw_grid(drawing, name, title):
         end = tops[box["row"] + box.get("height", 1) - 1] + BOX_H
         return left(box["column"]), tops[box["row"]], BOX_W, end - tops[box["row"]]
 
-    out = []
+    out, texts = [], []
     for zone in zones:
         (c1, c2), (r1, r2) = zone["columns"], zone["rows"]
-        x, top = left(c1) - 16, tops[r1] - ZONE_HEAD + 4
+        x, top = left(c1) - ZONE_EDGE, tops[r1] - ZONE_HEAD + 4
         css = "zone border" if zone.get("trust_boundary") else "zone"
-        out.append(f'<rect class="{css}" x="{x:g}" y="{top:g}" rx="8" '
-                   f'width="{left(c2) + BOX_W + 16 - x:g}" '
-                   f'height="{tops[r2] + BOX_H + 16 - top:g}"/>'
-                   + text_lines(broken(zone_words(zone), 22 * (c2 - c1 + 1)), x + 12, top + 16, "zt",
-                                "start", left(c2) + BOX_W - x - 12, 15))
-    texts = []
+        out.append(f'<rect class="{css}" x="{x:g}" y="{top:g}" '
+                   f'width="{left(c2) + BOX_W + ZONE_EDGE - x:g}" '
+                   f'height="{tops[r2] + BOX_H + ZONE_EDGE - top:g}"/>')
+        # The name covers a vertical line that enters the zone.
+        texts.append(text_lines(broken(zone_words(zone), 22 * (c2 - c1 + 1)), x + 8, top + 16,
+                                "zt", "start", left(c2) + BOX_W - x - 8, 15))
     for line in drawing["link"]:
-        path, label = line_path(line, boxes, area, tops)
+        path, label = line_path(line, boxes, area, tops, zones)
         out.append(line_svg(name, line, path))
         texts.append(label)
     out += [box_svg(b, *area(b)) for b in boxes.values()]
     return framed(name, title, width, height, "".join(out + texts))
 
 
-def line_path(line, boxes, area, tops):
+def under_zone_name(box, zones):
+    """Whether the name of a zone stands directly above a box."""
+    return any(z["rows"][0] == box["row"] and
+               z["columns"][0] <= box["column"] <= z["columns"][1] for z in zones)
+
+
+def line_path(line, boxes, area, tops, zones):
     """(path, text) of a line between two boxes."""
     a, b = boxes[line["from"]], boxes[line["to"]]
     (ax, ay, aw, ah), (bx, by, bw, bh) = area(a), area(b)
     sort, start, end = route(a, b)
     css = "el new" if line.get("new") else "el"
     if sort == "below":
-        x = ax + aw / 2
+        x = ax + aw / 4   # so that the text ends before the strip beside the column
         first, last = (ay + ah, by) if by > ay else (ay, by + bh)
         lines = broken(line_words(line), BELOW_ROOM[0])
-        near = first + 20 if by > ay else first - 10 - LINE_H * (len(lines) - 1)
-        near += 5 if len(lines) == 1 and by > ay else 0
+        near = first + 22 if by > ay else first - 16 - LINE_H * (len(lines) - 1)
+        if by < ay and under_zone_name(a, zones):
+            near -= ZONE_HEAD - 14
         return (f"M{x:g} {first:g}V{last:g}",
-                text_lines(lines, x + 9, near, css, "start", BOX_W / 2 + GAP_W / 2 - 18))
+                text_lines(lines, x + 9, near, css, "start", 3 * aw / 4 + STRIP - 15))
     right = bx > ax
     first, last = (ax + aw, bx) if right else (ax, bx + bw)
     y = tops[start] + BOX_H / 2
     path = f"M{first:g} {y:g}H{last:g}"
     if sort == "corner":
         turn = last - STRIP if right else last + STRIP
-        path = f"M{first:g} {y:g}H{turn:g}V{tops[end] + BOX_H / 2:g}H{last:g}"
+        # Beside the middle, where a line from this box may leave.
+        beside = -CORNER_END if end > start else CORNER_END
+        slope = 14 * CORNER_END / (BOX_H / 2) if b.get("role") == "decision" else 0
+        last += slope if right else -slope
+        path = f"M{first:g} {y:g}H{turn:g}V{tops[end] + BOX_H / 2 + beside:g}H{last:g}"
     lines = broken(line_words(line), BESIDE_ROOM[0])
     mid = first + (GAP_W / 2 if right else -GAP_W / 2)
     return path, text_lines(lines, mid, y - 8 - LINE_H * (len(lines) - 1), css,
@@ -5527,8 +5551,9 @@ def picture_of(page, entry):
 def view_figure(page, v, entry, heading=""):
     """A view with its caption and, for a drawing, its table."""
     title, caption = escaped(entry.get("title", "")), escaped(entry.get("caption", ""))
-    top = f"<{heading}>{title}</{heading}>" if heading else ""
-    under = f"<figcaption>{caption if heading else caption or title}</figcaption>"
+    top = f"<{heading}>{title}</{heading}>" if heading else \
+        f'<p class="view-title">{title}</p>' if title else ""
+    under = f"<figcaption>{caption}</figcaption>" if caption else ""
     alt = f'<p class="alt">{escaped(entry.get("alt", ""))}</p>' \
         if heading and not entry["drawing"] else ""
     table = drawing_table(entry) if entry["drawing"] else ""
@@ -5778,15 +5803,18 @@ def level3_sections(body):
 
 
 def options_in(body):
-    """The options of a section: name, recommended, text, images, for, against,
-    and the other criteria as [(name, value)]."""
+    """The options of a section: name, recommended, text, its list as
+    [(name, value)], and from it for, against, and the other criteria."""
     found = []
     for name, text in level3_sections(body)[1]:
-        items, words = [], []
+        items, words, loose = [], [], False
         for line in text.splitlines():
             m = OPTION_ITEM.fullmatch(line)
             if m:
                 items.append([m.group(1).strip(), m.group(2)])
+            elif re.match(r"[-*+] ", line):
+                loose = True
+                items.append(["", line[2:].strip()])
             elif items and line.strip():
                 items[-1][1] += " " + line.strip()
             else:
@@ -5798,7 +5826,7 @@ def options_in(body):
             "for": [t for k, t in items if k == "For"],
             "against": [t for k, t in items if k == "Against"],
             "criteria": [(k, t) for k, t in items if k not in ("For", "Against")],
-            "items": bool(items)})
+            "items": items, "loose": loose})
     return found
 
 
@@ -5810,7 +5838,7 @@ def option_problems(body):
     if options and chosen != 1:
         yield f"{chosen} recommended options, one is needed"
     for o in options:
-        causes = [("no paragraph", not o["text"]), ("no list", not o["items"]),
+        causes = [("no paragraph", not o["text"]), ("no list", not o["items"] or o["loose"]),
                   ("no point for", o["items"] and not o["for"]),
                   ("no point against", o["items"] and not o["against"]),
                   ("other criteria than the first option", [k for k, _ in o["criteria"]]
@@ -5882,7 +5910,10 @@ def table_problems_of(name, part, body):
         yield from (f"row {n}: unknown state '{cells[1]}'" for n, cells in enumerate(rows, 1)
                     if cells[1] and cells[1] not in STEP_STATES)
     if part == "incident":
-        topics = [cells[0] for cells in rows_of(body, ("Topic", "Finding")) or []]
+        found = rows_of(body, ("Topic", "Finding")) or []
+        topics = [cells[0] for cells in found]
+        if any(not cell for cells in found for cell in cells):
+            yield f"section '{name}' has an empty cell"
         yield from (f"the table 'Topic, Finding' has no row '{topic}'"
                     for topic in ("Cause", "Effect") if topic not in topics)
 
@@ -5907,7 +5938,7 @@ def image_problems(body, entries):
     """Problems of the pictures in the part look."""
     images = images_in(body)
     listed = {e.get("file"): e for e in entries if isinstance(e.get("file"), str)}
-    if not images and no_screen(entries) and strip_fences(body) != body:
+    if not images and no_screen(entries) and fence_count(body) == 1:
         return
     if not 1 <= len(images) <= LOOK_VIEWS:
         yield (f"{len(images)} images, one to three are needed, or without a screen one "
@@ -6255,24 +6286,43 @@ TABLES = {"changes": table_as("compare"), "decide": decision_list, "figures": fi
           "migration": table_as("pair"), "costs": table_as("costs")}
 
 
+def translated_options(v, body, book):
+    """The options of a translation: its texts, and what each is from the original
+    by position. None when they do not have the same lists."""
+    source = v["summary"]["sections"][part_place(v, "options", book)][1]
+    shown, options = options_in(body), options_in(source)
+    if [len(o["items"]) for o in shown] != [len(o["items"]) for o in options]:
+        return None
+    return [{**o, "recommended": old["recommended"], "sorts": [k for k, _ in old["items"]],
+             "name": re.sub(r"\s*\([^()]*\)$", "", o["name"]) if old["recommended"] else o["name"]}
+            for o, old in zip(shown, options)]
+
+
 def options_html(page, v, body):
     """The options side by side."""
-    if v["translation"]:
-        return page.writer(v).markdown(body, 2)
     writer, cards = page.writer(v), []
+    options = translated_options(v, body, page.book) if v["translation"] else options_in(body)
+    if options is None:
+        return writer.markdown(body, 2)
     intro = level3_sections(body)[0]
-    for o in options_in(body):
-        def points(title, css, texts):
-            items = "".join(f"<li>{writer.inline(t)}</li>" for t in texts)
-            return f'<div class="{css}"><b>{title}</b><ul>{items}</ul></div>'
-        chosen = '<span class="badge new">Recommended</span>' if o["recommended"] else ""
+    for o in options:
+        sorts = o.get("sorts") or [k for k, _ in o["items"]]
+        items = list(zip(sorts, o["items"]))
+
+        def points(sort, css):
+            own = [item for k, item in items if k == sort]
+            title = writer.inline(own[0][0]) if own else sort
+            texts = "".join(f"<li>{writer.inline(t)}</li>" for _, t in own)
+            return f'<div class="{css}"><b>{title}</b><ul>{texts}</ul></div>'
+        chosen = '<span class="badge new" lang="en">Recommended</span>' \
+            if o["recommended"] else ""
         criteria = "".join(f"<div><dt>{writer.inline(k)}</dt><dd>{writer.inline(t)}</dd></div>"
-                           for k, t in o["criteria"])
+                           for sort, (k, t) in items if sort not in ("For", "Against"))
         cards.append(
             f'<div class="option{" chosen" if chosen else ""}"><div>{chosen}'
             f'<{page.sub}>{writer.inline(o["name"])}</{page.sub}></div>'
             f'<div>{writer.markdown(o["body"], 3)}</div>'
-            f'{points("For", "for", o["for"])}{points("Against", "against", o["against"])}'
+            f'{points("For", "for")}{points("Against", "against")}'
             f'<dl>{criteria}</dl></div>')
     return f'{writer.markdown(intro, 2)}<div class="options">{"".join(cards)}</div>'
 
@@ -6356,15 +6406,15 @@ def risks_html(page):
 
 
 def open_html(page):
-    rows = []
+    groups, total = [], 0
     for v in page.versions:
-        writer = page.writer(v)
-        for cells in v["open_points"] if isinstance(v["open_points"], list) else ():
-            row = [said(page, v, writer.inline(c)) for c in cells]
-            rows.append([*row, page.name(v)] if page.several else row)
-    columns = [*OPEN_POINTS, "Contract"] if page.several else list(OPEN_POINTS)
-    count = f"{len(rows)} open point{'' if len(rows) == 1 else 's'}."
-    table = html_table(columns, [(None, "", rows)], "open") if rows else ""
+        points, writer = v["open_points"], page.writer(v)
+        if isinstance(points, list) and points:
+            total += len(points)
+            groups.append((page.name(v) if page.several else None, "", [
+                [said(page, v, writer.inline(c)) for c in cells] for cells in points]))
+    count = f"{total} open point{'' if total == 1 else 's'}."
+    table = html_table(list(OPEN_POINTS), groups, "open") if groups else ""
     return f'<p class="intro">{count}</p>{table}{texts_instead(page, "open_points")}'
 
 
@@ -6920,7 +6970,7 @@ h1,h2,h3,h4,h5,h6{font-family:var(--font-heading);font-weight:var(--heading-weig
 h1{font-size:clamp(30px,4.4vw,42px);line-height:1.12;letter-spacing:-.5px;max-width:20em;margin:10px 0 16px}
 h2{font-size:27px;margin-bottom:16px}h3{font-size:20px;margin:34px 0 10px}h4{font-size:17px;margin:24px 0 8px}h5,h6{font-size:16px;margin:18px 0 6px}
 header h2{margin-top:30px}
-p,li{max-width:42em}p{margin:0 0 12px}ul,ol{padding-left:1.3em;margin:0 0 14px}
+p,li,figcaption,footer,.decisions li>div{max-width:33.5em}p{margin:0 0 12px}ul,ol{padding-left:1.3em;margin:0 0 14px}
 a{color:var(--link);text-underline-offset:3px}
 code,pre{font-family:var(--font-code);font-size:.86em}
 strong,b{font-weight:600}
@@ -6946,12 +6996,15 @@ section{margin-bottom:64px}
 .area{border-top:2px solid var(--heading);padding-top:14px;margin:0 0 36px}.area h2{font-size:23px;margin:0 0 4px}.area p{color:var(--soft)}
 h3.of{background:var(--accent-soft);color:var(--on-accent-soft);padding:9px 14px;border-radius:min(var(--radius),7px);font-size:17px}
 .of .ref{color:inherit}
-.scroll{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow-x:auto;margin:0 0 16px}
+.scroll{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow-x:auto;margin:0 0 16px;max-width:835px}
+.scroll:has(>.short){max-width:695px}.scroll:has(>:is(.free,.network,.costs)){max-width:100%}
+.free td{max-width:33.5em}
 table{border-collapse:collapse;width:100%;font-size:16px;line-height:1.5;table-layout:fixed}
 table.free,table.network,table.costs{table-layout:auto}
 th,td{text-align:left;vertical-align:top;padding:12px 18px;border-top:1px solid var(--line)}
 thead th{background:var(--ground);border:0;font-size:14px;color:var(--soft);font-weight:600}
 tbody th{font-weight:600;color:var(--heading)}
+tr.g th{background:var(--accent-soft);color:var(--on-accent-soft)}.g .ref{color:inherit}
 td p,td ul,td ol,th p{margin:0 0 6px}td .scroll{margin:8px 0}
 td .tag,th .tag{display:block}
 .compare th:first-child{width:28%}
@@ -6973,8 +7026,9 @@ td .tag,th .tag{display:block}
 del{background:var(--bad-soft);color:var(--bad)}ins{background:var(--good-soft);color:var(--good);text-decoration-thickness:2px}
 figure{margin:0 0 14px}figcaption,.alt{color:var(--soft);font-size:15px;margin-top:8px}
 .pic{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
-.pic img{display:block;max-width:100%;height:auto;margin:auto;background:#fff}
+.pic img{display:block;max-width:100%;height:auto;margin:auto;background:var(--paper)}
 .pair-of{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}.pair-of b{display:block;margin-bottom:8px}
+.view-title{font-weight:600;color:var(--heading);margin:0 0 8px}
 .unchosen{border-left:4px solid var(--line);padding-left:18px}
 .options{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;margin-bottom:16px}
 .option{display:grid;grid-template-rows:subgrid;grid-row:span 5;gap:14px;align-content:start;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px}
@@ -7001,6 +7055,7 @@ dt{color:var(--soft)}dd{margin:0;font-weight:600;text-align:right}
 .drawing text{fill:var(--ink)}.nn{font-size:16px;font-weight:700}.ny{font-style:italic}
 .node>:first-child{fill:var(--ground);stroke:var(--soft);stroke-width:1.5}
 .node.main>:first-child{fill:var(--code-ground);stroke:var(--accent)}.drawing .node.main text{fill:var(--code-ink)}
+.node:not(.person)>rect:first-child{rx:min(var(--radius),6px)}.tab{rx:min(var(--radius),4px)}.zone{rx:min(var(--radius),8px)}
 .node.outside>:first-child{stroke-dasharray:6 4}
 .node.new>:first-child{fill:var(--accent-soft);stroke:var(--accent);stroke-width:3}.drawing .node.new text{fill:var(--on-accent-soft)}
 .node.main.new>:first-child{fill:var(--code-ground)}.drawing .node.main.new text{fill:var(--code-ink)}
@@ -7008,7 +7063,7 @@ dt{color:var(--soft)}dd{margin:0;font-weight:600;text-align:right}
 .edge{fill:none;stroke:var(--soft);stroke-width:1.7}.edge.new{stroke:var(--accent);stroke-width:3}.edge.reply{stroke-dasharray:6 4}
 .head{fill:var(--soft)}.head.new{fill:var(--accent)}
 .el,.zt{paint-order:stroke;stroke:var(--surface);stroke-width:5px}.zt{font-weight:700}
-:is(del,ins) a{color:inherit}.plain-type{font-family:system-ui,sans-serif}
+:is(del,ins) a{color:inherit}.plain-type{display:none;font-family:system-ui,sans-serif}
 .zone{fill:var(--accent-soft);fill-opacity:.35;stroke:var(--soft)}.zone.border{stroke:var(--accent);stroke-width:2;stroke-dasharray:8 5}
 .lane{stroke:var(--line);stroke-width:2}
 pre{background:var(--code-ground);color:var(--code-ink);border-radius:var(--radius);padding:16px;line-height:1.5;overflow-x:auto;max-width:100%;margin:0 0 14px}
@@ -7027,13 +7082,13 @@ tr:target{outline:3px solid var(--accent);outline-offset:-3px}
 nav>div{display:block;border:0;padding:0;position:sticky;top:24px;max-height:calc(100vh - 48px);overflow-y:auto}
 nav>div>div{margin-bottom:18px}nav a{border-left:2px solid var(--line);padding:3px 0 3px 14px}}
 @media(max-width:820px){.options{grid-template-columns:minmax(0,1fr)}.option{display:block}.option>*+*{margin-top:14px}}
-@media(max-width:640px){.page{padding:26px 16px 60px}nav>div{grid-template-columns:1fr 1fr}nav a{padding:6px 0}
+@media(max-width:639.98px){.page{padding:26px 16px 60px}nav>div{grid-template-columns:1fr 1fr}nav a{padding:6px 0}
 .pair-of{grid-template-columns:minmax(0,1fr)}.inside,.decide{padding:18px 16px}
 .time li{display:block;padding-left:30px}.time li::before{left:0}.time li:not(:last-child)::after{left:7px}.time .when{text-align:left}
 table,tbody,tr,th,td{display:block;width:auto!important}
 thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 tr{padding:12px 16px;border-top:1px solid var(--line)}tbody tr:first-child{border-top:0}
-th,td{border:0;padding:2px 0}td::before{content:attr(data-l) ": ";color:var(--soft);font-size:14px}
+th,td{border:0;padding:2px 0;max-width:33em}td::before{content:attr(data-l) ": ";color:var(--soft);font-size:14px}
 td:empty{display:none}td:has(>:is(p,ul,ol,div,pre))::before{display:block}}
 @media print{:root{color-scheme:light}nav{display:none}.page{max-width:none;padding:0}
 figure,tr,.option,.decisions li,.time li{break-inside:avoid}pre{white-space:pre-wrap;overflow-wrap:anywhere}
@@ -7063,8 +7118,11 @@ def theme_css(theme):
               for role, (light, dark) in theme["color"].items()]
     values += [f"--font-{use}:" + ", ".join([*(f'"{n}"' for n in theme["font"][use]), rest])
                for use, rest in FALLBACK.items()]
-    values += [f"--radius:{theme['radius']}",
+    # Pictures keep a light ground, because many are drawn for one.
+    values += [f"--paper:{theme['color']['surface'][0]}", f"--radius:{theme['radius']}",
                f"--heading-weight:{theme['font']['heading_weight']}"]
+    if faces:   # the page has the same content with every theme; only this one shows it
+        faces += ".plain-type.note{display:block}\n"
     return f"{faces}:root{{color-scheme:light dark;{';'.join(values)}}}\n"
 
 
@@ -7253,11 +7311,6 @@ def review_html(page):
         notes.append("This is a draft. Nothing is approved yet.")
     if page.findings is None:
         notes.append("No review findings were handed in.")
-    warning = ""
-    if page.theme.get("typeface"):
-        warning = ('<p class="note plain-type">This theme brings its own typefaces. A prepared '
-                   "typeface can show other letters than the text has. Check that the theme named "
-                   "at the end of this page is the approved one.</p>")
     figures = part_body(page, "figures") if "figures" in page.parts else ""
     theme = page.theme
     return f"""\
@@ -7271,7 +7324,9 @@ form-action 'none'">
 <style id="theme">{look}</style>
 <style>{STYLE}</style></head>
 <body><div class="page"><header id="header">{logo_html(theme)}
-<p class="note">{" ".join(notes)}</p>{warning}
+<p class="note">{" ".join(notes)}</p><p class="note plain-type">This theme brings its own \
+typefaces. A prepared typeface can show other letters than the text has. Check that the theme named \
+at the end of this page is the approved one.</p>
 {lead_html(page)}{figures}</header>
 <div class="grid"><nav aria-label="Parts of the page"><div>{contents_html(page, numbered)}</div></nav>
 <main>

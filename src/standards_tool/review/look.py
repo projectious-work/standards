@@ -74,8 +74,9 @@ def picture_of(page, entry):
 def view_figure(page, v, entry, heading=""):
     """A view with its caption and, for a drawing, its table."""
     title, caption = escaped(entry.get("title", "")), escaped(entry.get("caption", ""))
-    top = f"<{heading}>{title}</{heading}>" if heading else ""
-    under = f"<figcaption>{caption if heading else caption or title}</figcaption>"
+    top = f"<{heading}>{title}</{heading}>" if heading else \
+        f'<p class="view-title">{title}</p>' if title else ""
+    under = f"<figcaption>{caption}</figcaption>" if caption else ""
     alt = f'<p class="alt">{escaped(entry.get("alt", ""))}</p>' \
         if heading and not entry["drawing"] else ""
     table = drawing_table(entry) if entry["drawing"] else ""

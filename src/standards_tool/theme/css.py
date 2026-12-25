@@ -23,8 +23,11 @@ def theme_css(theme):
               for role, (light, dark) in theme["color"].items()]
     values += [f"--font-{use}:" + ", ".join([*(f'"{n}"' for n in theme["font"][use]), rest])
                for use, rest in FALLBACK.items()]
-    values += [f"--radius:{theme['radius']}",
+    # Pictures keep a light ground, because many are drawn for one.
+    values += [f"--paper:{theme['color']['surface'][0]}", f"--radius:{theme['radius']}",
                f"--heading-weight:{theme['font']['heading_weight']}"]
+    if faces:   # the page has the same content with every theme; only this one shows it
+        faces += ".plain-type.note{display:block}\n"
     return f"{faces}:root{{color-scheme:light dark;{';'.join(values)}}}\n"
 
 

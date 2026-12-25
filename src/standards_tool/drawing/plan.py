@@ -73,7 +73,7 @@ def reference_problems(sort, entries, boxes, own):
 def lane_problems(drawing):
     boxes, lines = drawing["participant"], drawing["message"]
     found = [] if 2 <= len(boxes) <= MOST["participant"] else \
-        [f"{len(boxes)} participants, two to {MOST['participant']} are needed"]
+        [f"{len(boxes)} participants, two to six are needed"]
     found += reference_problems("message", lines, boxes, True)
     for box in boxes:
         found += box_problems(box)
@@ -117,7 +117,8 @@ def cells_crossed(a, b):
 
 def pieces_of(a, b):
     """The pieces of rows and strips that a line runs over. A row piece is a
-    gap or a cell of a row; a strip stands beside a column, on one side."""
+    gap or a cell of a row; a strip stands beside a column, on one side. The end of
+    a line with a corner has a height of its own in its row, so it shares no piece."""
     sort, start, end = route(a, b)
     if sort == "below":
         low, high = sorted((a, b), key=lambda box: box["row"])
@@ -128,7 +129,6 @@ def pieces_of(a, b):
     if sort == "corner":
         low, high = sorted((start, end))
         pieces |= {("strip", b["column"], side, r) for r in range(low, high)}
-        pieces.add(("end", b["column"], side, end))
     return pieces
 
 

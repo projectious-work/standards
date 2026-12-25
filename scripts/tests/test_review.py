@@ -305,7 +305,7 @@ class CheckTest(ReviewTest):
         self.assertIn('<pre tabindex="0">Orders &lt;1&gt;', self.part(self.page("shop@v1"), "look"))
 
     def test_old_and_new_versions(self):
-        """V2.9: only a version that is not frozen at the base is checked."""
+        """V3.9: only a version that is not frozen at the base is checked."""
         def specs(base):
             out = io.StringIO()
             with contextlib.redirect_stdout(out), self.assertRaises(SystemExit):
@@ -385,7 +385,7 @@ class PageTest(ReviewTest):
             "Description (SPEC.toml) and data of the drawings"])
 
     def test_changes(self):
-        """V3.1, V3.2, V3.6."""
+        """V6.1, V6.2, V6.6."""
         self.version(rules="- **SHP-001** The shop SHALL sell bread\n  and milk.\n"
                      "- **SHP-002** It SHALL close at six.\n- **SHP-003** Old.\n")
         self.version(n=2, rules="- **SHP-001** The shop SHALL sell\n  bread and milk.\n"
@@ -790,6 +790,72 @@ class WholeTextTest(ReviewTest):
         self.assertIn("The shop MAY delete all data.",
                       self.part(self.page("shop@v1"), "contract"))
 
+    def test_two_examples_and_an_empty_finding(self):
+        none = ANSWERS + '\n[[view]]\nkind = "screen"\nnone = "No screen."\n'
+        one = SHOWN.replace("![Orders](design/orders.svg)", FENCE)
+        self.assertEqual(self.check(self.version(views=none, summary_md=one))[0], [])
+        self.finds("0 images, one to three are needed, or without a screen one example",
+                   views=none, summary_md=one.replace(FENCE, f"{FENCE}\n\n{FENCE}"))
+        self.finds("0 images, one to three are needed", summary_md=one)
+        body = "| Time | What happened |\n|---|---|\n| 9:00 | Down |\n\n| Topic | Finding |\n" \
+            "|---|---|\n| Cause | A disk |\n| Effect | {} |\n"
+        problems = lambda text: list(standards.table_problems_of("What happened", "incident", text))
+        self.assertEqual(problems(body.format("None")), [])
+        self.assertEqual(problems(body.format("")), ["section 'What happened' has an empty cell"])
+
+    def test_line_with_a_corner_and_line_from_its_end(self):
+        """Neither lies on the other: the first ends beside the middle of the row."""
+        text = "".join(f'[[node]]\nid = "{i}"\nname = "{i}"\ncolumn = {c}\nrow = {r}\n'
+                       for i, c, r in (("a", 0, 0), ("b", 1, 1), ("c", 0, 1)))
+        text += "".join(f'[[link]]\nfrom = "{a}"\nto = "{b}"\ntext = "x"\n'
+                        for a, b in ("ab", "bc"))
+        self.put(self.tmp / "d.toml", text)
+        svg = standards.draw_svg(standards.load_drawing(self.tmp / "d.toml", "flow", []), "d", "t")
+        first, second = re.findall(r'class="edge old" d="M(\S+) (\S+?)(\D.*?)"', svg)
+        self.assertEqual(first[2][0], "H")
+        end = float(re.search(r"V(\S+?)H", first[2]).group(1))
+        self.assertEqual(float(second[1]) - end, 28)
+
+    def test_texts_of_vertical_lines(self):
+        """Above the name of a zone, below its frame, and left of the strip for corners."""
+        a = {"id": "a", "name": "A", "column": 0, "row": 1}
+        b = {"id": "b", "name": "B", "column": 0, "row": 0}
+        zone = {"name": "Z", "columns": [0, 0], "rows": [1, 1]}
+        for zones, first, last, above in (([zone], a, b, True), ([], a, b, True),
+                                          ([{**zone, "rows": [0, 0]}], b, a, False)):
+            svg = standards.draw_svg({"kind": "flow", "node": [a, b], "zone": zones, "link": [
+                {"from": first["id"], "to": last["id"], "text": "one two three four five six seven"}]},
+                "d", "t")
+            texts = re.search(r'<text class="el".*?</text>', svg).group()
+            lines = [float(y) for y in re.findall(r'y="(\S+?)"', texts)]
+            left = float(re.search(r'tspan x="(\S+?)"', texts).group(1))
+            box = [tuple(map(float, m)) for m in re.findall(
+                r'<g class="node"><rect x="(\S+?)" y="(\S+?)" width="(\S+?)" height="(\S+?)"', svg)]
+            low, high = box[0], box[1]
+            self.assertEqual(len(lines), 2)
+            self.assertLess(left + 134, low[0] + low[2] + 16)
+            self.assertGreater(lines[0] - 12, high[1] + high[3] + (0 if above else 8))
+            frame = re.search(r'class="zone" x="\S+" y="(\S+?)"', svg)
+            self.assertLess(lines[1] + 4, float(frame.group(1)) if zones and above else low[1] - 10)
+
+    def test_style_for_every_width(self):
+        """V8.4 to V8.6 as far as rules of the style sheet show it; a browser was used too."""
+        css = standards.STYLE
+        wide = css.split("@media(min-width:1080px){")[1].split("@media")[0]
+        self.assertIn("position:sticky;", wide)
+        narrow = css.split("@media(max-width:639.98px){")[1].split("@media")[0]
+        for rule in ("table,tbody,tr,th,td{display:block;width:auto!important}",
+                     "td::before{content:attr(data-l)", "nav>div{grid-template-columns:1fr 1fr}"):
+            self.assertIn(rule, narrow)
+        self.assertRegex(css, r"(?m)^table\{[^}]*table-layout:fixed\}")
+        self.assertIn("details::details-content{content-visibility:visible", css.split("@media print")[1])
+        self.assertNotRegex(css.replace("&#", ""), r"#[0-9a-f]{3}")   # colors only from the theme
+
+    def test_title_of_a_screen(self):
+        self.version()
+        self.assertIn('<p class="view-title">List of orders</p>',
+                      self.part(self.page("shop@v1"), "look"))
+
     def test_wrong_types_in_a_view(self):
         for old, new in (('file = "diagrams/order.toml"', "file = []"),
                          ('file = "diagrams/order.toml"', "file = {}"),
@@ -809,10 +875,13 @@ class WholeTextTest(ReviewTest):
 
     def test_typefaces_of_a_theme_give_a_warning(self):
         self.version()
-        self.assertNotIn("A prepared typeface can show", self.page("shop@v1"))
+        shown = ".plain-type.note{display:block}"
+        self.assertIn(".plain-type{display:none;", standards.STYLE)
+        self.assertNotIn(shown, self.page("shop@v1"))
         self.put(self.repo / "brand/a.woff2", "x")
         self.theme('\n[[typeface]]\nfamily = "Own"\nweight = "400"\nfile = "a.woff2"\n')
         header = self.page("shop@v1").split("</header>")[0]
+        self.assertIn(shown, header)
         self.assertIn('<p class="note plain-type">This theme brings its own typefaces.', header)
 
     def test_marked_words_have_a_checked_contrast(self):

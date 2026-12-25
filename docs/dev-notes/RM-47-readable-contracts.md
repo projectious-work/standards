@@ -70,6 +70,18 @@
   shows a warning in a typeface of the system.
   The retest found one more case of F10, a code block before the first option, also fixed.
 
+- **Independent review** (`SDD-043`, by an agent that wrote none of the code): 6 blockers and ten
+  minor findings against the frozen contract. Fixed: a line with a corner could lie on another
+  line, texts beside vertical lines could touch the name of a zone or another line, a translation
+  lost the options side by side, `SPL-054` named a wrong column, lines of text were longer than 80
+  characters, and the titles of screens were missing. The minor ones are fixed too, except four
+  messages that the contract does not list: they stay, because without them an author would not
+  learn the cause; the next version of the contract should list them.
+- **Strength of the tests:** the reviewer broke the code in more than 20 places, and no test
+  noticed it. After new tests, each of these errors that was tried again makes at least one test fail. Widths,
+  the contents beside the text, and the print view are checked through the rules of the style
+  sheet, and were looked at in Chromium.
+
 ## 2026-12-25 Open: trial with two people
 
 `STV-048` asks for a trial before the first release with this feature: two people who do not

@@ -11,7 +11,7 @@ h1,h2,h3,h4,h5,h6{font-family:var(--font-heading);font-weight:var(--heading-weig
 h1{font-size:clamp(30px,4.4vw,42px);line-height:1.12;letter-spacing:-.5px;max-width:20em;margin:10px 0 16px}
 h2{font-size:27px;margin-bottom:16px}h3{font-size:20px;margin:34px 0 10px}h4{font-size:17px;margin:24px 0 8px}h5,h6{font-size:16px;margin:18px 0 6px}
 header h2{margin-top:30px}
-p,li{max-width:42em}p{margin:0 0 12px}ul,ol{padding-left:1.3em;margin:0 0 14px}
+p,li,figcaption,footer,.decisions li>div{max-width:33.5em}p{margin:0 0 12px}ul,ol{padding-left:1.3em;margin:0 0 14px}
 a{color:var(--link);text-underline-offset:3px}
 code,pre{font-family:var(--font-code);font-size:.86em}
 strong,b{font-weight:600}
@@ -37,12 +37,15 @@ section{margin-bottom:64px}
 .area{border-top:2px solid var(--heading);padding-top:14px;margin:0 0 36px}.area h2{font-size:23px;margin:0 0 4px}.area p{color:var(--soft)}
 h3.of{background:var(--accent-soft);color:var(--on-accent-soft);padding:9px 14px;border-radius:min(var(--radius),7px);font-size:17px}
 .of .ref{color:inherit}
-.scroll{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow-x:auto;margin:0 0 16px}
+.scroll{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow-x:auto;margin:0 0 16px;max-width:835px}
+.scroll:has(>.short){max-width:695px}.scroll:has(>:is(.free,.network,.costs)){max-width:100%}
+.free td{max-width:33.5em}
 table{border-collapse:collapse;width:100%;font-size:16px;line-height:1.5;table-layout:fixed}
 table.free,table.network,table.costs{table-layout:auto}
 th,td{text-align:left;vertical-align:top;padding:12px 18px;border-top:1px solid var(--line)}
 thead th{background:var(--ground);border:0;font-size:14px;color:var(--soft);font-weight:600}
 tbody th{font-weight:600;color:var(--heading)}
+tr.g th{background:var(--accent-soft);color:var(--on-accent-soft)}.g .ref{color:inherit}
 td p,td ul,td ol,th p{margin:0 0 6px}td .scroll{margin:8px 0}
 td .tag,th .tag{display:block}
 .compare th:first-child{width:28%}
@@ -64,8 +67,9 @@ td .tag,th .tag{display:block}
 del{background:var(--bad-soft);color:var(--bad)}ins{background:var(--good-soft);color:var(--good);text-decoration-thickness:2px}
 figure{margin:0 0 14px}figcaption,.alt{color:var(--soft);font-size:15px;margin-top:8px}
 .pic{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
-.pic img{display:block;max-width:100%;height:auto;margin:auto;background:#fff}
+.pic img{display:block;max-width:100%;height:auto;margin:auto;background:var(--paper)}
 .pair-of{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}.pair-of b{display:block;margin-bottom:8px}
+.view-title{font-weight:600;color:var(--heading);margin:0 0 8px}
 .unchosen{border-left:4px solid var(--line);padding-left:18px}
 .options{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;margin-bottom:16px}
 .option{display:grid;grid-template-rows:subgrid;grid-row:span 5;gap:14px;align-content:start;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px}
@@ -92,6 +96,7 @@ dt{color:var(--soft)}dd{margin:0;font-weight:600;text-align:right}
 .drawing text{fill:var(--ink)}.nn{font-size:16px;font-weight:700}.ny{font-style:italic}
 .node>:first-child{fill:var(--ground);stroke:var(--soft);stroke-width:1.5}
 .node.main>:first-child{fill:var(--code-ground);stroke:var(--accent)}.drawing .node.main text{fill:var(--code-ink)}
+.node:not(.person)>rect:first-child{rx:min(var(--radius),6px)}.tab{rx:min(var(--radius),4px)}.zone{rx:min(var(--radius),8px)}
 .node.outside>:first-child{stroke-dasharray:6 4}
 .node.new>:first-child{fill:var(--accent-soft);stroke:var(--accent);stroke-width:3}.drawing .node.new text{fill:var(--on-accent-soft)}
 .node.main.new>:first-child{fill:var(--code-ground)}.drawing .node.main.new text{fill:var(--code-ink)}
@@ -99,7 +104,7 @@ dt{color:var(--soft)}dd{margin:0;font-weight:600;text-align:right}
 .edge{fill:none;stroke:var(--soft);stroke-width:1.7}.edge.new{stroke:var(--accent);stroke-width:3}.edge.reply{stroke-dasharray:6 4}
 .head{fill:var(--soft)}.head.new{fill:var(--accent)}
 .el,.zt{paint-order:stroke;stroke:var(--surface);stroke-width:5px}.zt{font-weight:700}
-:is(del,ins) a{color:inherit}.plain-type{font-family:system-ui,sans-serif}
+:is(del,ins) a{color:inherit}.plain-type{display:none;font-family:system-ui,sans-serif}
 .zone{fill:var(--accent-soft);fill-opacity:.35;stroke:var(--soft)}.zone.border{stroke:var(--accent);stroke-width:2;stroke-dasharray:8 5}
 .lane{stroke:var(--line);stroke-width:2}
 pre{background:var(--code-ground);color:var(--code-ink);border-radius:var(--radius);padding:16px;line-height:1.5;overflow-x:auto;max-width:100%;margin:0 0 14px}
@@ -118,13 +123,13 @@ tr:target{outline:3px solid var(--accent);outline-offset:-3px}
 nav>div{display:block;border:0;padding:0;position:sticky;top:24px;max-height:calc(100vh - 48px);overflow-y:auto}
 nav>div>div{margin-bottom:18px}nav a{border-left:2px solid var(--line);padding:3px 0 3px 14px}}
 @media(max-width:820px){.options{grid-template-columns:minmax(0,1fr)}.option{display:block}.option>*+*{margin-top:14px}}
-@media(max-width:640px){.page{padding:26px 16px 60px}nav>div{grid-template-columns:1fr 1fr}nav a{padding:6px 0}
+@media(max-width:639.98px){.page{padding:26px 16px 60px}nav>div{grid-template-columns:1fr 1fr}nav a{padding:6px 0}
 .pair-of{grid-template-columns:minmax(0,1fr)}.inside,.decide{padding:18px 16px}
 .time li{display:block;padding-left:30px}.time li::before{left:0}.time li:not(:last-child)::after{left:7px}.time .when{text-align:left}
 table,tbody,tr,th,td{display:block;width:auto!important}
 thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 tr{padding:12px 16px;border-top:1px solid var(--line)}tbody tr:first-child{border-top:0}
-th,td{border:0;padding:2px 0}td::before{content:attr(data-l) ": ";color:var(--soft);font-size:14px}
+th,td{border:0;padding:2px 0;max-width:33em}td::before{content:attr(data-l) ": ";color:var(--soft);font-size:14px}
 td:empty{display:none}td:has(>:is(p,ul,ol,div,pre))::before{display:block}}
 @media print{:root{color-scheme:light}nav{display:none}.page{max-width:none;padding:0}
 figure,tr,.option,.decisions li,.time li{break-inside:avoid}pre{white-space:pre-wrap;overflow-wrap:anywhere}

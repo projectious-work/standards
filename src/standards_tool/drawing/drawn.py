@@ -10,8 +10,10 @@ from .fields import (
 from .plan import route
 
 # Sizes in units of the picture; a text is 14 high, its name 16.
-BOX_W, GAP_W, BOX_H, GAP_H, EDGE = 178, 134, 148, 46, 14
+BOX_W, GAP_W, BOX_H, GAP_H, EDGE = 178, 134, 148, 58, 14
 STRIP, ZONE_HEAD, LINE_H = 16, 48, 17
+ZONE_EDGE = 8      # between a box and the frame of its zone; a strip runs outside of it
+CORNER_END = 28    # a line with a corner ends this far beside the middle of a row
 LANE_W, HEAD_H = 206, 92
 WIDE = 900   # a wider picture keeps its size and scrolls
 
@@ -48,7 +50,7 @@ def box_svg(box, x, y, w, h):
                 f'L{x + w:g} {y + h / 2:g} {x + w - 14:g} {y + h:g}H{x + 14:g}z"/>'
     else:
         shape = f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" ' \
-                f'rx="{26 if role == "person" else 6}"/>'
+                + ('rx="26"/>' if role == "person" else "/>")
     high = LINE_H * (len(names) + len(kinds) + len(texts)) + (6 if texts else 0)
     top, mid = y + (h - high) / 2 + 13, x + w / 2
     out = [shape, text_lines(names, mid, top, "nn", room=w - 14, size=17)]
@@ -58,7 +60,7 @@ def box_svg(box, x, y, w, h):
     out.append(text_lines(texts, mid, top, "nx", room=w - 14))
     if box.get("new"):
         out.append(f'<rect class="tab" x="{x + w - 46:g}" y="{y - 10:g}" width="38" '
-                   f'height="19" rx="4"/>'
+                   'height="19"/>'
                    + text_lines(["new"], x + w - 27, y + 4, "tt"))
     return f'<g class="{css}">{"".join(out)}</g>'
 
@@ -104,9 +106,6 @@ def draw_grid(drawing, name, title):
         tops.append(y)
         y += BOX_H + GAP_H
     width = 2 * side + columns * BOX_W + (columns - 1) * GAP_W
-    if any(route(boxes[k["from"]], boxes[k["to"]])[:2] == ("below", columns - 1)
-           for k in drawing["link"]):
-        width += GAP_W / 2 - 18   # room for the text of a line in the last column
     height = y - GAP_H + EDGE + (18 if zones else 0)
 
     def left(c):
@@ -116,46 +115,57 @@ def draw_grid(drawing, name, title):
         end = tops[box["row"] + box.get("height", 1) - 1] + BOX_H
         return left(box["column"]), tops[box["row"]], BOX_W, end - tops[box["row"]]
 
-    out = []
+    out, texts = [], []
     for zone in zones:
         (c1, c2), (r1, r2) = zone["columns"], zone["rows"]
-        x, top = left(c1) - 16, tops[r1] - ZONE_HEAD + 4
+        x, top = left(c1) - ZONE_EDGE, tops[r1] - ZONE_HEAD + 4
         css = "zone border" if zone.get("trust_boundary") else "zone"
-        out.append(f'<rect class="{css}" x="{x:g}" y="{top:g}" rx="8" '
-                   f'width="{left(c2) + BOX_W + 16 - x:g}" '
-                   f'height="{tops[r2] + BOX_H + 16 - top:g}"/>'
-                   + text_lines(broken(zone_words(zone), 22 * (c2 - c1 + 1)), x + 12, top + 16, "zt",
-                                "start", left(c2) + BOX_W - x - 12, 15))
-    texts = []
+        out.append(f'<rect class="{css}" x="{x:g}" y="{top:g}" '
+                   f'width="{left(c2) + BOX_W + ZONE_EDGE - x:g}" '
+                   f'height="{tops[r2] + BOX_H + ZONE_EDGE - top:g}"/>')
+        # The name covers a vertical line that enters the zone.
+        texts.append(text_lines(broken(zone_words(zone), 22 * (c2 - c1 + 1)), x + 8, top + 16,
+                                "zt", "start", left(c2) + BOX_W - x - 8, 15))
     for line in drawing["link"]:
-        path, label = line_path(line, boxes, area, tops)
+        path, label = line_path(line, boxes, area, tops, zones)
         out.append(line_svg(name, line, path))
         texts.append(label)
     out += [box_svg(b, *area(b)) for b in boxes.values()]
     return framed(name, title, width, height, "".join(out + texts))
 
 
-def line_path(line, boxes, area, tops):
+def under_zone_name(box, zones):
+    """Whether the name of a zone stands directly above a box."""
+    return any(z["rows"][0] == box["row"] and
+               z["columns"][0] <= box["column"] <= z["columns"][1] for z in zones)
+
+
+def line_path(line, boxes, area, tops, zones):
     """(path, text) of a line between two boxes."""
     a, b = boxes[line["from"]], boxes[line["to"]]
     (ax, ay, aw, ah), (bx, by, bw, bh) = area(a), area(b)
     sort, start, end = route(a, b)
     css = "el new" if line.get("new") else "el"
     if sort == "below":
-        x = ax + aw / 2
+        x = ax + aw / 4   # so that the text ends before the strip beside the column
         first, last = (ay + ah, by) if by > ay else (ay, by + bh)
         lines = broken(line_words(line), BELOW_ROOM[0])
-        near = first + 20 if by > ay else first - 10 - LINE_H * (len(lines) - 1)
-        near += 5 if len(lines) == 1 and by > ay else 0
+        near = first + 22 if by > ay else first - 16 - LINE_H * (len(lines) - 1)
+        if by < ay and under_zone_name(a, zones):
+            near -= ZONE_HEAD - 14
         return (f"M{x:g} {first:g}V{last:g}",
-                text_lines(lines, x + 9, near, css, "start", BOX_W / 2 + GAP_W / 2 - 18))
+                text_lines(lines, x + 9, near, css, "start", 3 * aw / 4 + STRIP - 15))
     right = bx > ax
     first, last = (ax + aw, bx) if right else (ax, bx + bw)
     y = tops[start] + BOX_H / 2
     path = f"M{first:g} {y:g}H{last:g}"
     if sort == "corner":
         turn = last - STRIP if right else last + STRIP
-        path = f"M{first:g} {y:g}H{turn:g}V{tops[end] + BOX_H / 2:g}H{last:g}"
+        # Beside the middle, where a line from this box may leave.
+        beside = -CORNER_END if end > start else CORNER_END
+        slope = 14 * CORNER_END / (BOX_H / 2) if b.get("role") == "decision" else 0
+        last += slope if right else -slope
+        path = f"M{first:g} {y:g}H{turn:g}V{tops[end] + BOX_H / 2 + beside:g}H{last:g}"
     lines = broken(line_words(line), BESIDE_ROOM[0])
     mid = first + (GAP_W / 2 if right else -GAP_W / 2)
     return path, text_lines(lines, mid, y - 8 - LINE_H * (len(lines) - 1), css,
