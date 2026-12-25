@@ -11,12 +11,12 @@ Binding company standard. The rules below are the summary; the linked file is au
 
 ## HTML result pages
 
-A result becomes one self-contained HTML file when the reader must compare,
-follow a structure, judge a look, or sort many items; else text. One reader, one
-purpose; form from the table (`HTM-006`). First screen: result and what is asked.
-Never fold risks. No network, readable without scripts, light, dark, 320 px,
-keyboard. Decisions export as text. Escape foreign text; keep private. Check in a
-browser. The page is a view: decisions live in the repository.
+A result becomes one self-contained HTML file when the reader must compare, see a
+structure, judge a look, or sort many items; else text. One reader, one purpose.
+First screen: result and what is asked. The content decides the views (`HTM-007`);
+decisions always show changes, look, open points, risks. Theme separate from content.
+SVG drawn for the reader. No network; light, dark, 320 px, keyboard; decisions export
+as text. Escape foreign text. Check in a browser.
 
 Full standard: `standards/html-result-pages.md`. Sections:
 
