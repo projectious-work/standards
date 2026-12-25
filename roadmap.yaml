@@ -234,6 +234,12 @@ groups:
         status: in_progress
         specs: []
         devNote: docs/dev-notes/RM-50-parallel-changes.md
+      - id: RM-52
+        title: Agents find the right skill, and graders are tested first
+        summary: Whoever changes a skill description sees whether agents still find the right skill, and no evaluation counts whose grader cannot tell good from bad.
+        status: in_progress
+        specs: []
+        devNote: docs/dev-notes/RM-52-tested-skill-choice.md
   - id: product-assurance
     title: Security, design, and specifications of products
     items:
@@ -297,3 +303,15 @@ groups:
         summary: Readers of the specifications find each promise once and no outdated statement, because the findings of the first review are corrected.
         status: planned
         specs: []
+      - id: RM-53
+        title: Forms that keep input and explain errors
+        summary: Users of a form lose no input, see what to correct, and can undo what they did.
+        status: in_progress
+        specs: []
+        devNote: docs/dev-notes/RM-53-form-behavior.md
+      - id: RM-54
+        title: Visual results are laid over their reference
+        summary: Small differences between a rebuilt interface and its reference are found, because both are laid over each other.
+        status: in_progress
+        specs: []
+        devNote: docs/dev-notes/RM-54-overlay-comparison.md

@@ -1,0 +1,244 @@
+# Sample tasks for the choice of skills (ABL-054). `expect` names the right skill, or
+# "none". Tasks use the words of a person, not those of the skill description.
+# Do not show this file to the agent under test (ABL-044).
+schema = 1
+
+[[case]]
+task = "What should I call the branch for this bug fix?"
+expect = "s-git-branching"
+
+[[case]]
+task = "Our main branch has the fix; how do I bring it to the old 3.x line that a customer still uses?"
+expect = "s-git-branching"
+
+[[case]]
+task = "I changed the parser. What do I have to show in the pull request so that the reviewer believes it works?"
+expect = "s-release-engineering"
+
+[[case]]
+task = "Welche Tests brauche ich, bevor wir einen Kandidaten für die nächste Version bauen?"
+expect = "s-release-engineering"
+
+[[case]]
+task = "The signing key is only on the laptop of the maintainer. Write down who does what when we sign the installer."
+expect = "s-host-gated-release"
+
+[[case]]
+task = "Building the image needs Docker on a real machine, which the agent does not have. Prepare the steps for the person."
+expect = "s-host-gated-release"
+
+[[case]]
+task = "We want a new import feature. Write down what it must do before anybody codes."
+expect = "s-spec-driven-development"
+
+[[case]]
+task = "Requirement 7 of the approved contract is wrong. How do I change it?"
+expect = "s-spec-driven-development"
+
+[[case]]
+task = "This file has 1,800 lines and does five things. Split it up."
+expect = "s-architecture"
+
+[[case]]
+task = "Should the retry logic sit in the client or behind the interface of the queue?"
+expect = "s-architecture"
+
+[[case]]
+task = "Which linter and formatter do we use for Go?"
+expect = "s-language-guides"
+
+[[case]]
+task = "Schreib das Shell-Skript so um, dass es unseren Regeln für Bash entspricht."
+expect = "s-language-guides"
+
+[[case]]
+task = "This new repository is a small command-line tool. Which of our standards apply to it, and where do I declare that?"
+expect = "s-repository-settings"
+
+[[case]]
+task = "We cannot meet one rule in this repository. Where do I record the exception?"
+expect = "s-repository-settings"
+
+[[case]]
+task = "The tool should read its options from flags, environment variables, and a file. Which one wins?"
+expect = "s-application-engineering"
+
+[[case]]
+task = "Add a --json output to the command that scripts can rely on."
+expect = "s-application-engineering"
+
+[[case]]
+task = "An agent should be able to delete customer projects through our MCP tool. How do we let a person confirm that?"
+expect = "s-agent-interfaces"
+
+[[case]]
+task = "The web app can restart a job. Offer the same action to agents with the same permission checks."
+expect = "s-agent-interfaces"
+
+[[case]]
+task = "Create a new sub-agent that answers support questions, with its tools and limits."
+expect = "s-agent-building"
+
+[[case]]
+task = "Ich habe im Netz einen fertigen Skill gefunden. Was muss ich prüfen, bevor wir ihn einbinden?"
+expect = "s-agent-building"
+
+[[case]]
+task = "Which parts of this migration should I give to agents, and which should stay with people?"
+expect = "s-agent-use"
+
+[[case]]
+task = "What may an agent write into its long-term notes, and when does a note expire?"
+expect = "s-agent-use"
+
+[[case]]
+task = "Which model is good enough and cheapest for writing unit tests?"
+expect = "s-model-routing"
+
+[[case]]
+task = "New model prices are out. Update our table and the charts."
+expect = "s-model-routing"
+
+[[case]]
+task = "Build the settings page with a form for the address and the notification options."
+expect = "s-ui-design"
+
+[[case]]
+task = "Diese Oberfläche sieht aus wie von einer KI gemacht. Was stört, und was ändern wir?"
+expect = "s-ui-design"
+
+[[case]]
+task = "Users can upload a file and we unpack it on the server. What do we have to watch out for?"
+expect = "s-security"
+
+[[case]]
+task = "May we use a library under the AGPL in our product?"
+expect = "s-security"
+
+[[case]]
+task = "Put the worker on the server so that it restarts when it hangs and does not eat all the memory."
+expect = "s-operations"
+
+[[case]]
+task = "The table needs a new column while the service keeps running."
+expect = "s-operations"
+
+[[case]]
+task = "Rewrite the README so that a newcomer gets it running in five minutes."
+expect = "s-public-docs"
+
+[[case]]
+task = "What goes into the notes that users read about the new version?"
+expect = "s-public-docs"
+
+[[case]]
+task = "I just had an idea for later. Keep it somewhere so that it does not get lost."
+expect = "s-roadmap"
+
+[[case]]
+task = "The work on item 12 is finished. Update its state in the plan."
+expect = "s-roadmap"
+
+[[case]]
+task = "Here are ten screenshots of the old program. Rebuild its main window exactly."
+expect = "s-evidence"
+
+[[case]]
+task = "Find out from the binary log files how the undocumented format works and describe it."
+expect = "s-evidence"
+
+[[case]]
+task = "I have to stop here for today. Somebody else goes on tomorrow."
+expect = "s-pause"
+
+[[case]]
+task = "Wir brechen mitten in der Aufgabe ab. Halte den Stand fest."
+expect = "s-pause"
+
+[[case]]
+task = "Go on with what the last session left unfinished."
+expect = "s-resume"
+
+[[case]]
+task = "Where were we? There should be a note from yesterday."
+expect = "s-resume"
+
+[[case]]
+task = "Write the DESIGN.md for the new product."
+expect = "s-design-system"
+
+[[case]]
+task = "The brand has a new release. Bring our design file up to date."
+expect = "s-design-system"
+
+[[case]]
+task = "This pull request changes the login. Check it for weaknesses before we merge."
+expect = "s-security-review"
+
+[[case]]
+task = "Sieh dir die Änderung am Umgang mit Zugangsdaten an, bevor sie auf main geht."
+expect = "s-security-review"
+
+[[case]]
+task = "Try to break into our staging instance and tell me what you find."
+expect = "s-security-test"
+
+[[case]]
+task = "Send random and malformed input to our parser until it crashes."
+expect = "s-security-test"
+
+[[case]]
+task = "I am writing an MCP server for our wiki. How do I name and describe its tools?"
+expect = "s-mcp-server"
+
+[[case]]
+task = "The search tool of our MCP server returns 40,000 tokens. Make it usable."
+expect = "s-mcp-server"
+
+[[case]]
+task = "We need a company rule about logging. How do I write one, and which number does it get?"
+expect = "s-standard-design"
+
+[[case]]
+task = "Neuen Standard für Barrierefreiheit anlegen."
+expect = "s-standard-design"
+
+[[case]]
+task = "Draw how the browser, the API, and the database talk to each other."
+expect = "s-architecture-diagram"
+
+[[case]]
+task = "Zeichne die Zustände einer Bestellung."
+expect = "s-architecture-diagram"
+
+[[case]]
+task = "Two people build a shop. One application or many small services?"
+expect = "s-architecture-decision"
+
+[[case]]
+task = "Is an event-driven system too much for what we need? Compare the styles."
+expect = "s-architecture-decision"
+
+[[case]]
+task = "Look at the sessions of the last month. Which mistakes keep coming back?"
+expect = "s-learn"
+
+[[case]]
+task = "What can we take from the closed pull requests so that the same corrections are not needed again?"
+expect = "s-learn"
+
+[[case]]
+task = "What is the capital of Portugal?"
+expect = "none"
+
+[[case]]
+task = "Translate this sentence into French: The meeting starts at nine."
+expect = "none"
+
+[[case]]
+task = "Wie viele Tage sind es noch bis Ostern?"
+expect = "none"
+
+[[case]]
+task = "Write a short birthday greeting for a colleague."
+expect = "none"

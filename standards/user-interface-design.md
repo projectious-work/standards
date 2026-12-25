@@ -108,6 +108,33 @@ To create or update the design file:
   the user's terminal theme applies. 24-bit brand colors are used only when
   the user opts in.
 
+### Forms and reversible actions
+
+These rules follow the validation pattern of the
+[GOV.UK Design System](https://design-system.service.gov.uk/patterns/validation/),
+the [WCAG 2.2 criterion on error prevention](https://www.w3.org/WAI/WCAG22/Understanding/error-prevention-legal-financial-data.html),
+and the Nielsen Norman Group on
+[confirmation dialogs](https://www.nngroup.com/articles/confirmation-dialog/).
+
+- **UID-048** A form SHOULD check its fields when the user submits it, not while
+  they are still filling them in. Earlier feedback is for limits that the user
+  needs while typing, such as the remaining characters or the rules for a password.
+  A shown error disappears as soon as the value is correct.
+- **UID-049** After a failed submit, also one that the server refused, the form
+  SHOULD keep every value as the user entered it, except secrets. The focus moves
+  to a summary that links to each wrong field, and each of these fields has its own
+  message that says how to correct it.
+- **UID-050** The submit button SHOULD stay enabled while fields are missing or
+  wrong, so that the errors can say what to do. While a request runs, a second
+  click has no second effect, and the server ensures the same.
+- **UID-051** A field SHOULD accept every form of a value whose meaning is clear,
+  such as spaces in a number or accents in a name, and normalize it.
+- **UID-052** Before a view with unsaved changes is left, the interface SHOULD ask
+  whether to keep or discard them. Without changes it does not ask.
+- **UID-053** An action that can be reversed SHOULD run at once and offer undo. A
+  confirmation is for actions that cannot be undone; it names the object, and its
+  buttons name what happens, such as "Delete file" and "Keep file".
+
 ## Appearances and layout
 
 - **UID-019** Graphical and web interfaces support every appearance the brand
