@@ -21,4 +21,7 @@ The owner adopted the idea on 2026-12-24 for v5.0.0.
 
 ## Open questions
 
-- Should the command also follow citations over several steps?
+Answered in `standards-rule-impact@v1`:
+
+- Should the command also follow citations over several steps? No; the reader asks
+  again for a rule in the list.

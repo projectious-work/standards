@@ -6,6 +6,7 @@ from pathlib import Path
 
 from ..bundle import require_manifest
 from ..foundation import SOURCE_PREFIX, finding_exit, report, shown, usage_error
+from ..impact import cmd_impact
 from ..lint import (
     lint_changelog, lint_duplicates, lint_vanished_ids, report_placeholders,
     resolve_ref,
@@ -59,6 +60,8 @@ def source_main(root, cmd, rest):
                            "--allow-unreleased" in opts)
     if cmd == "check-specs":
         return cmd_check_specs(root, parse_base(rest))
+    if cmd == "impact":
+        return cmd_impact(root, root / "standards", SOURCE_PREFIX, rest)
     if cmd == "model-charts":
         return cmd_model_charts(root, root / "standards", parse_charts(rest))
     if cmd == "config":

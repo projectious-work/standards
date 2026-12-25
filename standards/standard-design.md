@@ -107,6 +107,9 @@ exactly.
 - **STD-018** A rule is removed only by retiring it (`STD-005`). A rule whose
   intent changes is replaced by a new rule with a new ID, and the old ID is
   retired.
+- **STD-026** Before a rule is changed or retired, its author SHOULD run
+  `standards.py impact <rule ID>` and check every place in the list. The change
+  updates the places that no longer fit.
 
 ## Versions of the standards
 

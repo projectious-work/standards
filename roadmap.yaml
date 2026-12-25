@@ -212,8 +212,9 @@ groups:
       - id: RM-45
         title: Command that shows what depends on a rule
         summary: Whoever changes a rule sees every rule, skill, and specification that cites it before the change.
-        status: planned
-        specs: []
+        status: done
+        specs: [standards@v7, standards-architecture@v8, standards-rule-impact@v1]
+        devNote: docs/dev-notes/RM-45-rule-impact-command.md
       - id: RM-46
         title: Tasks are sorted before agents get them
         summary: Teams decide on purpose which work agents only prepare, which they do alone, and which stays with people.

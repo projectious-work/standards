@@ -66,6 +66,10 @@ recommendations become mandatory, and the migrations to v3.0.0 are removed.
   in finished sessions and pull requests and proposes how to prevent them; a person
   decides. `ABL-053` recommends a section for known pitfalls in skills. Roadmap:
   RM-44.
+- `standards.py impact <rule ID> [--json]` lists what depends on a rule: skills,
+  rules, specifications, and files that cite it. `STD-026` recommends it before a rule
+  changes. Specifications: `standards@v7`, `standards-architecture@v8`,
+  `standards-rule-impact@v1`. Roadmap: RM-45.
 - `AUS-028`: a recommendation to sort tasks into assist, automate, and avoid before
   agents get them. Roadmap: RM-46.
 - `SEC-038` to `SEC-046`: security rules for products with an AI model, such as
