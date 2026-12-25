@@ -41,11 +41,18 @@ All notable changes to the standards are listed here. The format follows
   (GitHub, Gitea, Forgejo); without them the page shows this command. The lines of
   the graph no longer have gaps, and details are readable on narrow screens.
   Specification: `standards-git-graph@v1`. Roadmap: RM-39.
+- `SSC-033`: how a component with several licences is classified: with `OR` one allowed
+  licence is enough, with `AND` each one has to be allowed. `SSC-034` and `SSC-035`
+  recommend recording embedded fonts, icons, and binaries separately, and shipping the
+  licence notices with a finished program. Roadmap: RM-60.
 
 ### Changed
 
 - The description of the skill `s-agent-building` names the review of external skills,
   because the sample tasks showed that agents looked for it elsewhere. Roadmap: RM-52.
+- `SSC-008` lists Unlicense, BlueOak-1.0.0, and Unicode-DFS-2016 as permissive; until now
+  they were forbidden as unlisted. `SSC-010` names SSPL-1.0 and the CC-BY-NC licences as
+  examples that need owner approval. Roadmap: RM-60.
 
 ## [5.0.0] - 2026-12-25
 
