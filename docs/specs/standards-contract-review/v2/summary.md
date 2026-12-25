@@ -1,30 +1,112 @@
-# An approval page that follows the content of the contract
+# Approval pages that follow the content of the contract
 
 ## In short
 
 Today every approval page has the same parts. In future each contract answers 15 questions with yes or no, and the
 page shows only what fits. The look comes from a separate file, so every company can use its own.
 
+## Key figures
+
+| Figure | What it says |
+|---|---|
+| 5 | parts are on every page |
+| 17 | parts appear only when the content calls for them |
+| 15 | yes-or-no questions control the choice |
+| 1 file | holds the look of a company |
+
 ## What changes
 
 | Topic | Before | After |
 |---|---|---|
-| Parts of the page | Always the same nine | Five are always there, up to 17 more follow from the answers, one shows the review |
-| Diagrams | Drawn by the agent as Mermaid pictures | Drawn by the tool from data, always in the same clear form |
+| Parts of the page | Always the same nine | Five are always there, the others follow from the answers |
+| Diagrams | Pictures that the agent draws in a diagram language | Drawn by the tool from data, always in the same clear form |
 | Look | Fixed in the tool | One file with colors, typefaces, and logo |
 | The contract on the page | Runs into the rest of the page | Has a marked beginning and end and numbered sections |
 
-![The top of the new page: a line that says this is a draft, a title, one paragraph, and four boxes with key figures on a light background. Below, the first part with a table that compares before and after, and the table of contents at the side in groups with their own headings.](design/page-company.jpg)
+## What it looks like
 
-## To approve
+![The new page with the look of an invented company](design/page-company.jpg)
+
+![The same page with the neutral look](design/page-neutral.jpg)
+
+## Options with pros and cons
+
+The question was who chooses the parts of a page.
+
+### Always everything
+
+Each page shows all parts, even empty ones. This is how version 1 works.
+
+- For: Easy to build
+- For: Nothing is forgotten
+- Against: Long pages
+- Against: Many parts without content
+- Effort per contract: high
+- Can be checked: yes
+
+### The agent decides
+
+The agent chooses freely for each page.
+
+- For: Very flexible
+- For: No rules needed
+- Against: Every page looks different
+- Against: Nobody notices what is missing
+- Effort per contract: low
+- Can be checked: no
+
+### Rulebook with questions (recommended)
+
+The contract answers fixed questions, and the answers decide what appears.
+
+- For: Only what fits the content
+- For: The tool can check the choice
+- Against: Answering takes time
+- Against: A wrong answer hides something
+- Effort per contract: medium
+- Can be checked: yes
+
+## Plan
+
+| Step | Result | When |
+|---|---|---|
+| Step 1: Approval | Both contracts are approved and frozen | first |
+| Step 2: Implementation | The tool makes such pages; tests and a security test have passed | then |
+| Step 3: Reading trial | Two people who do not know the contract understand the page in three minutes | before the release |
+| Step 4: Release v5.0.0 | Everybody can use the parts to read | after the trial |
+| Step 5: Release v5.1.0 | Parts that you operate, such as a prototype, with a contract of their own | later |
+
+## What you decide
 
 | Point | What it means |
 |---|---|
-| Rulebook with questions | Without all 15 answers there is no page. Showing everything, or letting the agent choose, was rejected. |
-| New format | It comes with the same major release, so nobody has to change twice. |
-| Drawings as data | The author places each box by hand; Mermaid files are no longer accepted in new contracts. On GitHub you see data, no picture. |
-| Two stages | Parts that you operate, such as a prototype, come later, because they need program code in the page. |
-| Accepted risks | A wrong no hides a part; a reviewer checks the answers, and the page lists them all. The tool may refuse a rare but good drawing. A prepared typeface could mislead; changes of a theme are reviewed. |
+| Five parts are always there | Changes, look, open points, risks, and decisions. Everything else depends on the content. |
+| Each new contract answers 15 questions | Without all answers there is no page. Showing everything, or letting the agent choose, is rejected. |
+| The tool draws the diagrams | New contracts no longer use a diagram language. The author places each box by hand. On GitHub you then see data, no picture. |
+| The look is a file of its own | The standards hold only a neutral one. A project names the file of its company in the settings. |
+| Two stages | Parts that you operate come later, because they need program code in the page. |
+| Accepted risks | A wrong no hides a part; a second agent checks the answers, and the page lists them all. The tool may refuse a rare but good drawing. A prepared typeface could mislead; changes of a look are reviewed. |
+
+## Terms and idea explained
+
+The **rulebook** is a list of all parts that a page can have. Each part has a question, and a yes brings the part.
+Some parts bring others with them.
+
+An example: a contract changes how customer data is stored. The author answers one question, "Is data stored for the
+first time or in a new way?", with yes. The rulebook then asks for a picture of the data and for the steps that others
+have to take. If one of them is missing, the tool reports an error, and you never see an incomplete page.
+
+The **theme** is the file with the look: colors, typefaces, and a logo. It holds no text and no order, so another look
+never changes the content.
+
+## What you or others have to do
+
+| Who | What to do |
+|---|---|
+| Authors of new contracts | Answer the 15 questions and fill the parts that follow |
+| Owners of approved contracts | Nothing; they stay valid, and a page can still be made from them |
+| Companies with their own look | Add one file and name it in the settings; without it the neutral look applies |
+| Those who want to go back | Stay on the previous release of the standards |
 
 ## Promises
 
@@ -56,7 +138,7 @@ questions and answers.
 
 Diagrams of a contract are no longer written in a diagram language and drawn elsewhere. The author writes down
 which boxes there are, where they stand, and what connects them. The tool draws them, and it refuses a drawing in
-which a line would run through a box or two boxes would lie on each other. New things have a thicker frame. The
+which a line would run through a box or two boxes would lie on each other. New things have a thicker frame and the word "new". The
 same connections stand below as a table, for people who cannot see the picture.
 
 The look is separate. One file, the theme, names 21 colors by their role, each for a light and a dark screen,

@@ -104,7 +104,12 @@ The pictures of the page are in `design/`. The owner approves C with this versio
 
 ## Open points
 
-None. The parts that a reader operates are left to a later version and change no requirement of this one.
+No open point changes a requirement.
+
+| Point | Who decides | By when |
+|---|---|---|
+| May the look of the owner's company go into its brand repository as a file? Until then its pages use the neutral look. | Owner | Step 2 |
+| Which two people do the reading trial? | Owner | Step 3 |
 
 ## Release and rollback
 

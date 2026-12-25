@@ -11,20 +11,30 @@ draws the diagrams itself, and takes the look from a file that each company can 
 |---|---|---|
 | Parts of the page | Fixed in the program | A rulebook in a file of the standards |
 | Diagrams of a contract | The agent draws them, the tool only shows them | The tool draws them from data |
-| Look of the page | Fixed in the program | A theme file: neutral by default, or your own |
-| Inside the tool | One building block for the page | Two more: theme and drawing |
+| Look of the page | Fixed in the program | A file: neutral by default, or your own |
+| Inside the tool | One building block for the page | Two more, for the look and for the pictures |
 
-![The owner, consumer maintainers, AI agents, and other organisations use the standards product. The product calls git on the same computer. The git host is not contacted.](diagrams/context.svg)
+## What it looks like
 
-## To approve
+![What the product consists of](diagrams/container.toml)
+
+## What you decide
 
 | Point | What it means |
 |---|---|
-| The tool draws | This replaces the decision of the last version, that the tool draws no diagrams. Automatic placing of the boxes was rejected; the author places them. |
-| New setting | A project can name its theme file in its settings. A company style sheet was rejected, because it could hide content. |
+| The tool draws | This replaces the decision of the last version that the tool draws no diagrams. Automatic placing of the boxes is rejected; the author places them. |
+| New setting | A project can name the file with its look in its settings. A company style sheet is rejected, because it could hide content. |
 | Stricter check | A new contract without the answers fails. This belongs to the same major release as the page itself. |
 | Open questions | Three older ones on records, templates, and a licence. They do not affect this change. |
-| Accepted risks | Own drawing code can have errors in rare arrangements. A prepared typeface in a theme could mislead, so changes of a theme are reviewed. |
+| Accepted risks | Own drawing code can have errors in rare arrangements. A prepared typeface could mislead, so changes of a look are reviewed. |
+
+## What you or others have to do
+
+| Who | What to do |
+|---|---|
+| Authors of new contracts | Give the answers and the pictures as data; the check says what is missing |
+| Companies with their own copy of the standards | Take over the two new data files, or there is no page |
+| Everybody else | Nothing |
 
 ## Promises
 

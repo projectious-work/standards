@@ -39,7 +39,7 @@ generated views of release v3.0.0 (`STA-011`).
 
 ## 3. Scope and non-goals
 
-C4 context view. Diagram: `diagrams/context.mmd`.
+C4 context view. Diagram: `diagrams/context.toml`.
 
 Out of scope: hosting, MCP servers, runtime policy enforcement (`STS-007`, `STS-008`).
 
@@ -61,7 +61,7 @@ Out of scope: hosting, MCP servers, runtime policy enforcement (`STS-007`, `STS-
 
 ## 5. Building-block view (C4 container, and modules)
 
-Diagram: `diagrams/container.mmd`.
+Diagram: `diagrams/container.toml`.
 
 Modules of `standards.py` (catalog: `module.*`), from the top: `commands`, `scaffold`, `impact`, `review`,
 `lint`, `views`, `repository`, `models`, `specs`, `theme`, `drawing`, `bundle`, `formats`, `foundation`. Dependencies point toward
@@ -86,7 +86,7 @@ catalog holds the public APIs.
 5. **check-specs [--base ref]**: as `SPL-042`; for each new version also the answers to the
    rulebook, the summary, the required sections, the views, and the drawings.
    **spec-page**: load the theme and the named versions, run the same checks on them, compare each with its
-   predecessor, choose the parts by the rulebook, draw, render, print. Diagram of an approval: `diagrams/approval.mmd`.
+   predecessor, choose the parts by the rulebook, draw, render, print. Diagram of an approval: `diagrams/approval.toml`.
 6. **new-standard**: require source mode and manifest; validate arguments; render the template; compute
    the README row and the manifest edit in memory; validate the resulting bundle; write all files;
    print the manual steps.
@@ -96,7 +96,7 @@ catalog holds the public APIs.
 
 ## 7. Deployment view
 
-Diagram: `diagrams/deployment.mmd`.
+Diagram: `diagrams/deployment.toml`.
 
 ```text
 standards repository (source mode)        consumer repository (consumer mode)

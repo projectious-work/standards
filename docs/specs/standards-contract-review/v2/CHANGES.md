@@ -19,3 +19,6 @@ drawings made from data and a look of its own file (roadmap item RM-47).
 Files that differ from v1: `SPEC.toml`, `requirements.md`, `interfaces.toml`, `journeys.md`, `overview.md`,
 `summary.md`, `design/check-specs.txt`; new: `CHANGES.md`, `design/page-company.jpg`, `design/page-neutral.jpg`,
 `design/page-before.jpg`; removed: `design/a-one-page.svg`, `design/b-tabs.svg`, `design/c-steps.svg`.
+
+The diagrams are drawings as data now. New: `diagrams/flow.toml`, `diagrams/sequence.toml`; removed:
+`diagrams/flow.mmd`, `diagrams/flow.svg`, `diagrams/sequence.mmd`, `diagrams/sequence.svg`.

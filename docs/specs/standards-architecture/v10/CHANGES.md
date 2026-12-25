@@ -13,3 +13,8 @@ table, title), `interfaces.toml` (modules `theme` and `drawing`, modules `review
 formats, `command.spec-page`, `command.check-specs`, `command.new-bundle`, container `bundle`, checks, header),
 `journeys.md` (A14, table of the proofs, title), `overview.md` ("Changes from v9", sections 5, 6, 9, and 11, trace,
 title), `summary.md`.
+
+The diagrams are drawings as data now. New: `diagrams/approval.toml`, `diagrams/container.toml`,
+`diagrams/context.toml`, `diagrams/deployment.toml`, `diagrams/components.toml`; removed: `diagrams/approval.mmd`,
+`diagrams/approval.svg`, `diagrams/container.mmd`, `diagrams/container.svg`, `diagrams/context.mmd`,
+`diagrams/context.svg`, `diagrams/deployment.mmd`, `diagrams/deployment.svg`.
