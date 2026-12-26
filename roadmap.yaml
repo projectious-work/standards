@@ -103,6 +103,18 @@ groups:
         specs: [standards-authoring@v4]
         devNote: docs/dev-notes/RM-23-checked-counts.md
         dependencies: [RM-16]
+      - id: RM-62
+        title: Reviews that account for every changed file
+        summary: People who rely on a review know which files were read, get findings with a concrete case, and see which behavior changed.
+        status: in_progress
+        specs: []
+        devNote: docs/dev-notes/RM-62-proven-code-review.md
+      - id: RM-63
+        title: Look for existing code before writing new code
+        summary: Projects stay smaller, because agents use what exists before they write or install something new.
+        status: in_progress
+        specs: []
+        devNote: docs/dev-notes/RM-63-order-before-new-code.md
   - id: architecture
     title: Architecture decisions and runtime structure
     items:
@@ -178,6 +190,12 @@ groups:
         release: v5.0.0
         specs: []
         devNote: docs/dev-notes/RM-17-package-waiting-time.md
+      - id: RM-65
+        title: Vulnerabilities that are used in attacks are fixed first
+        summary: Users are exposed for a shorter time, because a vulnerability that attackers already use does not wait for the deadline of its severity.
+        status: in_progress
+        specs: []
+        devNote: docs/dev-notes/RM-65-exploited-vulnerabilities-first.md
   - id: assurance
     title: Evidence for tests and legal duties
     items:
@@ -260,6 +278,18 @@ groups:
         status: done
         specs: []
         devNote: docs/dev-notes/RM-52-tested-skill-choice.md
+      - id: RM-64
+        title: Measure whether a skill helps
+        summary: Skills that cost time without a better result are found and changed, because their effect is measured with and without them.
+        status: in_progress
+        specs: []
+        devNote: docs/dev-notes/RM-64-measured-effect-of-skills.md
+      - id: RM-66
+        title: Converted documents are checked against the original
+        summary: Readers can rely on numbers and quotations from office files, and hidden text in them does not steer an agent.
+        status: in_progress
+        specs: []
+        devNote: docs/dev-notes/RM-66-converted-documents.md
   - id: product-assurance
     title: Security, design, and specifications of products
     items:

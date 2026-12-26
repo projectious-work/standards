@@ -47,7 +47,7 @@ files = ["git-branching-and-releases.md"]
 
 [[skill]]
 name = "s-release-engineering"
-description = "Verification and release evidence: pull-request proof, test layers, property tests, formal methods, local gates, release candidates, artifacts, provenance. Not for branches or tags (s-git-branching) or host phases (s-host-gated-release)."
+description = "Release evidence: pull-request proof, code review, test layers, property tests, formal methods, local gates, release candidates, artifacts, provenance. Not for branches or tags (s-git-branching) or host phases (s-host-gated-release)."
 files = ["software-verification-and-release-engineering.md"]
 
 [[skill]]
@@ -127,7 +127,7 @@ files = ["product-roadmap-and-development-evidence.md"]
 
 [[skill]]
 name = "s-evidence"
-description = "Work whose result must match or describe something existing: migration, UI rebuilt from screenshots, reverse engineering, performance analysis, research. Not for refactoring (s-architecture) or pull-request proof (s-release-engineering)."
+description = "Results that must match or describe something existing: migration, UI from screenshots, reverse engineering, performance analysis, research, converted documents. Not for refactoring (s-architecture) or pull-request proof (s-release-engineering)."
 files = ["evidence-led-work.md"]
 
 [[skill]]
