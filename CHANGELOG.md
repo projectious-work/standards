@@ -48,6 +48,9 @@ All notable changes to the standards are listed here. The format follows
   licence is enough, with `AND` each one has to be allowed. `SSC-034` and `SSC-035`
   recommend recording embedded fonts, icons, and binaries separately, and shipping the
   licence notices with a finished program. Roadmap: RM-60.
+- Aleph Alpha in the base list of the model comparison. The next refresh of `models.toml`
+  looks for its models; a project that does not want it adds an `[[exclude]]`.
+  Specification: `standards-model-routing@v4`. Roadmap: RM-56.
 
 ### Changed
 
