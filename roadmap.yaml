@@ -107,7 +107,7 @@ groups:
         title: Reviews that account for every changed file
         summary: People who rely on a review know which files were read, get findings with a concrete case, and see which behavior changed.
         status: in_progress
-        specs: []
+        specs: [standards@v10, standards-architecture@v14, standards-change-review@v1]
         devNote: docs/dev-notes/RM-62-proven-code-review.md
       - id: RM-63
         title: Look for existing code before writing new code

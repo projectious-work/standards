@@ -1,0 +1,52 @@
+slug = "standards-change-review"
+kind = "feature"
+version = 1
+status = "frozen"
+basis = ["standards-architecture@v14"]
+roadmap = ["RM-62"]
+decisions = []
+
+[answers]
+figures = false
+options = false
+plan = false
+concept = false
+incident = false
+running = false
+architecture = "The building blocks change in standards-architecture@v14, which is approved together with this version."
+module = "The new module stands in standards-architecture@v14."
+network = "The tool opens no connection."
+data = "The tool stores nothing. The caller keeps the record where the proof of the pull request is kept."
+process = true
+messages = "Only the reviewer and the tool take part."
+code = false
+breaking = "Every command works as before. The new one is optional."
+costs = false
+
+[[view]]
+kind = "screen"
+title = "The empty record"
+file = "design/empty.txt"
+caption = "What the reviewer starts with, here with the first two of four files"
+alt = "A text file. Comments explain how to fill it in. Below are the two commits and an entry for each changed file with its path, the kind of change, and the state open."
+
+[[view]]
+kind = "screen"
+title = "A complete record"
+file = "design/complete.txt"
+caption = "What you see when every file is accounted for"
+alt = "The command with its options, the two commits, four files of which three are reviewed and one is skipped with a reason, two open findings with a concrete case, one question, and one changed behavior with before and after."
+
+[[view]]
+kind = "screen"
+title = "A record with gaps"
+file = "design/gaps.txt"
+caption = "All files without an answer, each with its repair"
+alt = "Two error lines. One file was skipped without a reason, one was not reviewed. Each line names the repair."
+
+[[view]]
+kind = "flow"
+title = "From the change to the checked record"
+file = "diagrams/flow.toml"
+caption = "The tool makes the list and checks it. The review itself stays with the reviewer."
+alt = "The tool lists the files of the change. The reviewer, an agent or a person, reads each file and fills in the record. The tool checks whether every file is accounted for. If not, it names the gaps, and the reviewer goes on. If so, the record goes with the pull request."

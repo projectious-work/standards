@@ -1,0 +1,36 @@
+$ python3 .standards/standards.py change-review --base main > review.toml
+$ cat review.toml
+# Review record. Give each file the state "reviewed", or "skipped" with a reason.
+# Add each finding, question, and changed behavior as a table of its own:
+#
+# [[finding]]
+# file = "path"
+# case = "which input or state leads to which wrong result"
+# severity = "critical, high, medium, low, or info"
+# state = "open, fixed, accepted, or refuted"
+# reason = "needed for accepted and refuted"
+# line = 1   # optional
+#
+# [[question]]   # a doubt without a concrete case
+# file = "path"
+# text = "what you could not settle"
+#
+# [[behavior]]
+# file = "path"
+# before = "what users or callers saw"
+# after = "what they see now"
+# intended = true
+
+base = "861dc8dc14d88f85e1df4f957e2954717ecb19ad"
+head = "e755e13283c72dbdd6d9cd09121c4a081935e537"
+
+[[file]]
+path = "docs/old.md"
+change = "deleted"
+state = "open"
+
+[[file]]
+path = "package-lock.json"
+change = "modified"
+state = "open"
+...

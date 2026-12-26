@@ -1,0 +1,12 @@
+$ python3 .standards/standards.py change-review --base main --check review.toml
+change: 861dc8dc14d88f85e1df4f957e2954717ecb19ad to e755e13283c72dbdd6d9cd09121c4a081935e537
+compared with: main
+files: 4 (3 reviewed, 1 skipped)
+  skipped: package-lock.json: generated from package.json
+findings: 2 open
+  open, high: src/invoice.py: total([]) stops with ZeroDivisionError; before, it gave 0
+  open, medium: src/report.py: the report calls total() and now shows an average under the heading Total
+questions: 1
+  src/discount.py: May a discount be more than 100 percent?
+changed behavior: 1
+  intended: src/invoice.py: total() gives the sum -> total() gives the average
