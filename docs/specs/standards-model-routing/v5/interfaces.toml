@@ -1,0 +1,487 @@
+# Interface catalog of standards-model-routing@v5: the project file, the data of the bundle, the
+# command, the drawn files, and the messages.
+
+[[format]]
+id = "model-file"
+path = "models.toml in the repository root; optional"
+schema = "standards/schemas/model-routing-v1.schema.json#/$defs/model_file"
+keys = [
+  "schema: 1 (required)",
+  "refreshed: quoted date YYYY-MM-DD of the last refresh (optional; absent before the first one)",
+  "max-age-days: integer 1 to 365 (optional; default: max_age_days of the bundle data)",
+  "[selection] (required)",
+  "selection.focus: a focus id of the bundle data (required)",
+  "selection.add: list of selectors, the project's own models (optional)",
+  "selection.weights: table, task type id -> number 0 to 100; 0 switches the type off (optional)",
+  "[[access]]: a way in which the project can use models (any number)",
+  "access.name: text (required)",
+  "access.offers: list of at least one selector (required)",
+  "access.service: text, the entry of agents.ai_services (required for an external service, absent for a self-hosted model)",
+  "[[exclude]]: a selector the project does not want (any number)",
+  "exclude.match: selector (required)",
+  "exclude.reason: text (required)",
+  "[[model]]: a researched model version (any number)",
+  "model.id: the identifier used to call it, matches ^[A-Za-z0-9][A-Za-z0-9._:/@-]*$ (required)",
+  "model.name, model.provider, model.family: text (required)",
+  "model.levels: list of at least one reasoning level as the provider names it; [\"default\"] when it has none (required)",
+  "model.status: active, retiring, or retired (required)",
+  "model.weights: open or closed (required)",
+  "model.retires: quoted date (optional)",
+  "model.reference: true for an earlier model that only serves for comparison (optional; default: false)",
+  "model.source: source (required); model.checked: quoted date (required)",
+  "[[price]]: at most one per model",
+  "price.model: a model id (required)",
+  "price.input, price.output: number, at least 0, USD per million tokens (required)",
+  "price.basis: list (published by the provider or route) or own (the project's own cost) (required)",
+  "price.source: source (required); price.checked: quoted date (required)",
+  "[[benchmark]]: a public benchmark (any number)",
+  "benchmark.id: matches ^[a-z0-9][a-z0-9.-]*$ (required)",
+  "benchmark.name, benchmark.version: text (required)",
+  "benchmark.tasks: list of at least one task type id it stands for (required)",
+  "benchmark.min, benchmark.max: number, the fixed ends of its scale (required)",
+  "benchmark.better: higher or lower (required)",
+  "benchmark.source: source (required)",
+  "[[score]]: at most one per model, level, and benchmark",
+  "score.model, score.level, score.benchmark: references (required)",
+  "score.value: number between min and max of the benchmark (required)",
+  "score.source: source (required); score.checked: quoted date (required)",
+  "[[result]]: the project's own results of one batch (any number)",
+  "result.model, result.level, result.task: references (required)",
+  "result.started, result.accepted: integer, at least 0 (required)",
+  "result.cost: number, at least 0, USD of all attempts of all started tasks, failed ones included (required)",
+  "result.source: source, the record of BUD-020 (required); result.date: quoted date (required)",
+  "[[route]]: at most one per task type",
+  "route.task: a task type id (required)",
+  "route.model, route.level: the default (required)",
+  "route.fallback-model, route.fallback-level: the stronger fallback (optional, only together)",
+  "route.basis: own, benchmark, or owner (required)",
+  "route.reason: text (required)",
+  "unknown keys: not allowed anywhere",
+]
+types = { text = "string of 1 to 200 characters without control characters", source = "an https:// URL without spaces, or a relative path in the repository without '..'; at most 500 characters", selector = "text that is compared with id, name, family, and provider of a model" }
+requirements = ["STR-001", "STR-002", "STR-003", "STR-004", "STR-005", "STR-006"]
+# Fictional models and values. Expected results: journeys.md, M4 and M5.
+example = '''
+schema = 1
+refreshed = "2026-12-22"
+
+[selection]
+focus = "software"
+add = ["Beta Mini"]
+
+[[access]]
+name = "Coding agent"
+service = "Alpha API"
+offers = ["Alpha"]
+
+[[access]]
+name = "Own server"
+offers = ["Beta Mini"]
+
+[[exclude]]
+match = "Gamma"
+reason = "No contract for data processing."
+
+[[model]]
+id = "alpha-large-2"
+name = "Alpha Large 2"
+provider = "Alpha"
+family = "Alpha Large"
+levels = ["medium", "high"]
+status = "active"
+weights = "closed"
+source = "https://example.com/alpha/models"
+checked = "2026-12-22"
+
+[[model]]
+id = "alpha-small-2"
+name = "Alpha Small 2"
+provider = "Alpha"
+family = "Alpha Small"
+levels = ["medium"]
+status = "active"
+weights = "closed"
+source = "https://example.com/alpha/models"
+checked = "2026-12-22"
+
+[[model]]
+id = "beta-mini"
+name = "Beta Mini"
+provider = "Beta"
+family = "Beta"
+levels = ["default"]
+status = "active"
+weights = "open"
+source = "https://example.com/beta/mini"
+checked = "2026-12-22"
+
+[[price]]
+model = "alpha-large-2"
+input = 5
+output = 25
+basis = "list"
+source = "https://example.com/alpha/prices"
+checked = "2026-12-22"
+
+[[price]]
+model = "alpha-small-2"
+input = 1
+output = 5
+basis = "list"
+source = "https://example.com/alpha/prices"
+checked = "2026-12-22"
+
+[[benchmark]]
+id = "code-bench"
+name = "Code Bench"
+version = "2"
+tasks = ["coding", "debugging"]
+min = 0
+max = 100
+better = "higher"
+source = "https://example.com/code-bench"
+
+[[score]]
+model = "alpha-large-2"
+level = "high"
+benchmark = "code-bench"
+value = 80
+source = "https://example.com/code-bench"
+checked = "2026-12-22"
+
+[[score]]
+model = "alpha-large-2"
+level = "medium"
+benchmark = "code-bench"
+value = 74
+source = "https://example.com/code-bench"
+checked = "2026-12-22"
+
+[[score]]
+model = "alpha-small-2"
+level = "medium"
+benchmark = "code-bench"
+value = 73
+source = "https://example.com/code-bench"
+checked = "2026-12-22"
+
+[[score]]
+model = "beta-mini"
+level = "default"
+benchmark = "code-bench"
+value = 60
+source = "https://example.com/code-bench"
+checked = "2026-12-22"
+
+[[result]]
+model = "alpha-large-2"
+level = "high"
+task = "coding"
+started = 20
+accepted = 18
+cost = 14.4
+source = "docs/dev-notes/T-1-usage.md"
+date = "2026-12-20"
+
+[[result]]
+model = "alpha-small-2"
+level = "medium"
+task = "coding"
+started = 20
+accepted = 17
+cost = 6.8
+source = "docs/dev-notes/T-1-usage.md"
+date = "2026-12-20"
+
+[[route]]
+task = "coding"
+model = "alpha-small-2"
+level = "medium"
+fallback-model = "alpha-large-2"
+fallback-level = "high"
+basis = "own"
+reason = "Within 10% of the best acceptance rate at half its cost per accepted task."
+
+[[route]]
+task = "debugging"
+model = "alpha-small-2"
+level = "medium"
+fallback-model = "alpha-large-2"
+fallback-level = "high"
+basis = "benchmark"
+reason = "Within 10% of the best score at a fifth of its token price."
+'''
+example_settings = 'agents.models = { default = "alpha-large-2", routine = "alpha-small-2" }; agents.ai_services = ["Alpha API"]'
+
+[[format]]
+id = "model-data"
+path = "standards/model-routing.toml in the bundle"
+schema = "standards/schemas/model-routing-v1.schema.json#/$defs/model_data"
+keys = [
+  "schema: 1",
+  "max_age_days: 30",
+  "min_results: 10, started tasks from which own results count as evidence",
+  "near_best: 0.9, share of the best quality that a default reaches",
+  "front_weight: 3; other_weight: 1",
+  "input_share: 0.8, share of the input price in the token price of the charts",
+  "base: list of providers (base_list below)",
+  "earlier: list of families whose earlier versions are marks (earlier_list below)",
+  "earlier_versions: 2, versions of each of these families at most",
+  "[[task]] id, title, examples (task_types below, in this order)",
+  "[[focus]] id, front (focuses below)",
+]
+requirements = ["STR-007", "STR-008", "STR-009"]
+base_list = ["Aleph Alpha", "Anthropic", "DeepSeek", "Google", "Meta", "MiniMax", "Mistral", "Moonshot", "OpenAI", "Qwen", "Thinking Machines", "xAI", "Z.ai"]
+earlier_list = ["Claude Opus", "Claude Sonnet", "GPT"]
+
+[format.focuses]
+software = ["planning", "coding", "debugging", "review", "front-end"]
+research = ["research", "documentation", "planning"]
+content = ["documentation", "office", "research", "design-2d"]
+design = ["design-2d", "design-3d", "front-end", "physics"]
+
+[format.task_types]
+planning = { title = "Planning and architecture", examples = "plan a feature, an architecture decision, a migration" }
+coding = { title = "Coding", examples = "implement a specification, write tests, refactor" }
+debugging = { title = "Debugging", examples = "find an unknown cause, fix a bug, repair a failing pipeline" }
+review = { title = "Review and security", examples = "review a change, verify findings, a security review" }
+front-end = { title = "Front end", examples = "build a web interface, check accessibility" }
+documentation = { title = "Documentation", examples = "write a guide, release notes, a changelog" }
+research = { title = "Research", examples = "search, compare and check sources, recommend" }
+operations = { title = "Coordination and operations", examples = "direct other agents, triage, release, incidents" }
+design-2d = { title = "2D design", examples = "graphics, diagrams, illustrations" }
+design-3d = { title = "3D design", examples = "models from reference views" }
+physics = { title = "Physics and simulation", examples = "simulate and check physical behavior" }
+office = { title = "Presentations and office documents", examples = "slides, reports, spreadsheets" }
+
+[[command]]
+id = "model-charts"
+usage = "standards.py model-charts [--check]"
+mode = "source and consumer"
+effect = "draws the files of output.* from models.toml, the bundle data, and the theme; --check writes nothing"
+prints = ["write: <path> (one line per changed file)", "with --check: error charts.stale per differing file"]
+exit_codes = { success = 0, invalid_file_or_stale = 1, usage_error = 2 }
+requirements = ["STR-030", "STR-031", "STR-032"]
+
+[[output]]
+id = "page"
+path = "docs/models/index.html"
+marker = "<!-- generated by standards.py model-charts; do not edit -->, directly after the doctype"
+content = "the main result, the table of the recommendations, both charts for every view, the matrix, and the data tables; no script, no external file"
+requirements = ["STR-033", "STR-040", "STR-041", "STR-060", "STR-061"]
+[[output]]
+id = "pareto"
+path = "docs/models/pareto.svg"
+marker = "the same comment, as the first child of the svg element"
+content = "one Pareto chart (STR-038)"
+requirements = ["STR-038"]
+[[output]]
+id = "matrix"
+path = "docs/models/matrix.svg"
+marker = "the same comment, as the first child of the svg element"
+content = "the matrix"
+requirements = ["STR-039"]
+
+[[text]]
+id = "text.headline"
+one = "<model> is the default for <n> of <m> task types"
+two = "<model> and <model> are each the default for <n> of <m> task types"
+more = "<count> models are each the default for <n> of <m> task types"
+none = "No task type has a recommended model yet"
+requirements = ["STR-060"]
+[[text]]
+id = "text.look"
+place = "end of the page"
+text = "Theme: <name of the theme>, <path of the theme>, SHA-256 <digest of the theme>"
+requirements = ["STR-062"]
+
+[[text]]
+id = "text.marks"
+place = "below a chart with marks"
+text = "Dotted lines: earlier models at their best measured level, only to compare the quality; their price is not shown."
+heading = "Earlier models"      # above the names, left of the axis
+absent = "Earlier models without a score for every covered task type: <names, separated by commas>."
+usable = "only for comparison"  # column "Usable here" of the table of models
+requirements = ["STR-064"]
+
+[[color]]
+use = "closed weights"
+role = "series-1"      # role of the theme
+requirements = ["STR-062"]
+[[color]]
+use = "open weights"
+role = "series-2"
+requirements = ["STR-062"]
+[[color]]
+use = "dominated and not compared"
+role = "series-3"
+requirements = ["STR-062"]
+[[color]]
+use = "ring of a model in use, frame of a default"
+role = "accent"
+requirements = ["STR-062"]
+
+[[color]]
+use = "line of an earlier model"
+role = "soft"
+requirements = ["STR-062", "STR-064"]
+
+# Attributes that make the drawn content testable, in the page and in the SVG files.
+[[attribute]]
+element = "each Pareto chart (svg or g)"
+names = ["data-chart=pareto", "data-view=<price|task-cost>", "data-task=<task type id|overall>"]
+[[attribute]]
+element = "each point of a Pareto chart (g)"
+names = ["data-model=<id>", "data-level=<level>", "data-x=<cost>", "data-y=<quality>", "data-state=<efficient|dominated|not-compared>", "data-weights=<closed|open>", "data-usable=<yes|no>", "data-routes=<task type ids whose default it is, separated by spaces>"]
+number_format = "rounded to 4 decimal places, trailing zeros and a trailing point removed"
+[[attribute]]
+element = "each line of efficient points (path)"
+names = ["data-front=<closed|open>"]
+[[attribute]]
+element = "each mark of an earlier model (g)"
+names = ["data-reference=<id>", "data-level=<level>", "data-y=<quality>"]
+number_format = "as for a point"
+[[attribute]]
+element = "each configuration left out of a Pareto chart (li, page only)"
+names = ["data-missing=<price|score|result>", "data-model=<id>", "data-level=<level>"]
+[[attribute]]
+element = "each filled cell of the matrix (g or td)"
+names = ["data-task=<task type id>", "data-model=<id>", "data-role=<default|fallback>", "data-level=<level>", "data-basis=<own|benchmark|owner>"]
+
+# Errors of the check. Every message starts with "models.toml: " and is printed after "error: ".
+[[message]]
+id = "file.not-file"
+severity = "error"
+text = "not a regular file; fix: replace it with a file, or remove it (<rule>)"
+[[message]]
+id = "file.outside"
+severity = "error"
+text = "resolves outside the repository; fix: replace the symlink with a file (<rule>)"
+[[message]]
+id = "file.size"
+severity = "error"
+text = "larger than 1000000 bytes; fix: remove models that are neither used nor compared (<rule>)"
+[[message]]
+id = "file.syntax"
+severity = "error"
+text = "not valid TOML (<reason>); fix: correct the syntax (<rule>)"
+[[message]]
+id = "file.schema"
+severity = "error"
+text = "<key path>: <cause>; fix: <action> (<rule>)"
+[[message]]
+id = "file.number"
+severity = "error"
+text = "<key path>: not a finite number; fix: write the value, or remove the entry (<rule>)"
+[[message]]
+id = "record.unknown"
+severity = "error"
+text = "<key path>: unknown <focus|task type|model|benchmark> <value>; fix: use a listed one (<rule>)"
+[[message]]
+id = "record.level"
+severity = "error"
+text = "<key path>: <model> has no level <level>; fix: use one of <levels> (<rule>)"
+[[message]]
+id = "record.twice"
+severity = "error"
+text = "<table>: <key> listed twice; fix: keep one entry (<rule>)"
+[[message]]
+id = "record.excluded"
+severity = "error"
+text = "model <id>: excluded by <match>; fix: remove the model with its data, or the exclusion (<rule>)"
+[[message]]
+id = "record.range"
+severity = "error"
+text = "<key path>: <value> lies outside <min> to <max>; fix: correct the value or the scale (<rule>)"
+[[message]]
+id = "record.scale"
+severity = "error"
+text = "benchmark <id>: min is not below max; fix: correct the scale (<rule>)"
+[[message]]
+id = "record.count"
+severity = "error"
+text = "<key path>: more tasks accepted than started; fix: correct the counts (<rule>)"
+[[message]]
+id = "access.undeclared"
+severity = "error"
+text = "access <name>: service <service> is not in agents.ai_services of standards.toml; fix: declare it after the owner approved it, or remove the access (ABL-015)"
+[[message]]
+id = "route.undeclared"
+severity = "error"
+text = "route <task>: <model> is not in agents.models of standards.toml; fix: declare it after the owner approved it, or choose a declared model (ABL-015)"
+[[message]]
+id = "route.not-usable"
+severity = "error"
+text = "route <task>: no access offers <model>; fix: add the access, or choose a usable model (<rule>)"
+[[message]]
+id = "route.reference"
+severity = "error"
+text = "route <task>: <model> is an earlier model, only for comparison; fix: choose a model without reference = true (<rule>)"
+[[message]]
+id = "route.retired"
+severity = "error"
+text = "route <task>: <model> is retired; fix: choose an active model (<rule>)"
+[[message]]
+id = "route.no-evidence"
+severity = "error"
+text = "route <task>: no <own|benchmark> evidence for <model> at level <level>; fix: add it, or choose another model or basis (<rule>)"
+[[message]]
+id = "route.fallback"
+severity = "error"
+text = "route <task>: <cause>; fix: name another model or level with both fallback keys, or neither (<rule>)"
+
+# Warnings of the check. Same start, printed after "warning: "; the exit status does not change.
+[[message]]
+id = "refresh.never"
+severity = "warning"
+text = "never refreshed; fix: run the skill s-model-routing (<rule>)"
+[[message]]
+id = "refresh.old"
+severity = "warning"
+text = "last refreshed <n> day(s) ago, limit <limit>; fix: run the skill s-model-routing (<rule>)"
+[[message]]
+id = "refresh.future"
+severity = "warning"
+text = "refreshed lies in the future; fix: correct the date (<rule>)"
+[[message]]
+id = "route.retiring"
+severity = "warning"
+text = "route <task>: <model> retires on <date>; fix: run the skill s-model-routing (<rule>)"
+[[message]]
+id = "add.no-data"
+severity = "warning"
+text = "selection.add: no data for <selector>; fix: run the skill s-model-routing, or correct the name (<rule>)"
+[[message]]
+id = "charts.old"
+severity = "warning"
+text = "docs/models/ does not match models.toml or the theme; fix: run standards.py model-charts (<rule>)"
+
+# Errors of the command, printed after "error: ".
+[[message]]
+id = "charts.no-file"
+severity = "error"
+text = "models.toml: not found; fix: create it with the skill s-model-routing"
+[[message]]
+id = "charts.no-data"
+severity = "error"
+text = "models.toml: never refreshed, so there is nothing to draw; fix: run the skill s-model-routing"
+[[message]]
+id = "charts.stale"
+severity = "error"
+text = "<path>: does not match models.toml or the theme; fix: run standards.py model-charts"
+[[message]]
+id = "charts.theme"
+severity = "error"
+text = "<message of repo.theme of the basis>"
+[[message]]
+id = "charts.settings"
+severity = "error"
+text = "<message of theme.settings of the basis>"
+[[message]]
+id = "charts.no-theme"
+severity = "error"
+text = "model-charts: <bundle>/theme.toml is missing in this bundle; fix: add the file"
+[[message]]
+id = "charts.foreign"
+severity = "error"
+text = "<path>: not generated by this command; fix: move the file away and rerun"

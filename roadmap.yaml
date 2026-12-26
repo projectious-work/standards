@@ -393,3 +393,9 @@ groups:
         status: done
         specs: [standards-model-routing@v4]
         devNote: docs/dev-notes/RM-56-aleph-alpha.md
+      - id: RM-61
+        title: Earlier models as marks in the model charts
+        summary: Readers can tell how good a new model is, because the chart shows earlier models they know beside the quality axis.
+        status: planned
+        target: v5.1.0
+        specs: []
