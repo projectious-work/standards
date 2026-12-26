@@ -1,0 +1,54 @@
+[[node]]
+id = "commands"
+name = "commands"
+column = 0
+row = 0
+type = "module, changed"
+text = "starts a command"
+
+[[node]]
+id = "changes"
+name = "changes"
+column = 1
+row = 0
+new = true
+type = "module"
+role = "main"
+text = "lists the files, checks the record"
+source = "STA-076"
+
+[[node]]
+id = "formats"
+name = "formats"
+column = 2
+row = 0
+type = "module"
+text = "reads the record"
+source = "STA-007"
+
+[[node]]
+id = "foundation"
+name = "foundation"
+column = 1
+row = 1
+type = "module"
+text = "the only place that starts git"
+source = "STA-052"
+
+[[link]]
+from = "commands"
+to = "changes"
+text = "review wanted"
+new = true
+
+[[link]]
+from = "changes"
+to = "formats"
+text = "read this"
+new = true
+
+[[link]]
+from = "changes"
+to = "foundation"
+text = "changed files"
+new = true
