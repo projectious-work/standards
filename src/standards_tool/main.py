@@ -39,7 +39,7 @@ Usage inside a consumer repository:
     python3 .standards/standards.py model-charts [--check]
                                             # draw docs/models/ from models.toml
     python3 .standards/standards.py spec-page <slug>@v<N>... [--findings <file>]
-            [--translation <slug>@v<N>:<language>=<file>]... > review.html
+            [--translation <slug>@v<N>:<language>=<file>]... [--hosted] > review.html
                                             # HTML page for an approval
     python3 .standards/standards.py release-tag <version> --approved <commit>
         --approver <name> --channel <text> [--metadata <file>]... [--sign] [--check]

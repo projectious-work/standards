@@ -999,5 +999,24 @@ class MarkdownTest(unittest.TestCase):
         self.assertTrue(html.endswith("</div><p>no</p>"))
 
 
+class NumberTest(unittest.TestCase):
+    """The numbers of values.toml, exact also where a float is not."""
+
+    def causes(self, **fields):
+        value = dict(id="x", name="X", kind="number", start=1, least=0, most=2, step=1)
+        return standards.value_causes(value | fields)
+
+    def test_steps_are_exact(self):
+        self.assertEqual(self.causes(start=0.3, step=0.1), [])
+        self.assertEqual(self.causes(start=1, step=1e-15), [])
+        self.assertEqual(self.causes(step=1e-16), ["field 'step' has the wrong form"])
+        self.assertEqual(self.causes(start=0.35, step=0.1), ["start lies outside its limits"])
+
+    def test_no_exponent(self):
+        for number, text in ((1e-7, "0.0000001"), (-0.0, "0"), (10, "10"), (2.50, "2.5")):
+            with self.subTest(number):
+                self.assertEqual(standards.number_text(number), text)
+
+
 if __name__ == "__main__":
     unittest.main()

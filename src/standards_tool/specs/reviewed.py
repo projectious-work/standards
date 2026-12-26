@@ -11,11 +11,14 @@ from .pictures import (
     DRAWING_FILES, EARLIER_FILES, PICTURE_FILES, SCREEN_FILES, image_path, image_problem,
     path_problem, view_entries,
 )
+from .prototype import PROTOTYPE_BYTES, program_files, program_problems, program_texts
 from .readable import (
     RISKS, check_readable, proofs, says_none, section_body,
     text_problems,
 )
-from .summary import SUMMARY, summary_title
+from .outline import summary_title
+from .summary import SUMMARY
+from .tuned import VALUES, tuned_data, tuned_text
 from .versions import (
     CATALOG_SUFFIXES, SPEC_REQUIRED, load_version, scan_specs, spec_files,
 )
@@ -48,7 +51,8 @@ def view_content(vdir, entry):
     the one before, and the text of its source or capture; None for each that
     it does not have. A value of a wrong type, which only a version frozen before
     the check can have, is shown as text."""
-    entry = {k: x if isinstance(x, (str, bool)) else str(x) for k, x in entry.items()}
+    entry = {k: x if isinstance(x, (str, bool)) or k == "height" and type(x) is int
+             else str(x) for k, x in entry.items()}
     screen, file = entry.get("kind") == "screen", entry.get("file")
     drawing = picture = before = source = None
     if isinstance(file, str) and not screen and \
@@ -64,7 +68,18 @@ def view_content(vdir, entry):
                 vdir, file, SCREEN_FILES if screen else (*EARLIER_FILES, *DRAWING_FILES)):
         source = (vdir / file).read_text(encoding="utf-8", errors="replace")
     return {**entry, "drawing": drawing, "picture": picture, "earlier": before,
-            "source": source}
+            "source": source, "program": program_of(vdir, entry)}
+
+
+def program_of(vdir, entry):
+    """{file: text} of a prototype that can run, or None."""
+    files = program_files(entry) if entry.get("kind") == "prototype" else []
+    if len(files) < 2 or any(path_problem(vdir, f, types) for f, types in files) or \
+            sum((vdir / f).stat().st_size for f, _ in files) > PROTOTYPE_BYTES:
+        return None
+    texts = program_texts(vdir, entry)
+    return None if any(program_problems(texts)) else \
+        {text["path"]: text["text"] for text in texts}
 
 
 def changed_files(old, new):
@@ -116,9 +131,12 @@ def load_reviewed(root, book, slug, n, errors):
         if errors:
             return None
     texts = {f: read(vdir / f) for f in names if (vdir / f).is_file()}
+    values = tuned_text(vdir) if VALUES in files else None
+    if values is not None:
+        texts[VALUES] = values
     text = texts.get(SUMMARY)
     v.update(
-        texts=texts, catalogs=catalogs, all_files=files,
+        texts=texts, tuned=tuned_data(values), catalogs=catalogs, all_files=files,
         summary=None if text is None else
         {"title": summary_title(text), "text": text,
          "sections": [(name, body) for name, _, body in level2_sections(text)]},

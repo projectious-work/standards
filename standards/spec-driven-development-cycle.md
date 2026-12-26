@@ -208,8 +208,11 @@ the baseline is test-ready.
 contract: every answer is right, every promise is kept by the requirements it cites,
 `What you decide` is complete (`SPL-054`), pictures of the state before and of the options
 are there where they are needed (`SPL-057`, `SPL-067`), and nothing goes beyond the
-contract. A wrong no hides a part from the person who approves; it blocks the freeze. A
-change of a theme (`UID-044`) is reviewed like a change of a contract, its typefaces and
+contract. The reviewer runs a prototype, compares it with the requirements, and reads its
+program, above all for addresses it could contact: the frame does not stop every browser
+from that. A wrong no hides a part from the person who approves; it blocks the freeze. A
+question that may stay open (`SPL-066`) but calls for a yes is a remark that blocks
+nothing. A change of a theme (`UID-044`) is reviewed like a change of a contract, its typefaces and
 its logo included.
 
 **SDD-030** Each normative requirement is classified:
@@ -247,17 +250,23 @@ visible; it does not prohibit learning.
   order in which the person should read them. The message says in the language of the
   reader what the contract is about, what changes, and what is to be approved. If that is
   not `writing.language`, the agent adds a translation of each `summary.md` with
-  `--translation <slug>@v<N>:<language>=<file>`.
+  `--translation <slug>@v<N>:<language>=<file>`. In `Switches` it keeps `Key`, `Starts` with
+  its value, and `Removed`, and in `Order of work` the words of the last column.
 - **SDD-053** Where the environment offers private pages on which the reader can comment,
   the agent SHOULD hand over the page there and answers each comment with a change or a
   reason. The service must be allowed to receive the class of the repository (`SDC-026`),
-  and only people who may read the repository have access. Otherwise the agent hands over
-  the file. It deletes the page there when the version is frozen or dropped.
+  and only people who may read the repository have access. If the service adds
+  scripts of its own to a page, for comments for example, the agent makes the page with
+  `--hosted`. Without such a service, the agent hands over the file. It deletes the page there when the version is frozen or dropped.
 - **SDD-054** The request names the fingerprint of each version, which the page shows: the
   SHA-256 of the `FREEZE.sha256` that a freeze of this content writes. The agent records
   the approval with these fingerprints in the pull request. If the content changes
   afterwards, other than `status` and `FREEZE.sha256`, it makes a new page and asks again.
   After the freeze it compares `sha256sum FREEZE.sha256` with the approved fingerprint.
+- **SDD-060** Choices from the page (`SPL-069`) that differ from the proposal are not an
+  approval. The agent names each choice that contradicts a requirement, makes the choices
+  the new proposal of the version, has it checked again (`SDD-051`), and asks again with a
+  new page. An approval without choices, or with unchanged ones, approves the proposal.
 - **SDD-055** A person approves in any words, also without opening the page. The page does
   not change the approval rules of the
   [Git standard](git-branching-and-releases.md#approval-and-merge-authority).
