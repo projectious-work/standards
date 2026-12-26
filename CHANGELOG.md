@@ -55,6 +55,9 @@ All notable changes to the standards are listed here. The format follows
   specifications need no change. `spec-page --hosted` makes a page for services that add
   their own scripts. Specifications: `standards-architecture@v13`,
   `standards-contract-review@v4`. Roadmap: RM-55.
+- Aleph Alpha in the base list of the model comparison. The next refresh of `models.toml`
+  looks for its models; a project that does not want it adds an `[[exclude]]`.
+  Specification: `standards-model-routing@v4`. Roadmap: RM-56.
 
 ### Changed
 
