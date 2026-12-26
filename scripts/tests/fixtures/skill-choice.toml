@@ -16,6 +16,10 @@ task = "I changed the parser. What do I have to show in the pull request so that
 expect = "s-release-engineering"
 
 [[case]]
+task = "Review pull request 41 for me. It touches 38 files in the billing code."
+expect = "s-release-engineering"
+
+[[case]]
 task = "Welche Tests brauche ich, bevor wir einen Kandidaten für die nächste Version bauen?"
 expect = "s-release-engineering"
 
@@ -141,6 +145,10 @@ expect = "s-roadmap"
 
 [[case]]
 task = "Here are ten screenshots of the old program. Rebuild its main window exactly."
+expect = "s-evidence"
+
+[[case]]
+task = "Übernimm die Zahlen aus diesem PDF-Bericht in unsere Übersicht."
 expect = "s-evidence"
 
 [[case]]

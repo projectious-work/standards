@@ -274,6 +274,18 @@ example in a scheduled run or with automatic approval switched on.
   the grader is a model or a script. A grader that does not separate them is
   repaired first, because a broken one often gives every result nearly the same
   score, and nothing fails visibly.
+- **ABL-056** For a skill or an instruction that is meant to improve results, its effect
+  SHOULD be measured before it is called effective: the same tasks with and without it,
+  several runs each, checked by a grader the agent cannot see (`ABL-044`, `ABL-055`).
+  - At least one task has to fail in some runs without it. Where every run succeeds
+    anyway, the measurement shows only the cost.
+  - A skill is offered, not named in the task. The record says in how many runs the agent
+    loaded it by itself.
+  - The record holds the model, the number of runs, results, cost, and what was not
+    measured. A result without effect is recorded too.
+- **ABL-057** An instruction that shows no effect and costs time or tokens SHOULD be
+  shortened, changed, or removed. This does not apply to a rule that protects against
+  rare, serious damage; its record says so.
 - **ABL-038** Model and technique choices are compared with the current
   *SOTA (State-of-the-Art)* when the agent is designed and when it is
   reviewed; the dated comparison is recorded in the design or review notes.
@@ -293,9 +305,9 @@ example in a scheduled run or with automatic approval switched on.
 
 ## Agent briefing
 
-> Definition: job (*Unix Philosophy*), *Big Five (OCEAN) Personality Traits* persona,
-> tools, authority, model, evaluation, owner, version; every agent in the inventory;
-> models and AI services in `standards.toml` `[agents]`. Fix the code, not the
-> prompt. External skills, plugins, MCP servers: pinned, reviewed, in the inventory.
-> Unattended agents: write only in the workspace, never change their own
-> configuration. No praise, threats, or urgency. *DMADV*, *SOTA*, *Control Chart*.
+> Definition: job (*Unix Philosophy*), *Big Five (OCEAN) Personality Traits* persona, tools,
+> authority, model, evaluation, owner, version; every agent in the inventory; models and AI services
+> in `standards.toml` `[agents]`. Fix the code, not the prompt. External skills, plugins, MCP
+> servers: pinned, reviewed, in the inventory. Unattended agents: write only in the workspace, never
+> change their own configuration. No praise, threats, or urgency. Measure a skill with and without it
+> (`ABL-056`). *DMADV*, *SOTA*, *Control Chart*.

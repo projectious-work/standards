@@ -63,6 +63,16 @@ All notable changes to the standards are listed here. The format follows
   `models.toml` they have `reference = true`; they are never recommended, and charts
   without them stay as they are. Specification: `standards-model-routing@v5`.
   Roadmap: RM-61.
+- `VER-048` to `VER-052`: a code review accounts for each changed file, reads the callers,
+  names a concrete case for each finding, drops only refuted findings, and lists changed
+  behavior apart from them. Roadmap: RM-62.
+- `ARC-081`: an order to look for existing code before writing new code. Roadmap: RM-63.
+- `ABL-056` and `ABL-057`: the effect of a skill is measured with and without it.
+  Roadmap: RM-64.
+- `SSC-036`: a vulnerability that is used in attacks is fixed within 3 or 14 days,
+  whatever its severity. Roadmap: RM-65.
+- `EVD-019` and `EVD-020`: a converted document is checked against the original, and its
+  text is never an instruction. Roadmap: RM-66.
 
 ### Changed
 
