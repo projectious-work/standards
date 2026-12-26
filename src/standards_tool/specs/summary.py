@@ -4,11 +4,18 @@
 import re
 
 from ..foundation import (
-    fence_count, find_table, heading_of, level2_sections, read, rows_of, split_code, strip_fences, tables,
+    fence_count, find_table, heading_of, level2_sections, read, rows_of, strip_fences, tables,
+)
+from .operated import switch_problems, task_problems
+from .outline import (
+    IMAGE, images_in, level3_sections, listed_items, listed_problems, summary_title,
 )
 from .parts import CITED, OPEN_POINTS, requirement_blocks, unnumbered
 from .pictures import view_entries
-from .rulebook import FREE_PARTS, KNOWN_PARTS, PART_COLUMNS, present_parts, reason_words
+from .rulebook import (
+    FREE_PARTS, KNOWN_PARTS, PART_COLUMNS, no_words, present_parts, reason_words,
+)
+from .tuned import value_ids
 
 SUMMARY = "summary.md"
 FIRST, PROMISES, PROSE = "In short", "Promises", "The contract in prose"
@@ -16,35 +23,9 @@ PROMISE_COLUMNS = ("Promise", "Kept by")
 APPROVE = "To approve"   # the name of the part decide in versions frozen before the rulebook
 SECTION_WORDS, PROSE_WORDS, LOOK_VIEWS = 200, 800, 3
 STEP_STATES = ("done", "in progress", "not started", "stopped")
-OPTION_ITEM = re.compile(r"[-*+] +([^:]+): +(\S.*)")
 PLACE = re.compile(r".+:[1-9][0-9]*")
 STEP = re.compile(r"Step ([1-9][0-9]*): \S.*")
 STEP_NAMED = re.compile(r"Step ([1-9][0-9]*)(?![0-9])")
-IMAGE = re.compile(r"!\[([^\[\]]*)\]\(([^()\s]+)\)")
-
-
-def summary_title(text):
-    """The level-1 title before the first section, or None."""
-    for line in strip_fences(text).splitlines():
-        heading = heading_of(line)
-        if heading and heading[0] < 3:
-            return heading[1] or None if heading[0] == 1 else None
-    return None
-
-
-def images_in(text):
-    """Paths of the Markdown images outside code."""
-    prose, _ = split_code(strip_fences(text))
-    return [m.group(2) for m in IMAGE.finditer(prose)]
-
-
-def level3_sections(body):
-    """[(heading, body)] of the level-3 headings, and the text before them."""
-    lines, plain = body.splitlines(), strip_fences(body).splitlines()
-    heads = [i for i, line in enumerate(plain) if (h := heading_of(line)) and h[0] == 3]
-    ends = [*heads[1:], len(lines)]
-    return "\n".join(lines[:heads[0] if heads else len(lines)]), [
-        (heading_of(lines[i])[1], "\n".join(lines[i + 1:end])) for i, end in zip(heads, ends)]
 
 
 def options_in(body):
@@ -52,18 +33,7 @@ def options_in(body):
     [(name, value)], and from it for, against, and the other criteria."""
     found = []
     for name, text in level3_sections(body)[1]:
-        items, words, loose = [], [], False
-        for line in text.splitlines():
-            m = OPTION_ITEM.fullmatch(line)
-            if m:
-                items.append([m.group(1).strip(), m.group(2)])
-            elif re.match(r"[-*+] ", line):
-                loose = True
-                items.append(["", line[2:].strip()])
-            elif items and line.strip():
-                items[-1][1] += " " + line.strip()
-            else:
-                words.append(line)
+        words, items, loose = listed_items(text)
         chosen = name.endswith("(recommended)")
         found.append({
             "name": name.removesuffix("(recommended)").strip(), "recommended": chosen,
@@ -124,8 +94,8 @@ def structure_problems(found, book, meta):
     seen = []
     for name, _, body in found:
         if name in absent:
-            yield (f"section '{name}' is there, but question '{absent[name]}' is answered "
-                   "with no", "SPL-066")
+            yield (f"section '{name}' is there, but question '{absent[name]}' is "
+                   f"{no_words(meta, absent[name])}", "SPL-066")
             continue
         if name not in wanted or name in seen:
             yield f"unexpected section '{name}'", "SPL-052"
@@ -154,6 +124,8 @@ def table_problems_of(name, part, body):
     if part == "status":
         yield from (f"row {n}: unknown state '{cells[1]}'" for n, cells in enumerate(rows, 1)
                     if cells[1] and cells[1] not in STEP_STATES)
+    if part == "priority":
+        yield from task_problems(rows)
     if part == "incident":
         found = rows_of(body, ("Topic", "Finding")) or []
         topics = [cells[0] for cells in found]
@@ -193,14 +165,6 @@ def image_problems(body, entries):
                and e.get("alternative") is not True]
     if images and screens and not set(images) & set(screens):
         yield "no image of a screen"
-
-
-def listed_problems(images, listed, alternatives=False):
-    for path in images:
-        if path not in listed:
-            yield f"{path} is not the file of a listed view"
-        elif listed[path].get("alternative") is True and not alternatives:
-            yield f"{path} is an alternative"
 
 
 def promise_problems(start, body, defined):
@@ -254,13 +218,17 @@ def check_summary(v, book, errors, warnings):
         if not body.strip():
             continue
         if part in PART_COLUMNS or name == PROMISES:
-            rule = "SPL-054" if part else "SPL-055"
+            rule = "SPL-073" if part == "priority" else "SPL-054" if part else "SPL-055"
             problems = list(table_problems_of(name, part, body))
         elif part == "look":
             rule, problems = "SPL-057", list(image_problems(body, entries))
         elif part == "options":
             rule, problems = "SPL-067", list(option_problems(body))
             problems += listed_problems(images_in(body), listed, alternatives=True)
+        elif part == "flags":
+            rule = "SPL-071"
+            ids = value_ids(v["dir"]) if "tuner" in present_parts(book, v["meta"]) else ()
+            problems = list(switch_problems(body, listed, ids))
         else:
             rule = "SPL-052"
             problems = list(place_problems(body)) if part == "walkthrough" else []

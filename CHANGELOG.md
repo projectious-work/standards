@@ -48,6 +48,13 @@ All notable changes to the standards are listed here. The format follows
   licence is enough, with `AND` each one has to be allowed. `SSC-034` and `SSC-035`
   recommend recording embedded fonts, icons, and binaries separately, and shipping the
   licence notices with a finished program. Roadmap: RM-60.
+- `SPL-069` to `SPL-073` and `SDD-060`: on the page of `spec-page` the approver can start a
+  prototype in a sealed frame, set switches, texts, and values, and sort the order of
+  work. The page puts the choices into one text to copy; changed choices are no approval.
+  Four new questions of `[answers]` bring these parts; they may stay open, so existing
+  specifications need no change. `spec-page --hosted` makes a page for services that add
+  their own scripts. Specifications: `standards-architecture@v13`,
+  `standards-contract-review@v4`. Roadmap: RM-55.
 - Aleph Alpha in the base list of the model comparison. The next refresh of `models.toml`
   looks for its models; a project that does not want it adds an `[[exclude]]`.
   Specification: `standards-model-routing@v4`. Roadmap: RM-56.

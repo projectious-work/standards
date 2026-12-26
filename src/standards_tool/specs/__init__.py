@@ -10,9 +10,10 @@ from .readable import LEVELS, RISKS, VERIFICATION
 from .parts import CITED, OPEN_POINTS, RANGE, unnumbered
 from .pictures import DIAGRAMS, image_path
 from .rulebook import (
-    KNOWN_PARTS, PART_COLUMNS, PART_KINDS, answers_of, load_rulebook, present_parts,
+    KNOWN_PARTS, OPERATED, OPTIONAL, PART_COLUMNS, PART_KINDS, answers_of, load_rulebook,
+    present_parts,
 )
-from .summary import (
-    APPROVE, FIRST, PROMISES, PROSE, SUMMARY, images_in, level3_sections, options_in,
-    summary_title,
-)
+from .operated import TASK_COLUMNS, board_place, switches_in
+from .outline import images_in, level3_sections, summary_title
+from .summary import APPROVE, FIRST, PROMISES, PROSE, SUMMARY, options_in
+from .tuned import VALUES, example_text, number_text

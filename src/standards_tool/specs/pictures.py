@@ -5,13 +5,16 @@ from pathlib import PurePosixPath
 
 from ..drawing import load_drawing
 from ..foundation import digest
-from .rulebook import KNOWN_PARTS, PART_KINDS, present_parts, reason_words
+from .prototype import PROTOTYPE_BYTES, program_files, program_problems, program_texts
+from .rulebook import KNOWN_PARTS, PART_KINDS, no_words, present_parts, reason_words
 from .versions import version_files
 
 DIAGRAMS = ("context", "container", "component", "flow", "sequence", "state",
             "deployment", "network", "data")
 VIEW_FIELDS = {"kind": str, "none": str, "title": str, "file": str, "caption": str,
-               "alt": str, "before": str, "before_alt": str, "alternative": bool}
+               "alt": str, "before": str, "before_alt": str, "alternative": bool,
+               "style": str, "script": str, "still": str, "height": int}
+PROTOTYPE_FIELDS = ("style", "script", "still", "height")
 DRAWING_FILES = ("diagrams/*.toml",)
 EARLIER_FILES = ("diagrams/*.mmd", "diagrams/*.dsl")   # of versions frozen before drawings
 SCREEN_FILES = ("design/*.svg", "design/*.png", "design/*.jpg", "design/*.webp",
@@ -30,7 +33,7 @@ def view_entries(meta):
 def image_path(entry):
     """The path of the picture of a view, or None: a drawing, an earlier diagram
     without an image, and a text capture have none."""
-    path = entry.get("file" if entry.get("kind") == "screen" else "image")
+    path = entry.get({"screen": "file", "prototype": "still"}.get(entry.get("kind"), "image"))
     return path if isinstance(path, str) and not path.endswith(".txt") else None
 
 
@@ -60,7 +63,7 @@ def path_problem(vdir, path, types):
 
 def image_problem(vdir, entry):
     """Why the picture of a view cannot be shown, or None."""
-    screen = entry.get("kind") == "screen"
+    screen = entry.get("kind") in ("screen", "prototype")
     problem = path_problem(vdir, image_path(entry),
                            PICTURE_FILES if screen else ("diagrams/*.svg",))
     if problem or screen:
@@ -78,19 +81,23 @@ def field_problems(entry):
     for field, value in entry.items():
         if field not in VIEW_FIELDS:
             yield f"unknown field '{field}'"
-        elif type(value) is not VIEW_FIELDS[field]:
+        elif type(value) is not VIEW_FIELDS[field] or \
+                field == "height" and not 200 <= value <= 900:
             yield f"field '{field}' has the wrong type"
         elif none and field not in ("kind", "none") or \
-                field in ("before", "before_alt") and kind != "screen":
+                field in ("before", "before_alt") and kind != "screen" or \
+                field in PROTOTYPE_FIELDS and kind != "prototype" or \
+                field == "alternative" and kind == "prototype":
             yield f"field '{field}' is not allowed here"
     needed = ["kind", *(["none"] if none else ["title", "file", "caption", "alt"])]
+    needed += ["script", "still"] if kind == "prototype" and not none else []
     needed += [b for a, b in (("before", "before_alt"), ("before_alt", "before"))
                if a in entry and not none]
     for field in needed:
         if field not in entry or isinstance(entry[field], str) and \
                 not entry[field].strip():
             yield f"field '{field}' is missing"
-    if isinstance(kind, str) and kind.strip() and kind not in (*DIAGRAMS, "screen"):
+    if isinstance(kind, str) and kind.strip() and kind not in (*DIAGRAMS, "screen", "prototype"):
         yield f"unknown kind '{kind}'"
 
 
@@ -103,12 +110,21 @@ def check_views(v, book, errors):
         name = title if isinstance(title, str) and title.strip() else n
         problems = list(field_problems(entry))
         if not problems and "none" not in entry:
-            screen = entry["kind"] == "screen"
-            files = [(entry["file"], SCREEN_FILES if screen else DRAWING_FILES)]
-            files += [(entry["before"], PICTURE_FILES)] if "before" in entry else []
+            screen, prototype = entry["kind"] == "screen", entry["kind"] == "prototype"
+            files = program_files(entry) if prototype else \
+                [(entry["file"], SCREEN_FILES if screen else DRAWING_FILES)]
+            files += [(entry[f], PICTURE_FILES) for f in ("before", "still") if f in entry]
             problems = [p for file, types in files
                         if (p := path_problem(v["dir"], file, types))]
-            if not problems and not screen:
+            if not problems and prototype:
+                size = sum((v["dir"] / f).stat().st_size for f, _ in program_files(entry))
+                if size > PROTOTYPE_BYTES:
+                    problems = [f"the prototype has {size} bytes, limit {PROTOTYPE_BYTES}"]
+                else:
+                    errors += [f"{v['where']}/{file}: {p}; fix: put styles and the program "
+                               "into the files of the view (SPL-070)"
+                               for file, p in program_problems(program_texts(v["dir"], entry))]
+            elif not problems and not screen:
                 found = []
                 load_drawing(v["dir"] / entry["file"], entry["kind"], found)
                 errors += [f"{v['where']}/{entry['file']}: {p}; fix: correct the drawing, or "
@@ -122,7 +138,7 @@ def check_views(v, book, errors):
 def kind_problems(v, book, entries):
     why = present_parts(book, v["meta"])
     parts = {kind: part for part, kind in PART_KINDS.items()}
-    for kind in (*DIAGRAMS, "screen"):
+    for kind in (*DIAGRAMS, "screen", "prototype"):
         of_kind, part = [e for e in entries if e.get("kind") == kind], parts.get(kind)
         none = sum("none" in e for e in of_kind)
         views = [e for e in of_kind if "none" not in e]
@@ -133,12 +149,14 @@ def kind_problems(v, book, entries):
         elif none > 1:
             yield f"kind {kind} has a none entry and a second one"
         elif part and reason is None and views:
-            yield (f"a view of kind {kind} is there, but question '{asked}' is answered "
-                   "with no")
+            yield (f"a view of kind {kind} is there, but question '{asked}' is "
+                   f"{no_words(v['meta'], asked)}")
         elif none and reason and reason[0] == "question":
             yield f"kind {kind} has a none entry and a yes to '{reason[1]}'"
         elif none and not reason and kind != "screen":
             yield f"kind {kind} allows no none entry"
+        elif kind == "prototype" and len(views) > 1:
+            yield f"{len(views)} views of kind prototype, one is allowed"
         elif reason and not none and not chosen:
             yield f"no view of kind {kind}, because {reason_words(reason)}"
         elif kind == "screen" and v["kind"] == "feature" and not none and not chosen:

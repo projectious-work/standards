@@ -10,9 +10,12 @@ ALWAYS = ("changes", "look", "open", "risks", "decide")
 # part review, which stands and falls with --findings)
 KNOWN_PARTS = {
     "figures": ("header", "figures"), "changes": ("essentials", None),
-    "look": ("essentials", None), "options": ("essentials", "options"),
+    "look": ("essentials", None), "prototype": ("essentials", "interaction"),
+    "options": ("essentials", "options"),
     "milestones": ("essentials", "plan"), "open": ("essentials", None),
-    "risks": ("essentials", None), "decide": ("essentials", None),
+    "risks": ("essentials", None), "flags": ("essentials", "flags"),
+    "tuner": ("essentials", "tuning"), "priority": ("essentials", "backlog"),
+    "decide": ("essentials", None),
     "explainer": ("details", "concept"), "incident": ("details", "incident"),
     "status": ("details", "running"), "context": ("details", "architecture"),
     "containers": ("details", "architecture"), "components": ("details", "module"),
@@ -21,24 +24,40 @@ KNOWN_PARTS = {
     "walkthrough": ("details", "code"), "tests": ("details", "code"),
     "migration": ("details", "breaking"), "costs": ("details", "costs"),
     "review": ("details", "")}
+# The parts that the reader operates: a bundle may leave one out together with its question,
+# and a version may leave the question without an answer.
+OPERATED = ("prototype", "flags", "tuner", "priority")
+OPTIONAL = tuple(KNOWN_PARTS[p][1] for p in OPERATED)
 KNOWN_QUESTIONS = tuple(dict.fromkeys(q for _, q in KNOWN_PARTS.values() if q))
-PART_KINDS = {"context": "context", "containers": "container", "components": "component",
+PART_KINDS = {"prototype": "prototype", "context": "context", "containers": "container",
+              "components": "component",
               "network": "network", "data": "data", "flow": "flow",
               "sequence": "sequence"}   # part: kind of the views it shows
 # Columns of the table in the section of summary.md that a part has.
 PART_COLUMNS = {
     "figures": ("Figure", "What it says"), "changes": ("Topic", "Before", "After"),
-    "milestones": ("Step", "Result", "When"), "decide": ("Point", "What it means"),
+    "milestones": ("Step", "Result", "When"),
+    "priority": ("Task", "Why", "Proposal"), "decide": ("Point", "What it means"),
     "incident": ("Time", "What happened"), "status": ("Step", "State", "Deviation"),
     "data": ("Data", "Kept for", "About people"), "tests": ("What", "How it is tested"),
     "migration": ("Who", "What to do"),
     "costs": ("What", "Once", "Per month", "Basis")}
-FREE_PARTS = ("look", "options", "explainer", "walkthrough")   # sections without a fixed table
+FREE_PARTS = ("look", "options", "flags", "explainer",
+              "walkthrough")   # sections without a fixed table
 
 
 def rulebook_problems(data):
     """What is wrong with the file: it names exactly the known parts and
-    questions, each with its texts."""
+    questions, each with its texts. A part that the reader operates may be missing
+    together with its question."""
+    def ids_in(sort):
+        found = data.get(sort)
+        return {e.get("id") for e in found if isinstance(e, dict)} \
+            if isinstance(found, list) else set()
+
+    left = {name for part in OPERATED for name in (part, KNOWN_PARTS[part][1])
+            if part not in ids_in("block") and KNOWN_PARTS[part][1] not in ids_in("question")}
+
     def entries(sort, known, fields):
         found = data.get(sort)
         if not isinstance(found, list) or not all(isinstance(e, dict) for e in found):
@@ -46,7 +65,8 @@ def rulebook_problems(data):
             return
         ids = [e.get("id") for e in found]
         yield from (f"{sort} '{i}' is unknown" for i in ids if i not in known)
-        yield from (f"{sort} '{i}' is missing" for i in known if i not in ids)
+        yield from (f"{sort} '{i}' is missing" for i in known
+                   if i not in ids and i not in left)
         for field in ("id", *fields):
             values = [e.get(field) for e in found]
             if not all(isinstance(v, str) and v.strip() and v.isprintable() for v in values):
@@ -69,6 +89,8 @@ def rulebook_problems(data):
         needs = block.get("needs", []) if isinstance(block, dict) else []
         if not isinstance(needs, list) or any(n not in KNOWN_PARTS for n in needs):
             yield f"block '{block.get('id')}' needs an unknown part"
+        elif any(n in OPERATED for n in needs):
+            yield f"block '{block.get('id')}' needs a part that the reader operates"
 
 
 def load_rulebook(bundle, errors):
@@ -124,6 +146,10 @@ def reason_words(why):
         f"part '{why[1]}' needs it"
 
 
+def no_words(meta, question):
+    return "answered with no" if question in answers_of(meta) else "not answered"
+
+
 def check_answers(v, book, errors):
     answers, where = v["meta"].get("answers"), f"{v['where']}/SPEC.toml"
     found = []
@@ -133,6 +159,8 @@ def check_answers(v, book, errors):
     for question in book["questions"] if answers is not None else ():
         value = answers.get(question)
         if question not in answers:
+            if question in OPTIONAL:
+                continue
             found.append(f"question '{question}' has no answer")
         elif type(value) is not bool and not (isinstance(value, str) and value.strip()):
             found.append(f"'{question}' is not true, false, or a reason")

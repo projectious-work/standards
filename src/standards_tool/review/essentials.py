@@ -10,6 +10,9 @@ from ..specs import (
 )
 from .blocks import text_blocks
 from .look import fold, views_html
+from .operated import (
+    board_html, prototype_entry, prototype_html, switches_html, tasks_in, values_html,
+)
 from .writer import ONE_IMAGE, ONLY_IMAGES, escaped, html_table
 
 LEVEL_SIGNS = {"high": "\u25b2", "medium": "\u25c6", "low": "\u25cf"}
@@ -156,12 +159,31 @@ def views_of(v, kind):
     return [(n, e) for n, e in enumerate(v["views"], 1) if e.get("kind") == kind]
 
 
+def text_before(page, v, part, body):
+    """The text of an operated part outside its switches or its table."""
+    if part == "flags":
+        text = page.writer(v).markdown(level3_sections(body)[0], 2)
+    else:
+        blocks, rows = text_blocks(body), tasks_in(page, v, body)
+        board = next((b for b in blocks if b[0] == "table" and list(b[2]) == rows), None)
+        blocks = [b for b in blocks if b is not board]
+        text = page.writer(v).blocks(blocks, 2)
+    return f"<div{page.lang(v, True)}>{text}</div>" if text else ""
+
+
 def part_html(page, v, part):
     """One part for one version."""
     body, lang = shown_body(v, part, page.book), page.lang(v, True)
     note = page.translation_note(v) if body is not None else ""
     if part == "look":
         return f"{note}<div{lang}>{look_html(page, v, body)}</div>"
+    if part == "prototype":
+        return prototype_html(page, v) if prototype_entry(v) else earlier(v)
+    if part == "tuner":
+        return values_html(page, v) if v["tuned"] else earlier(v)
+    if part in ("flags", "priority") and body is not None:
+        make = switches_html if part == "flags" else board_html
+        return note + text_before(page, v, part, body) + make(page, v, body)
     out = []
     if part in PART_KINDS:
         entries = views_of(v, PART_KINDS[part])

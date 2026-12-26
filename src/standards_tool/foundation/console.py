@@ -11,7 +11,7 @@ usage (standards repository):
   standards.py config [<key>] [--explain] [--json]
   standards.py impact <rule ID> [--json]
   standards.py spec-page <slug>@v<N>... [--findings <file>]
-                         [--translation <slug>@v<N>:<language>=<file>]...
+                         [--translation <slug>@v<N>:<language>=<file>]... [--hosted]
   standards.py model-charts [--check]
   standards.py release-tag <version> --approved <commit> --approver <name>
                            --channel <text> [--metadata <file>]... [--sign] [--check]
@@ -26,7 +26,7 @@ usage (consumer repository, as .standards/standards.py):
                config [<key>] [--explain] [--json] |
                impact <rule ID> [--json] | model-charts [--check] |
                spec-page <slug>@v<N>... [--findings <file>]
-                         [--translation <slug>@v<N>:<language>=<file>]... |
+                         [--translation <slug>@v<N>:<language>=<file>]... [--hosted] |
                release-tag <version> --approved <commit> --approver <name>
                            --channel <text> [--metadata <file>]... [--sign] [--check]
 options: -h, --help   show this help; --version   print the bundle version"""
