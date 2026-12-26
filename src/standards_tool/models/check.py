@@ -147,7 +147,7 @@ def check_route(choice, declared, route, found):
         found.append(f"route {route['task']}: {cause}; fix: name another model or level "
                      "with both fallback keys, or neither (MRT-012)")
     for config in (default, *([] if cause or fallback[0] is None else [fallback])):
-        if config in choice.configs:
+        if config[1] in choice.by_id.get(config[0], {}).get("levels", []):
             check_routed(choice, declared, route, config, found)
 
 
@@ -158,6 +158,9 @@ def check_routed(choice, declared, route, config, found):
     model = choice.by_id[name]
     if model["status"] == "retired":
         found.append(f"{at}: {name} is retired; fix: choose an active model (MRT-012)")
+    elif model.get("reference"):
+        found.append(f"{at}: {name} is an earlier model, only for comparison; fix: "
+                     "choose a model without reference = true (MRT-023)")
     elif not choice.usable(model):
         found.append(f"{at}: no access offers {name}; fix: add the access, or choose a "
                      "usable model (MRT-004)")

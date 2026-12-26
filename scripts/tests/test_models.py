@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 projectious.work
 """Tests of models.toml and model-charts (feature specification
-standards-model-routing@v4), in a temporary repository."""
+standards-model-routing@v5), in a temporary repository."""
 import base64, contextlib, datetime, hashlib, html.parser, io, re, shutil, sys, tempfile
 import tomllib, unittest
 import xml.etree.ElementTree
@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from support import REPO, standards
 
 BUNDLE = REPO / "standards"
-SPEC = tomllib.loads((REPO / "docs/specs/standards-model-routing/v4/interfaces.toml").read_text())
+SPEC = tomllib.loads((REPO / "docs/specs/standards-model-routing/v5/interfaces.toml").read_text())
 FILE_FORMAT, DATA_FORMAT = SPEC["format"]
 EXAMPLE = FILE_FORMAT["example"]
 SETTINGS = "schema = 1\n[agents]\n" + "\n".join(
@@ -21,6 +21,21 @@ RESULT = ('[[result]]\nmodel = "{}"\nlevel = "{}"\ntask = "{}"\nstarted = {}\n'
           'accepted = {}\ncost = {}\nsource = "a.md"\ndate = "2026-12-20"\n')
 FILES = ["docs/models/index.html", "docs/models/pareto.svg", "docs/models/matrix.svg"]
 SMALL, LARGE = "alpha-small-2", "alpha-large-2"
+MARK_TEXT = next(t for t in SPEC["text"] if t["id"] == "text.marks")
+
+
+def earlier(ident, name, scores, benchmark="code-bench"):
+    """The records of an earlier model with {level: score}."""
+    levels = ", ".join(f'"{v}"' for v in scores)
+    return (f'[[model]]\nid = "{ident}"\nname = "{name}"\nprovider = "Alpha"\n'
+            f'family = "Alpha Large"\nlevels = [{levels}]\nstatus = "active"\n'
+            'weights = "closed"\nsource = "a.md"\nchecked = "2026-12-22"\nreference = true\n'
+            + "".join(f'[[score]]\nmodel = "{ident}"\nlevel = "{v}"\nbenchmark = '
+                      f'"{benchmark}"\nvalue = {n}\nsource = "a.md"\nchecked = "2026-12-22"\n'
+                      for v, n in scores.items()))
+
+
+OLD = earlier("alpha-large-1", "Alpha Large 1", {"low": 41, "high": 52.34})
 
 
 class Elements(html.parser.HTMLParser):
@@ -437,6 +452,108 @@ class ChartTest(ModelCase):
                       (self.repo / FILES[0]).read_text())
 
 
+class EarlierModelTest(ModelCase):
+    def marks(self, page, chart):
+        return {a["data-reference"]: (a["data-level"], a["data-y"])
+                for t, a, c in page.found if "data-reference" in a and c == chart}
+
+    def svg(self, task="coding"):
+        """The price chart of a task type as an element tree."""
+        text = (self.repo / FILES[0]).read_text()
+        found = re.search(rf'<svg[^>]*data-view="price" data-task="{task}".*?</svg>', text, re.S)
+        return xml.etree.ElementTree.fromstring(found[0])
+
+    def spots(self):
+        """[(name, y of the name, y of the line)] of the marks, from top to bottom."""
+        ns, out = "{http://www.w3.org/2000/svg}", []
+        for g in self.svg().iter(ns + "g"):
+            if g.get("data-reference"):
+                text, paths = g.find(ns + "text"), g.findall(ns + "path")
+                line = float(re.fullmatch(r"M[\d.]+ ([\d.]+)H[\d.]+", paths[1].get("d"))[1])
+                out.append((text.text, float(text.get("y")), line))
+        return out
+
+    def test_m2_11_never_routed(self):
+        flag = ('id = "alpha-small-2"', 'id = "alpha-small-2"\nreference = true')
+        name = {"model": SMALL, "rule": "MRT-023"}
+        expected = [self.message("route.reference", task=t, **name)
+                    for t in ("coding", "debugging")]
+        self.assertEqual(self.check(flag)[0], expected)
+        retired = ('levels = ["medium"]\nstatus = "active"',
+                   'levels = ["medium"]\nstatus = "retired"')
+        self.assertEqual(self.check(flag, retired)[0], [
+            self.message("route.retired", "MRT-012", task=t, model=SMALL)
+            for t in ("coding", "debugging")])
+        found = self.check(('id = "alpha-small-2"', 'id = "alpha-small-2"\nreference = "yes"'))[0]
+        self.assertEqual(len(found), 1)
+        self.assertIn("reference", found[0])
+
+    def test_m4_14_marks(self):
+        before = self.drawn()
+        page = self.drawn(extra=OLD)
+        for task in ("coding", "debugging", "overall"):
+            self.assertEqual(self.marks(page, ("price", task)),
+                             {"alpha-large-1": ("high", "52.34")})
+        self.assertEqual(self.marks(page, ("task-cost", "coding")), {})
+        self.assertEqual(page.charts(), before.charts())
+        for chart in before.charts():
+            self.assertEqual(page.values(*chart), before.values(*chart))
+            self.assertEqual(page.missing(*chart), before.missing(*chart))
+        self.assertEqual([s[0] for s in self.spots()], ["Alpha Large 1 · 52.3"])
+        matrix = (self.repo / FILES[2]).read_text()
+        self.assertNotIn("Alpha Large 1", matrix)
+        text = html.unescape((self.repo / FILES[0]).read_text())
+        for part in (MARK_TEXT["text"], MARK_TEXT["heading"], MARK_TEXT["usable"]):
+            self.assertIn(part, text)
+
+    def test_equal_levels_take_the_first(self):
+        page = self.drawn(extra=earlier("x", "X", {"low": 50, "high": 50}))
+        self.assertEqual(self.marks(page, ("price", "coding")), {"x": ("low", "50")})
+
+    def test_m4_15_names_do_not_overlap(self):
+        for low in (0, 50, 97.5):
+            with self.subTest(low=low):
+                self.drawn(extra="".join(earlier(f"x{i}", f"X {i}", {"a": low + i / 2})
+                                         for i in range(6)))
+                spots = self.spots()
+                self.assertEqual(len(spots), 6)
+                self.assertEqual(len({s[2] for s in spots}), 6)
+                gaps = [b[1] - a[1] for a, b in zip(spots, spots[1:])]
+                self.assertGreaterEqual(min(gaps), 15.9)
+                self.assertGreaterEqual(spots[0][1], standards.PLOT["top"])
+                self.assertLessEqual(spots[-1][1],
+                                     standards.PLOT["top"] + standards.PLOT["height"] + 5)
+
+    def test_m4_16_without_a_score(self):
+        search = ('[[benchmark]]\nid = "b2"\nname = "B2"\nversion = "1"\ntasks = ["{}"]\n'
+                  'min = 0\nmax = 100\nbetter = "higher"\nsource = "a.md"\n')
+        page = self.drawn(extra=search.format("research")
+                          + earlier("x", "X <1>", {"a": 50}, "b2"))
+        self.assertNotIn(("price", "research"), page.charts())
+        absent = MARK_TEXT["absent"].split("<")[0]
+        self.assertIn(absent + "X &lt;1&gt;.", (self.repo / FILES[0]).read_text())
+        scores = "".join(f'[[score]]\nmodel = "{m}"\nlevel = "{v}"\nbenchmark = "b2"\n'
+                         'value = 70\nsource = "a.md"\nchecked = "2026-12-22"\n'
+                         for m, v in ((LARGE, "high"), (SMALL, "medium")))
+        page = self.drawn(extra=search.format("coding") + OLD + scores)
+        self.assertEqual(self.marks(page, ("price", "coding")), {})
+        self.assertEqual(self.marks(page, ("price", "overall")), {})
+        self.assertIn("alpha-large-1", self.marks(page, ("price", "debugging")))
+        self.assertIn(absent + "Alpha Large 1.", (self.repo / FILES[0]).read_text())
+
+    def test_m5_13_other_charts_keep_their_bytes(self):
+        self.drawn()
+        self.assertFalse(any(".mark" in (self.repo / f).read_text() for f in FILES))
+        plain = standards.svg_style(standards.load_theme(self.repo, self.bundle, []))
+        self.drawn(extra=OLD)
+        page = (self.repo / FILES[0]).read_text()
+        self.assertNotIn("<script", page)
+        style = re.search(r'<style id="layout">(.*?)</style>', page, re.S)[1]
+        self.assertTrue(style.startswith(standards.PAGE_STYLE + plain))
+        digest = base64.b64encode(hashlib.sha256(style.encode()).digest()).decode()
+        self.assertIn(f"'sha256-{digest}'", page)
+
+
 class PageTest(ModelCase):
     def rows(self, name=FILES[2]):
         """{task title: cells} of the matrix, in order, read from the SVG."""
@@ -665,8 +782,11 @@ class BundleDataTest(ModelCase):
         self.assertEqual([data[k] for k in (
             "schema", "max_age_days", "min_results", "near_best", "front_weight",
             "other_weight", "input_share")], [1, 30, 10, 0.9, 3, 1, 0.8])
+        self.assertEqual((data["earlier"], data["earlier_versions"]),
+                         (DATA_FORMAT["earlier_list"], 2))
         script = (REPO / "scripts/standards.py").read_text()
-        for word in (*DATA_FORMAT["base_list"], "design-3d", "debugging"):
+        for word in (*DATA_FORMAT["base_list"], *DATA_FORMAT["earlier_list"], "design-3d",
+                     "debugging"):
             self.assertNotRegex(script, rf"\b{re.escape(word)}\b")
 
     def test_m6_1_lint(self):

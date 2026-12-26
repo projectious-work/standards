@@ -124,7 +124,9 @@ class Choice:
         self.benchmarks = data.get("benchmark", [])
         self.routes = {r["task"]: r for r in data.get("route", [])}
         self.titles = {t["id"]: t["title"] for t in rules["task"]}
-        self.configs = [(m["id"], level) for m in self.models for level in m["levels"]]
+        self.configs = [(m["id"], level) for m in self.models
+                        if not m.get("reference") for level in m["levels"]]
+        self.references = [m for m in self.models if m.get("reference")]
         self.offers = {same_text(o) for a in data.get("access", []) for o in a["offers"]}
         self.own = {same_text(a) for a in data["selection"].get("add", [])}
         self.max_age = data.get("max-age-days", rules["max_age_days"])
@@ -134,7 +136,8 @@ class Choice:
         return {same_text(model[k]) for k in ("id", "name", "family", "provider")}
 
     def usable(self, model):
-        return model["status"] != "retired" and bool(self.offers & self.names(model))
+        return (model["status"] != "retired" and not model.get("reference")
+                and bool(self.offers & self.names(model)))
 
     def weights(self):
         """Task type -> weight above 0, heaviest first, then in bundle order."""
