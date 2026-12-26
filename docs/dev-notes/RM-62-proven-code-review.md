@@ -10,3 +10,19 @@
 - **Skill choice:** the descriptions of `s-release-engineering` and `s-evidence` now name
   code review and converted documents. A sub-agent without other files (Opus 5.6) chose
   the expected skill in 66 of 66 sample tasks, two of them new.
+
+## 2026-12-26 Command
+
+- **Scope:** the command `standards.py change-review`, the module
+  `src/standards_tool/changes/`, and the recommendation in `VER-048`.
+- **Specifications:** `standards@v10`, `standards-architecture@v14`,
+  `standards-change-review@v1`.
+- **Own call of git:** `git_exact` in `foundation` keeps every byte of a file name, ignores
+  local replacements and grafts, and lets git fetch nothing. The general helper `git`
+  reads text and turns a carriage return in a name into a line feed; two files then became
+  one entry. Commands that use the helper still have this limit.
+- **Time:** 0.4 seconds for each call, with 2,000 changed of 20,000 files (`STC-015`).
+- **Moved:** `printed` from `impact` to `foundation`.
+- **Not tested:** Windows, macOS, and versions of git other than 2.43.
+- **Open:** the next ten reviews show whether the check finds gaps.
+- **Tests:** `scripts/tests/test_change_review.py`.

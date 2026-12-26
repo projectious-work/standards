@@ -6,6 +6,7 @@ from pathlib import Path
 
 from ..bundle import require_manifest
 from ..foundation import SOURCE_PREFIX, finding_exit, report, shown, usage_error
+from ..changes import cmd_change_review
 from ..impact import cmd_impact
 from ..lint import (
     lint_changelog, lint_duplicates, lint_vanished_ids, report_placeholders,
@@ -64,6 +65,8 @@ def source_main(root, cmd, rest):
         return cmd_check_specs(root, root / "standards", parse_base(rest))
     if cmd == "spec-page":
         return cmd_spec_page(root, root / "standards", rest)
+    if cmd == "change-review":
+        return cmd_change_review(root, rest)
     if cmd == "impact":
         return cmd_impact(root, root / "standards", SOURCE_PREFIX, rest)
     if cmd == "model-charts":

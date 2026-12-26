@@ -8,6 +8,7 @@ from ..bundle import lint_manifest, load_manifest, require_manifest, verify_lock
 from ..foundation import (
     LOCK, SETTINGS, VENDOR_DIR, fail, qualify, read, report, usage_error,
 )
+from ..changes import cmd_change_review
 from ..impact import cmd_impact
 from ..lint import report_placeholders
 from ..models import cmd_model_charts
@@ -78,6 +79,8 @@ def consumer_main(cmd, rest):
         return cmd_config(target, bundle, rest)
     if cmd == "spec-page":
         return cmd_spec_page(target, bundle, rest)
+    if cmd == "change-review":
+        return cmd_change_review(target, rest)
     if cmd == "impact":
         return cmd_impact(target, bundle, prefix, rest)
     if cmd == "model-charts":

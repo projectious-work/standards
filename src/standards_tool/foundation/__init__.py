@@ -5,14 +5,14 @@
 Public API: the names imported below. Everything else is private.
 """
 from .console import (
-    EXAMPLES_CONSUMER, EXAMPLES_SOURCE, fail, finding_exit, qualify, report,
-    set_consumer_mode, shown, usage_error, usage_text,
+    EXAMPLES_CONSUMER, EXAMPLES_SOURCE, fail, finding_exit, printed, qualify,
+    report, set_consumer_mode, shown, usage_error, usage_text,
 )
 from .files import (
     NOT_UTF8, OUTSIDE, SYMLINK_CAUSE, SYMLINK_FIX, digest, inside, read,
     read_inside, symlink_finding, unsafe_target, write,
 )
-from .git import git
+from .git import git, git_exact
 from .markdown import (
     anchors, code_spans, fence_count, find_table, heading_of, level2_sections, line_of,
     rows_of, section_lines, section_ranges, split_code, strip_fences, table_at, tables,
