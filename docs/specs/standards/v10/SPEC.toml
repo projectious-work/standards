@@ -1,0 +1,32 @@
+slug = "standards"
+kind = "concept"
+version = 10
+status = "frozen"
+supersedes = "standards@v9"
+basis = []
+roadmap = ["RM-62"]
+decisions = []
+
+[answers]
+figures = false
+options = false
+plan = false
+concept = false
+incident = false
+running = false
+architecture = "The building blocks change in standards-architecture@v14, which is approved together with this version."
+module = "The new module stands in standards-architecture@v14."
+network = "The tool opens no connection."
+data = "The tool stores nothing. The caller keeps the record with the pull request."
+process = true
+messages = "Only the reviewer and the tool take part."
+code = false
+breaking = "Every command works as before. The new one is optional."
+costs = false
+
+[[view]]
+kind = "flow"
+title = "A review that leaves out no file"
+file = "diagrams/flow.toml"
+caption = "The review itself stays with the reviewer."
+alt = "The tool lists the changed files. An agent or a person reviews them and writes down the result for each. The tool checks that no file is missing. If one is missing, it is named and the review goes on. If none is, the record goes with the pull request."

@@ -1,0 +1,68 @@
+[[node]]
+id = "list"
+name = "List the files"
+new = true
+column = 0
+row = 0
+type = "tool"
+text = "from git, one entry each"
+source = "STS-052"
+
+[[node]]
+id = "review"
+name = "Review"
+column = 1
+row = 0
+role = "person"
+type = "agent or person"
+text = "read each file, fill in the record"
+source = "STS-052"
+
+[[node]]
+id = "check"
+name = "Is it complete?"
+new = true
+column = 1
+row = 1
+role = "decision"
+type = "tool"
+text = "compares with git again"
+source = "STS-052"
+
+[[node]]
+id = "gaps"
+name = "Close the gaps"
+column = 0
+row = 1
+type = "agent or person"
+text = "each one is named with its repair"
+source = "STS-052"
+
+[[node]]
+id = "proof"
+name = "Attach the record"
+column = 2
+row = 1
+type = "agent or person"
+text = "it goes with the pull request"
+source = "STS-052"
+
+[[link]]
+from = "list"
+to = "review"
+text = "record"
+
+[[link]]
+from = "review"
+to = "check"
+text = "done"
+
+[[link]]
+from = "check"
+to = "gaps"
+text = "no"
+
+[[link]]
+from = "check"
+to = "proof"
+text = "yes"
