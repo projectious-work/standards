@@ -102,25 +102,6 @@ def set_states(choice, view, points):
                 for q in compared if q.weights == p.weights) else "efficient"
 
 
-def reference_marks(choice, view, tasks):
-    """(quality, model, level) of each earlier model that has a value for all task
-    types of the chart, at its best level; best first."""
-    if view != PRICE_VIEW:
-        return []
-    marks = []
-    for model in choice.references:
-        found = []
-        for level in model["levels"]:
-            values = {t: benchmark_quality(choice, (model["id"], level), t) for t in tasks}
-            if None not in values.values():
-                found.append((sum(w * values[t] for t, w in tasks.items())
-                              / sum(tasks.values()), level))
-        if found:
-            quality = max(q for q, _ in found)
-            marks.append((quality, model, next(v for q, v in found if q == quality)))
-    return sorted(marks, key=lambda m: -m[0])
-
-
 class Chart:
     """The points of one view for one task type or overall."""
 
@@ -133,7 +114,6 @@ class Chart:
             self.missing += [(what, config) for what in missing]
             if point:
                 self.points.append(point)
-        self.marks = reference_marks(choice, view, tasks)
         set_states(choice, view, self.points)
         for p in self.points:
             p.routes = [t for t in tasks if t in choice.routes and p.config

@@ -1584,9 +1584,7 @@ class Choice:
         self.benchmarks = data.get("benchmark", [])
         self.routes = {r["task"]: r for r in data.get("route", [])}
         self.titles = {t["id"]: t["title"] for t in rules["task"]}
-        self.configs = [(m["id"], level) for m in self.models
-                        if not m.get("reference") for level in m["levels"]]
-        self.references = [m for m in self.models if m.get("reference")]
+        self.configs = [(m["id"], level) for m in self.models for level in m["levels"]]
         self.offers = {same_text(o) for a in data.get("access", []) for o in a["offers"]}
         self.own = {same_text(a) for a in data["selection"].get("add", [])}
         self.max_age = data.get("max-age-days", rules["max_age_days"])
@@ -1596,7 +1594,7 @@ class Choice:
         return {same_text(model[k]) for k in ("id", "name", "family", "provider")}
 
     def usable(self, model):
-        return model["status"] != "retired" and not model.get("reference") and bool(self.offers & self.names(model))
+        return model["status"] != "retired" and bool(self.offers & self.names(model))
 
     def weights(self):
         """Task type -> weight above 0, heaviest first, then in bundle order."""
@@ -2613,25 +2611,6 @@ def set_states(choice, view, points):
                 for q in compared if q.weights == p.weights) else "efficient"
 
 
-def reference_marks(choice, view, tasks):
-    """(quality, model, level) of each earlier model that has a value for all task
-    types of the chart, at its best level; best first."""
-    if view != PRICE_VIEW:
-        return []
-    marks = []
-    for model in choice.references:
-        found = []
-        for level in model["levels"]:
-            values = {t: benchmark_quality(choice, (model["id"], level), t) for t in tasks}
-            if None not in values.values():
-                found.append((sum(w * values[t] for t, w in tasks.items())
-                              / sum(tasks.values()), level))
-        if found:
-            quality = max(q for q, _ in found)
-            marks.append((quality, model, next(v for q, v in found if q == quality)))
-    return sorted(marks, key=lambda m: -m[0])
-
-
 class Chart:
     """The points of one view for one task type or overall."""
 
@@ -2644,7 +2623,6 @@ class Chart:
             self.missing += [(what, config) for what in missing]
             if point:
                 self.points.append(point)
-        self.marks = reference_marks(choice, view, tasks)
         set_states(choice, view, self.points)
         for p in self.points:
             p.routes = [t for t in tasks if t in choice.routes and p.config
@@ -2681,7 +2659,6 @@ COLOR_RULES = """\
 .mc text { fill: INK; }
 .mc .soft { fill: SOFT; }
 .mc .grid { stroke: LINE; }
-.mc .mark { stroke: SOFT; }
 .mc .front { stroke: MAIN; }
 .mc .front.open { stroke: OPEN; }
 .mc .efficient { fill: MAIN; stroke: MAIN; }
@@ -2709,7 +2686,6 @@ def svg_style(theme):
 .mc {{ font: 13px {font("body")}; }}
 .mc .title {{ font: {theme["font"]["heading_weight"]} 17px {font("heading")}; }}
 .mc .grid {{ stroke-width: 1; }}
-.mc .mark {{ stroke-width: 1.5; stroke-dasharray: 1.5 4; fill: none; }}
 .mc .front {{ stroke-width: 2; fill: none; }}
 .mc .front.open {{ stroke-dasharray: 7 5; }}
 .mc .efficient, .mc .dominated, .mc .not-compared, .mc .default {{ stroke-width: 2; }}
@@ -2721,9 +2697,6 @@ def svg_style(theme):
 
 
 PLOT = {"left": 64, "top": 78, "width": 480, "height": 340, "legend": 590, "total": 1080}
-MARKED = {**PLOT, "left": 232, "width": 390, "legend": 650}     # room for earlier models
-MARK_NOTE = ("Dotted lines: earlier models at their best measured level, only to compare the "
-             "quality; their price is not shown.")
 
 
 def esc(value):
@@ -2774,20 +2747,19 @@ def tick_text(value):
 class Scales:
     """Positions of cost and quality in the plot area."""
 
-    def __init__(self, points, marks=()):
-        plot = self.plot = MARKED if marks else PLOT
+    def __init__(self, points):
         costs = [max(float(p.cost), 1e-9) for p in points if p.cost > 0]
         self.zero = any(p.cost == 0 for p in points)
-        self.left = plot["left"] + (56 if self.zero else 0)
-        self.right = plot["left"] + plot["width"]
+        self.left = PLOT["left"] + (56 if self.zero else 0)
+        self.right = PLOT["left"] + PLOT["width"]
         self.low, self.high = (min(costs) / 1.4, max(costs) * 1.4) if costs else (0, 0)
-        values = [float(p.quality) for p in points] + [float(m[0]) for m in marks]
+        values = [float(p.quality) for p in points]
         self.floor = max(0, math.floor(min(values) / 10) * 10 - 10)
         self.top = min(100, math.ceil(max(values) / 10) * 10 + 10)
 
     def x(self, cost):
         if cost == 0:
-            return self.plot["left"] + 24.0
+            return PLOT["left"] + 24.0
         share = math.log(max(float(cost), 1e-9) / self.low) / math.log(self.high / self.low)
         return self.left + share * (self.right - self.left)
 
@@ -2797,54 +2769,28 @@ class Scales:
 
 
 def axes(scales, view):
-    plot = scales.plot
-    bottom, out = plot["top"] + plot["height"], []
+    bottom, out = PLOT["top"] + PLOT["height"], []
     step = 5 if scales.top - scales.floor <= 40 else 10
     for q in range(scales.floor, scales.top + 1, step):
         y = scales.y(q)
-        out.append(f'<line class="grid" x1="{plot["left"]}" x2="{scales.right}" '
+        out.append(f'<line class="grid" x1="{PLOT["left"]}" x2="{scales.right}" '
                    f'y1="{y:.1f}" y2="{y:.1f}"/>')
-        out.append(svg_text(plot["left"] - 8, y + 4, q, "soft", "end"))
+        out.append(svg_text(PLOT["left"] - 8, y + 4, q, "soft", "end"))
     if scales.zero:
-        out.append(svg_text(plot["left"] + 24, bottom + 20, "0", "soft", "middle"))
+        out.append(svg_text(PLOT["left"] + 24, bottom + 20, "0", "soft", "middle"))
         out.append(f'<line class="grid" x1="{scales.left - 8}" x2="{scales.left - 8}" '
-                   f'y1="{plot["top"]}" y2="{bottom}"/>')
+                   f'y1="{PLOT["top"]}" y2="{bottom}"/>')
     for t in cost_ticks(scales.low, scales.high) if scales.high else []:
         out.append(svg_text(scales.x(t), bottom + 20, tick_text(t), "soft", "middle"))
     price = view == PRICE_VIEW
     unit = "Token price" if price else "Cost per accepted task"
-    out.append(svg_text((plot["left"] + scales.right) / 2, bottom + 42, unit + ", USD"
+    out.append(svg_text((PLOT["left"] + scales.right) / 2, bottom + 42, unit + ", USD"
                         + (" per million tokens" if price else "") + ", logarithmic",
                         "", "middle"))
-    middle = plot["top"] + plot["height"] / 2
+    middle = PLOT["top"] + PLOT["height"] / 2
     out.append(svg_text(16, middle, "Benchmark quality, 0 to 100" if price
                         else "Accepted tasks, %", "", "middle",
                         f' transform="rotate(-90 16 {middle:.1f})"'))
-    return out
-
-
-def reference_lines(scales, marks):
-    """Earlier models: the name left of the quality axis, and a dotted line at the
-    height of the quality. Names that would overlap move apart."""
-    left, out = scales.plot["left"], []
-    if not marks:
-        return out
-    spots = []
-    for quality, _, _ in marks:
-        spots.append(max(scales.y(quality), spots[-1] + 16 if spots else 0))
-    bottom = scales.plot["top"] + scales.plot["height"]
-    for i in range(len(spots) - 1, -1, -1):
-        spots[i] = min(spots[i], spots[i + 1] - 16 if i + 1 < len(spots) else bottom)
-    out.append(svg_text(left - 42, scales.plot["top"] - 14, "Earlier models", "soft", "end"))
-    for (quality, model, level), at in zip(marks, spots):
-        y, text = scales.y(quality), f"{model['name']} ({level}): quality {number(quality)}"
-        out.append(
-            f'<g data-reference="{esc(model["id"])}" data-level="{esc(level)}" '
-            f'data-y="{number(quality)}"><title>{esc(text)}</title>'
-            f'<path class="mark" d="M{left - 38} {at:.1f}L{left - 28} {y:.1f}"/>'
-            f'<path class="mark" d="M{left} {y:.1f}H{scales.right}"/>'
-            + svg_text(left - 42, at + 4, f"{short(model['name'], 18)} · "
-                       f"{number(round(float(quality), 1))}", "", "end") + "</g>")
     return out
 
 
@@ -2904,8 +2850,8 @@ def point_text(choice, p):
             f"{number(p.cost)}, {state_text(p)}" + (f", used for {used}" if used else ""))
 
 
-def legend(choice, points, plot):
-    x, y, out = plot["legend"], plot["top"], []
+def legend(choice, points):
+    x, y, out = PLOT["legend"], PLOT["top"], []
     for i, p in enumerate(points, 1):
         out.append(marker(p, x + 34, y - 4))
         out.append(svg_text(x + 18, y, i, "", "end"))
@@ -2947,22 +2893,19 @@ def wrap(text, limit):
 def pareto_svg(choice, chart):
     """One Pareto chart as an svg element."""
     points = sorted(chart.points, key=lambda p: (-p.quality, p.cost, p.config))
-    scales, title = Scales(points, chart.marks), chart_title(choice, chart)
-    rows, legend_end = legend(choice, points, scales.plot)
+    scales, title = Scales(points), chart_title(choice, chart)
+    rows, legend_end = legend(choice, points)
     notes = wrap(f"Refreshed {choice.data['refreshed']}. {LINE_NOTE}", 150)
     if chart.task == OVERALL:
         notes += wrap(covered_text(choice, chart), 150)
     if chart.view == PRICE_VIEW:
         notes += [PRICE_NOTE, PLAN_NOTE]
-    if chart.marks:
-        notes.append(MARK_NOTE)
     end = max(PLOT["top"] + PLOT["height"] + 56, legend_end)
     height = round(end + 18 * len(notes) + 10)
     out = [svg_open(PLOT["total"], height, title, f' data-chart="pareto" data-view="'
                     f'{chart.view}" data-task="{chart.task}"'),
            '<rect class="bg" width="100%" height="100%"/>',
            svg_text(16, 30, title, "title"), *axes(scales, chart.view),
-           *reference_lines(scales, chart.marks),
            *front_line(scales, points, "closed"),
            *front_line(scales, points, "open")]
     places = [(scales.x(p.cost), scales.y(p.quality)) for p in points]
@@ -3189,10 +3132,6 @@ def chart_section(choice, chart, heading):
                    f"{esc(covered_text(choice, chart))}.</p>")
         if chart.view == PRICE_VIEW:
             out.append(f"<p>{esc(PRICE_NOTE)} {esc(PLAN_NOTE)}</p>")
-    if chart.marks:
-        out.append(table("Earlier models for comparison", ("Model", "Level", "Quality"), [(
-            cell(model["name"]), cell(level), cell(number(quality), "n"))
-            for quality, model, level in chart.marks]))
     if chart.missing:
         out.append("<details><summary>Not in this chart: missing data</summary><ul>")
         out += [f'<li data-missing="{what}" data-model="{esc(c[0])}" data-level="{esc(c[1])}">'
@@ -3265,8 +3204,7 @@ def data_tables(choice):
         cell(m["name"] + (" (own)" if is_own(choice, m) else "")), cell(m["id"]),
         cell(m["provider"]), cell(m["status"] + (f", retires {m['retires']}"
                                                  if "retires" in m else "")),
-        cell(m["weights"]), cell("only for comparison" if m.get("reference")
-                              else "yes" if choice.usable(m) else "no"),
+        cell(m["weights"]), cell("yes" if choice.usable(m) else "no"),
         source_cell(m["source"]), date_cell(choice, m["checked"])) for m in choice.models]),
         table("Prices, USD per million tokens", (
             "Model", "Input", "Output", "Basis", "Source", "Checked"), [(
@@ -3496,7 +3434,7 @@ def check_route(choice, declared, route, found):
         found.append(f"route {route['task']}: {cause}; fix: name another model or level "
                      "with both fallback keys, or neither (MRT-012)")
     for config in (default, *([] if cause or fallback[0] is None else [fallback])):
-        if config[1] in choice.by_id.get(config[0], {}).get("levels", []):
+        if config in choice.configs:
             check_routed(choice, declared, route, config, found)
 
 
@@ -3507,9 +3445,6 @@ def check_routed(choice, declared, route, config, found):
     model = choice.by_id[name]
     if model["status"] == "retired":
         found.append(f"{at}: {name} is retired; fix: choose an active model (MRT-012)")
-    elif model.get("reference"):
-        found.append(f"{at}: {name} is only a mark for comparison; fix: choose a model "
-                     "without reference = true (MRT-023)")
     elif not choice.usable(model):
         found.append(f"{at}: no access offers {name}; fix: add the access, or choose a "
                      "usable model (MRT-004)")

@@ -1,0 +1,41 @@
+slug = "standards-model-routing"
+kind = "feature"
+version = 5
+status = "draft"
+supersedes = "standards-model-routing@v4"
+basis = ["standards-architecture@v12"]
+roadmap = ["RM-61"]
+decisions = []
+
+[answers]
+figures = false
+options = true
+plan = false
+concept = false
+incident = false
+running = true
+architecture = "The same command draws the same three files; no part is added."
+module = "No module is added or removed."
+network = "The command still opens no connection."
+data = "A model in the file gets one more optional mark; the list of the standards gets two more entries."
+process = "The steps of a refresh stay the same."
+messages = "Nobody new takes part."
+code = false
+breaking = "Nothing stops working, and charts without earlier models stay up to date."
+costs = false
+
+[[view]]
+kind = "screen"
+title = "A chart before and after"
+file = "design/chart.png"
+caption = "Published test results of December 2026; earlier models stand left of the axis"
+alt = "The chart for debugging. Left of the quality axis stand Claude Opus 5 with 53.3, GPT-5.6 Sol with 38.5, Claude Opus 4.8 with 23.6, and Claude Sonnet 5 with 12.1. A dotted line runs from each into the chart. Muse Ember 1.1 with 47.3 lies between the first two."
+before = "design/chart-before.png"
+before_alt = "The same chart without earlier models. The quality axis begins at 30."
+
+[[view]]
+kind = "screen"
+title = "Names that lie close together"
+file = "design/chart-close.png"
+caption = "The names move apart, the lines stay at the exact height"
+alt = "The chart for coding. GPT-5.6 Sol with 28.9 and Claude Opus 5 with 28.1 have almost the same height. Their names stand below each other, joined to their lines by short strokes."

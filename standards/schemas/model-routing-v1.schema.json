@@ -176,10 +176,6 @@
                 "type": "string",
                 "format": "date"
               },
-              "reference": {
-                "description": "true for an earlier model that is only a mark for comparison beside the quality axis.",
-                "type": "boolean"
-              },
               "source": {
                 "$ref": "#/$defs/source"
               },
