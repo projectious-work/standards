@@ -36,6 +36,8 @@ Usage inside a consumer repository:
                                             # settings in force
     python3 .standards/standards.py impact <rule ID> [--json]
                                             # what cites a rule
+    python3 .standards/standards.py change-review --base <ref> [--check <record>]
+                                            # files of a change and their review
     python3 .standards/standards.py model-charts [--check]
                                             # draw docs/models/ from models.toml
     python3 .standards/standards.py spec-page <slug>@v<N>... [--findings <file>]
@@ -98,6 +100,12 @@ nothing.
 
 `model-charts`, here and in a consumer repository, draws the Pareto charts and
 the matrix of `models.toml` to `docs/models/`; `--check` only compares.
+
+`change-review`, here and in a consumer repository, prints the empty review record
+of the commits between `<ref>` and HEAD: one entry for each changed file. The
+reviewer fills it in; `--check` fails until each file is reviewed, or skipped with a
+reason. It writes nothing and does not judge the change. Uncommitted work is not
+part of it.
 
 `release-tag`, here and in a consumer repository, finds the merged commit
 `chore(release): <version>` on `main` or an `lts/*` line, checks it, and sets the

@@ -14,7 +14,7 @@ id = "commands"
 path = "src/standards_tool/commands"
 owns = "Arguments and flow of install, sync, and check"
 api = ["src/standards_tool/commands/__init__.py"]
-uses = ["bundle", "foundation", "impact", "lint", "models", "releases", "repository", "review", "scaffold", "specs", "theme", "views"]
+uses = ["bundle", "changes", "foundation", "impact", "lint", "models", "releases", "repository", "review", "scaffold", "specs", "theme", "views"]
 
 [[module]]
 id = "scaffold"
@@ -36,6 +36,13 @@ path = "src/standards_tool/impact"
 owns = "What depends on a rule"
 api = ["src/standards_tool/impact/__init__.py"]
 uses = ["bundle", "foundation", "lint"]
+
+[[module]]
+id = "changes"
+path = "src/standards_tool/changes"
+owns = "Which files a change has, and whether a review record accounts for them"
+api = ["src/standards_tool/changes/__init__.py"]
+uses = ["formats", "foundation"]
 
 [[module]]
 id = "releases"

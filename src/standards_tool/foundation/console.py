@@ -10,6 +10,7 @@ usage (standards repository):
   standards.py check-specs [--base <ref>]
   standards.py config [<key>] [--explain] [--json]
   standards.py impact <rule ID> [--json]
+  standards.py change-review --base <ref> [--check <record>]
   standards.py spec-page <slug>@v<N>... [--findings <file>]
                          [--translation <slug>@v<N>:<language>=<file>]... [--hosted]
   standards.py model-charts [--check]
@@ -25,6 +26,7 @@ usage (consumer repository, as .standards/standards.py):
   standards.py check | sync | check-specs [--base <ref>] |
                config [<key>] [--explain] [--json] |
                impact <rule ID> [--json] | model-charts [--check] |
+               change-review --base <ref> [--check <record>] |
                spec-page <slug>@v<N>... [--findings <file>]
                          [--translation <slug>@v<N>:<language>=<file>]... [--hosted] |
                release-tag <version> --approved <commit> --approver <name>
@@ -105,3 +107,8 @@ def report(problems, warnings=()):
 def shown(value):
     """A value as printed in a finding: one line, ASCII."""
     return value.encode("unicode_escape").decode("ascii")
+
+
+def printed(value):
+    """A value on a line of its own in an output: unchanged where it is printable."""
+    return value if value.isprintable() else shown(value)

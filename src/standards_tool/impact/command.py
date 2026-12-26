@@ -5,7 +5,7 @@ import json, re
 
 from ..bundle import rel, require_manifest, standard_files
 from ..foundation import (
-    SPEC_ROOT, fail, finding_exit, git, line_of, read, shown, usage_error,
+    SPEC_ROOT, fail, finding_exit, git, line_of, printed, read, shown, usage_error,
 )
 from .citations import (
     citing_rule, definitions, lines, positions, retired_line,
@@ -139,10 +139,6 @@ def collect(repo, bundle, prefix, m, rule):
             {"file": path, "line": n} for n in found]
     result["searched"] = len(texts) + len(files)
     return result
-
-
-def printed(path):
-    return path if path.isprintable() else shown(path)
 
 
 def cmd_impact(repo, bundle, prefix, rest):

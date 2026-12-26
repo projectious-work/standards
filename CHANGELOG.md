@@ -66,6 +66,10 @@ All notable changes to the standards are listed here. The format follows
 - `VER-048` to `VER-052`: a code review accounts for each changed file, reads the callers,
   names a concrete case for each finding, drops only refuted findings, and lists changed
   behavior apart from them. Roadmap: RM-62.
+- `standards.py change-review --base <ref>` prints a review record with one entry for each
+  changed file; `--check <record>` fails while a file has no answer. It writes nothing and
+  contacts no server. `VER-048` recommends it. Specifications: `standards@v10`,
+  `standards-architecture@v14`, `standards-change-review@v1`. Roadmap: RM-62.
 - `ARC-081`: an order to look for existing code before writing new code. Roadmap: RM-63.
 - `ABL-056` and `ABL-057`: the effect of a skill is measured with and without it.
   Roadmap: RM-64.

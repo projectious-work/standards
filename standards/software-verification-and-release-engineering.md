@@ -126,10 +126,16 @@ A security review follows its own steps (`SEC-020`) and keeps every finding
 (`SEC-024`). For every other review of a code change:
 
 - **VER-048** The review SHOULD account for each changed file. The list comes from
-  git, not from the reviewer: `git diff --name-status <base>...<head>`. Each file ends
-  as reviewed, or as skipped with a reason, such as "generated from X". The result
-  names the reviewed commit and the counts. A long change is read in groups of files
-  that belong together.
+  git, not from the reviewer:
+  `git diff --name-status --no-renames --ignore-submodules=none <base>...<head>`.
+  Each file ends as reviewed, or as skipped with a reason, such as "generated from X".
+  The result names the reviewed commit and the counts. A long change is read in groups
+  of files that belong together.
+  - The command `change-review --base <ref>` of `.standards/standards.py` prints this
+    list as a record to fill in, with room for findings, questions, and changed behavior.
+    With `--check <record>` it fails while a file has no answer. Reviewers SHOULD use it.
+  - The record goes with the proof of the pull request (`VER-014`) and is not committed.
+    After a fix, `--base` can name the last reviewed commit.
 - **VER-049** The reviewer SHOULD also read what the diff does not show: the callers of
   each function whose signature, result, or behavior changed, and the tests that cover
   it.

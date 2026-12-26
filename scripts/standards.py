@@ -39,6 +39,8 @@ Usage inside a consumer repository:
                                             # settings in force
     python3 .standards/standards.py impact <rule ID> [--json]
                                             # what cites a rule
+    python3 .standards/standards.py change-review --base <ref> [--check <record>]
+                                            # files of a change and their review
     python3 .standards/standards.py model-charts [--check]
                                             # draw docs/models/ from models.toml
     python3 .standards/standards.py spec-page <slug>@v<N>... [--findings <file>]
@@ -101,6 +103,12 @@ nothing.
 
 `model-charts`, here and in a consumer repository, draws the Pareto charts and
 the matrix of `models.toml` to `docs/models/`; `--check` only compares.
+
+`change-review`, here and in a consumer repository, prints the empty review record
+of the commits between `<ref>` and HEAD: one entry for each changed file. The
+reviewer fills it in; `--check` fails until each file is reviewed, or skipped with a
+reason. It writes nothing and does not judge the change. Uncommitted work is not
+part of it.
 
 `release-tag`, here and in a consumer repository, finds the merged commit
 `chore(release): <version>` on `main` or an `lts/*` line, checks it, and sets the
@@ -190,6 +198,7 @@ usage (standards repository):
   standards.py check-specs [--base <ref>]
   standards.py config [<key>] [--explain] [--json]
   standards.py impact <rule ID> [--json]
+  standards.py change-review --base <ref> [--check <record>]
   standards.py spec-page <slug>@v<N>... [--findings <file>]
                          [--translation <slug>@v<N>:<language>=<file>]... [--hosted]
   standards.py model-charts [--check]
@@ -205,6 +214,7 @@ usage (consumer repository, as .standards/standards.py):
   standards.py check | sync | check-specs [--base <ref>] |
                config [<key>] [--explain] [--json] |
                impact <rule ID> [--json] | model-charts [--check] |
+               change-review --base <ref> [--check <record>] |
                spec-page <slug>@v<N>... [--findings <file>]
                          [--translation <slug>@v<N>:<language>=<file>]... [--hosted] |
                release-tag <version> --approved <commit> --approver <name>
@@ -287,37 +297,57 @@ def shown(value):
     return value.encode("unicode_escape").decode("ascii")
 
 
+def printed(value):
+    """A value on a line of its own in an output: unchanged where it is printable."""
+    return value if value.isprintable() else shown(value)
+
+
 # ---------- foundation/git: The only place that starts a process: git ----------
 
 GIT_TIMEOUT = 300
 
 
-def git(repo, *args, stdin=None, strip=True):
+def git(repo, *args, stdin=None, strip=True, exact=None):
     """Run git with an argument list; return stdout, or None on failure.
     Output is decoded as UTF-8 whatever the locale; undecodable bytes are
-    kept as surrogate escapes so paths still round-trip."""
-    env = {**os.environ, "GIT_OPTIONAL_LOCKS": "0", "GIT_TERMINAL_PROMPT": "0"}
+    kept as surrogate escapes so paths still round-trip. `exact` is for
+    git_exact: a further environment; the finished process is returned, in bytes."""
+    env = {**os.environ, "GIT_OPTIONAL_LOCKS": "0", "GIT_TERMINAL_PROMPT": "0",
+           **(exact or {})}
     for var in ("GIT_DIR", "GIT_WORK_TREE", "GIT_OBJECT_DIRECTORY",
                 "GIT_COMMON_DIR"):
         # git -C <repo> would resolve a relative path against <repo>.
         if env.get(var) and not os.path.isabs(env[var]):
             env[var] = os.path.abspath(env[var])
+    text = {} if exact else {"encoding": "utf-8", "errors": "surrogateescape"}
     try:
         r = subprocess.run(["git", "-C", str(repo), "-c", "core.quotepath=off",
                             *args], input=stdin, capture_output=True,
-                           encoding="utf-8", errors="surrogateescape",
                            timeout=GIT_TIMEOUT, stdin=None if stdin is not None
                            else subprocess.DEVNULL,
-                           env=env)
+                           env=env, **text)
     except FileNotFoundError:
         fail("git is required but was not found; install git and rerun")
     except subprocess.TimeoutExpired:
         fail(f"git {args[0]} in {repo} timed out after {GIT_TIMEOUT} s; fix: "
              "check the repository (for example a lock or a slow filesystem) "
              "and rerun")
+    if exact:
+        return r
     if r.returncode != 0:
         return None
     return r.stdout.strip() if strip else r.stdout
+
+
+def git_exact(repo, *args):
+    """(stdout or None, stderr) of git on exactly what the commits hold: every byte
+    of a path, a carriage return included, without local replacements and grafts, and
+    without fetching what a partial clone lacks."""
+    r = git(repo, *args, exact={
+        "GIT_NO_REPLACE_OBJECTS": "1", "GIT_GRAFT_FILE": os.devnull,
+        "GIT_ALLOW_PROTOCOL": "", "GIT_NO_LAZY_FETCH": "1", "LC_ALL": "C"})
+    out, err = (raw.decode("utf-8", "surrogateescape") for raw in (r.stdout, r.stderr))
+    return out if r.returncode == 0 else None, err
 
 
 # ---------- foundation/names: Names and paths that several modules share ----------
@@ -834,6 +864,383 @@ def lint_manifest(bundle, m, extra_files=()):
                             f"on-demand list ({', '.join(skills)}); fix: keep "
                             "it in one")
     return problems, warnings
+
+
+# ---------- changes/record: The review record of a change: its empty form and its check ----------
+
+FILE_STATES = ("open", "reviewed", "skipped")
+FINDING_STATES = ("open", "fixed", "accepted", "refuted")
+SEVERITIES = ("critical", "high", "medium", "low", "info")
+FIELDS = {  # table: {key: (type, required)}
+    "file": {"path": (str, True), "change": (str, True), "state": (str, True),
+             "reason": (str, False)},
+    "finding": {"file": (str, True), "case": (str, True), "severity": (str, True),
+                "state": (str, True), "reason": (str, False), "line": (int, False)},
+    "question": {"file": (str, True), "text": (str, True), "line": (int, False)},
+    "behavior": {"file": (str, True), "before": (str, True), "after": (str, True),
+                 "intended": (bool, True)},
+}
+NOTES = ("finding", "question", "behavior")
+TYPES = {str: "a text", bool: "true or false", int: "a number from 1"}
+COMMIT = re.compile(r"[0-9a-f]{40}(?:[0-9a-f]{24})?")
+MAX_LINE = 10**9
+ENCODED = "bytes:"   # start of a path in percent encoding
+HELP = """\
+# Review record. Give each file the state "reviewed", or "skipped" with a reason.
+# Add each finding, question, and changed behavior as a table of its own:
+#
+# [[finding]]
+# file = "path"
+# case = "which input or state leads to which wrong result"
+# severity = "critical, high, medium, low, or info"
+# state = "open, fixed, accepted, or refuted"
+# reason = "needed for accepted and refuted"
+# line = 1   # optional
+#
+# [[question]]   # a doubt without a concrete case
+# file = "path"
+# text = "what you could not settle"
+#
+# [[behavior]]
+# file = "path"
+# before = "what users or callers saw"
+# after = "what they see now"
+# intended = true
+"""
+
+
+def toml_string(text):
+    """A TOML basic string. JSON escapes are valid there; other characters that a
+    terminal would not show as they are get one too."""
+    quoted = json.dumps(text, ensure_ascii=False)
+    return "".join(c if c.isprintable() else f"\\U{ord(c):08X}" for c in quoted)
+
+
+def percent_encoded(raw):
+    return re.sub(rb"[^A-Za-z0-9_.~/-]", lambda m: b"%%%02X" % m.group()[0],
+                  raw).decode("ascii")
+
+
+def record_path(path):
+    """The path as the record holds it. A name that is not UTF-8 stands in
+    percent encoding after `bytes:`, and so does one that begins like that."""
+    raw = path.encode("utf-8", "surrogateescape")
+    try:
+        raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return ENCODED + percent_encoded(raw)
+    return ENCODED + percent_encoded(raw) if path.startswith(ENCODED) else path
+
+
+def empty_record(base, head, files):
+    """The record of a change before the review, as TOML."""
+    tables = [f"\n[[file]]\npath = {toml_string(path)}\nchange = \"{change}\"\n"
+              'state = "open"\n' for path, change in files.items()]
+    return f'{HELP}\nbase = "{base}"\nhead = "{head}"\n' + "".join(tables)
+
+
+def has_type(value, kind):
+    if kind is int:
+        return type(value) is int and 1 <= value <= MAX_LINE
+    return isinstance(value, kind)
+
+
+def is_commit(value):
+    return isinstance(value, str) and COMMIT.fullmatch(value) is not None
+
+
+def check_form(record):
+    """(findings about keys and types, {table: its entries without such a finding})."""
+    problems = [f"unknown key {shown(key)}; fix: remove it"
+                for key in record if key not in ("base", "head", *FIELDS)]
+    problems += [f"{key} is not a commit ID; fix: start from a new empty record"
+                 for key in ("base", "head") if not is_commit(record.get(key))]
+    sound = {}
+    for table, fields in FIELDS.items():
+        entries, sound[table] = record.get(table, []), []
+        if not isinstance(entries, list) or not all(isinstance(e, dict) for e in entries):
+            problems.append(f"{table} is not a list of tables; fix: write [[{table}]]")
+            continue
+        for n, entry in enumerate(entries, 1):
+            found = check_entry(f"{table} {n}", entry, fields)
+            problems += found
+            if not found:
+                sound[table].append((n, entry))
+    return problems, sound
+
+
+def check_entry(where, entry, fields):
+    problems = [f"{where}: unknown key {shown(key)}; fix: remove it"
+                for key in entry if key not in fields]
+    for key, (kind, required) in fields.items():
+        value = entry.get(key)
+        if value is None and not required:
+            continue
+        if not has_type(value, kind):
+            problems.append(f"{where}: {key} is missing or not {TYPES[kind]}; fix: "
+                            "correct it")
+        elif kind is str and required and not value.strip():
+            problems.append(f"{where}: {key} is empty; fix: fill it in")
+    return problems
+
+
+def allowed_value(where, key, value, allowed):
+    return [] if value in allowed else [
+        f"{where}: {key} is {shown(value)}; fix: use {', '.join(allowed)}"]
+
+
+def needs_reason(where, entry, states):
+    if entry["state"] in states and not entry.get("reason", "").strip():
+        return [f"{where}: {entry['state']} without a reason; fix: add reason"]
+    return []
+
+
+def named_paths(record):
+    """Paths of all entries, those with a wrong form included: such a file already has
+    a finding and is not reported as missing too."""
+    entries = record.get("file", [])
+    return {e["path"] for e in (entries if isinstance(entries, list) else [])
+            if isinstance(e, dict) and isinstance(e.get("path"), str)}
+
+
+def check_files(record, sound, files):
+    """Findings about the list of files: complete, once each, and none open."""
+    problems, seen = [], set()
+    for _, entry in sound:
+        path = entry["path"]
+        where = shown(path)
+        if path in seen:
+            problems.append(f"{where}: listed twice; fix: keep one entry")
+            continue
+        seen.add(path)
+        if path not in files:
+            problems.append(f"{where}: not part of the change; fix: remove the entry")
+            continue
+        if entry["change"] != files[path]:
+            problems.append(f"{where}: the file is {files[path]}, not "
+                            f"{shown(entry['change'])}; fix: correct change")
+        problems += allowed_value(where, "state", entry["state"], FILE_STATES)
+        if entry["state"] == "open":
+            problems.append(f"{where}: not reviewed; fix: review it, or skip it with a reason")
+        problems += needs_reason(where, entry, ("skipped",))
+    named = named_paths(record)
+    problems += [f"{shown(path)}: missing in the record; fix: add the file and review it"
+                 for path in files if path not in named]
+    if sound and all(entry["state"] == "skipped" for _, entry in sound):
+        problems.append("every file is skipped; fix: review at least one")
+    return problems
+
+
+def check_notes(sound, known):
+    """Findings about the entries of the tables `finding`, `question`, `behavior`."""
+    problems = []
+    for table in NOTES:
+        for n, entry in sound[table]:
+            where = f"{table} {n}"
+            if entry["file"] not in known:
+                problems.append(f"{where}: {shown(entry['file'])} is not a file of the "
+                                "repository; fix: correct file")
+            if table == "finding":
+                problems += allowed_value(where, "severity", entry["severity"], SEVERITIES)
+                problems += allowed_value(where, "state", entry["state"], FINDING_STATES)
+                problems += needs_reason(where, entry, ("accepted", "refuted"))
+    return problems
+
+
+# ---------- foundation/options: Options with values, for the commands that take several ----------
+
+def parse_options(cmd, rest, valued, flags=(), repeated=()):
+    """Split arguments into ({--option: value}, operands). A value is the
+    next argument, whatever it looks like, or follows `=`. A flag has the
+    value True; a repeated option has the list of its values."""
+    opts, operands, i = {}, [], 0
+    while i < len(rest):
+        a = rest[i]
+        if a.startswith("-") and a != "-":
+            name, eq, value = a.partition("=")
+            if name in flags and not eq and name not in opts:
+                opts[name] = True
+                i += 1
+                continue
+            if name not in (*valued, *repeated, *flags) or (name in flags and eq):
+                usage_error(f"{cmd}: unknown option {shown(name)}")
+            if name in opts and name not in repeated:
+                usage_error(f"{cmd}: {name} given twice")
+            if not eq:
+                i += 1
+                if i >= len(rest):
+                    usage_error(f"{cmd}: {name} needs a value")
+                value = rest[i]
+            if name in repeated:
+                opts.setdefault(name, []).append(value)
+            else:
+                opts[name] = value
+        else:
+            operands.append(a)
+        i += 1
+    return opts, operands
+
+
+# ---------- changes/command: The command change-review ----------
+
+CHANGE_KINDS = {"A": "added", "M": "modified", "D": "deleted", "T": "type changed"}
+RECORD_BYTES = 50_000_000
+LACKS_OBJECTS = ("change-review: this clone does not hold all files of the two commits; "
+                 "fix: use a full clone, or fetch what is missing")
+
+
+def commit_of(repo, ref):
+    """Commit ID of a name, or None. A name with two meanings is an error: git would
+    silently take one of them, and the list could be too short. HEAD always has one."""
+    out, err = git_exact(repo, "-c", "core.warnAmbiguousRefs=true", "rev-parse",
+                         "--verify", "--end-of-options", f"{ref}^{{commit}}")
+    if ref != "HEAD" and "is ambiguous" in err:
+        fail(f"change-review: {shown(ref)} has more than one meaning in this clone; fix: "
+             "give the full name, for example refs/heads/main")
+    return out.strip() if out and is_commit(out.strip()) else None
+
+
+def commits(repo, ref):
+    """(merge base, head): what the change is compared with, and its last commit."""
+    if git_exact(repo, "rev-parse", "--git-dir")[0] is None:
+        fail(f"change-review: {repo} is not a git repository; fix: run the command in one")
+    head, other = commit_of(repo, "HEAD"), commit_of(repo, ref)
+    if head is None or other is None:
+        missing = "HEAD" if head is None else shown(ref)
+        fail(f"change-review: {missing} names no commit; fix: name a branch or commit "
+             "of this clone, or fetch it first")
+    base, err = git_exact(repo, "merge-base", other, head)
+    if re.search(r"^(?:error|fatal):", err, re.M):   # hints do not count
+        fail(LACKS_OBJECTS)
+    if not base:
+        fail(f"change-review: {shown(ref)} and HEAD have no common commit; fix: name the "
+             "branch that the change goes to; in a shallow clone, fetch its history")
+    return base.strip(), head
+
+
+def change_files(repo, base, head):
+    """{path as in the record: kind of change}, sorted. A renamed file is one deleted
+    and one added."""
+    out = git_exact(repo, "diff-tree", "-r", "-z", "--no-renames", "--name-status",
+                    "--ignore-submodules=none", base, head)[0]
+    if out is None:
+        fail(LACKS_OBJECTS)
+    parts = out.split("\0")[:-1]
+    if not parts:
+        fail("change-review: HEAD changes no file; fix: commit the change, or name the "
+             "branch it goes to with --base")
+    if len(set(parts[1::2])) < len(parts) // 2:
+        fail("change-review: git lists a file twice, so a commit is damaged; fix: run git "
+             "fsck")
+    return dict(sorted((record_path(path), CHANGE_KINDS[kind])
+                       for kind, path in zip(parts[::2], parts[1::2])))
+
+
+def read_record(name):
+    try:
+        size = Path(name).stat().st_size if Path(name).is_file() else None
+        raw = Path(name).read_bytes() if size is not None and size <= RECORD_BYTES else b""
+    except (OSError, ValueError):   # no right to read it, or no possible file name
+        size = None
+    if size is None:
+        fail(f"change-review: {shown(name)} is not a file; fix: name the review record")
+    if size > RECORD_BYTES:
+        fail(f"change-review: {shown(name)} is over {RECORD_BYTES} bytes; fix: shorten "
+             "its texts")
+    try:
+        return load_toml(raw.decode("utf-8"))
+    except ValueError as e:
+        fail(f"change-review: {shown(name)} is not valid TOML: {e}; fix: correct it")
+
+
+def known_files(repo, head, files):
+    """The changed files and every other file of the last commit: a finding can
+    lie in a caller that the change does not touch."""
+    out = git_exact(repo, "ls-tree", "-r", "-z", "--name-only", "--full-tree", head)[0]
+    if out is None:
+        fail(LACKS_OBJECTS)
+    return {*files, *map(record_path, out.split("\0"))}
+
+
+def record_problems(repo, record, base, head, files):
+    """Every finding about the record. An entry with a wrong form is not read further,
+    and neither is a record of another change."""
+    problems, sound = check_form(record)
+    if not all(is_commit(record.get(key)) for key in ("base", "head")):
+        return problems
+    if (record["base"], record["head"]) != (base, head):
+        return [*problems, f"the record is for {shown(record['base'][:12])} to "
+                f"{shown(record['head'][:12])}, but the change is {base[:12]} to "
+                f"{head[:12]}; fix: make a new record and review what changed since"]
+    problems += check_files(record, sound["file"], files)
+    if any(sound[table] for table in NOTES):
+        problems += check_notes(sound, known_files(repo, head, files))
+    return problems
+
+
+def stated(entries, states):
+    counts = [(sum(e["state"] == s for e in entries), s) for s in states]
+    return ", ".join(f"{n} {s}" for n, s in counts if n) or "none"
+
+
+def path_text(path):
+    """A path in the output; a backslash is escaped, as in an escaped line break."""
+    return shown(path) if "\\" in path else printed(path)
+
+
+def place(entry):
+    return path_text(entry["file"]) + (f":{entry['line']}" if "line" in entry else "")
+
+
+def write_utf8(text):
+    """Print in UTF-8, whatever the settings of the terminal: the output is a file or
+    goes into a pull request."""
+    sys.stdout.buffer.write(text.encode("utf-8", "backslashreplace"))
+    sys.stdout.buffer.flush()
+
+
+def summary(record, ref, base, head):
+    """The lines that are printed for a complete record."""
+    entries, findings = record["file"], record.get("finding", [])
+    questions, behaviors = record.get("question", []), record.get("behavior", [])
+    yield f"change: {base} to {head}"
+    yield f"compared with: {printed(ref)}"
+    yield f"files: {len(entries)} ({stated(entries, FILE_STATES)})"
+    for entry in entries:
+        if entry["state"] == "skipped":
+            yield f"  skipped: {path_text(entry['path'])}: {printed(entry['reason'])}"
+    yield f"findings: {stated(findings, FINDING_STATES)}"
+    for state in ("open", "accepted"):
+        for severity in SEVERITIES:
+            for e in findings:
+                if (e["state"], e["severity"]) == (state, severity):
+                    why = f" (reason: {printed(e['reason'])})" if state == "accepted" else ""
+                    yield f"  {state}, {severity}: {place(e)}: {printed(e['case'])}{why}"
+    yield f"questions: {len(questions) or 'none'}"
+    for e in questions:
+        yield f"  {place(e)}: {printed(e['text'])}"
+    yield f"changed behavior: {len(behaviors) or 'none'}"
+    for e in behaviors:
+        yield (f"  {'intended' if e['intended'] else 'not intended'}: {place(e)}: "
+               f"{printed(e['before'])} -> {printed(e['after'])}")
+
+
+def cmd_change_review(repo, rest):
+    """Print the empty review record of a change, or check a filled one."""
+    opts, operands = parse_options("change-review", rest, ("--base", "--check"))
+    if operands or "--base" not in opts:
+        usage_error("change-review: expected --base <ref> [--check <record>]")
+    base, head = commits(repo, opts["--base"])
+    files = change_files(repo, base, head)
+    if "--check" not in opts:
+        write_utf8(empty_record(base, head, files))
+        return
+    record = read_record(opts["--check"])
+    problems = record_problems(repo, record, base, head, files)
+    if problems:
+        finding_exit([f"change-review: {p}" for p in problems])
+    lines = summary(record, opts["--base"], base, head)
+    write_utf8("".join(f"{line}\n" for line in lines))
 
 
 # ---------- commands/arguments: Arguments of sync, check-specs, model-charts, and install ----------
@@ -2461,10 +2868,6 @@ def collect(repo, bundle, prefix, m, rule):
     return result
 
 
-def printed(path):
-    return path if path.isprintable() else shown(path)
-
-
 def cmd_impact(repo, bundle, prefix, rest):
     """Print what depends on a rule."""
     rule, as_json = parse_impact(rest)
@@ -3640,40 +4043,6 @@ def cmd_model_charts(repo, bundle, check):
             print(f"write: {name}")
     except OSError as e:
         fail(f"{name}: cannot be written ({e.strerror}); fix: free the path and rerun")
-
-
-# ---------- foundation/options: Options with values, for the commands that take several ----------
-
-def parse_options(cmd, rest, valued, flags=(), repeated=()):
-    """Split arguments into ({--option: value}, operands). A value is the
-    next argument, whatever it looks like, or follows `=`. A flag has the
-    value True; a repeated option has the list of its values."""
-    opts, operands, i = {}, [], 0
-    while i < len(rest):
-        a = rest[i]
-        if a.startswith("-") and a != "-":
-            name, eq, value = a.partition("=")
-            if name in flags and not eq and name not in opts:
-                opts[name] = True
-                i += 1
-                continue
-            if name not in (*valued, *repeated, *flags) or (name in flags and eq):
-                usage_error(f"{cmd}: unknown option {shown(name)}")
-            if name in opts and name not in repeated:
-                usage_error(f"{cmd}: {name} given twice")
-            if not eq:
-                i += 1
-                if i >= len(rest):
-                    usage_error(f"{cmd}: {name} needs a value")
-                value = rest[i]
-            if name in repeated:
-                opts.setdefault(name, []).append(value)
-            else:
-                opts[name] = value
-        else:
-            operands.append(a)
-        i += 1
-    return opts, operands
 
 
 # ---------- lint/history: Checks of the bundle against a base ref ----------
@@ -10060,6 +10429,8 @@ def consumer_main(cmd, rest):
         return cmd_config(target, bundle, rest)
     if cmd == "spec-page":
         return cmd_spec_page(target, bundle, rest)
+    if cmd == "change-review":
+        return cmd_change_review(target, rest)
     if cmd == "impact":
         return cmd_impact(target, bundle, prefix, rest)
     if cmd == "model-charts":
@@ -10766,6 +11137,8 @@ def source_main(root, cmd, rest):
         return cmd_check_specs(root, root / "standards", parse_base(rest))
     if cmd == "spec-page":
         return cmd_spec_page(root, root / "standards", rest)
+    if cmd == "change-review":
+        return cmd_change_review(root, rest)
     if cmd == "impact":
         return cmd_impact(root, root / "standards", SOURCE_PREFIX, rest)
     if cmd == "model-charts":
