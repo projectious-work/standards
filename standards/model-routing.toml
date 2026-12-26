@@ -32,6 +32,11 @@ base = [
   "Z.ai",
 ]
 
+# Families whose earlier versions are marks for comparison, and how many versions of
+# each (MRT-023).
+earlier = ["Claude Opus", "Claude Sonnet", "GPT"]
+earlier_versions = 2
+
 # Task types, in the order of the table and the charts.
 
 [[task]]

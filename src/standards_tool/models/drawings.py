@@ -103,6 +103,15 @@ def chart_section(choice, chart, heading):
                    f"{esc(covered_text(choice, chart))}.</p>")
         if chart.view == PRICE_VIEW:
             out.append(f"<p>{esc(PRICE_NOTE)} {esc(PLAN_NOTE)}</p>")
+    if chart.marks:
+        out.append(table("Earlier models for comparison", ("Model", "Level", "Quality"), [(
+            cell(model["name"]), cell(level), cell(number(quality), "n"))
+            for quality, model, level in chart.marks]))
+    drawn_ids = [model["id"] for _, model, _ in chart.marks]
+    absent = [m["name"] for m in choice.references if m["id"] not in drawn_ids]
+    if absent and chart.view == PRICE_VIEW:
+        out.append("<p>Earlier models without a score for every covered task type: "
+                   f"{esc(', '.join(absent))}.</p>")
     if chart.missing:
         out.append("<details><summary>Not in this chart: missing data</summary><ul>")
         out += [f'<li data-missing="{what}" data-model="{esc(c[0])}" data-level="{esc(c[1])}">'
@@ -175,7 +184,8 @@ def data_tables(choice):
         cell(m["name"] + (" (own)" if is_own(choice, m) else "")), cell(m["id"]),
         cell(m["provider"]), cell(m["status"] + (f", retires {m['retires']}"
                                                  if "retires" in m else "")),
-        cell(m["weights"]), cell("yes" if choice.usable(m) else "no"),
+        cell(m["weights"]), cell("only for comparison" if m.get("reference")
+                              else "yes" if choice.usable(m) else "no"),
         source_cell(m["source"]), date_cell(choice, m["checked"])) for m in choice.models]),
         table("Prices, USD per million tokens", (
             "Model", "Input", "Output", "Basis", "Source", "Checked"), [(
@@ -203,7 +213,8 @@ def page_html(choice, charts, theme):
     tasks = list(dict.fromkeys(c.task for c in charts if c.task != OVERALL and c.points))
     links = [("matrix", "Matrix"), (OVERALL, "All task types")]
     links += [(t, choice.titles[t]) for t in tasks] + [("data", "Data and sources")]
-    look, layout, title = theme_css(theme), PAGE_STYLE + svg_style(theme), headline(choice)
+    look, layout, title = theme_css(theme), PAGE_STYLE + svg_style(
+        theme, any(c.marks for c in charts)), headline(choice)
     policy = "default-src 'none'; " + ("img-src data:; " if "logo" in theme else "") \
         + ("font-src data:; " if "typeface" in theme else "") \
         + f"style-src {style_hash(look)} {style_hash(layout)}; base-uri 'none'; form-action 'none'"
@@ -252,7 +263,8 @@ def draw_all(choice, theme):
     first = next((c for c in charts if c.task == OVERALL and c.points), None)
     return {PAGE: page_html(choice, charts, theme),
             f"{CHARTS_DIR}/pareto.svg": standalone(
-                pareto_svg(choice, first) if first else empty_svg(), CHARTS_MARK, theme),
+                pareto_svg(choice, first) if first else empty_svg(), CHARTS_MARK, theme,
+                bool(first and first.marks)),
             f"{CHARTS_DIR}/matrix.svg": standalone(matrix_svg(choice), CHARTS_MARK, theme)}
 
 

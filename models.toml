@@ -120,6 +120,68 @@ weights = "open"
 source = "https://huggingface.co/zai-org/GLM-5.4"
 checked = "2026-12-24"
 
+# Earlier models, only marks for comparison (MRT-023); the levels are those with a score.
+
+[[model]]
+id = "claude-opus-5"
+name = "Claude Opus 5"
+provider = "Anthropic"
+family = "Opus"
+levels = ["high", "xhigh", "max"]
+status = "active"
+weights = "closed"
+reference = true
+source = "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+checked = "2026-12-26"
+
+[[model]]
+id = "claude-opus-4-8"
+name = "Claude Opus 4.8"
+provider = "Anthropic"
+family = "Opus"
+levels = ["max"]
+status = "active"
+weights = "closed"
+reference = true
+source = "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+checked = "2026-12-26"
+
+[[model]]
+id = "claude-sonnet-5"
+name = "Claude Sonnet 5"
+provider = "Anthropic"
+family = "Sonnet"
+levels = ["max"]
+status = "active"
+weights = "closed"
+reference = true
+source = "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+checked = "2026-12-26"
+
+[[model]]
+id = "gpt-5.6-sol"
+name = "GPT-5.6 Sol"
+provider = "OpenAI"
+family = "GPT Sol"
+levels = ["max"]
+status = "active"
+weights = "closed"
+reference = true
+source = "https://developers.openai.com/api/docs/models/gpt-5.6-sol.md"
+checked = "2026-12-26"
+
+[[model]]
+id = "gpt-5.5"
+name = "GPT-5.5"
+provider = "OpenAI"
+family = "GPT"
+levels = ["xhigh"]
+status = "active"
+weights = "closed"
+reference = true
+source = "https://developers.openai.com/api/docs/deprecations.md"
+checked = "2026-12-26"
+
 [[price]]
 model = "claude-fable-5-2"
 input = 8
@@ -483,6 +545,94 @@ benchmark = "terminal-bench"
 value = 44.2
 source = "https://hub.harborframework.com/orgs/terminal-bench/datasets/terminal-bench/latest/leaderboard?leaderboard=4-1-0"
 checked = "2026-12-24"
+
+[[score]]
+model = "claude-opus-5"
+level = "high"
+benchmark = "frontiercode"
+value = 28.1
+source = "https://cognition.com/frontiercode"
+checked = "2026-12-26"
+
+[[score]]
+model = "claude-opus-5"
+level = "max"
+benchmark = "automationbench"
+value = 14
+source = "https://zapier.com/benchmarks"
+checked = "2026-12-26"
+
+[[score]]
+model = "claude-opus-5"
+level = "xhigh"
+benchmark = "terminal-bench"
+value = 53.3
+source = "https://hub.harborframework.com/orgs/terminal-bench/datasets/terminal-bench/latest/leaderboard?leaderboard=4-1-0"
+checked = "2026-12-26"
+
+[[score]]
+model = "claude-opus-4-8"
+level = "max"
+benchmark = "frontiercode"
+value = 15.3
+source = "https://cognition.com/frontiercode"
+checked = "2026-12-26"
+
+[[score]]
+model = "claude-opus-4-8"
+level = "max"
+benchmark = "terminal-bench"
+value = 23.6
+source = "https://hub.harborframework.com/orgs/terminal-bench/datasets/terminal-bench/latest/leaderboard?leaderboard=4-1-0"
+checked = "2026-12-26"
+
+[[score]]
+model = "claude-sonnet-5"
+level = "max"
+benchmark = "terminal-bench"
+value = 12.1
+source = "https://hub.harborframework.com/orgs/terminal-bench/datasets/terminal-bench/latest/leaderboard?leaderboard=4-1-0"
+checked = "2026-12-26"
+
+[[score]]
+model = "gpt-5.6-sol"
+level = "max"
+benchmark = "frontiercode"
+value = 28.9
+source = "https://cognition.com/frontiercode"
+checked = "2026-12-26"
+
+[[score]]
+model = "gpt-5.6-sol"
+level = "max"
+benchmark = "automationbench"
+value = 8
+source = "https://zapier.com/benchmarks"
+checked = "2026-12-26"
+
+[[score]]
+model = "gpt-5.6-sol"
+level = "max"
+benchmark = "terminal-bench"
+value = 38.5
+source = "https://hub.harborframework.com/orgs/terminal-bench/datasets/terminal-bench/latest/leaderboard?leaderboard=4-1-0"
+checked = "2026-12-26"
+
+[[score]]
+model = "gpt-5.5"
+level = "xhigh"
+benchmark = "frontiercode"
+value = 23.6
+source = "https://cognition.com/frontiercode"
+checked = "2026-12-26"
+
+[[score]]
+model = "gpt-5.5"
+level = "xhigh"
+benchmark = "automationbench"
+value = 5
+source = "https://zapier.com/benchmarks"
+checked = "2026-12-26"
 
 [[route]]
 task = "coding"

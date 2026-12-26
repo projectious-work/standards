@@ -58,6 +58,11 @@ All notable changes to the standards are listed here. The format follows
 - Aleph Alpha in the base list of the model comparison. The next refresh of `models.toml`
   looks for its models; a project that does not want it adds an `[[exclude]]`.
   Specification: `standards-model-routing@v4`. Roadmap: RM-56.
+- `MRT-023`: earlier Opus, Sonnet, and GPT models stand beside the quality axis of the price
+  charts, each with a dotted line, so that a reader sees how good a new model is. In
+  `models.toml` they have `reference = true`; they are never recommended, and charts
+  without them stay as they are. Specification: `standards-model-routing@v5`.
+  Roadmap: RM-61.
 
 ### Changed
 

@@ -33,19 +33,24 @@ COLOR_RULES = """\
 .mc .ring { fill: none; stroke: USED; }
 .mc .default { fill: MAIN; fill-opacity: .16; stroke: USED; }
 """
+MARK_RULE = ".mc .mark { stroke: SOFT; }\n"
 
 
-def colored(theme, mode):
+def colored(theme, mode, rules=COLOR_RULES):
     """The color rules of the light (0) or dark (1) appearance."""
-    return re.sub(r"[A-Z]{2,}", lambda m: theme["color"][COLORS[m[0].lower()]][mode],
-                  COLOR_RULES)
+    return re.sub(r"[A-Z]{2,}", lambda m: theme["color"][COLORS[m[0].lower()]][mode], rules)
 
 
-def svg_style(theme):
+def svg_style(theme, marks=False):
     """The style of a drawing. Its colors are plain values and not variables, so that
     the SVG files also work in programs that know no variables."""
     def font(use):
         return ", ".join(f'"{n}"' for n in theme["font"][use]) + ", system-ui, sans-serif"
+    extra = f"""\
+.mc .mark {{ stroke-width: 1.5; stroke-dasharray: 1.5 4; fill: none; }}
+{colored(theme, 0, MARK_RULE)}@media (prefers-color-scheme: dark) {{
+{colored(theme, 1, MARK_RULE)}}}
+""" if marks else ""        # other charts keep their bytes (STR-055)
     return f"""\
 .mc {{ font: 13px {font("body")}; }}
 .mc .title {{ font: {theme["font"]["heading_weight"]} 17px {font("heading")}; }}
@@ -57,10 +62,13 @@ def svg_style(theme):
 .mc .fallback {{ stroke-width: 1.5; }}
 {colored(theme, 0)}@media (prefers-color-scheme: dark) {{
 {colored(theme, 1)}}}
-"""
+""" + extra
 
 
 PLOT = {"left": 64, "top": 78, "width": 480, "height": 340, "legend": 590, "total": 1080}
+MARKED = {**PLOT, "left": 232, "width": 390, "legend": 650}     # room for earlier models
+MARK_NOTE = ("Dotted lines: earlier models at their best measured level, only to compare the "
+             "quality; their price is not shown.")
 
 
 def esc(value):
@@ -111,19 +119,20 @@ def tick_text(value):
 class Scales:
     """Positions of cost and quality in the plot area."""
 
-    def __init__(self, points):
+    def __init__(self, points, marks=()):
+        plot = self.plot = MARKED if marks else PLOT
         costs = [max(float(p.cost), 1e-9) for p in points if p.cost > 0]
         self.zero = any(p.cost == 0 for p in points)
-        self.left = PLOT["left"] + (56 if self.zero else 0)
-        self.right = PLOT["left"] + PLOT["width"]
+        self.left = plot["left"] + (56 if self.zero else 0)
+        self.right = plot["left"] + plot["width"]
         self.low, self.high = (min(costs) / 1.4, max(costs) * 1.4) if costs else (0, 0)
-        values = [float(p.quality) for p in points]
+        values = [float(p.quality) for p in points] + [float(m[0]) for m in marks]
         self.floor = max(0, math.floor(min(values) / 10) * 10 - 10)
         self.top = min(100, math.ceil(max(values) / 10) * 10 + 10)
 
     def x(self, cost):
         if cost == 0:
-            return PLOT["left"] + 24.0
+            return self.plot["left"] + 24.0
         share = math.log(max(float(cost), 1e-9) / self.low) / math.log(self.high / self.low)
         return self.left + share * (self.right - self.left)
 
@@ -133,28 +142,54 @@ class Scales:
 
 
 def axes(scales, view):
-    bottom, out = PLOT["top"] + PLOT["height"], []
+    plot = scales.plot
+    bottom, out = plot["top"] + plot["height"], []
     step = 5 if scales.top - scales.floor <= 40 else 10
     for q in range(scales.floor, scales.top + 1, step):
         y = scales.y(q)
-        out.append(f'<line class="grid" x1="{PLOT["left"]}" x2="{scales.right}" '
+        out.append(f'<line class="grid" x1="{plot["left"]}" x2="{scales.right}" '
                    f'y1="{y:.1f}" y2="{y:.1f}"/>')
-        out.append(svg_text(PLOT["left"] - 8, y + 4, q, "soft", "end"))
+        out.append(svg_text(plot["left"] - 8, y + 4, q, "soft", "end"))
     if scales.zero:
-        out.append(svg_text(PLOT["left"] + 24, bottom + 20, "0", "soft", "middle"))
+        out.append(svg_text(plot["left"] + 24, bottom + 20, "0", "soft", "middle"))
         out.append(f'<line class="grid" x1="{scales.left - 8}" x2="{scales.left - 8}" '
-                   f'y1="{PLOT["top"]}" y2="{bottom}"/>')
+                   f'y1="{plot["top"]}" y2="{bottom}"/>')
     for t in cost_ticks(scales.low, scales.high) if scales.high else []:
         out.append(svg_text(scales.x(t), bottom + 20, tick_text(t), "soft", "middle"))
     price = view == PRICE_VIEW
     unit = "Token price" if price else "Cost per accepted task"
-    out.append(svg_text((PLOT["left"] + scales.right) / 2, bottom + 42, unit + ", USD"
+    out.append(svg_text((plot["left"] + scales.right) / 2, bottom + 42, unit + ", USD"
                         + (" per million tokens" if price else "") + ", logarithmic",
                         "", "middle"))
-    middle = PLOT["top"] + PLOT["height"] / 2
+    middle = plot["top"] + plot["height"] / 2
     out.append(svg_text(16, middle, "Benchmark quality, 0 to 100" if price
                         else "Accepted tasks, %", "", "middle",
                         f' transform="rotate(-90 16 {middle:.1f})"'))
+    return out
+
+
+def reference_lines(scales, marks):
+    """Earlier models: the name left of the quality axis, and a dotted line at the
+    height of the quality. Names that would overlap move apart."""
+    left, out = scales.plot["left"], []
+    if not marks:
+        return out
+    spots = []
+    for quality, _, _ in marks:
+        spots.append(max(scales.y(quality), spots[-1] + 16 if spots else 0))
+    bottom = scales.plot["top"] + scales.plot["height"]
+    for i in range(len(spots) - 1, -1, -1):
+        spots[i] = min(spots[i], spots[i + 1] - 16 if i + 1 < len(spots) else bottom)
+    out.append(svg_text(left - 42, scales.plot["top"] - 14, "Earlier models", "soft", "end"))
+    for (quality, model, level), at in zip(marks, spots):
+        y, text = scales.y(quality), f"{model['name']} ({level}): quality {number(quality)}"
+        out.append(
+            f'<g data-reference="{esc(model["id"])}" data-level="{esc(level)}" '
+            f'data-y="{number(quality)}"><title>{esc(text)}</title>'
+            f'<path class="mark" d="M{left - 38} {at:.1f}L{left - 28} {y:.1f}"/>'
+            f'<path class="mark" d="M{left} {y:.1f}H{scales.right}"/>'
+            + svg_text(left - 42, at + 4, f"{short(model['name'], 18)} · "
+                       f"{number(round(float(quality), 1))}", "", "end") + "</g>")
     return out
 
 
@@ -214,8 +249,8 @@ def point_text(choice, p):
             f"{number(p.cost)}, {state_text(p)}" + (f", used for {used}" if used else ""))
 
 
-def legend(choice, points):
-    x, y, out = PLOT["legend"], PLOT["top"], []
+def legend(choice, points, plot):
+    x, y, out = plot["legend"], plot["top"], []
     for i, p in enumerate(points, 1):
         out.append(marker(p, x + 34, y - 4))
         out.append(svg_text(x + 18, y, i, "", "end"))
@@ -257,19 +292,22 @@ def wrap(text, limit):
 def pareto_svg(choice, chart):
     """One Pareto chart as an svg element."""
     points = sorted(chart.points, key=lambda p: (-p.quality, p.cost, p.config))
-    scales, title = Scales(points), chart_title(choice, chart)
-    rows, legend_end = legend(choice, points)
+    scales, title = Scales(points, chart.marks), chart_title(choice, chart)
+    rows, legend_end = legend(choice, points, scales.plot)
     notes = wrap(f"Refreshed {choice.data['refreshed']}. {LINE_NOTE}", 150)
     if chart.task == OVERALL:
         notes += wrap(covered_text(choice, chart), 150)
     if chart.view == PRICE_VIEW:
         notes += [PRICE_NOTE, PLAN_NOTE]
+    if chart.marks:
+        notes.append(MARK_NOTE)
     end = max(PLOT["top"] + PLOT["height"] + 56, legend_end)
     height = round(end + 18 * len(notes) + 10)
     out = [svg_open(PLOT["total"], height, title, f' data-chart="pareto" data-view="'
                     f'{chart.view}" data-task="{chart.task}"'),
            '<rect class="bg" width="100%" height="100%"/>',
            svg_text(16, 30, title, "title"), *axes(scales, chart.view),
+           *reference_lines(scales, chart.marks),
            *front_line(scales, points, "closed"),
            *front_line(scales, points, "open")]
     places = [(scales.x(p.cost), scales.y(p.quality)) for p in points]
@@ -351,7 +389,7 @@ def cell_text(x, y, role, level, basis):
                    for i, t in enumerate((role, level, basis)))
 
 
-def standalone(svg, mark, theme):
+def standalone(svg, mark, theme, marks=False):
     """An svg element as a file: the marker first, then its own style."""
     head, rest = svg.split("\n", 1)
-    return f"{head}\n{mark}\n<style>\n{svg_style(theme)}</style>\n{rest}\n"
+    return f"{head}\n{mark}\n<style>\n{svg_style(theme, marks)}</style>\n{rest}\n"
