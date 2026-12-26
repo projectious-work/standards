@@ -46,6 +46,6 @@ def git_exact(repo, *args):
     without fetching what a partial clone lacks."""
     r = git(repo, *args, exact={
         "GIT_NO_REPLACE_OBJECTS": "1", "GIT_GRAFT_FILE": os.devnull,
-        "GIT_ALLOW_PROTOCOL": "", "LC_ALL": "C"})
+        "GIT_ALLOW_PROTOCOL": "", "GIT_NO_LAZY_FETCH": "1", "LC_ALL": "C"})
     out, err = (raw.decode("utf-8", "surrogateescape") for raw in (r.stdout, r.stderr))
     return out if r.returncode == 0 else None, err

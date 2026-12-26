@@ -104,6 +104,36 @@ class ChangeReviewTest(unittest.TestCase):
                     "questions: 1\n  app.py: Is ü allowed?\n",
                     "changed behavior: 1\n  not intended: app.py: sum -> average\n")
 
+    def test_order_and_encoding_of_the_summary(self):
+        """STC-011, STC-014: the most severe first, in UTF-8, one line each."""
+        text = self.filled()
+        for severity in ("info", "low", "critical", "medium", "high"):
+            text += FINDING.format("app.py", f"a \\u001b {severity}", severity, "open")
+        out = self.passes(text, "app.py: a \\x1b critical\n")
+        found = [line.split(",")[1].split(":")[0].strip() for line in out.splitlines()
+                 if line.startswith("  open,")]
+        self.assertEqual(found, ["critical", "high", "medium", "low", "info"])
+        out = self.passes(self.filled() + FINDING.format("app.py", "ä \u201c", "low", "open"),
+                          env={"PYTHONIOENCODING": "ascii"})
+        self.assertIn("app.py: ä \u201c\n", out)
+
+    def test_unknown_state(self):
+        """STC-008."""
+        self.fails(self.check(self.filled().replace('state = "reviewed"', 'state = "done"', 1)),
+                   "app.py: state is done")
+
+    def test_damaged_commit(self):
+        """STC-004: a tree that names a file twice stops the command."""
+        blob = [git(self.repo, "hash-object", "-w", f).stdout.strip()
+                for f in ("app.py", "caller.py")]
+        raw = b"".join(b"100644 app.py\0" + bytes.fromhex(b) for b in blob)
+        (self.tmp / "tree").write_bytes(raw)
+        tree = git(self.repo, "hash-object", "-t", "tree", "--literally", "-w",
+                   str(self.tmp / "tree")).stdout.strip()
+        commit = git(self.repo, "commit-tree", "-p", "main", "-m", "x", tree).stdout.strip()
+        git(self.repo, "update-ref", "HEAD", commit)
+        self.fails(self.call(), "lists a file twice")
+
     def test_consumer_mode(self):
         """STC-001."""
         (self.repo / ".standards").mkdir()
@@ -143,6 +173,9 @@ class ChangeReviewTest(unittest.TestCase):
         commit_all(self.repo, "fix")
         self.fails(self.check(text), "the record is for", "make a new record")
         self.assertEqual(self.files(base=before), {"app.py": "modified"})
+        self.fails(self.check(self.filled(), base=before), "the record is for")
+        self.fails(self.check('base = ""\nhead = "x"\n'), "base is not a commit ID",
+                   "head is not a commit ID")
         self.passes(self.filled(base=before), f"compared with: {before}", base=before)
 
     def test_findings_need_their_parts(self):
@@ -151,6 +184,10 @@ class ChangeReviewTest(unittest.TestCase):
         for bad, message in (
                 (FINDING.format("app.py", "c", "urgent", "open"), "severity is urgent"),
                 (FINDING.format("app.py", "c", "low", "done"), "state is done"),
+                (good.replace("app.py", "x/none.py"), "x/none.py is not a file"),
+                ("\n[[question]]\nfile = \"none.py\"\ntext = \"t\"\n", "question 1: none.py"),
+                (BEHAVIOR.format("true").replace("app.py", "none.py"), "behavior 1: none.py"),
+                (good + "line = 0x" + "f" * 5000 + "\n", "line is missing or not"),
                 (FINDING.format("app.py", "c", "low", "refuted"), "refuted without a reason"),
                 (FINDING.format("app.py", "c", "low", "accepted"), "accepted without a reason"),
                 (FINDING.format("none.py", "c", "low", "open"), "none.py is not a file"),
@@ -188,11 +225,18 @@ class ChangeReviewTest(unittest.TestCase):
         self.assertEqual(self.files(), {
             "app.py": "type changed", "caller.py": "deleted", "moved.py": "added",
             "new.py": "added", "old.py": "deleted", "sub": "added"})
+        self.write(".gitmodules",
+                   '[submodule "sub"]\npath = sub\nurl = ./sub\nignore = all\n')
+        now = git(self.repo, "rev-parse", "HEAD").stdout.strip()
+        git(self.repo, "update-index", "--cacheinfo", f"160000,{now},sub")
+        git(self.repo, "commit", "-qm", "moved")
+        self.assertEqual(self.files(base=now), {"sub": "modified"})
 
     def test_odd_names(self):
         """STC-005, STC-014."""
         for name in ('a "b" \\c.py', "ü.py", "line\nbreak.py", "bytes:x.py", "del\x7f.py",
-                     "line\rbreak.py", "line\r\nbreak.py", "line\\nbreak.py"):
+                     "line\rbreak.py", "line\r\nbreak.py", "line\\nbreak.py",
+                     "c1\x9b\u202e.py"):
             self.write(name, "x\n")
         with open(os.fsencode(self.repo) + b"/bad\xff.py", "w") as f:
             f.write("x\n")
@@ -200,8 +244,9 @@ class ChangeReviewTest(unittest.TestCase):
         names = set(self.files())
         self.assertLess({'a "b" \\c.py', "ü.py", "line\nbreak.py", "bytes:bytes%3Ax.py",
                          "bytes:bad%FF.py", "del\x7f.py", "line\rbreak.py",
-                         "line\r\nbreak.py", "line\\nbreak.py"}, names)
-        self.assertEqual(len(names), 12)
+                         "line\r\nbreak.py", "line\\nbreak.py", "c1\x9b\u202e.py"}, names)
+        self.assertEqual(len(names), 13)
+        self.assertTrue(all(c.isprintable() or c == "\n" for c in self.empty()))
         self.assertEqual(self.empty(), self.empty(env={"PYTHONIOENCODING": "latin-1"}))
         self.passes(self.filled())
         out = self.passes(self.filled().replace(
@@ -241,6 +286,11 @@ class ChangeReviewTest(unittest.TestCase):
 
     def test_commits_that_do_not_fit(self):
         """STC-002, STC-003: the message goes to standard error."""
+        git(self.repo, "config", "core.warnAmbiguousRefs", "false")
+        git(self.repo, "tag", "HEAD", "main")
+        self.assertEqual(len(self.files()), 3)
+        git(self.repo, "tag", "-d", "HEAD")
+        self.fails(self.call(base="^main"), "names no commit")
         git(self.repo, "tag", "main", "HEAD")
         git(self.repo, "switch", "-q", "--orphan", "alone")
         self.write("x", "x\n")
@@ -265,6 +315,8 @@ class ChangeReviewTest(unittest.TestCase):
     def test_files_that_are_no_record(self):
         """STC-006."""
         self.fails(self.call("--check", str(self.tmp / "none")), "is not a file")
+        self.fails(self.call("--check", "x" * 300), "is not a file")
+        self.fails(self.call("--check", str(self.tmp)), "is not a file")
         self.fails(self.check("base = "), "is not valid TOML")
         self.file.write_bytes(b"a = '\xff'")
         self.fails(self.call("--check", str(self.file)), "is not valid TOML")
@@ -276,7 +328,7 @@ class ChangeReviewTest(unittest.TestCase):
 
     def test_wrong_form_does_not_hide_open_files(self):
         """STC-011."""
-        text = self.empty().replace('path = "app.py"\nchange = "modified"\n', 'path = "app.py"\n')
+        text = self.empty().replace('"app.py"\nchange = "modified"\n', '"app.py"\n')
         out = self.fails(self.check('reviewer = "x"\n' + text), "unknown key reviewer",
                          "file 1: change is missing", "new.py: not reviewed",
                          "old.py: not reviewed")

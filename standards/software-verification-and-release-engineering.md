@@ -126,7 +126,8 @@ A security review follows its own steps (`SEC-020`) and keeps every finding
 (`SEC-024`). For every other review of a code change:
 
 - **VER-048** The review SHOULD account for each changed file. The list comes from
-  git, not from the reviewer: `git diff --name-status --no-renames <base>...<head>`.
+  git, not from the reviewer:
+  `git diff --name-status --no-renames --ignore-submodules=none <base>...<head>`.
   Each file ends as reviewed, or as skipped with a reason, such as "generated from X".
   The result names the reviewed commit and the counts. A long change is read in groups
   of files that belong together.

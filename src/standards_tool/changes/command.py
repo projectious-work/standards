@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 projectious.work
 """The command change-review."""
-import sys
+import re, sys
 from pathlib import Path
 
 from ..formats import load_toml
@@ -10,7 +10,7 @@ from ..foundation import (
 )
 from .record import (
     FILE_STATES, FINDING_STATES, NOTES, SEVERITIES, check_files, check_form, check_notes,
-    empty_record, record_path,
+    empty_record, is_commit, record_path,
 )
 
 CHANGE_KINDS = {"A": "added", "M": "modified", "D": "deleted", "T": "type changed"}
@@ -21,13 +21,13 @@ LACKS_OBJECTS = ("change-review: this clone does not hold all files of the two c
 
 def commit_of(repo, ref):
     """Commit ID of a name, or None. A name with two meanings is an error: git would
-    silently take one of them, and the list could be too short."""
+    silently take one of them, and the list could be too short. HEAD always has one."""
     out, err = git_exact(repo, "-c", "core.warnAmbiguousRefs=true", "rev-parse",
                          "--verify", "--end-of-options", f"{ref}^{{commit}}")
-    if "is ambiguous" in err:
+    if ref != "HEAD" and "is ambiguous" in err:
         fail(f"change-review: {shown(ref)} has more than one meaning in this clone; fix: "
              "give the full name, for example refs/heads/main")
-    return out.strip() if out else None
+    return out.strip() if out and is_commit(out.strip()) else None
 
 
 def commits(repo, ref):
@@ -39,7 +39,9 @@ def commits(repo, ref):
         missing = "HEAD" if head is None else shown(ref)
         fail(f"change-review: {missing} names no commit; fix: name a branch or commit "
              "of this clone, or fetch it first")
-    base = git_exact(repo, "merge-base", other, head)[0]
+    base, err = git_exact(repo, "merge-base", other, head)
+    if re.search(r"^(?:error|fatal):", err, re.M):   # hints do not count
+        fail(LACKS_OBJECTS)
     if not base:
         fail(f"change-review: {shown(ref)} and HEAD have no common commit; fix: name the "
              "branch that the change goes to; in a shallow clone, fetch its history")
@@ -57,19 +59,26 @@ def change_files(repo, base, head):
     if not parts:
         fail("change-review: HEAD changes no file; fix: commit the change, or name the "
              "branch it goes to with --base")
+    if len(set(parts[1::2])) < len(parts) // 2:
+        fail("change-review: git lists a file twice, so a commit is damaged; fix: run git "
+             "fsck")
     return dict(sorted((record_path(path), CHANGE_KINDS[kind])
                        for kind, path in zip(parts[::2], parts[1::2])))
 
 
 def read_record(name):
-    path = Path(name)
-    if not path.is_file():
+    try:
+        size = Path(name).stat().st_size if Path(name).is_file() else None
+        raw = Path(name).read_bytes() if size is not None and size <= RECORD_BYTES else b""
+    except (OSError, ValueError):   # no right to read it, or no possible file name
+        size = None
+    if size is None:
         fail(f"change-review: {shown(name)} is not a file; fix: name the review record")
-    if path.stat().st_size > RECORD_BYTES:
+    if size > RECORD_BYTES:
         fail(f"change-review: {shown(name)} is over {RECORD_BYTES} bytes; fix: shorten "
              "its texts")
     try:
-        return load_toml(path.read_text(encoding="utf-8"))
+        return load_toml(raw.decode("utf-8"))
     except ValueError as e:
         fail(f"change-review: {shown(name)} is not valid TOML: {e}; fix: correct it")
 
@@ -87,7 +96,7 @@ def record_problems(repo, record, base, head, files):
     """Every finding about the record. An entry with a wrong form is not read further,
     and neither is a record of another change."""
     problems, sound = check_form(record)
-    if not all(isinstance(record.get(key), str) for key in ("base", "head")):
+    if not all(is_commit(record.get(key)) for key in ("base", "head")):
         return problems
     if (record["base"], record["head"]) != (base, head):
         return [*problems, f"the record is for {shown(record['base'][:12])} to "
@@ -113,29 +122,37 @@ def place(entry):
     return path_text(entry["file"]) + (f":{entry['line']}" if "line" in entry else "")
 
 
-def print_summary(record, ref, base, head):
+def write_utf8(text):
+    """Print in UTF-8, whatever the settings of the terminal: the output is a file or
+    goes into a pull request."""
+    sys.stdout.buffer.write(text.encode("utf-8", "backslashreplace"))
+    sys.stdout.buffer.flush()
+
+
+def summary(record, ref, base, head):
+    """The lines that are printed for a complete record."""
     entries, findings = record["file"], record.get("finding", [])
     questions, behaviors = record.get("question", []), record.get("behavior", [])
-    print(f"change: {base} to {head}")
-    print(f"compared with: {printed(ref)}")
-    print(f"files: {len(entries)} ({stated(entries, FILE_STATES)})")
+    yield f"change: {base} to {head}"
+    yield f"compared with: {printed(ref)}"
+    yield f"files: {len(entries)} ({stated(entries, FILE_STATES)})"
     for entry in entries:
         if entry["state"] == "skipped":
-            print(f"  skipped: {path_text(entry['path'])}: {printed(entry['reason'])}")
-    print(f"findings: {stated(findings, FINDING_STATES)}")
+            yield f"  skipped: {path_text(entry['path'])}: {printed(entry['reason'])}"
+    yield f"findings: {stated(findings, FINDING_STATES)}"
     for state in ("open", "accepted"):
         for severity in SEVERITIES:
             for e in findings:
                 if (e["state"], e["severity"]) == (state, severity):
                     why = f" (reason: {printed(e['reason'])})" if state == "accepted" else ""
-                    print(f"  {state}, {severity}: {place(e)}: {printed(e['case'])}{why}")
-    print(f"questions: {len(questions) or 'none'}")
+                    yield f"  {state}, {severity}: {place(e)}: {printed(e['case'])}{why}"
+    yield f"questions: {len(questions) or 'none'}"
     for e in questions:
-        print(f"  {place(e)}: {printed(e['text'])}")
-    print(f"changed behavior: {len(behaviors) or 'none'}")
+        yield f"  {place(e)}: {printed(e['text'])}"
+    yield f"changed behavior: {len(behaviors) or 'none'}"
     for e in behaviors:
-        print(f"  {'intended' if e['intended'] else 'not intended'}: {place(e)}: "
-              f"{printed(e['before'])} -> {printed(e['after'])}")
+        yield (f"  {'intended' if e['intended'] else 'not intended'}: {place(e)}: "
+               f"{printed(e['before'])} -> {printed(e['after'])}")
 
 
 def cmd_change_review(repo, rest):
@@ -146,10 +163,11 @@ def cmd_change_review(repo, rest):
     base, head = commits(repo, opts["--base"])
     files = change_files(repo, base, head)
     if "--check" not in opts:
-        sys.stdout.buffer.write(empty_record(base, head, files).encode("utf-8"))
+        write_utf8(empty_record(base, head, files))
         return
     record = read_record(opts["--check"])
     problems = record_problems(repo, record, base, head, files)
     if problems:
         finding_exit([f"change-review: {p}" for p in problems])
-    print_summary(record, opts["--base"], base, head)
+    lines = summary(record, opts["--base"], base, head)
+    write_utf8("".join(f"{line}\n" for line in lines))

@@ -19,6 +19,8 @@ FIELDS = {  # table: {key: (type, required)}
 }
 NOTES = ("finding", "question", "behavior")
 TYPES = {str: "a text", bool: "true or false", int: "a number from 1"}
+COMMIT = re.compile(r"[0-9a-f]{40}(?:[0-9a-f]{24})?")
+MAX_LINE = 10**9
 ENCODED = "bytes:"   # start of a path in percent encoding
 HELP = """\
 # Review record. Give each file the state "reviewed", or "skipped" with a reason.
@@ -45,8 +47,10 @@ HELP = """\
 
 
 def toml_string(text):
-    """A TOML basic string; JSON escapes are valid there, except for DEL."""
-    return json.dumps(text, ensure_ascii=False).replace("\x7f", "\\u007F")
+    """A TOML basic string. JSON escapes are valid there; other characters that a
+    terminal would not show as they are get one too."""
+    quoted = json.dumps(text, ensure_ascii=False)
+    return "".join(c if c.isprintable() else f"\\U{ord(c):08X}" for c in quoted)
 
 
 def percent_encoded(raw):
@@ -74,8 +78,12 @@ def empty_record(base, head, files):
 
 def has_type(value, kind):
     if kind is int:
-        return type(value) is int and value >= 1
+        return type(value) is int and 1 <= value <= MAX_LINE
     return isinstance(value, kind)
+
+
+def is_commit(value):
+    return isinstance(value, str) and COMMIT.fullmatch(value) is not None
 
 
 def check_form(record):
@@ -83,7 +91,7 @@ def check_form(record):
     problems = [f"unknown key {shown(key)}; fix: remove it"
                 for key in record if key not in ("base", "head", *FIELDS)]
     problems += [f"{key} is not a commit ID; fix: start from a new empty record"
-                 for key in ("base", "head") if not isinstance(record.get(key), str)]
+                 for key in ("base", "head") if not is_commit(record.get(key))]
     sound = {}
     for table, fields in FIELDS.items():
         entries, sound[table] = record.get(table, []), []
