@@ -1,0 +1,3 @@
+$ python3 .standards/standards.py change-review --base main --check review.toml
+error: change-review: package-lock.json: skipped without a reason; fix: add reason
+error: change-review: src/discount.py: not reviewed; fix: review it, or skip it with a reason

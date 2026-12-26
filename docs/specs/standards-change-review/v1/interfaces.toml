@@ -1,0 +1,116 @@
+# Interface catalog of standards-change-review@v1: command, record, output, and messages.
+
+[[command]]
+id = "change-review"
+usage = "standards.py change-review --base <ref> [--check <record>]"
+example = "standards.py change-review --base origin/main > /tmp/review.toml"
+options = [
+  "--base <ref>: the branch that the change goes to, or the commit that was reviewed last; required",
+  "--check <record>: check this filled-in record, also from outside the repository",
+]
+requirements = ["STC-001", "STC-004"]
+
+[[format]]
+id = "record"
+form = "TOML, UTF-8"
+keys = [
+  "base: commit ID", "head: commit ID",
+  "file: list of {path, change, state, reason}",
+  "finding: list of {file, line, case, severity, state, reason}, may be absent",
+  "question: list of {file, line, text}, may be absent",
+  "behavior: list of {file, before, after, intended}, may be absent",
+]
+path = "as git names it; bytes:<percent encoding> for a name that is not UTF-8 or begins with bytes:"
+line = "a number from 1, optional"
+comments = "the empty record explains the states and shows one finding, question, and behavior as a comment"
+change = ["added", "modified", "deleted", "type changed"]
+file_state = ["open", "reviewed", "skipped"]
+severity = ["critical", "high", "medium", "low", "info"]
+finding_state = ["open", "fixed", "accepted", "refuted"]
+reason = "needed for skipped, accepted, and refuted; optional otherwise"
+intended = "true or false"
+requirements = ["STC-004", "STC-005", "STC-006", "STC-008", "STC-009", "STC-010"]
+
+[[output]]
+id = "summary"
+format = """
+change: <base> to <head>
+compared with: <value of --base>
+files: <count> (<n> reviewed, <n> skipped)              # a state with 0 is left out
+  skipped: <path>: <reason>                             # one line each
+findings: <n> open, <n> fixed, <n> accepted, <n> refuted | none
+  open, <severity>: <file>[:<line>]: <case>              # one line each, the most severe first
+  accepted, <severity>: <file>[:<line>]: <case> (reason: <reason>)
+questions: <count> | none
+  <file>[:<line>]: <text>
+changed behavior: <count> | none
+  <intended | not intended>: <file>: <before> -> <after>
+"""
+requirements = ["STC-011"]
+
+# Messages: 'error: change-review: <text>', exit 1. record.form, record.commit, record.files, and record.notes go to
+# standard output, the others to standard error.
+[[message]]
+id = "git.repository"
+text = "<directory> is not a git repository; fix: run the command in one"
+requirements = ["STC-002"]
+
+[[message]]
+id = "git.commit"
+text = "<<ref> | HEAD> names no commit; fix: name a branch or commit of this clone, or fetch it first"
+requirements = ["STC-002"]
+
+[[message]]
+id = "git.ambiguous"
+text = "<ref> has more than one meaning in this clone; fix: give the full name, for example refs/heads/main"
+requirements = ["STC-002"]
+
+[[message]]
+id = "git.objects"
+text = "this clone does not hold all files of the two commits; fix: use a full clone, or fetch what is missing"
+requirements = ["STC-002", "STC-012"]
+
+[[message]]
+id = "git.base"
+text = "<ref> and HEAD have no common commit; fix: name the branch that the change goes to; in a shallow clone, fetch its history"
+requirements = ["STC-002"]
+
+[[message]]
+id = "change.empty"
+text = "HEAD changes no file; fix: commit the change, or name the branch it goes to with --base"
+requirements = ["STC-003"]
+
+[[message]]
+id = "record.file"
+text = "<file> is not a file; fix: name the review record"
+requirements = ["STC-006"]
+
+[[message]]
+id = "record.size"
+text = "<file> is over 50000000 bytes; fix: shorten its texts"
+requirements = ["STC-006"]
+
+[[message]]
+id = "record.toml"
+text = "<file> is not valid TOML: <cause>; fix: correct it"
+requirements = ["STC-006"]
+
+[[message]]
+id = "record.form"
+text = "<unknown key <key> | <base or head> is not a commit ID | <table> is not a list of tables | <table> <n>: <key> is missing or not <type> | <table> <n>: <key> is empty>; fix: <action>"
+requirements = ["STC-006"]
+
+[[message]]
+id = "record.commit"
+text = "the record is for <base> to <head>, but the change is <base> to <head>; fix: make a new record and review what changed since"
+requirements = ["STC-007"]
+
+[[message]]
+id = "record.files"
+text = "<path>: <listed twice | not part of the change | the file is <change>, not <change> | state is <state> | not reviewed | skipped without a reason | missing in the record>; fix: <action> | every file is skipped; fix: review at least one"
+requirements = ["STC-008"]
+
+[[message]]
+id = "record.notes"
+text = "<finding, question, or behavior> <n>: <<file> is not a file of the repository | severity is <value> | state is <value> | <state> without a reason>; fix: <action>"
+requirements = ["STC-009", "STC-010"]
