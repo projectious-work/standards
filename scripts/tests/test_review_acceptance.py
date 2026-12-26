@@ -655,7 +655,7 @@ class PartsTest(Case):
         self.assertIn("$ pay\npaid", page["look"].all("pre")[0].raw())
         found = rows(page["selection"], ("Question to the contract", "Answer",
                                          "Parts of the page"))
-        self.assertEqual(len(found), 15)
+        self.assertEqual(len(found), 19)
         self.assertIn(["Are there three or more steps, or a branch?", "No One step.", "Flow"],
                       found)
 

@@ -384,9 +384,9 @@ groups:
       - id: RM-55
         title: Parts of the approval page that the reader operates
         summary: Whoever approves a specification can click through a prototype, sort the order of work, and try switches and values on the page.
-        status: planned
-        target: v5.1.0
-        specs: []
+        status: done
+        specs: [standards-architecture@v13, standards-contract-review@v3, standards-contract-review@v4]
+        devNote: docs/dev-notes/RM-55-operated-parts.md
       - id: RM-56
         title: Aleph Alpha in the list of compared model providers
         summary: The model comparison of a project also covers Aleph Alpha, where comparable values exist.

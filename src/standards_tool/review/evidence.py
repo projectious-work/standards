@@ -7,8 +7,8 @@ from itertools import groupby
 
 from ..foundation import code_spans, heading_of, level2_sections, read, strip_fences
 from ..specs import (
-    FIRST, KNOWN_PARTS, PART_KINDS, PROMISES, PROSE, RANGE, SUMMARY, VERIFICATION, answers_of,
-    unnumbered,
+    FIRST, KNOWN_PARTS, OPTIONAL, PART_KINDS, PROMISES, PROSE, RANGE, SUMMARY, VALUES,
+    VERIFICATION, answers_of, unnumbered,
 )
 from .blocks import text_blocks
 from .catalog import catalog_html
@@ -143,7 +143,8 @@ def selection_part(page):
             if value is True:
                 answer = '<span class="badge good">Yes</span>'
             elif question not in answers:
-                answer = '<span class="badge plain">not asked</span>'
+                asked = question in OPTIONAL and v["status"] != "frozen"
+                answer = f'<span class="badge plain">not {"answered" if asked else "asked"}</span>'
             else:
                 answer = '<span class="badge plain">No</span>'
                 if isinstance(value, str):
@@ -239,6 +240,7 @@ def files_table(v):
             ways[entry["picture"][0]] = "as an image"
             if entry["picture"][0] != entry["file"]:
                 ways[entry["file"]] = "<strong>not shown</strong>, only its image"
+        ways |= dict.fromkeys(entry["program"] or (), "in full")
     ways |= dict.fromkeys(v["texts"], "in full")
     rows = [[f"<code>{escaped(f)}</code>", ways.get(f, "<strong>not shown</strong>")]
             for f in v["all_files"]]
@@ -319,6 +321,23 @@ def other_views(page, v):
     return f"<h3>Further pictures</h3>{out}" if out else ""
 
 
+def operated_files(page, v):
+    """values.toml and the programs of prototypes as text."""
+    def raw(name, text):
+        return f'<p class="tag">{escaped(name)}</p><pre tabindex="0">{escaped_lines(text)}</pre>'
+
+    out = []
+    if VALUES in v["texts"]:
+        unused = "" if "tuner" in v["parts"] else (
+            "<p>This file has no effect: the question 'tuning' is not answered with yes.</p>")
+        out.append(fold(f"Texts, values, and examples ({VALUES})", "",
+                        unused + raw(VALUES, v["texts"][VALUES])))
+    out += [fold("Program of the prototype", "", "".join(
+        raw(name, text) for name, text in e["program"].items()))
+        for e in v["views"] if e["program"]]
+    return out
+
+
 def contract_part(page):
     out = []
     for v in page.versions:
@@ -331,6 +350,7 @@ def contract_part(page):
         inner += [fold(f"Interface catalog ({name})", lang,
                        catalog_html(name, texts[name], writer.link_ids))
                   for name in v["catalogs"]]
+        inner += operated_files(page, v)
         inner.append(fold("Background (overview.md)", lang,
                           writer.markdown(texts["overview.md"], 3)))
         if v["summary"] and (v["translation"] or not answers_of(v["meta"])):

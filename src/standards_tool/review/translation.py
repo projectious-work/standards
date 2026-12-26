@@ -4,10 +4,10 @@
 from itertools import zip_longest
 
 from ..foundation import level2_sections, tables
-from ..specs import CITED, PROMISES, images_in, summary_title
+from ..specs import CITED, PROMISES, board_place, images_in, summary_title, switches_in
 
 
-def translated_summary(text, version):
+def translated_summary(text, version, book):
     """The translation as {title, text, sections}; ValueError with the cause
     when it does not have the same parts as the summary of the version."""
     original = version["summary"]
@@ -27,7 +27,23 @@ def translated_summary(text, version):
     pairs = zip_longest(sections, original["sections"], fillvalue=("", ""))
     for k, ((_, body), (name, source)) in enumerate(pairs, 1):
         compare_tables(k, body, source, name == PROMISES)
+        place = board_place(book, original["sections"])
+        if fixed_words(book, name, body, place) != fixed_words(book, name, source, place):
+            raise ValueError("another key, start value, label of an item, or column of the "
+                             f"board than the original in section {k}")
     return {"title": title, "text": text, "sections": sections}
+
+
+def fixed_words(book, name, body, place):
+    """What a translation keeps of a part that the reader operates. place: of the board."""
+    names = {part: book["blocks"][part]["name"] for part in ("flags", "priority")
+             if part in book["blocks"]}
+    if name == names.get("flags"):
+        return [([k for k, _ in s["items"]], s["key"], dict(map(tuple, s["items"])).get("Starts"))
+                for s in switches_in(body)]
+    if name == names.get("priority"):
+        return [cells[-1] for table in tables(body)[place:][:1] for _, cells in table[2]]
+    return None
 
 
 def compare_tables(k, body, source, promises):

@@ -20,17 +20,24 @@ LANGUAGE_TAG = re.compile(
 
 
 def parse_page(rest):
-    """([(slug, n)], findings file or None, {(slug, n): (language, file)})."""
+    """([(slug, n)], findings file or None, {(slug, n): (language, file)}, hosted)."""
     expected = "expected <slug>@v<N>... [--findings <file>] " \
-        "[--translation <slug>@v<N>:<language>=<file>]..."
+        "[--translation <slug>@v<N>:<language>=<file>]... [--hosted]"
 
     def wrong(cause):
         usage_error(f"spec-page: {cause}; {expected}")
 
-    versions, findings, translations, i = [], None, {}, 0
+    versions, findings, translations, hosted, i = [], None, {}, False, 0
     while i < len(rest):
         option, joined, value = rest[i].partition("=")
         i += 1
+        if rest[i - 1] == "--hosted":
+            if hosted:
+                wrong("--hosted given twice")
+            hosted = True
+            continue
+        if option == "--hosted":
+            wrong("--hosted takes no value")
         if option not in ("--findings", "--translation"):
             m = VERSION_NAME.fullmatch(rest[i - 1])
             if not m:
@@ -64,7 +71,7 @@ def parse_page(rest):
     for slug, n in translations:
         if (slug, n) not in versions:
             wrong(f"translation of {slug}@v{n}, which is not named")
-    return versions, findings, translations
+    return versions, findings, translations, hosted
 
 
 def named_text(name):
@@ -80,7 +87,7 @@ def named_text(name):
 
 def cmd_spec_page(root, bundle, rest):
     """Print the page for the approval of the named versions."""
-    names, findings_file, translations = parse_page(rest)
+    names, findings_file, translations, hosted = parse_page(rest)
     versions, errors, found = [], [], []
     book = load_rulebook(bundle, found)
     errors += qualify(found, f"{bundle.name}/")
@@ -108,11 +115,11 @@ def cmd_spec_page(root, bundle, rest):
             language, file = translations[key]
             try:
                 version["translation"] = {
-                    **translated_summary(named_text(file), version), "language": language}
+                    **translated_summary(named_text(file), version, book), "language": language}
             except ValueError as e:
                 finding_exit([f"spec-page: {shown(file)}: {e}; fix: translate summary.md "
                               "section by section and keep its images and citations"])
-    page = review_html(Page(versions, findings, writing_language(root), book, theme))
+    page = review_html(Page(versions, findings, writing_language(root), book, theme, hosted))
     sys.stdout.flush()
     sys.stdout.buffer.write(page.encode("utf-8", "replace"))
     sys.stdout.buffer.flush()

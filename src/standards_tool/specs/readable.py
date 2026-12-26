@@ -8,6 +8,7 @@ from .parts import OPEN_POINTS, RANGE, ids_of_range, requirement_blocks, unnumbe
 from .pictures import check_views
 from .rulebook import check_answers
 from .summary import SUMMARY, check_summary
+from .tuned import check_values
 
 REQUIRED_SECTIONS = {
     "overview.md": ("Goal", "Scope and non-goals", "Success criteria",
@@ -154,4 +155,5 @@ def check_readable(v, book, errors, warnings):
         check_summary(v, book, errors, warnings)
         check_sections(v, errors)
         check_verification(v, errors)
+    check_values(v, book, errors)
     check_views(v, book, errors)

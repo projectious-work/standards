@@ -42,7 +42,7 @@ Usage inside a consumer repository:
     python3 .standards/standards.py model-charts [--check]
                                             # draw docs/models/ from models.toml
     python3 .standards/standards.py spec-page <slug>@v<N>... [--findings <file>]
-            [--translation <slug>@v<N>:<language>=<file>]... > review.html
+            [--translation <slug>@v<N>:<language>=<file>]... [--hosted] > review.html
                                             # HTML page for an approval
     python3 .standards/standards.py release-tag <version> --approved <commit>
         --approver <name> --channel <text> [--metadata <file>]... [--sign] [--check]
@@ -117,7 +117,9 @@ upstream, release it, and install the new version.
 """
 import base64, contextlib, datetime, difflib, graphlib, hashlib, html, importlib, io, json, math, os, re, shutil, subprocess, sys, unicodedata
 from collections import Counter
+from decimal import Decimal
 from fractions import Fraction
+from html.parser import HTMLParser
 from itertools import groupby
 from itertools import zip_longest
 from pathlib import Path
@@ -189,7 +191,7 @@ usage (standards repository):
   standards.py config [<key>] [--explain] [--json]
   standards.py impact <rule ID> [--json]
   standards.py spec-page <slug>@v<N>... [--findings <file>]
-                         [--translation <slug>@v<N>:<language>=<file>]...
+                         [--translation <slug>@v<N>:<language>=<file>]... [--hosted]
   standards.py model-charts [--check]
   standards.py release-tag <version> --approved <commit> --approver <name>
                            --channel <text> [--metadata <file>]... [--sign] [--check]
@@ -204,7 +206,7 @@ usage (consumer repository, as .standards/standards.py):
                config [<key>] [--explain] [--json] |
                impact <rule ID> [--json] | model-charts [--check] |
                spec-page <slug>@v<N>... [--findings <file>]
-                         [--translation <slug>@v<N>:<language>=<file>]... |
+                         [--translation <slug>@v<N>:<language>=<file>]... [--hosted] |
                release-tag <version> --approved <commit> --approver <name>
                            --channel <text> [--metadata <file>]... [--sign] [--check]
 options: -h, --help   show this help; --version   print the bundle version"""
@@ -1857,9 +1859,12 @@ ALWAYS = ("changes", "look", "open", "risks", "decide")
 # part review, which stands and falls with --findings)
 KNOWN_PARTS = {
     "figures": ("header", "figures"), "changes": ("essentials", None),
-    "look": ("essentials", None), "options": ("essentials", "options"),
+    "look": ("essentials", None), "prototype": ("essentials", "interaction"),
+    "options": ("essentials", "options"),
     "milestones": ("essentials", "plan"), "open": ("essentials", None),
-    "risks": ("essentials", None), "decide": ("essentials", None),
+    "risks": ("essentials", None), "flags": ("essentials", "flags"),
+    "tuner": ("essentials", "tuning"), "priority": ("essentials", "backlog"),
+    "decide": ("essentials", None),
     "explainer": ("details", "concept"), "incident": ("details", "incident"),
     "status": ("details", "running"), "context": ("details", "architecture"),
     "containers": ("details", "architecture"), "components": ("details", "module"),
@@ -1868,24 +1873,40 @@ KNOWN_PARTS = {
     "walkthrough": ("details", "code"), "tests": ("details", "code"),
     "migration": ("details", "breaking"), "costs": ("details", "costs"),
     "review": ("details", "")}
+# The parts that the reader operates: a bundle may leave one out together with its question,
+# and a version may leave the question without an answer.
+OPERATED = ("prototype", "flags", "tuner", "priority")
+OPTIONAL = tuple(KNOWN_PARTS[p][1] for p in OPERATED)
 KNOWN_QUESTIONS = tuple(dict.fromkeys(q for _, q in KNOWN_PARTS.values() if q))
-PART_KINDS = {"context": "context", "containers": "container", "components": "component",
+PART_KINDS = {"prototype": "prototype", "context": "context", "containers": "container",
+              "components": "component",
               "network": "network", "data": "data", "flow": "flow",
               "sequence": "sequence"}   # part: kind of the views it shows
 # Columns of the table in the section of summary.md that a part has.
 PART_COLUMNS = {
     "figures": ("Figure", "What it says"), "changes": ("Topic", "Before", "After"),
-    "milestones": ("Step", "Result", "When"), "decide": ("Point", "What it means"),
+    "milestones": ("Step", "Result", "When"),
+    "priority": ("Task", "Why", "Proposal"), "decide": ("Point", "What it means"),
     "incident": ("Time", "What happened"), "status": ("Step", "State", "Deviation"),
     "data": ("Data", "Kept for", "About people"), "tests": ("What", "How it is tested"),
     "migration": ("Who", "What to do"),
     "costs": ("What", "Once", "Per month", "Basis")}
-FREE_PARTS = ("look", "options", "explainer", "walkthrough")   # sections without a fixed table
+FREE_PARTS = ("look", "options", "flags", "explainer",
+              "walkthrough")   # sections without a fixed table
 
 
 def rulebook_problems(data):
     """What is wrong with the file: it names exactly the known parts and
-    questions, each with its texts."""
+    questions, each with its texts. A part that the reader operates may be missing
+    together with its question."""
+    def ids_in(sort):
+        found = data.get(sort)
+        return {e.get("id") for e in found if isinstance(e, dict)} \
+            if isinstance(found, list) else set()
+
+    left = {name for part in OPERATED for name in (part, KNOWN_PARTS[part][1])
+            if part not in ids_in("block") and KNOWN_PARTS[part][1] not in ids_in("question")}
+
     def entries(sort, known, fields):
         found = data.get(sort)
         if not isinstance(found, list) or not all(isinstance(e, dict) for e in found):
@@ -1893,7 +1914,8 @@ def rulebook_problems(data):
             return
         ids = [e.get("id") for e in found]
         yield from (f"{sort} '{i}' is unknown" for i in ids if i not in known)
-        yield from (f"{sort} '{i}' is missing" for i in known if i not in ids)
+        yield from (f"{sort} '{i}' is missing" for i in known
+                   if i not in ids and i not in left)
         for field in ("id", *fields):
             values = [e.get(field) for e in found]
             if not all(isinstance(v, str) and v.strip() and v.isprintable() for v in values):
@@ -1916,6 +1938,8 @@ def rulebook_problems(data):
         needs = block.get("needs", []) if isinstance(block, dict) else []
         if not isinstance(needs, list) or any(n not in KNOWN_PARTS for n in needs):
             yield f"block '{block.get('id')}' needs an unknown part"
+        elif any(n in OPERATED for n in needs):
+            yield f"block '{block.get('id')}' needs a part that the reader operates"
 
 
 def load_rulebook(bundle, errors):
@@ -1971,6 +1995,10 @@ def reason_words(why):
         f"part '{why[1]}' needs it"
 
 
+def no_words(meta, question):
+    return "answered with no" if question in answers_of(meta) else "not answered"
+
+
 def check_answers(v, book, errors):
     answers, where = v["meta"].get("answers"), f"{v['where']}/SPEC.toml"
     found = []
@@ -1980,6 +2008,8 @@ def check_answers(v, book, errors):
     for question in book["questions"] if answers is not None else ():
         value = answers.get(question)
         if question not in answers:
+            if question in OPTIONAL:
+                continue
             found.append(f"question '{question}' has no answer")
         elif type(value) is not bool and not (isinstance(value, str) and value.strip()):
             found.append(f"'{question}' is not true, false, or a reason")
@@ -5864,6 +5894,67 @@ def escaped_lines(text):
         escaped(line) for line in text.split("\n"))
 
 
+# ---------- specs/prototype: The files of a prototype and what they must not contain ----------
+
+PROTOTYPE_BYTES = 200000   # file, style, and script together
+PROGRAM_TYPES = {"file": ("design/*.html",), "style": ("design/*.css",),
+                 "script": ("design/*.js",)}
+BANNED_ELEMENTS = ("script", "style", "link", "meta", "base", "title", "iframe", "frame",
+                   "object", "embed", "template")
+BANNED_TEXT = {"style": ("</style",), "script": ("</script", "<!--")}
+
+
+class BannedMarkup(HTMLParser):
+    """Collects the elements and attributes that the policy of the frame would block."""
+
+    def __init__(self, text):
+        super().__init__()
+        self.found = []
+        self.feed(text)
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        if tag in BANNED_ELEMENTS:
+            self.found.append(f"element '{tag}' is not allowed")
+        self.found += [f"attribute '{name}' is not allowed" for name, _ in attrs
+                       if name == "style" or name.startswith("on")]
+
+
+def program_files(entry):
+    """[(path, allowed types)] of the program of a prototype."""
+    return [(entry[f], types) for f, types in PROGRAM_TYPES.items()
+            if isinstance(entry.get(f), str)]
+
+
+def program_texts(vdir, entry):
+    """The files as [{field, path, text}]; text is None when it is not UTF-8. Line ends
+    are those that a browser hashes."""
+    found = []
+    for field in PROGRAM_TYPES:
+        if not isinstance(entry.get(field), str):
+            continue
+        try:
+            text = (vdir / entry[field]).read_bytes().decode("utf-8-sig")
+            text = re.sub(r"\r\n?", "\n", text).replace("\0", "\ufffd")
+        except (OSError, UnicodeDecodeError):
+            text = None
+        found.append({"field": field, "path": entry[field], "text": text})
+    return found
+
+
+def program_problems(texts):
+    """(path, cause) for each thing that a prototype may not contain."""
+    for part in texts:
+        text, path = part["text"], part["path"]
+        if text is None:
+            yield path, "not readable as UTF-8"
+        elif part["field"] == "file":
+            yield from ((path, cause) for cause in dict.fromkeys(BannedMarkup(text).found))
+        else:
+            yield from ((path, f"contains '{sign}'") for sign in BANNED_TEXT[part["field"]]
+                        if sign in text.lower())
+
+
 # ---------- specs/versions: Specification directories and their files ----------
 
 LEGACY_SPEC_ROOT = "spec"
@@ -6004,7 +6095,9 @@ def load_version(vdir, where, errors):
 DIAGRAMS = ("context", "container", "component", "flow", "sequence", "state",
             "deployment", "network", "data")
 VIEW_FIELDS = {"kind": str, "none": str, "title": str, "file": str, "caption": str,
-               "alt": str, "before": str, "before_alt": str, "alternative": bool}
+               "alt": str, "before": str, "before_alt": str, "alternative": bool,
+               "style": str, "script": str, "still": str, "height": int}
+PROTOTYPE_FIELDS = ("style", "script", "still", "height")
 DRAWING_FILES = ("diagrams/*.toml",)
 EARLIER_FILES = ("diagrams/*.mmd", "diagrams/*.dsl")   # of versions frozen before drawings
 SCREEN_FILES = ("design/*.svg", "design/*.png", "design/*.jpg", "design/*.webp",
@@ -6023,7 +6116,7 @@ def view_entries(meta):
 def image_path(entry):
     """The path of the picture of a view, or None: a drawing, an earlier diagram
     without an image, and a text capture have none."""
-    path = entry.get("file" if entry.get("kind") == "screen" else "image")
+    path = entry.get({"screen": "file", "prototype": "still"}.get(entry.get("kind"), "image"))
     return path if isinstance(path, str) and not path.endswith(".txt") else None
 
 
@@ -6053,7 +6146,7 @@ def path_problem(vdir, path, types):
 
 def image_problem(vdir, entry):
     """Why the picture of a view cannot be shown, or None."""
-    screen = entry.get("kind") == "screen"
+    screen = entry.get("kind") in ("screen", "prototype")
     problem = path_problem(vdir, image_path(entry),
                            PICTURE_FILES if screen else ("diagrams/*.svg",))
     if problem or screen:
@@ -6071,19 +6164,23 @@ def field_problems(entry):
     for field, value in entry.items():
         if field not in VIEW_FIELDS:
             yield f"unknown field '{field}'"
-        elif type(value) is not VIEW_FIELDS[field]:
+        elif type(value) is not VIEW_FIELDS[field] or \
+                field == "height" and not 200 <= value <= 900:
             yield f"field '{field}' has the wrong type"
         elif none and field not in ("kind", "none") or \
-                field in ("before", "before_alt") and kind != "screen":
+                field in ("before", "before_alt") and kind != "screen" or \
+                field in PROTOTYPE_FIELDS and kind != "prototype" or \
+                field == "alternative" and kind == "prototype":
             yield f"field '{field}' is not allowed here"
     needed = ["kind", *(["none"] if none else ["title", "file", "caption", "alt"])]
+    needed += ["script", "still"] if kind == "prototype" and not none else []
     needed += [b for a, b in (("before", "before_alt"), ("before_alt", "before"))
                if a in entry and not none]
     for field in needed:
         if field not in entry or isinstance(entry[field], str) and \
                 not entry[field].strip():
             yield f"field '{field}' is missing"
-    if isinstance(kind, str) and kind.strip() and kind not in (*DIAGRAMS, "screen"):
+    if isinstance(kind, str) and kind.strip() and kind not in (*DIAGRAMS, "screen", "prototype"):
         yield f"unknown kind '{kind}'"
 
 
@@ -6096,12 +6193,21 @@ def check_views(v, book, errors):
         name = title if isinstance(title, str) and title.strip() else n
         problems = list(field_problems(entry))
         if not problems and "none" not in entry:
-            screen = entry["kind"] == "screen"
-            files = [(entry["file"], SCREEN_FILES if screen else DRAWING_FILES)]
-            files += [(entry["before"], PICTURE_FILES)] if "before" in entry else []
+            screen, prototype = entry["kind"] == "screen", entry["kind"] == "prototype"
+            files = program_files(entry) if prototype else \
+                [(entry["file"], SCREEN_FILES if screen else DRAWING_FILES)]
+            files += [(entry[f], PICTURE_FILES) for f in ("before", "still") if f in entry]
             problems = [p for file, types in files
                         if (p := path_problem(v["dir"], file, types))]
-            if not problems and not screen:
+            if not problems and prototype:
+                size = sum((v["dir"] / f).stat().st_size for f, _ in program_files(entry))
+                if size > PROTOTYPE_BYTES:
+                    problems = [f"the prototype has {size} bytes, limit {PROTOTYPE_BYTES}"]
+                else:
+                    errors += [f"{v['where']}/{file}: {p}; fix: put styles and the program "
+                               "into the files of the view (SPL-070)"
+                               for file, p in program_problems(program_texts(v["dir"], entry))]
+            elif not problems and not screen:
                 found = []
                 load_drawing(v["dir"] / entry["file"], entry["kind"], found)
                 errors += [f"{v['where']}/{entry['file']}: {p}; fix: correct the drawing, or "
@@ -6115,7 +6221,7 @@ def check_views(v, book, errors):
 def kind_problems(v, book, entries):
     why = present_parts(book, v["meta"])
     parts = {kind: part for part, kind in PART_KINDS.items()}
-    for kind in (*DIAGRAMS, "screen"):
+    for kind in (*DIAGRAMS, "screen", "prototype"):
         of_kind, part = [e for e in entries if e.get("kind") == kind], parts.get(kind)
         none = sum("none" in e for e in of_kind)
         views = [e for e in of_kind if "none" not in e]
@@ -6126,12 +6232,14 @@ def kind_problems(v, book, entries):
         elif none > 1:
             yield f"kind {kind} has a none entry and a second one"
         elif part and reason is None and views:
-            yield (f"a view of kind {kind} is there, but question '{asked}' is answered "
-                   "with no")
+            yield (f"a view of kind {kind} is there, but question '{asked}' is "
+                   f"{no_words(v['meta'], asked)}")
         elif none and reason and reason[0] == "question":
             yield f"kind {kind} has a none entry and a yes to '{reason[1]}'"
         elif none and not reason and kind != "screen":
             yield f"kind {kind} allows no none entry"
+        elif kind == "prototype" and len(views) > 1:
+            yield f"{len(views)} views of kind prototype, one is allowed"
         elif reason and not none and not chosen:
             yield f"no view of kind {kind}, because {reason_words(reason)}"
         elif kind == "screen" and v["kind"] == "feature" and not none and not chosen:
@@ -6229,6 +6337,577 @@ def views_html(page, v, entries, heading):
         out += [f'<div id="{view_id(v, n)}" class="unchosen"><p>{english("Not chosen")}</p>'
                 f"{view_figure(page, v, e, heading)}</div>" for n, e in others]
     return "".join(out)
+
+
+# ---------- specs/outline: What a section of summary.md consists of: title, images, headings, and lists ----------
+
+NAMED_ITEM = re.compile(r"[-*+] +([^:]+): +(\S.*)")
+IMAGE = re.compile(r"!\[([^\[\]]*)\]\(([^()\s]+)\)")
+
+
+def summary_title(text):
+    """The level-1 title before the first section, or None."""
+    for line in strip_fences(text).splitlines():
+        heading = heading_of(line)
+        if heading and heading[0] < 3:
+            return heading[1] or None if heading[0] == 1 else None
+    return None
+
+
+def images_in(text):
+    """Paths of the Markdown images outside code."""
+    prose, _ = split_code(strip_fences(text))
+    return [m.group(2) for m in IMAGE.finditer(prose)]
+
+
+def level3_sections(body):
+    """[(heading, body)] of the level-3 headings, and the text before them."""
+    lines, plain = body.splitlines(), strip_fences(body).splitlines()
+    heads = [i for i, line in enumerate(plain) if (h := heading_of(line)) and h[0] == 3]
+    ends = [*heads[1:], len(lines)]
+    return "\n".join(lines[:heads[0] if heads else len(lines)]), [
+        (heading_of(lines[i])[1], "\n".join(lines[i + 1:end])) for i, end in zip(heads, ends)]
+
+
+def listed_items(text):
+    """(the other lines, [[name, value]] of the list, whether an item has no name)
+    of a text with one list of `<name>: <value>`."""
+    items, words, loose = [], [], False
+    for line in text.splitlines():
+        m = NAMED_ITEM.fullmatch(line)
+        if m:
+            items.append([m.group(1).strip(), m.group(2)])
+        elif re.match(r"[-*+] ", line):
+            loose = True
+            items.append(["", line[2:].strip()])
+        elif items and line.strip():
+            items[-1][1] += " " + line.strip()
+        else:
+            words.append(line)
+    return words, items, loose
+
+
+def listed_problems(images, listed, alternatives=False):
+    for path in images:
+        if path not in listed:
+            yield f"{path} is not the file of a listed view"
+        elif listed[path].get("alternative") is True and not alternatives:
+            yield f"{path} is an alternative"
+
+
+# ---------- specs/operated: Switches and tasks in summary.md, which the reader of the page can change ----------
+
+SWITCH_ITEMS = ("Key", "Starts", "Removed")
+SWITCH_KEY = re.compile(r"`([a-z][a-z0-9-]*)`")
+TASK_COLUMNS = ("Now", "Next", "Later", "Not")
+
+
+def board_place(book, sections):
+    """The place of the board among the tables of its section in summary.md, or None."""
+    name = book["blocks"]["priority"]["name"] if "priority" in book["blocks"] else None
+    body = next((body for title, body in sections if title == name), "")
+    return next((n for n, (_, columns, _) in enumerate(tables(body))
+                 if columns == list(PART_COLUMNS["priority"])), None)
+
+
+def switches_in(body):
+    """The switches of a section: name, text, pictures as [(alt, path)] for off and
+    on, their list as [[name, value]], and from it key, whether it starts on, and when
+    it is removed."""
+    found = []
+    for name, text in level3_sections(body)[1]:
+        words, items, loose = listed_items(text)
+        told = "\n".join(words)
+        values = {label: value for label, value in reversed(items)}
+        key = SWITCH_KEY.fullmatch(values.get("Key", ""))
+        found.append({
+            "name": name, "text": IMAGE.sub("", told).strip(), "items": items, "loose": loose,
+            "images": [m.groups() for m in IMAGE.finditer(told)],
+            "key": key and key.group(1), "on": values.get("Starts") == "on",
+            "removed": values.get("Removed", "")})
+    return found
+
+
+def switch_problems(body, listed, taken):
+    """Problems of the part flags. listed: {file: view}; taken: the ids of the values."""
+    switches, keys = switches_in(body), set(taken)
+    if not 1 <= len(switches) <= 8:
+        yield f"{len(switches)} switches, one to eight are needed"
+    for switch in switches:
+        labels, values = [k for k, _ in switch["items"]], dict(map(tuple, switch["items"]))
+        causes = [] if switch["text"] else ["no paragraph"]
+        if len(switch["images"]) != 2:
+            causes.append(f"{len(switch['images'])} images, two are needed")
+        misplaced = [k for n, k in enumerate(SWITCH_ITEMS) if labels[n:n + 1] != [k]]
+        causes += [f"item '{k}' is missing or in the wrong place"
+                   for k in misplaced or labels[len(SWITCH_ITEMS):]]
+        if "Key" in values and not switch["key"]:
+            causes.append(f"'{values['Key'].strip('`')}' is no key")
+        elif switch["key"] in keys:
+            causes.append(f"key '{switch['key']}' is there twice")
+        if values.get("Starts", "on") not in ("on", "off"):
+            causes.append("'Starts' is not on or off")
+        keys.add(switch["key"])
+        yield from (f"switch '{switch['name']}': {cause}" for cause in causes)
+        screens = {f: e for f, e in listed.items() if e.get("kind") == "screen"}
+        yield from listed_problems([path for _, path in switch["images"]], screens)
+
+
+def task_problems(rows):
+    """Problems of the rows [task, why, column] of the part priority."""
+    if rows and not 5 <= len(rows) <= 20:
+        yield f"{len(rows)} tasks, five to twenty are needed"
+    seen_tasks = set()
+    for n, (task, _, column) in enumerate(rows, 1):
+        if column and column not in TASK_COLUMNS:
+            yield f"row {n}: unknown column '{column}'"
+        if task and task in seen_tasks:
+            yield f"task '{task}' is there twice"
+        seen_tasks.add(task)
+
+
+# ---------- specs/tuned: The file values.toml: texts and numbers that the reader of the page can set ----------
+
+VALUES = "values.toml"
+VALUES_BYTES = 100000
+VALUE_ID = re.compile(r"[a-z][a-z0-9-]{0,39}")
+CONTROLS = re.compile(r"[\x00-\x1f\x7f-\x9f\u2028\u2029]")   # line breaks included
+IN_BRACES = re.compile(r"\{([\w-]+)\}")
+SAFE_NUMBER = 2 ** 53   # above it a browser cannot hold every whole number
+PLACES = 15             # after the decimal point
+VALUE_FIELDS = {"text": ("longest",), "number": ("least", "most", "step")}
+
+
+def number_text(number):
+    """A number without an exponent and without zeros at its end."""
+    text = format(Decimal(str(number)), "f")
+    text = text.rstrip("0").rstrip(".") if "." in text else text
+    return "0" if text in ("-0", "") else text
+
+
+def example_text(text, values, fill):
+    """The text with every {id} put in in one pass, then every {word}."""
+    for words in (values, fill):
+        text = IN_BRACES.sub(lambda m, w=words: w.get(m.group(1), m.group()), text)
+    return text
+
+
+def tuned_text(vdir):
+    """The text of the file, or None when it is not there or cannot be read."""
+    path = vdir / VALUES
+    try:
+        if path.is_symlink() or not path.is_file() or path.stat().st_size > VALUES_BYTES:
+            return None
+        return path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return None
+
+
+def tuned_data(text):
+    """The content of a file without problems, or None."""
+    try:
+        data = load_toml(text) if text is not None else None
+    except (ValueError, TypeError):
+        return None
+    return data if data is not None and not any(tuned_problems(data)) else None
+
+
+def value_ids(vdir):
+    try:
+        data = load_toml(tuned_text(vdir) or "")
+    except (ValueError, TypeError):
+        return []
+    found = data.get("value")
+    return [e["id"] for e in found if isinstance(e, dict) and isinstance(e.get("id"), str)] \
+        if isinstance(found, list) else []
+
+
+def is_text(text):
+    """A text without control characters; it may have several lines."""
+    return isinstance(text, str) and not CONTROLS.search(text.replace("\n", ""))
+
+
+def is_line(text, longest):
+    return isinstance(text, str) and bool(text.strip()) and not CONTROLS.search(text) and \
+        len(text) <= longest
+
+
+def browser_length(text):
+    """The length as a browser counts it for an input."""
+    return len(text.encode("utf-16-le", "surrogatepass")) // 2
+
+
+def is_number(value):
+    return type(value) in (int, float) and abs(value) <= SAFE_NUMBER and \
+        Decimal(str(value)).as_tuple().exponent >= -PLACES
+
+
+def value_form(field, x):
+    """Whether a field of a value has the form that it needs, apart from start."""
+    if field in ("least", "most", "step"):
+        return is_number(x) and (field != "step" or x > 0)
+    if field == "id":
+        return isinstance(x, str) and bool(VALUE_ID.fullmatch(x))
+    if field == "longest":
+        return type(x) is int and 1 <= x <= 300
+    return x in ("text", "number") if field == "kind" else \
+        is_line(x, {"name": 60, "hint": 120, "unit": 20}[field])
+
+
+def start_problem(value):
+    start, number = value["start"], value["kind"] == "number"
+    if number and not is_number(start) or not number and not (
+            isinstance(start, str) and not CONTROLS.search(start)):
+        return "field 'start' has the wrong form"
+    if not number:
+        return None if browser_length(start) <= value["longest"] else "start lies outside its limits"
+    least, most, step, start = (Fraction(str(value[f])) for f in
+                                ("least", "most", "step", "start"))
+    if least >= most:
+        return "field 'most' has the wrong form"
+    return None if least <= start <= most and (start - least) % step == 0 else \
+        "start lies outside its limits"
+
+
+def value_causes(value):
+    own = VALUE_FIELDS.get(value.get("kind"), ()) if isinstance(value.get("kind"), str) else ()
+    needed = ("id", "name", "kind", "start", *own)
+    known = (*needed, "hint", *(("unit",) if value.get("kind") == "number" else ()))
+    causes = [f"unknown field '{f}'" for f in value if f not in known] if own else []
+    causes += [f"field '{f}' is missing" for f in needed if f not in value]
+    causes += [f"field '{f}' has the wrong form" for f in known
+               if f in value and f != "start" and not value_form(f, value[f])]
+    problem = start_problem(value) if not causes else None
+    return [*causes, problem] if problem else causes
+
+
+def example_causes(example, ids):
+    fill = example.get("fill", {})
+    causes = [f"unknown field '{f}'" for f in example if f not in ("name", "text", "fill")]
+    causes += [f"field '{f}' is missing" for f in ("name", "text") if f not in example]
+    text = example.get("text", "-")
+    wrong = {"name": not is_line(example.get("name", "-"), 60),
+             "text": not is_text(text) or not text.strip() or len(text) > 300}
+    causes += [f"field '{f}' has the wrong form" for f, bad in wrong.items() if bad]
+    if not isinstance(fill, dict) or not all(
+            VALUE_ID.fullmatch(k) and is_text(x)
+            for k, x in fill.items()):
+        return [*causes, "field 'fill' has the wrong form"]
+    causes += [f"word '{word}' is the id of a value" for word in fill if word in ids]
+    if isinstance(example.get("text"), str):
+        causes += [f"'{{{x}}}' is unknown" for x in dict.fromkeys(
+            IN_BRACES.findall(example["text"])) if x not in ids and x not in fill]
+    return causes
+
+
+def tuned_problems(data):
+    if type(data.get("schema")) is not int or data["schema"] != 1:
+        yield "schema is not 1"
+    yield from (f"unknown field '{f}'" for f in data if f not in ("schema", "value", "example"))
+    lists = {}
+    for sort in ("value", "example"):
+        found = data.get(sort, [])
+        found = found if isinstance(found, list) and all(isinstance(e, dict) for e in found) \
+            else []
+        lists[sort] = found
+        if not 1 <= len(found) <= 8:
+            yield f"{len(found)} {sort}s, one to eight are needed"
+    ids = [e.get("id") for e in lists["value"]]
+    for n, value in enumerate(lists["value"], 1):
+        twice = [f"id '{ids[n - 1]}' is there twice"] if ids[n - 1] in ids[:n - 1] else []
+        yield from (f"value {n}: {cause}" for cause in value_causes(value) + twice)
+    used = set()
+    for n, example in enumerate(lists["example"], 1):
+        yield from (f"example {n}: {cause}" for cause in example_causes(example, ids))
+        used |= set(IN_BRACES.findall(str(example.get("text", ""))))
+    yield from (f"value '{x}' occurs in no example" for x in ids
+                if isinstance(x, str) and x not in used)
+
+
+def values_file_problems(vdir):
+    path = vdir / VALUES
+    if path.is_symlink():
+        return ["the file is a link"]
+    if VALUES not in version_files(vdir):
+        return ["the file is missing, because question 'tuning' is answered with yes"]
+    size = path.stat().st_size
+    if size > VALUES_BYTES:
+        return [f"the file has {size} bytes, limit {VALUES_BYTES}"]
+    text = tuned_text(vdir)
+    if text is None:
+        return ["the file is not readable as UTF-8"]
+    try:
+        return list(dict.fromkeys(tuned_problems(load_toml(text))))
+    except (ValueError, TypeError):
+        return ["not valid TOML"]
+
+
+def check_values(v, book, errors):
+    """Check the file if the part tuner is there. Without an answer to its question the
+    file has no effect; with a no it must not be there."""
+    path, found = v["dir"] / VALUES, []
+    if "tuner" in present_parts(book, v["meta"]):
+        found = values_file_problems(v["dir"])
+    elif "tuning" in book["questions"] and "tuning" in answers_of(v["meta"]) and \
+            (path.is_file() or path.is_symlink()):
+        found = ["the file is there, but question 'tuning' is answered with no"]
+    errors += [f"{v['where']}/{VALUES}: {p}; fix: correct the file (SPL-072)" for p in found]
+
+
+# ---------- review/operated: The parts that the reader operates, and the text with their choices ----------
+
+FRAME_NOTICE = (
+    "The prototype runs in a sealed frame: it can neither read nor change this page, and the "
+    "browser stops it from loading or sending files. Some browsers still let it contact an "
+    "address, so a reviewer has to read its program first. It explains the contract; where they "
+    "differ, the contract applies.")
+NO_SCRIPT = ("This is the proposal. To change it, open the page where scripts may run, or write "
+             "your changes in your own words.")
+UNCHANGED = ("You changed nothing so far. If the proposal is fine, you need no text: just "
+             "approve.")
+CHANGED = ("You changed something. The contract does not say this yet: copy the text into your "
+           "reply. The agent then adapts the contract, and you get a new page to approve.")
+NOT_SAVED = "Nothing is saved or sent. When you close the page, your choices are gone."
+COPY_REFUSED = ("The browser did not allow copying. The text is selected: copy it with the "
+                "keyboard.")
+# What the policy of a frame does not cover: WebRTC and the clipboard. It stands in the same
+# script element as the program, whose functions exist before it runs: so it uses no name
+# that a program can declare anew, and no property of document, which an element can hide.
+FRAME_PREFIX = """\
+for (const name of ["RTCPeerConnection", "webkitRTCPeerConnection", "mozRTCPeerConnection"]) \
+delete window[name];
+delete ({}).__proto__.__lookupGetter__("__proto__").call(document).__proto__.execCommand;
+for (const n of [window.navigator, window.clientInformation]) if (n) delete n.__proto__.clipboard;
+"""
+# A browser also loads a script from an address if its announced hash is listed, and the
+# program can read the hash. This second policy lists none and so allows no address.
+NO_ADDRESS = "script-src 'unsafe-inline'; style-src 'unsafe-inline'"
+COLUMN_MEANING = {"Now": "Part of this version", "Next": "Directly after it",
+                  "Later": "Wanted, without a date", "Not": "Will not be done"}
+
+
+def bare(markup):
+    """The text of inline HTML."""
+    return html.unescape(re.sub(r"<[^>]*>", "", markup))
+
+
+def wrapped(page, v, body):
+    return f'<div class="op" data-version="{page.position(v)}">{body}</div>'
+
+
+def state_bar(part):
+    return (f'<div class="state"><b data-count="{part}" role="status">As proposed</b>'
+            f'<button type="button" data-js data-reset="{part}" disabled>Back to the proposal'
+            '</button><a data-js href="#choices">Your choices as text</a></div>')
+
+
+# Prototype
+
+def prototype_entry(v):
+    return next((e for e in v["views"] if e.get("kind") == "prototype" and e["program"]), None)
+
+
+def frame_parts(entry):
+    """(elements, style sheet, script) of the document in the frame."""
+    texts = {f: entry["program"].get(entry.get(f), "") for f in ("file", "style", "script")}
+    return texts["file"], texts["style"], FRAME_PREFIX + texts["script"]
+
+
+def frame_document(page, entry):
+    body, style, script = frame_parts(entry)
+    sheet = f"<style>{style}</style>" if style else ""
+    policy = "default-src 'none'; img-src data:; " + (
+        f"style-src {style_hash(style)}; " if style else "") + \
+        f"script-src {style_hash(script)}; form-action 'none'"
+    return (f'<!doctype html><html lang="{html.escape(page.language)}"><meta charset="utf-8">'
+            f'<meta http-equiv="Content-Security-Policy" content="{policy}">'
+            f'<meta http-equiv="Content-Security-Policy" content="{NO_ADDRESS}">'
+            '<meta name="viewport" content="width=device-width"><title>Prototype</title>'
+            f"{sheet}<body>{body}<script>{script}</script>")
+
+
+def prototype_html(page, v):
+    """The still picture, the buttons, and the document that the script puts into a frame."""
+    entry = prototype_entry(v)
+    title, height = escaped(entry.get("title", "Prototype")), entry.get("height", 440)
+    document = html.escape(frame_document(page, entry))
+    alt = entry.get("alt", "")
+    still = embedded_image(entry["picture"], alt) if entry["picture"] else \
+        f'<p class="still">{escaped(alt)}</p>'   # possible in a frozen version only
+    alone = "" if set(OPERATED[1:]) & set(v["parts"]) else \
+        f'<p class="no-js">{NO_SCRIPT}</p>'
+    return wrapped(page, v, (
+        f'<div class="stage" data-frame="{document}" data-height="{height}" '
+        f'data-title="Prototype: {title}"><div class="top"><b{page.lang(v)}>{title}</b>'
+        '<div class="acts" data-js><button type="button" class="main" data-start-frame>Start'
+        '</button><button type="button" data-stop-frame disabled>Stop</button></div></div>'
+        f'<div{page.lang(v)}>{still}</div></div>'
+        f'<p class="alt"{page.lang(v)}>{escaped(entry.get("caption", ""))}</p>'
+        f'<p class="alt">{FRAME_NOTICE}</p>{alone}'))
+
+
+# Switches
+
+def switch_side(page, v, side, switch):
+    alt, path = dict(enumerate(switch["images"])).get(int(side == "on"), ("", ""))
+    entry = next((e for e in v["views"] if e["file"] == path), None)
+    if entry:
+        page.seen[page.position(v)].add(path)
+    if entry and entry["picture"]:
+        shown = f"<div{page.lang(v, True)}>{embedded_image(entry['picture'], alt)}</div>"
+    elif entry and entry["source"] is not None:
+        shown = (f'<pre tabindex="0"{page.lang(v)} aria-label="{escaped(alt)}" role="group">'
+                 f'{escaped_lines(entry["source"])}</pre>')
+    else:   # possible in a frozen version only
+        shown = f"<p>{escaped(alt)}</p>"
+    chosen = " is" if (side == "on") == switch["on"] else ""
+    return (f'<figure class="side{chosen}" data-side="{side}">{shown}<figcaption><b>'
+            f'{side.capitalize()}</b> <span class="badge new">Start value</span></figcaption>'
+            "</figure>")
+
+
+def switch_card(page, v, switch, n):
+    writer, place = page.writer(v), f"switch-{page.position(v)}-{n}"
+    word = "on" if switch["on"] else "off"
+    name, lang = writer.inline(switch["name"]), page.lang(v, True)
+    return (
+        f'<div class="switch"><div class="head-of"><div{lang}><{page.sub} id="{place}">{name}'
+        f'</{page.sub}>{writer.markdown(switch["text"], 3)}</div>'
+        f'<button type="button" class="toggle" data-js role="switch" '
+        f'aria-checked="{"true" if switch["on"] else "false"}" '
+        f'aria-labelledby="{place} {place}-state" data-key="{switch["key"]}" '
+        f'data-name="{escaped(bare(name))}" data-start="{word}"><i></i>'
+        f'<span id="{place}-state">Starts {word}</span></button>'
+        f'<b class="now">Starts {word}</b></div>'
+        f'<div class="sides">{switch_side(page, v, "off", switch)}'
+        f'{switch_side(page, v, "on", switch)}</div>'
+        f"<dl><dt>Proposed</dt><dd>Starts {word}</dd><dt>Removed</dt>"
+        f'<dd{lang}>{writer.inline(switch["removed"])}</dd></dl></div>')
+
+
+def switches_html(page, v, body):
+    cards = "".join(switch_card(page, v, s, n) for n, s in enumerate(switches_in(body), 1))
+    return wrapped(page, v, cards + state_bar("flags"))
+
+
+# Texts and values
+
+def start_texts(v):
+    """{id: the proposal as text} of the values."""
+    return {e["id"]: e["start"] if e["kind"] == "text" else number_text(e["start"])
+            for e in v["tuned"]["value"]}
+
+
+def value_field(page, v, value, n):
+    place, start = f"value-{page.position(v)}-{n}", start_texts(v)[value["id"]]
+    unit, name = value.get("unit", ""), escaped(value["name"])
+    common = (f'id="{place}" data-js data-value="{value["id"]}" data-name="{name}" '
+              f'data-start="{escaped(start)}" value="{escaped(start)}" autocomplete="off"')
+    if value["kind"] == "text":
+        control = f'<input type="text" {common} maxlength="{value["longest"]}">'
+        limits, css = f'At most {value["longest"]} characters.', ' class="now"'
+    else:
+        least, most, step = (number_text(value[f]) for f in ("least", "most", "step"))
+        control = (f'<input type="range" {common} min="{least}" max="{most}" step="{step}" '
+                   f'data-unit="{escaped(unit)}">')
+        limits, css = f"{least} to {most} {escaped(unit)}".rstrip(), ""
+    hint = f'<span{page.lang(v)}>{escaped(value["hint"])}</span> ' if "hint" in value else ""
+    return (f'<div class="field"><label for="{place}"{page.lang(v)}>{name}</label>'
+            f'<output for="{place}"{css}>{escaped(f"{start} {unit}".rstrip(" "))}</output>'
+            f'{control}<p class="hint">{hint}{limits}</p></div>')
+
+
+def values_html(page, v):
+    data, starts = v["tuned"], start_texts(v)
+    fields = "".join(value_field(page, v, e, n) for n, e in enumerate(data["value"], 1))
+    samples = "".join(
+        f'<div class="sample"><b>{escaped(e["name"])}</b><p data-sample="{escaped(e["text"])}" '
+        f'data-fill="{escaped(json.dumps(e.get("fill", {})))}">'
+        f'{escaped(example_text(e["text"], starts, e.get("fill", {})))}</p></div>'
+        for e in data["example"])
+    return wrapped(page, v, f'<div class="tune"><div>{fields}</div>'
+                   f'<div class="panel"{page.lang(v)}>{samples}</div></div>{state_bar("tuner")}')
+
+
+# Order of work
+
+def tasks_in(page, v, body):
+    """The rows [task, why, column] of the board."""
+    place = board_place(page.book, v["summary"]["sections"])
+    found = tables(body)
+    return [] if place is None or place >= len(found) else [c for _, c in found[place][2]]
+
+
+def task_card(page, v, n, row):
+    writer = page.writer(v)
+    name = writer.inline(row[0])
+    plain = escaped(bare(name))
+    choices = "".join(f'<option{" selected" if c == row[2] else ""}>{c}</option>'
+                      for c in TASK_COLUMNS)
+    return (f'<li class="card" data-task="{n}" data-name="{plain}" data-start="{row[2]}">'
+            f'<div{page.lang(v, True)}><b>{name}</b><p>{writer.inline(row[1])}</p></div>'
+            f'<div class="acts" data-js><select aria-label="Column for: {plain}" '
+            f'autocomplete="off">{choices}</select>'
+            f'<button type="button" data-go="-1" aria-label="Up: {plain}">\u2191</button>'
+            f'<button type="button" data-go="1" aria-label="Down: {plain}">\u2193</button>'
+            "</div></li>")
+
+
+def board_html(page, v, body):
+    rows = list(enumerate(tasks_in(page, v, body), 1))
+    columns = "".join(
+        f'<div class="col" data-column="{c}"><{page.sub}>{c}</{page.sub}>'
+        f"<p>{COLUMN_MEANING[c]}</p><ol>"
+        f'{"".join(task_card(page, v, n, row) for n, row in rows if row[2] == c)}</ol></div>'
+        for c in TASK_COLUMNS)
+    lost = "".join("<li>" + ", ".join(map(page.writer(v).inline, row)) + "</li>"
+                   for _, row in rows if row[2] not in TASK_COLUMNS)
+    rest = f"<ul{page.lang(v, True)}>{lost}</ul>" if lost else ""   # frozen versions only
+    return wrapped(page, v, f'<div class="board">{columns}</div>{rest}'
+                   f'<p class="hint said" role="status"></p>{state_bar("priority")}')
+
+
+# The choices as text
+
+def proposal_text(page, v, bodies):
+    """The block of a version with every choice as proposed."""
+    writer = page.writer(v)
+    lines = [f"My choices for {v['ref']}", f"Fingerprint: {v['digest']}", ""]
+    if "flags" in bodies:
+        lines += ["Switches", *(
+            f"- {bare(writer.inline(s['name']))}: starts {'on' if s['on'] else 'off'} (as proposed)"
+            for s in switches_in(bodies["flags"])), ""]
+    if "tuner" in bodies:
+        starts = start_texts(v)
+        lines += ["Texts and values", *(
+            f"- {e['name']}: {starts[e['id']]}{' ' + e['unit'] if 'unit' in e else ''} "
+            "(as proposed)"
+            for e in v["tuned"]["value"]), ""]
+    if "priority" in bodies:
+        rows = tasks_in(page, v, bodies["priority"])
+        lines.append("Order of work (as proposed)")
+        for column in TASK_COLUMNS:
+            names = "; ".join(bare(writer.inline(r[0])) for r in rows if r[2] == column)
+            lines.append(f"- {column}: {names or 'nothing'}")
+        lines.append("")
+    return "\n".join([*lines, "I keep the proposal. This text alone is no approval."])
+
+
+def choices_html(page, blocks):
+    """The end of the part decide. blocks: [(version, its text)]."""
+    if not blocks:
+        return ""
+    heads = "".join(f'<i hidden data-head="{page.position(v)}" data-ref="{escaped(v["ref"])}" '
+                    f'data-fingerprint="{v["digest"]}"></i>' for v, _ in blocks)
+    text = "\n\n".join(text for _, text in blocks)
+    return (f'<div class="choice" id="choices" data-unchanged="{UNCHANGED}" '
+            f'data-changed="{CHANGED}" data-refused="{COPY_REFUSED}">{heads}'
+            f'<h3>Your choices as text</h3><p id="choice-state" role="status">{UNCHANGED}</p>'
+            f'<p class="no-js">{NO_SCRIPT}</p>'
+            f'<textarea id="choice-text" readonly rows="{text.count(chr(10)) + 2}" '
+            f'aria-label="Your choices as text">{escaped_lines(text)}</textarea>'
+            '<div class="acts" data-js><button type="button" id="copy">Copy</button>'
+            f'<span id="copied" role="status"></span></div><p>{NOT_SAVED}</p></div>')
 
 
 # ---------- specs/landscape: The current specifications as a whole: references, overlaps, and size ----------
@@ -6427,35 +7106,9 @@ PROMISE_COLUMNS = ("Promise", "Kept by")
 APPROVE = "To approve"   # the name of the part decide in versions frozen before the rulebook
 SECTION_WORDS, PROSE_WORDS, LOOK_VIEWS = 200, 800, 3
 STEP_STATES = ("done", "in progress", "not started", "stopped")
-OPTION_ITEM = re.compile(r"[-*+] +([^:]+): +(\S.*)")
 PLACE = re.compile(r".+:[1-9][0-9]*")
 STEP = re.compile(r"Step ([1-9][0-9]*): \S.*")
 STEP_NAMED = re.compile(r"Step ([1-9][0-9]*)(?![0-9])")
-IMAGE = re.compile(r"!\[([^\[\]]*)\]\(([^()\s]+)\)")
-
-
-def summary_title(text):
-    """The level-1 title before the first section, or None."""
-    for line in strip_fences(text).splitlines():
-        heading = heading_of(line)
-        if heading and heading[0] < 3:
-            return heading[1] or None if heading[0] == 1 else None
-    return None
-
-
-def images_in(text):
-    """Paths of the Markdown images outside code."""
-    prose, _ = split_code(strip_fences(text))
-    return [m.group(2) for m in IMAGE.finditer(prose)]
-
-
-def level3_sections(body):
-    """[(heading, body)] of the level-3 headings, and the text before them."""
-    lines, plain = body.splitlines(), strip_fences(body).splitlines()
-    heads = [i for i, line in enumerate(plain) if (h := heading_of(line)) and h[0] == 3]
-    ends = [*heads[1:], len(lines)]
-    return "\n".join(lines[:heads[0] if heads else len(lines)]), [
-        (heading_of(lines[i])[1], "\n".join(lines[i + 1:end])) for i, end in zip(heads, ends)]
 
 
 def options_in(body):
@@ -6463,18 +7116,7 @@ def options_in(body):
     [(name, value)], and from it for, against, and the other criteria."""
     found = []
     for name, text in level3_sections(body)[1]:
-        items, words, loose = [], [], False
-        for line in text.splitlines():
-            m = OPTION_ITEM.fullmatch(line)
-            if m:
-                items.append([m.group(1).strip(), m.group(2)])
-            elif re.match(r"[-*+] ", line):
-                loose = True
-                items.append(["", line[2:].strip()])
-            elif items and line.strip():
-                items[-1][1] += " " + line.strip()
-            else:
-                words.append(line)
+        words, items, loose = listed_items(text)
         chosen = name.endswith("(recommended)")
         found.append({
             "name": name.removesuffix("(recommended)").strip(), "recommended": chosen,
@@ -6535,8 +7177,8 @@ def structure_problems(found, book, meta):
     seen = []
     for name, _, body in found:
         if name in absent:
-            yield (f"section '{name}' is there, but question '{absent[name]}' is answered "
-                   "with no", "SPL-066")
+            yield (f"section '{name}' is there, but question '{absent[name]}' is "
+                   f"{no_words(meta, absent[name])}", "SPL-066")
             continue
         if name not in wanted or name in seen:
             yield f"unexpected section '{name}'", "SPL-052"
@@ -6565,6 +7207,8 @@ def table_problems_of(name, part, body):
     if part == "status":
         yield from (f"row {n}: unknown state '{cells[1]}'" for n, cells in enumerate(rows, 1)
                     if cells[1] and cells[1] not in STEP_STATES)
+    if part == "priority":
+        yield from task_problems(rows)
     if part == "incident":
         found = rows_of(body, ("Topic", "Finding")) or []
         topics = [cells[0] for cells in found]
@@ -6604,14 +7248,6 @@ def image_problems(body, entries):
                and e.get("alternative") is not True]
     if images and screens and not set(images) & set(screens):
         yield "no image of a screen"
-
-
-def listed_problems(images, listed, alternatives=False):
-    for path in images:
-        if path not in listed:
-            yield f"{path} is not the file of a listed view"
-        elif listed[path].get("alternative") is True and not alternatives:
-            yield f"{path} is an alternative"
 
 
 def promise_problems(start, body, defined):
@@ -6665,13 +7301,17 @@ def check_summary(v, book, errors, warnings):
         if not body.strip():
             continue
         if part in PART_COLUMNS or name == PROMISES:
-            rule = "SPL-054" if part else "SPL-055"
+            rule = "SPL-073" if part == "priority" else "SPL-054" if part else "SPL-055"
             problems = list(table_problems_of(name, part, body))
         elif part == "look":
             rule, problems = "SPL-057", list(image_problems(body, entries))
         elif part == "options":
             rule, problems = "SPL-067", list(option_problems(body))
             problems += listed_problems(images_in(body), listed, alternatives=True)
+        elif part == "flags":
+            rule = "SPL-071"
+            ids = value_ids(v["dir"]) if "tuner" in present_parts(book, v["meta"]) else ()
+            problems = list(switch_problems(body, listed, ids))
         else:
             rule = "SPL-052"
             problems = list(place_problems(body)) if part == "walkthrough" else []
@@ -6852,6 +7492,7 @@ def check_readable(v, book, errors, warnings):
         check_summary(v, book, errors, warnings)
         check_sections(v, errors)
         check_verification(v, errors)
+    check_values(v, book, errors)
     check_views(v, book, errors)
 
 
@@ -7001,12 +7642,31 @@ def views_of(v, kind):
     return [(n, e) for n, e in enumerate(v["views"], 1) if e.get("kind") == kind]
 
 
+def text_before(page, v, part, body):
+    """The text of an operated part outside its switches or its table."""
+    if part == "flags":
+        text = page.writer(v).markdown(level3_sections(body)[0], 2)
+    else:
+        blocks, rows = text_blocks(body), tasks_in(page, v, body)
+        board = next((b for b in blocks if b[0] == "table" and list(b[2]) == rows), None)
+        blocks = [b for b in blocks if b is not board]
+        text = page.writer(v).blocks(blocks, 2)
+    return f"<div{page.lang(v, True)}>{text}</div>" if text else ""
+
+
 def part_html(page, v, part):
     """One part for one version."""
     body, lang = shown_body(v, part, page.book), page.lang(v, True)
     note = page.translation_note(v) if body is not None else ""
     if part == "look":
         return f"{note}<div{lang}>{look_html(page, v, body)}</div>"
+    if part == "prototype":
+        return prototype_html(page, v) if prototype_entry(v) else earlier(v)
+    if part == "tuner":
+        return values_html(page, v) if v["tuned"] else earlier(v)
+    if part in ("flags", "priority") and body is not None:
+        make = switches_html if part == "flags" else board_html
+        return note + text_before(page, v, part, body) + make(page, v, body)
     out = []
     if part in PART_KINDS:
         entries = views_of(v, PART_KINDS[part])
@@ -7411,7 +8071,8 @@ def selection_part(page):
             if value is True:
                 answer = '<span class="badge good">Yes</span>'
             elif question not in answers:
-                answer = '<span class="badge plain">not asked</span>'
+                asked = question in OPTIONAL and v["status"] != "frozen"
+                answer = f'<span class="badge plain">not {"answered" if asked else "asked"}</span>'
             else:
                 answer = '<span class="badge plain">No</span>'
                 if isinstance(value, str):
@@ -7507,6 +8168,7 @@ def files_table(v):
             ways[entry["picture"][0]] = "as an image"
             if entry["picture"][0] != entry["file"]:
                 ways[entry["file"]] = "<strong>not shown</strong>, only its image"
+        ways |= dict.fromkeys(entry["program"] or (), "in full")
     ways |= dict.fromkeys(v["texts"], "in full")
     rows = [[f"<code>{escaped(f)}</code>", ways.get(f, "<strong>not shown</strong>")]
             for f in v["all_files"]]
@@ -7587,6 +8249,23 @@ def other_views(page, v):
     return f"<h3>Further pictures</h3>{out}" if out else ""
 
 
+def operated_files(page, v):
+    """values.toml and the programs of prototypes as text."""
+    def raw(name, text):
+        return f'<p class="tag">{escaped(name)}</p><pre tabindex="0">{escaped_lines(text)}</pre>'
+
+    out = []
+    if VALUES in v["texts"]:
+        unused = "" if "tuner" in v["parts"] else (
+            "<p>This file has no effect: the question 'tuning' is not answered with yes.</p>")
+        out.append(fold(f"Texts, values, and examples ({VALUES})", "",
+                        unused + raw(VALUES, v["texts"][VALUES])))
+    out += [fold("Program of the prototype", "", "".join(
+        raw(name, text) for name, text in e["program"].items()))
+        for e in v["views"] if e["program"]]
+    return out
+
+
 def contract_part(page):
     out = []
     for v in page.versions:
@@ -7599,6 +8278,7 @@ def contract_part(page):
         inner += [fold(f"Interface catalog ({name})", lang,
                        catalog_html(name, texts[name], writer.link_ids))
                   for name in v["catalogs"]]
+        inner += operated_files(page, v)
         inner.append(fold("Background (overview.md)", lang,
                           writer.markdown(texts["overview.md"], 3)))
         if v["summary"] and (v["translation"] or not answers_of(v["meta"])):
@@ -7618,6 +8298,246 @@ def contract_part(page):
                    f'{"".join(inner)}</div><p class="edge-of"><b>The contract ends here</b>'
                    "</p></div>")
     return "".join(out)
+
+
+# ---------- review/script: The script and the style sheet of pages with a part that the reader operates ----------
+
+SCRIPT = r"""
+"use strict";
+// The one script of the page. It is part of the tool, takes everything it needs from the
+// elements of the page, and writes text only. It sends nothing and listens to no message.
+{
+const all = (sel, from = document) => [...from.querySelectorAll(sel)];
+const one = (sel, from = document) => from.querySelector(sel);
+const box = one("#choices"), out = one("#choice-text");
+document.documentElement.classList.remove("js-off");
+const isOn = t => t.getAttribute("aria-checked") === "true";
+const proposed = t => t.dataset.start === "on";
+const put = (text, words) => text.replace(/\{([\w-]+)\}/g, (all, key) =>
+  Object.hasOwn(words, key) ? words[key] : all);
+// A number as the contract writes it: a browser may use an exponent for a small one.
+const plain = n => /e/i.test(n) ? Number(n).toFixed(20).replace(/\.?0+$/, "") : n;
+// A screen reader reads a status each time it is written, so only a new text is.
+const say = (el, text) => { if (el.textContent !== text) el.textContent = text; };
+const word = same => same ? "as proposed" : "CHANGED";
+
+// What belongs to one version: its switches, inputs, cards, and frame.
+function scope(id) {
+  const parts = all(`.op[data-version="${id}"]`), find = sel => parts.flatMap(p => all(sel, p));
+  const switches = find(".toggle"), inputs = find("[data-value]"), cards = find(".card");
+  const columns = find(".col"), head = one(`[data-head="${id}"]`), said = find(".said")[0];
+  const shown = i => i.type === "range" && Number(i.value) === Number(i.dataset.start) ?
+    i.dataset.start : i.type === "range" ? plain(i.value) : i.value;
+  const cardsOf = col => all(".card", col);
+  const order = () => JSON.stringify(columns.map(col => cardsOf(col).map(c => c.dataset.task)));
+  const startOrder = order();
+  let frame = null, held = null;
+
+  const values = () => Object.fromEntries([
+    ...inputs.map(i => [i.dataset.value, i.type === "range" ? Number(i.value) : i.value]),
+    ...switches.map(t => [t.dataset.key, isOn(t)])]);
+  const changed = {
+    flags: () => switches.filter(t => isOn(t) !== proposed(t)).length,
+    tuner: () => inputs.filter(i => shown(i) !== i.dataset.start).length,
+    priority: () => order() !== startOrder ? 1 : 0,
+  };
+  const count = () => changed.flags() + changed.tuner() + changed.priority();
+
+  function text() {
+    const lines = [`My choices for ${head.dataset.ref}`, `Fingerprint: ${head.dataset.fingerprint}`, ""];
+    if (switches.length) {
+      lines.push("Switches");
+      for (const t of switches)
+        lines.push(`- ${t.dataset.name}: starts ${isOn(t) ? "on" : "off"} (${word(isOn(t) === proposed(t))})`);
+      lines.push("");
+    }
+    if (inputs.length) {
+      lines.push("Texts and values");
+      for (const i of inputs) {
+        const same = shown(i) === i.dataset.start, unit = i.dataset.unit ? " " + i.dataset.unit : "";
+        lines.push(`- ${i.dataset.name}: ${shown(i)}${unit} (${word(same)}${same ? "" : `, proposed: ${i.dataset.start}${unit}`})`);
+      }
+      lines.push("");
+    }
+    if (cards.length) {
+      lines.push(`Order of work (${word(!changed.priority())})`);
+      for (const col of columns)
+        lines.push(`- ${col.dataset.column}: ${cardsOf(col).map(c => c.dataset.name).join("; ") || "nothing"}`);
+      lines.push("");
+    }
+    lines.push(count() ? "Please adapt the contract to these choices and show me the new page."
+                       : "I keep the proposal. This text alone is no approval.");
+    return lines.join("\n");
+  }
+
+  function draw() {
+    const texts = Object.fromEntries(inputs.map(i => [i.dataset.value, shown(i)]));
+    for (const t of switches) {
+      const card = t.closest(".switch"), words = isOn(t) ? "Starts on" : "Starts off";
+      one("span", t).textContent = one(".now", card).textContent = words;
+      for (const s of all(".side", card)) s.classList.toggle("is", (s.dataset.side === "on") === isOn(t));
+    }
+    for (const i of inputs) {
+      const words = `${shown(i)}${i.dataset.unit ? " " + i.dataset.unit : ""}`;
+      one("output", i.closest(".field")).textContent = words;
+      if (i.type === "range") i.setAttribute("aria-valuetext", words);
+    }
+    for (const s of find("[data-sample]"))
+      s.textContent = put(put(s.dataset.sample, texts), JSON.parse(s.dataset.fill));
+    for (const col of columns) cardsOf(col).forEach((c, at, list) => {
+      one("select", c).value = col.dataset.column;
+      one("[data-go='-1']", c).disabled = at === 0;
+      one("[data-go='1']", c).disabled = at === list.length - 1;
+      c.classList.toggle("moved", col.dataset.column !== c.dataset.start);
+    });
+    for (const part in changed) {
+      const n = changed[part]();
+      for (const el of find(`[data-count="${part}"]`))
+        say(el, !n ? "As proposed" : part === "priority" ? "Changed" : `${n} changed`);
+      for (const b of find(`[data-reset="${part}"]`)) b.disabled = !n;
+    }
+    frame?.contentWindow?.postMessage(values(), "*");
+    write();
+  }
+
+  for (const t of switches) t.addEventListener("click", () => { t.setAttribute("aria-checked", !isOn(t)); draw(); });
+  for (const i of inputs) i.addEventListener("input", draw);
+
+  function tell(card) {
+    const col = card.closest(".col"), list = cardsOf(col);
+    said.textContent = `${card.dataset.name}: ${col.dataset.column}, place ${list.indexOf(card) + 1} of ${list.length}`;
+  }
+  for (const c of cards) {
+    c.draggable = true;
+    one("select", c).addEventListener("change", e => {
+      one("ol", columns.find(col => col.dataset.column === e.target.value)).append(c);
+      draw(); tell(c); e.target.focus();
+    });
+    for (const b of all("[data-go]", c)) b.addEventListener("click", () => {
+      if (b.dataset.go < 0) c.previousElementSibling?.before(c); else c.nextElementSibling?.after(c);
+      draw(); tell(c); (b.disabled ? one("[data-go]:not([disabled])", c) : b)?.focus();
+    });
+    c.addEventListener("dragstart", e => { held = c; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", c.dataset.name); });
+    c.addEventListener("dragend", () => { held = null; for (const col of columns) col.classList.remove("over"); });
+  }
+  for (const col of columns) {
+    col.addEventListener("dragover", e => { if (held) { e.preventDefault(); col.classList.add("over"); } });
+    col.addEventListener("dragleave", e => { if (!col.contains(e.relatedTarget)) col.classList.remove("over"); });
+    col.addEventListener("drop", e => {
+      if (!held) return;
+      e.preventDefault();
+      const c = held, next = cardsOf(col).find(o => o !== c && e.clientY < o.getBoundingClientRect().top + o.offsetHeight / 2);
+      if (next) next.before(c); else one("ol", col).append(c);
+      draw(); tell(c);
+    });
+  }
+
+  const resets = {
+    flags() { for (const t of switches) t.setAttribute("aria-checked", proposed(t)); },
+    tuner() { for (const i of inputs) i.value = i.dataset.start; },
+    priority() {
+      JSON.parse(startOrder).forEach((ids, n) =>
+        one("ol", columns[n]).append(...ids.map(task => cards.find(c => c.dataset.task === task))));
+      said.textContent = "";
+    },
+  };
+  for (const b of find("[data-reset]")) b.addEventListener("click", () => {
+    resets[b.dataset.reset](); draw(); b.nextElementSibling.focus();
+  });
+
+  for (const stage of find("[data-frame]")) {
+    const start = one("[data-start-frame]", stage), stop = one("[data-stop-frame]", stage), still = one("img, .still", stage);
+    const end = () => { frame?.remove(); frame = null; still.hidden = false; start.textContent = "Start"; stop.disabled = true; };
+    start.addEventListener("click", () => {
+      end();
+      const f = document.createElement("iframe");
+      f.setAttribute("sandbox", "allow-scripts");
+      f.title = stage.dataset.title;
+      f.height = stage.dataset.height;
+      f.srcdoc = stage.dataset.frame;
+      f.addEventListener("load", () => { if (frame === f) f.contentWindow.postMessage(values(), "*"); });
+      frame = f; still.hidden = true; still.after(f);
+      start.textContent = "Start again"; stop.disabled = false;
+    });
+    stop.addEventListener("click", () => { end(); start.focus(); });
+  }
+  return { head, text, count, draw };
+}
+
+const scopes = [...new Set(all(".op").map(p => p.dataset.version))].map(scope);
+function write() {
+  if (!out) return;
+  const told = scopes.filter(s => s.head);
+  out.value = told.map(s => s.text()).join("\n\n");
+  say(one("#choice-state"), told.some(s => s.count()) ? box.dataset.changed : box.dataset.unchanged);
+  one("#copied").textContent = "";
+}
+one("#copy")?.addEventListener("click", async () => {
+  const note = one("#copied");
+  try { await navigator.clipboard.writeText(out.value); note.textContent = "Copied"; }
+  catch { out.focus(); out.select(); note.textContent = box.dataset.refused; }
+});
+for (const s of scopes) s.draw();
+}
+"""
+
+OPERATED_STYLE = """
+.js-off [data-js]{display:none!important}
+html:not(.js-off) .no-js{display:none}
+.op{margin-bottom:22px}
+.op button,.op select,.op input,.choice button{font:inherit;font-size:16px;min-height:44px;border-radius:min(var(--radius),8px);border:1px solid var(--soft);background:var(--surface);color:var(--ink);padding:0 14px}
+.op button,.choice button{cursor:pointer;font-weight:600}
+.op button.main,.choice button{background:var(--heading);color:var(--ground);border-color:var(--heading)}
+.op button[disabled]{opacity:.45;cursor:default}
+.state{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:16px 0 0;font-size:15px;color:var(--soft)}
+.state b{color:var(--heading)}.js-off .state{display:none}
+.stage{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.stage iframe{display:block;width:100%;border:0;background:#fff}
+.stage img{display:block;max-width:100%;height:auto;margin:auto}.stage img[hidden]{display:none}
+.stage .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.stage .top b{color:var(--heading)}.acts{display:flex;gap:10px}
+.switch{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);padding:20px 22px;margin:0 0 18px}
+.switch :is(h3,h4){margin:0 0 6px;font-size:20px}.switch .head-of{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:start}
+.switch .head-of>div{flex:1 1 300px}
+.now{display:none}.js-off .now{display:block}
+.op .toggle{display:inline-flex;align-items:center;gap:12px;background:none;border-color:transparent;padding:0 4px;white-space:nowrap}
+.toggle i{width:52px;height:30px;border-radius:15px;border:2px solid var(--soft);position:relative;flex:none}
+.toggle i::after{content:"";position:absolute;top:4px;left:5px;width:18px;height:18px;border-radius:50%;background:var(--soft)}
+.toggle[aria-checked=true] i{background:var(--good);border-color:var(--good)}.toggle[aria-checked=true] i::after{left:25px;background:var(--surface)}
+.sides{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:14px 0 12px}
+.side{border:1px solid var(--line);border-radius:min(var(--radius),8px);overflow:hidden;margin:0}
+.side img{display:block;width:100%;height:auto;background:var(--paper)}.side pre{border-radius:0;margin:0}
+.side figcaption{margin:0;padding:9px 12px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;color:var(--ink);max-width:none}
+.side.is{outline:3px solid var(--accent);outline-offset:-1px}
+.side .badge{visibility:hidden}.side.is .badge{visibility:visible}
+.switch dl{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;font-size:15px;margin:0}.switch dd{text-align:left;font-weight:400}
+.tune{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px}
+.tune label{display:block;font-weight:600;color:var(--heading);margin:0 0 6px}.tune .field{margin-bottom:22px}
+.op .tune input{width:100%}.op .tune input[type=range]{padding:0;border:0;background:none;accent-color:var(--accent)}
+.field output{font:var(--heading-weight) 22px var(--font-heading);color:var(--heading)}
+.op .hint{font-size:14px;color:var(--soft);margin:6px 0 0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+.sample{border-top:1px solid var(--line);padding:12px 0}.sample:first-child{border-top:0;padding-top:0}
+.sample b{font-size:14px;color:var(--soft);display:block}.sample p{font-size:18px;color:var(--heading);margin:0;white-space:pre-wrap}
+.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.col{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.col :is(h3,h4){margin:0;font-size:18px}.col>p{font-size:14px;color:var(--soft);margin:0 0 10px}
+.col.over{outline:3px dashed var(--accent);outline-offset:-3px}
+.col ol{list-style:none;padding:0;margin:0;display:grid;gap:10px;min-height:64px;align-content:start}
+.card{background:var(--ground);border:1px solid var(--line);border-radius:min(var(--radius),8px);padding:12px 14px;max-width:none}
+.card[draggable=true]{cursor:grab}.card.moved{border-left:5px solid var(--accent)}
+.card b{display:block;color:var(--heading);line-height:1.3}.card p{font-size:15px;line-height:1.4;margin:4px 0 10px}
+.card .acts{gap:8px}.op .card select{flex:1;padding:0 8px}.op .card button{padding:0;width:44px}
+.choice{margin-top:26px;border-top:1px solid color-mix(in srgb,currentColor 25%,transparent);padding-top:20px}
+.choice h3{margin:0 0 8px}
+.choice textarea{display:block;width:100%;font:14px/1.55 var(--font-code);background:var(--surface);color:var(--ink);border:1px solid var(--soft);border-radius:min(var(--radius),8px);padding:14px 16px;margin:12px 0;resize:vertical}
+.choice .acts{align-items:center;flex-wrap:wrap}
+@media(max-width:819.98px){.tune{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:639.98px){.board{grid-template-columns:minmax(0,1fr)}.switch{padding:16px}.sides{gap:10px}.side figcaption{padding:8px}.stage .top{padding:12px}}
+@media(prefers-reduced-motion:no-preference){.toggle i::after{transition:left .15s}}
+@media print{[data-js],.stage iframe,.op .toggle{display:none!important}.stage img[hidden]{display:block!important}.now{display:block}
+.card,.sample,.field{break-inside:avoid}.choice textarea{border:0;padding:0;field-sizing:content}}
+"""
 
 
 # ---------- review/style: The arrangement of the page. Colors, typefaces, and corners come from the theme ----------
@@ -7767,7 +8687,8 @@ class Page:
     """The versions of a page, each with its translation, and the ids of what
     they define."""
 
-    def __init__(self, versions, findings, language, book, theme):
+    def __init__(self, versions, findings, language, book, theme, hosted=False):
+        self.hosted = hosted
         self.versions, self.findings, self.language = versions, findings, language
         self.book, self.theme, self.several = book, theme, len(versions) > 1
         self.sub = "h4" if self.several else "h3"   # headings inside a part
@@ -7857,8 +8778,21 @@ def part_body(page, part):
         return open_html(page)
     if part == "review":
         return page.writer().markdown(page.findings, 2)
-    return "".join(page.group(v) + part_html(page, v, part)
+    body = "".join(page.group(v) + part_html(page, v, part)
                    for v in page.versions if part in v["parts"])
+    return body + choices_html(page, choice_blocks(page)) if part == "decide" else body
+
+
+def choice_blocks(page):
+    """[(version, the text of its choices)] of the versions that offer one."""
+    out = []
+    for v in page.versions:
+        bodies = {part: shown_body(v, part, page.book) for part in OPERATED[1:]
+                  if part in v["parts"] and (part != "tuner" or v["tuned"])}
+        bodies = {part: body for part, body in bodies.items() if part == "tuner" or body}
+        if bodies:
+            out.append((v, proposal_text(page, v, bodies)))
+    return out
 
 
 def lead_html(page):
@@ -7905,6 +8839,16 @@ def section_html(part, name, number, body):
             f"</h2>{body}</section>\n")
 
 
+def policy(page, styles, scripts):
+    """The Content Security Policy: what the page may run and load. A page service with
+    scripts of its own decides about everything that the hosted one does not forbid."""
+    if page.hosted:
+        return "frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    run = f"script-src {' '.join(map(style_hash, scripts))}; " if scripts else ""
+    return ("default-src 'none'; img-src data:; font-src data:; style-src "
+            f"{' '.join(map(style_hash, styles))}; {run}base-uri 'none'; form-action 'none'")
+
+
 def review_html(page):
     first, look = page.versions[0], theme_css(page.theme)
     title = first["summary"] and (first["translation"] or first["summary"])["title"]
@@ -7928,17 +8872,23 @@ def review_html(page):
     if page.findings is None:
         notes.append("No review findings were handed in.")
     figures = part_body(page, "figures") if "figures" in page.parts else ""
-    theme = page.theme
+    theme, operated = page.theme, any(p in v["parts"] for v in page.versions for p in OPERATED)
+    # The frame of a prototype inherits this policy, so it names the hashes of the frame too.
+    frames = [frame_parts(e) for v in page.versions if "prototype" in v["parts"]
+              and (e := prototype_entry(v))]
+    styles = [look, STYLE, *([OPERATED_STYLE] if operated else []),
+              *dict.fromkeys(style for _, style, _ in frames if style)]
+    scripts = [SCRIPT, *dict.fromkeys(run for _, _, run in frames)] if operated else []
+    start, more, end = (' class="js-off"', f"\n<style>{OPERATED_STYLE}</style>",
+                        f"<script>{SCRIPT}</script>") if operated else ("", "", "")
     return f"""\
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; \
-font-src data:; style-src {style_hash(look)} {style_hash(STYLE)}; base-uri 'none'; \
-form-action 'none'">
+<html lang="en"{start}><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="{policy(page, styles, scripts)}">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{escaped(plain)}</title>
 <style id="theme">{look}</style>
-<style>{STYLE}</style></head>
+<style>{STYLE}</style>{more}</head>
 <body><div class="page"><header id="header">{logo_html(theme)}
 <p class="note">{" ".join(notes)}</p><p class="note plain-type">This theme brings its own \
 typefaces. A prepared typeface can show other letters than the text has. Check that the theme named \
@@ -7953,13 +8903,13 @@ covers this version as a whole, identified by its fingerprint. The binding text 
 parts above explain it.</p></div>
 {contract_part(page)}</section></main></div>
 <footer>Theme: {escaped(theme["name"])}, {escaped(theme["path"])}, SHA-256 \
-<code>{theme["digest"]}</code></footer></div></body></html>
+<code>{theme["digest"]}</code></footer></div>{end}</body></html>
 """
 
 
 # ---------- review/translation: Translations of a summary: read one and compare it with the original ----------
 
-def translated_summary(text, version):
+def translated_summary(text, version, book):
     """The translation as {title, text, sections}; ValueError with the cause
     when it does not have the same parts as the summary of the version."""
     original = version["summary"]
@@ -7979,7 +8929,23 @@ def translated_summary(text, version):
     pairs = zip_longest(sections, original["sections"], fillvalue=("", ""))
     for k, ((_, body), (name, source)) in enumerate(pairs, 1):
         compare_tables(k, body, source, name == PROMISES)
+        place = board_place(book, original["sections"])
+        if fixed_words(book, name, body, place) != fixed_words(book, name, source, place):
+            raise ValueError("another key, start value, label of an item, or column of the "
+                             f"board than the original in section {k}")
     return {"title": title, "text": text, "sections": sections}
+
+
+def fixed_words(book, name, body, place):
+    """What a translation keeps of a part that the reader operates. place: of the board."""
+    names = {part: book["blocks"][part]["name"] for part in ("flags", "priority")
+             if part in book["blocks"]}
+    if name == names.get("flags"):
+        return [([k for k, _ in s["items"]], s["key"], dict(map(tuple, s["items"])).get("Starts"))
+                for s in switches_in(body)]
+    if name == names.get("priority"):
+        return [cells[-1] for table in tables(body)[place:][:1] for _, cells in table[2]]
+    return None
 
 
 def compare_tables(k, body, source, promises):
@@ -8216,7 +9182,8 @@ def view_content(vdir, entry):
     the one before, and the text of its source or capture; None for each that
     it does not have. A value of a wrong type, which only a version frozen before
     the check can have, is shown as text."""
-    entry = {k: x if isinstance(x, (str, bool)) else str(x) for k, x in entry.items()}
+    entry = {k: x if isinstance(x, (str, bool)) or k == "height" and type(x) is int
+             else str(x) for k, x in entry.items()}
     screen, file = entry.get("kind") == "screen", entry.get("file")
     drawing = picture = before = source = None
     if isinstance(file, str) and not screen and \
@@ -8232,7 +9199,18 @@ def view_content(vdir, entry):
                 vdir, file, SCREEN_FILES if screen else (*EARLIER_FILES, *DRAWING_FILES)):
         source = (vdir / file).read_text(encoding="utf-8", errors="replace")
     return {**entry, "drawing": drawing, "picture": picture, "earlier": before,
-            "source": source}
+            "source": source, "program": program_of(vdir, entry)}
+
+
+def program_of(vdir, entry):
+    """{file: text} of a prototype that can run, or None."""
+    files = program_files(entry) if entry.get("kind") == "prototype" else []
+    if len(files) < 2 or any(path_problem(vdir, f, types) for f, types in files) or \
+            sum((vdir / f).stat().st_size for f, _ in files) > PROTOTYPE_BYTES:
+        return None
+    texts = program_texts(vdir, entry)
+    return None if any(program_problems(texts)) else \
+        {text["path"]: text["text"] for text in texts}
 
 
 def changed_files(old, new):
@@ -8284,9 +9262,12 @@ def load_reviewed(root, book, slug, n, errors):
         if errors:
             return None
     texts = {f: read(vdir / f) for f in names if (vdir / f).is_file()}
+    values = tuned_text(vdir) if VALUES in files else None
+    if values is not None:
+        texts[VALUES] = values
     text = texts.get(SUMMARY)
     v.update(
-        texts=texts, catalogs=catalogs, all_files=files,
+        texts=texts, tuned=tuned_data(values), catalogs=catalogs, all_files=files,
         summary=None if text is None else
         {"title": summary_title(text), "text": text,
          "sections": [(name, body) for name, _, body in level2_sections(text)]},
@@ -8311,17 +9292,24 @@ LANGUAGE_TAG = re.compile(
 
 
 def parse_page(rest):
-    """([(slug, n)], findings file or None, {(slug, n): (language, file)})."""
+    """([(slug, n)], findings file or None, {(slug, n): (language, file)}, hosted)."""
     expected = "expected <slug>@v<N>... [--findings <file>] " \
-        "[--translation <slug>@v<N>:<language>=<file>]..."
+        "[--translation <slug>@v<N>:<language>=<file>]... [--hosted]"
 
     def wrong(cause):
         usage_error(f"spec-page: {cause}; {expected}")
 
-    versions, findings, translations, i = [], None, {}, 0
+    versions, findings, translations, hosted, i = [], None, {}, False, 0
     while i < len(rest):
         option, joined, value = rest[i].partition("=")
         i += 1
+        if rest[i - 1] == "--hosted":
+            if hosted:
+                wrong("--hosted given twice")
+            hosted = True
+            continue
+        if option == "--hosted":
+            wrong("--hosted takes no value")
         if option not in ("--findings", "--translation"):
             m = VERSION_NAME.fullmatch(rest[i - 1])
             if not m:
@@ -8355,7 +9343,7 @@ def parse_page(rest):
     for slug, n in translations:
         if (slug, n) not in versions:
             wrong(f"translation of {slug}@v{n}, which is not named")
-    return versions, findings, translations
+    return versions, findings, translations, hosted
 
 
 def named_text(name):
@@ -8371,7 +9359,7 @@ def named_text(name):
 
 def cmd_spec_page(root, bundle, rest):
     """Print the page for the approval of the named versions."""
-    names, findings_file, translations = parse_page(rest)
+    names, findings_file, translations, hosted = parse_page(rest)
     versions, errors, found = [], [], []
     book = load_rulebook(bundle, found)
     errors += qualify(found, f"{bundle.name}/")
@@ -8399,11 +9387,11 @@ def cmd_spec_page(root, bundle, rest):
             language, file = translations[key]
             try:
                 version["translation"] = {
-                    **translated_summary(named_text(file), version), "language": language}
+                    **translated_summary(named_text(file), version, book), "language": language}
             except ValueError as e:
                 finding_exit([f"spec-page: {shown(file)}: {e}; fix: translate summary.md "
                               "section by section and keep its images and citations"])
-    page = review_html(Page(versions, findings, writing_language(root), book, theme))
+    page = review_html(Page(versions, findings, writing_language(root), book, theme, hosted))
     sys.stdout.flush()
     sys.stdout.buffer.write(page.encode("utf-8", "replace"))
     sys.stdout.buffer.flush()

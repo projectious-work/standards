@@ -4,11 +4,17 @@
 import re
 
 from ..foundation import level2_sections
-from ..specs import FIRST, KNOWN_PARTS, PART_KINDS, answers_of, present_parts, unnumbered
+from ..specs import (
+    FIRST, KNOWN_PARTS, OPERATED, PART_KINDS, answers_of, present_parts, unnumbered,
+)
 from ..theme import logo_html, style_hash, theme_css
-from .essentials import MAIN_PARTS, open_html, part_html, risks_html, section_place, without_images
+from .essentials import (
+    MAIN_PARTS, open_html, part_html, risks_html, section_place, shown_body, without_images,
+)
 from .evidence import contract_part, selection_part, wording_part
 from .look import embedded_image, view_figure
+from .operated import choices_html, frame_parts, proposal_text, prototype_entry
+from .script import OPERATED_STYLE, SCRIPT
 from .style import STYLE
 from .writer import Writer, escaped, lang_of
 
@@ -19,7 +25,8 @@ class Page:
     """The versions of a page, each with its translation, and the ids of what
     they define."""
 
-    def __init__(self, versions, findings, language, book, theme):
+    def __init__(self, versions, findings, language, book, theme, hosted=False):
+        self.hosted = hosted
         self.versions, self.findings, self.language = versions, findings, language
         self.book, self.theme, self.several = book, theme, len(versions) > 1
         self.sub = "h4" if self.several else "h3"   # headings inside a part
@@ -109,8 +116,21 @@ def part_body(page, part):
         return open_html(page)
     if part == "review":
         return page.writer().markdown(page.findings, 2)
-    return "".join(page.group(v) + part_html(page, v, part)
+    body = "".join(page.group(v) + part_html(page, v, part)
                    for v in page.versions if part in v["parts"])
+    return body + choices_html(page, choice_blocks(page)) if part == "decide" else body
+
+
+def choice_blocks(page):
+    """[(version, the text of its choices)] of the versions that offer one."""
+    out = []
+    for v in page.versions:
+        bodies = {part: shown_body(v, part, page.book) for part in OPERATED[1:]
+                  if part in v["parts"] and (part != "tuner" or v["tuned"])}
+        bodies = {part: body for part, body in bodies.items() if part == "tuner" or body}
+        if bodies:
+            out.append((v, proposal_text(page, v, bodies)))
+    return out
 
 
 def lead_html(page):
@@ -157,6 +177,16 @@ def section_html(part, name, number, body):
             f"</h2>{body}</section>\n")
 
 
+def policy(page, styles, scripts):
+    """The Content Security Policy: what the page may run and load. A page service with
+    scripts of its own decides about everything that the hosted one does not forbid."""
+    if page.hosted:
+        return "frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    run = f"script-src {' '.join(map(style_hash, scripts))}; " if scripts else ""
+    return ("default-src 'none'; img-src data:; font-src data:; style-src "
+            f"{' '.join(map(style_hash, styles))}; {run}base-uri 'none'; form-action 'none'")
+
+
 def review_html(page):
     first, look = page.versions[0], theme_css(page.theme)
     title = first["summary"] and (first["translation"] or first["summary"])["title"]
@@ -180,17 +210,23 @@ def review_html(page):
     if page.findings is None:
         notes.append("No review findings were handed in.")
     figures = part_body(page, "figures") if "figures" in page.parts else ""
-    theme = page.theme
+    theme, operated = page.theme, any(p in v["parts"] for v in page.versions for p in OPERATED)
+    # The frame of a prototype inherits this policy, so it names the hashes of the frame too.
+    frames = [frame_parts(e) for v in page.versions if "prototype" in v["parts"]
+              and (e := prototype_entry(v))]
+    styles = [look, STYLE, *([OPERATED_STYLE] if operated else []),
+              *dict.fromkeys(style for _, style, _ in frames if style)]
+    scripts = [SCRIPT, *dict.fromkeys(run for _, _, run in frames)] if operated else []
+    start, more, end = (' class="js-off"', f"\n<style>{OPERATED_STYLE}</style>",
+                        f"<script>{SCRIPT}</script>") if operated else ("", "", "")
     return f"""\
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; \
-font-src data:; style-src {style_hash(look)} {style_hash(STYLE)}; base-uri 'none'; \
-form-action 'none'">
+<html lang="en"{start}><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="{policy(page, styles, scripts)}">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{escaped(plain)}</title>
 <style id="theme">{look}</style>
-<style>{STYLE}</style></head>
+<style>{STYLE}</style>{more}</head>
 <body><div class="page"><header id="header">{logo_html(theme)}
 <p class="note">{" ".join(notes)}</p><p class="note plain-type">This theme brings its own \
 typefaces. A prepared typeface can show other letters than the text has. Check that the theme named \
@@ -205,5 +241,5 @@ covers this version as a whole, identified by its fingerprint. The binding text 
 parts above explain it.</p></div>
 {contract_part(page)}</section></main></div>
 <footer>Theme: {escaped(theme["name"])}, {escaped(theme["path"])}, SHA-256 \
-<code>{theme["digest"]}</code></footer></div></body></html>
+<code>{theme["digest"]}</code></footer></div>{end}</body></html>
 """
