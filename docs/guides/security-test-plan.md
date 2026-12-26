@@ -12,6 +12,8 @@ repositories. No test needs a network, an account, or real data.
 | Injection into commands, paths, queries | Unit tests: git options as `--base`, symlinks at each write target; `bandit -r src scripts` | change and release |
 | Parsers of untrusted input (TOML, YAML, Markdown, JSON) | Unit tests with broken, deeply nested, and hostile long texts; time limit for the search in a specification | change and release |
 | Output encoding | Unit tests: control characters in messages; markup in `git-graph.html`, `docs/models/`, and the page of `spec-page` | change and release |
+| Program of a prototype on the approval page | Checks in a browser: `scripts/tests/browser/` | release, and a change of the frame |
+| Approval and review records (`release-tag`, `change-review`) | Unit tests: hostile file names, titles, and records; replaced objects; hooks | change and release |
 | Themes and drawings of the approval page | Unit tests: values outside the format, contrast, paths, symlinks, wrong types | change and release |
 | Secrets | Secret scan of the files git tracks | release |
 | Dependencies and licences | None to scan: the scripts use the Python standard library and git; PyYAML is optional | release |
@@ -35,5 +37,7 @@ controls the content of the repository in which someone runs the tool.
 5. Change what a terminal shows.
 6. Stop a check with a crash or make it run very long.
 7. Make a person approve something that the page of `spec-page` does not show.
+8. Let the program of a prototype leave its frame, send something, or change a choice.
+9. Tag a commit that nobody approved, or let a review pass that leaves out a file.
 
 Results: development note of `RM-31`.

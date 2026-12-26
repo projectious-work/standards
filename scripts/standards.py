@@ -4321,7 +4321,7 @@ def check_metadata(repo, version, commit):
             continue
         try:
             data = json.loads(text) if name.endswith(".json") else load_toml(text)
-        except ValueError:
+        except (ValueError, RecursionError):
             problems.append(f"{name} cannot be read; fix: correct its syntax")
             continue
         value = data if isinstance(data, dict) else {}

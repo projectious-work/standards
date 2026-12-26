@@ -106,13 +106,13 @@ groups:
       - id: RM-62
         title: Reviews that account for every changed file
         summary: People who rely on a review know which files were read, get findings with a concrete case, and see which behavior changed.
-        status: in_progress
+        status: done
         specs: [standards@v10, standards-architecture@v14, standards-change-review@v1]
         devNote: docs/dev-notes/RM-62-proven-code-review.md
       - id: RM-63
         title: Look for existing code before writing new code
         summary: Projects stay smaller, because agents use what exists before they write or install something new.
-        status: in_progress
+        status: done
         specs: []
         devNote: docs/dev-notes/RM-63-order-before-new-code.md
   - id: architecture
@@ -193,7 +193,7 @@ groups:
       - id: RM-65
         title: Vulnerabilities that are used in attacks are fixed first
         summary: Users are exposed for a shorter time, because a vulnerability that attackers already use does not wait for the deadline of its severity.
-        status: in_progress
+        status: done
         specs: []
         devNote: docs/dev-notes/RM-65-exploited-vulnerabilities-first.md
   - id: assurance
@@ -287,7 +287,7 @@ groups:
       - id: RM-66
         title: Converted documents are checked against the original
         summary: Readers can rely on numbers and quotations from office files, and hidden text in them does not steer an agent.
-        status: in_progress
+        status: done
         specs: []
         devNote: docs/dev-notes/RM-66-converted-documents.md
   - id: product-assurance
@@ -331,7 +331,7 @@ groups:
       - id: RM-35
         title: Template for new MCP servers
         summary: A new MCP server starts from a template that already meets the rules.
-        status: in_progress
+        status: done
         specs: []
         devNote: docs/dev-notes/RM-35-mcp-server-template.md
       - id: RM-36

@@ -193,6 +193,8 @@ class ReleaseTagTest(unittest.TestCase):
         self.assertIn("version metadata: does not apply",
                       self.passes(self.repo.tag("v1.1.0")))
         self.repo.release("v1.2.0", files={"Cargo.toml": "= broken"})
+        self.repo.release("v1.3.0", files={"package.json": "[" * 200000})
+        self.fails(self.repo.tag("v1.3.0"), "package.json cannot be read", version="v1.3.0")
         self.fails(self.repo.tag("v1.2.0"), "Cargo.toml cannot be read",
                    version="v1.2.0")
 
