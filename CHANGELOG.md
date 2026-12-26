@@ -6,6 +6,8 @@ All notable changes to the standards are listed here. The format follows
 
 ## [Unreleased]
 
+## [5.1.0] - 2026-12-27
+
 ### Added
 
 - `ANI-073`: a new MCP server in Python should start from the
