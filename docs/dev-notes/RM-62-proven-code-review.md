@@ -31,5 +31,7 @@
   caller names the record, and a lower limit needs a new version of the contract.
 - **Message not in the contract:** a damaged commit that names a file twice stops the
   command ("git lists a file twice"). The next version of the contract should list it.
+- **For the next version of the contract too:** a file whose name consists of blanks only can
+  never count as reviewed, because a required text must not be blank (F17 in RM-31).
 - **Open:** the next ten reviews show whether the check finds gaps.
 - **Tests:** `scripts/tests/test_change_review.py`.

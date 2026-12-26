@@ -13,4 +13,5 @@
   for a call, and answers invalid arguments without a next step. One small module of the
   template closes these gaps (`ANI-020`, `ANI-056`, `ANI-059`).
 - **Not covered:** consequential tools and remote transport. They depend on the product.
-- **Open:** the evaluation has not run with a real model yet, only with a stand-in.
+- **Evaluation with a real model:** on 2026-12-26 the owner ran `evals/run.py` of the
+  template with `claude-sonnet-5-6`; it passed 5 of 5 tasks.

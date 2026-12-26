@@ -65,3 +65,32 @@
 - **Checks on the release content:** 568 tests under Python 3.11, 3.12, and 3.13, all
   passed; sample repositories upgraded from v3.4.0, v4.0.0, and v4.2.0. The published
   tag was cloned, installed in an empty repository, and checked.
+
+## 2026-12-26 Second test, for v5.1.0
+
+- **Scope (`SCT-022`):** the surfaces changed since v5.0.0, and the reproduced cases of the
+  first test again.
+- **Target:** local clones of `main` at `8fdf6f1` and disposable repositories. The tester, an
+  agent, wrote none of the tested code (`SCT-024`).
+- **Surfaces and results:**
+
+| Surface | Result |
+|---|---|
+| Operated parts of the page of `spec-page`, also `--hosted` | no script of a text ran in Chromium, with and without the Content Security Policy; hidden characters in 15 places are marked; every text that the fingerprint covers is shown; 414 frozen versions with wrong types and 16 long inputs gave no traceback, each page in under 2 seconds |
+| Program of a prototype | the browser checks of `scripts/tests/browser/` pass in Chromium: no request, packet, window, or clipboard access |
+| `change-review` | 20 hostile file names are listed, each omission is found, and a replaced object hides nothing; options as `--base` and commands in the git configuration do nothing |
+| `release-tag` | changed files and file modes are refused, hooks do not run, and the tag record takes no line break or hidden character; F16 |
+| `git-graph.py` | hostile commits, authors, branches, themes, and pull requests run nothing; 6,000 pull requests take 1 second |
+| `model-charts` | hostile names of earlier models run nothing; 3,000 of them take 1 second; a symlink as target is refused |
+| Cases F1 to F15 | those of `spec-page` and of its drawings repeated with the scripts of the first test, the others by their unit tests: still fixed |
+
+- **Findings,** both `reproduced`:
+
+| ID | Severity | Finding | Disposition |
+|---|---|---|---|
+| F16 | low | A deeply nested `package.json` ended `release-tag` with a traceback; no tag was set | fixed, retested |
+| F17 | info | A changed file whose name consists of blanks only can never count as reviewed in `change-review`, because its contract refuses blank texts. The check fails and lets nothing pass | accepted; for the next version of the contract |
+
+- **Static analysis:** `bandit` reports only the calls of git, as in the first test; a search
+  for secrets in the files git tracks found none.
+- **Not covered:** browsers other than Chromium; RM-55 tried Firefox and WebKitGTK.
