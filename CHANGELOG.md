@@ -8,6 +8,10 @@ All notable changes to the standards are listed here. The format follows
 
 ### Changed
 
+- `HTM-008`: a page for a decision always shows open points, risks, and the decision;
+  before and after and the look only when they say something new. The first measurement of
+  the skill `s-html-pages` showed pages twice as long, partly with empty sections.
+  Roadmap: RM-64.
 - `DOC-060`, `DOC-061`, `DOC-081`, `GIT-035`, and `GIT-036`: the description of a GitHub
   release has its own sections, now also Removed; a link to the changelog is not enough.
   The release pull request contains the text, so that the approval covers it. For
