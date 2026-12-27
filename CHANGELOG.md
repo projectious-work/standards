@@ -6,6 +6,13 @@ All notable changes to the standards are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- `DOC-060`, `DOC-061`, `DOC-081`, `GIT-035`, and `GIT-036`: the description of a GitHub
+  release has its own sections, now also Removed; a link to the changelog is not enough.
+  The release pull request contains the text, so that the approval covers it. For
+  repositories that are not public this is a recommendation. Roadmap: RM-67.
+
 ## [5.1.0] - 2026-12-27
 
 ### Added
