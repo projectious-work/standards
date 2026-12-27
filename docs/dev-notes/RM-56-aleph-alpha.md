@@ -14,3 +14,10 @@
   [model card](https://huggingface.co/Aleph-Alpha/Bienenelfe-1.1) names Terminal-Bench 2.1,
   not 4.1 as used here, and has no score for the other benchmarks of `models.toml` in the
   version used here.
+
+## 2026-12-27 Released in v5.1.0
+
+- **Roadmap item:** RM-56, released in v5.1.0 (release commit 4cd59d4).
+- **Checks on the release content:** 697 tests under Python 3.11, 3.12, and 3.13, all
+  passed; sample repositories upgraded from v3.4.0, v4.0.0, v4.2.0, and v5.0.0. The
+  published tag was cloned, installed in an empty repository, and checked.

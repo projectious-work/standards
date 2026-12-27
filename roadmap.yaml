@@ -106,13 +106,15 @@ groups:
       - id: RM-62
         title: Reviews that account for every changed file
         summary: People who rely on a review know which files were read, get findings with a concrete case, and see which behavior changed.
-        status: done
+        status: released
+        release: v5.1.0
         specs: [standards@v10, standards-architecture@v14, standards-change-review@v1]
         devNote: docs/dev-notes/RM-62-proven-code-review.md
       - id: RM-63
         title: Look for existing code before writing new code
         summary: Projects stay smaller, because agents use what exists before they write or install something new.
-        status: done
+        status: released
+        release: v5.1.0
         specs: []
         devNote: docs/dev-notes/RM-63-order-before-new-code.md
   - id: architecture
@@ -193,7 +195,8 @@ groups:
       - id: RM-65
         title: Vulnerabilities that are used in attacks are fixed first
         summary: Users are exposed for a shorter time, because a vulnerability that attackers already use does not wait for the deadline of its severity.
-        status: done
+        status: released
+        release: v5.1.0
         specs: []
         devNote: docs/dev-notes/RM-65-exploited-vulnerabilities-first.md
   - id: assurance
@@ -275,7 +278,8 @@ groups:
       - id: RM-52
         title: Agents find the right skill, and graders are tested first
         summary: Whoever changes a skill description sees whether agents still find the right skill, and no evaluation counts whose grader cannot tell good from bad.
-        status: done
+        status: released
+        release: v5.1.0
         specs: []
         devNote: docs/dev-notes/RM-52-tested-skill-choice.md
       - id: RM-64
@@ -287,7 +291,8 @@ groups:
       - id: RM-66
         title: Converted documents are checked against the original
         summary: Readers can rely on numbers and quotations from office files, and hidden text in them does not steer an agent.
-        status: done
+        status: released
+        release: v5.1.0
         specs: []
         devNote: docs/dev-notes/RM-66-converted-documents.md
   - id: product-assurance
@@ -331,31 +336,36 @@ groups:
       - id: RM-35
         title: Template for new MCP servers
         summary: A new MCP server starts from a template that already meets the rules.
-        status: done
+        status: released
+        release: v5.1.0
         specs: []
         devNote: docs/dev-notes/RM-35-mcp-server-template.md
       - id: RM-36
         title: Audit skill for ISO 27001
         summary: An organization sees which evidence for ISO 27001 a repository has and which is missing.
-        status: done
+        status: released
+        release: v5.1.0
         specs: []
         devNote: docs/dev-notes/RM-36-iso-27001-audit.md
       - id: RM-37
         title: Design procedure from brief to review
         summary: People and agents get from a task to a reviewed design in fixed steps.
-        status: done
+        status: released
+        release: v5.1.0
         specs: []
         devNote: docs/dev-notes/RM-37-design-procedure.md
       - id: RM-38
         title: Command that sets release tags
         summary: Release and candidate tags are set by a checked command instead of by hand.
-        status: done
+        status: released
+        release: v5.1.0
         specs: [standards@v9, standards-architecture@v11, standards-release-tag@v1]
         devNote: docs/dev-notes/RM-38-release-tag-command.md
       - id: RM-39
         title: Git graph that shows the branches behind squash merges
         summary: The git graph shows which branch and commits a squash merge came from.
-        status: done
+        status: released
+        release: v5.1.0
         specs: [standards-git-graph@v1]
         devNote: docs/dev-notes/RM-39-squash-merges-in-git-graph.md
       - id: RM-48
@@ -366,66 +376,77 @@ groups:
       - id: RM-53
         title: Forms that keep input and explain errors
         summary: Users of a form lose no input, see what to correct, and can undo what they did.
-        status: done
+        status: released
+        release: v5.1.0
         specs: []
         devNote: docs/dev-notes/RM-53-form-behavior.md
       - id: RM-54
         title: Visual results are laid over their reference
         summary: Small differences between a rebuilt interface and its reference are found, because both are laid over each other.
-        status: done
+        status: released
+        release: v5.1.0
         specs: []
         devNote: docs/dev-notes/RM-54-overlay-comparison.md
       - id: RM-49
         title: Skill for good HTML pages
         summary: People understand and decide faster, because agents show comparisons, plans, and reports as one clear page instead of long text.
-        status: done
+        status: released
+        release: v5.1.0
         specs: []
         devNote: docs/dev-notes/RM-49-html-result-pages.md
       - id: RM-51
         title: Git graph and model charts follow the rules for HTML pages
         summary: People read the git graph and the model charts on a phone too and see both in the look of their company.
-        status: done
+        status: released
+        release: v5.1.0
         specs: [standards-architecture@v12, standards-git-graph@v2, standards-model-routing@v3]
         devNote: docs/dev-notes/RM-51-pages-of-commands.md
       - id: RM-57
         title: Acceptance tests are tested before they count
         summary: Users get what the contract promises, because a test that checks too little is found before the implementation is measured by it.
-        status: done
+        status: released
+        release: v5.1.0
         specs: []
         devNote: docs/dev-notes/RM-57-reviewed-acceptance-tests.md
       - id: RM-58
         title: The contract says how users get to know a feature
         summary: Users understand a new feature when they first meet it, because its introduction is planned and delivered with it.
-        status: done
+        status: released
+        release: v5.1.0
         specs: []
         devNote: docs/dev-notes/RM-58-feature-introduction.md
       - id: RM-59
         title: Small changes during a phase share one approval
         summary: The owner gets small wishes built at once and approves them together, instead of one version and one approval per wish.
-        status: done
+        status: released
+        release: v5.1.0
         specs: []
         devNote: docs/dev-notes/RM-59-collected-small-changes.md
       - id: RM-60
         title: Licence rules for several licences and embedded content
         summary: Common packages are no longer blocked by mistake, and licences that a package does not declare are found.
-        status: done
+        status: released
+        release: v5.1.0
         specs: []
         devNote: docs/dev-notes/RM-60-licence-expressions.md
       - id: RM-55
         title: Parts of the approval page that the reader operates
         summary: Whoever approves a specification can click through a prototype, sort the order of work, and try switches and values on the page.
-        status: done
+        status: released
+        release: v5.1.0
         specs: [standards-architecture@v13, standards-contract-review@v3, standards-contract-review@v4]
         devNote: docs/dev-notes/RM-55-operated-parts.md
       - id: RM-56
         title: Aleph Alpha in the list of compared model providers
         summary: The model comparison of a project also covers Aleph Alpha, where comparable values exist.
-        status: done
+        status: released
+        release: v5.1.0
         specs: [standards-model-routing@v4]
         devNote: docs/dev-notes/RM-56-aleph-alpha.md
       - id: RM-61
         title: Earlier models as marks in the model charts
         summary: Readers can tell how good a new model is, because the chart shows earlier models they know beside the quality axis.
-        status: done
+        status: released
+        release: v5.1.0
         specs: [standards-model-routing@v5]
         devNote: docs/dev-notes/RM-61-earlier-models-as-marks.md
