@@ -18,3 +18,10 @@
   and dropped, because the page then lost changelogs or was not written at all.
 - **Also repaired:** the graph lines had gaps between rows, and long text in the
   details was cut off.
+
+## 2026-12-27 Released in v5.1.0
+
+- **Roadmap item:** RM-39, released in v5.1.0 (release commit 4cd59d4).
+- **Checks on the release content:** 697 tests under Python 3.11, 3.12, and 3.13, all
+  passed; sample repositories upgraded from v3.4.0, v4.0.0, v4.2.0, and v5.0.0. The
+  published tag was cloned, installed in an empty repository, and checked.
