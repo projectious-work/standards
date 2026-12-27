@@ -6,6 +6,11 @@ All notable changes to the standards are listed here. The format follows
 
 ## [Unreleased]
 
+## [5.2.0] - 2026-12-27
+
+Minor release: the page of each GitHub release says itself what changed. There is
+nothing to migrate.
+
 ### Changed
 
 - `DOC-060`, `DOC-061`, `DOC-081`, `GIT-035`, and `GIT-036`: the description of a GitHub
