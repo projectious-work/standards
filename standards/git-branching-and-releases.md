@@ -186,8 +186,8 @@ Specifications are written before development, following the
 
 **GIT-035** A release branch contains no development. It holds exactly one
 commit, `chore(release): vX.Y.Z`, which updates the changelog (its entry is
-the curated release notes) and the version metadata. Roadmap statuses change
-afterwards (`RMP-029`).
+the source of the release description) and the version metadata. Roadmap
+statuses change afterwards (`RMP-029`).
 
 **GIT-036** A release follows these steps:
 
@@ -195,10 +195,12 @@ afterwards (`RMP-029`).
    an LTS release.
 2. Make the release commit and run the release gates of the
    [verification and release-engineering standard](software-verification-and-release-engineering.md);
-   push the branch and open its pull request (`GIT-073`).
+   push the branch and open its pull request (`GIT-073`). For a public repository,
+   the pull request contains the title and description of the GitHub release in the
+   structure of `DOC-061`; other repositories SHOULD do the same.
 3. After approval by a person, squash-merge the release branch.
 4. Tag the squash commit on `main` (or `lts/*`) with `vX.Y.Z` (`GIT-077`), then
-   publish.
+   publish the release with the approved description.
 5. Delete the release branch.
 
 **GIT-037** If the release finds a defect, close the release pull request,
