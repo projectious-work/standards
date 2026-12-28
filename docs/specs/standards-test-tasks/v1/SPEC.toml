@@ -1,7 +1,7 @@
 slug = "standards-test-tasks"
 kind = "feature"
 version = 1
-status = "draft"
+status = "frozen"
 basis = ["standards-architecture@v14"]
 roadmap = ["RM-72"]
 decisions = []
