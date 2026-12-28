@@ -17,8 +17,6 @@ All notable changes to the standards are listed here. The format follows
 
 - `ARC-070`: a fitness function may be a check of the repository's own instead of a
   further tool. Roadmap: RM-71.
-### Changed
-
 - `HTM-008`: a page for a decision always shows open points, risks, and the decision;
   before and after and the look only when they say something new. The first measurement of
   the skill `s-html-pages` showed pages twice as long, partly with empty sections.
