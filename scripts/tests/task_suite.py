@@ -541,8 +541,8 @@ def load_plan(folder):
             all(isinstance(plan[k], str) for k in ("commit", "standards_digest", "model")) and \
             set(plan["runs"]) == set(plan["tasks"]) and \
             all(isinstance(v, str) for v in plan["tasks"].values()) and \
-            all(set(arms) <= set(ARMS) and all(type(n) is int and n > 0 for n in arms.values())
-                for arms in plan["runs"].values()) and all(map(ID.fullmatch, plan["tasks"]))
+            all(type(n) is int and n > 0 for n in plan["runs"].values()) and \
+            all(map(ID.fullmatch, plan["tasks"]))
     except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError):
         good = False
     if not good:
@@ -550,10 +550,10 @@ def load_plan(folder):
     return plan
 
 
-def planned(plan):
-    return [(task, run, arm) for task in sorted(plan["runs"])
-            for run in range(1, max(plan["runs"][task].values(), default=0) + 1)
-            for arm in ARMS if run <= plan["runs"][task].get(arm, 0)]
+def planned(plan, tasks):
+    """The runs of the plan as (task, number, arm)."""
+    return [(name, run, arm) for name, runs in sorted(plan["runs"].items())
+            for run in range(1, runs + 1) for arm in tasks[name].arms]
 
 
 def record_folder(folder, key):
@@ -601,10 +601,10 @@ def load_failures(folder):
     return found
 
 
-def spent(folder, plan):
+def spent(folder, plan, tasks):
     if not plan:
         return []
-    records = [load_record(folder, key) for key in planned(plan)]
+    records = [load_record(folder, key) for key in planned(plan, tasks)]
     return [r["cost_usd"] for r in records if r] + \
         [f["cost_usd"] for f in load_failures(folder)]
 
@@ -965,13 +965,10 @@ def extend_plan(out, args, tasks):
         for name, digest in old["tasks"].items():
             if name not in tasks or tasks[name].digest() != digest:
                 raise mixed(out, f"version of {name}")
-        new |= {"commit": old["commit"], "runs": {k: dict(v) for k, v in old["runs"].items()},
-                "tasks": dict(old["tasks"])}
+        new |= {"commit": old["commit"], "runs": dict(old["runs"]), "tasks": dict(old["tasks"])}
     for name in args.task or sorted(tasks):
         new["tasks"][name] = tasks[name].digest()
-        arms = new["runs"].setdefault(name, {})
-        for arm in tasks[name].arms:
-            arms[arm] = max(arms.get(arm, 0), args.runs)
+        new["runs"][name] = max(new["runs"].get(name, 0), args.runs)
     return new, old
 
 
@@ -988,7 +985,7 @@ def cmd_run(args):
         task.load()
     plan, old = extend_plan(out, args, tasks)
     names = args.task or sorted(tasks)
-    asked = [k for k in planned(plan) if k[0] in names and k[1] <= args.runs]
+    asked = [k for k in planned(plan, tasks) if k[0] in names and k[1] <= args.runs]
     missing = [k for k in asked if not load_record(out, k)]
     rules = sum(tasks[n].with_rules for n in names)
     print(f"tasks: {len(names)} ({rules} with rules, {len(names) - rules} without)")
@@ -996,7 +993,7 @@ def cmd_run(args):
           "without the standards)")
     print(f"model: {plan['model']}")
     print(f"limit: {args.budget:.2f} USD for each run, {len(missing) * args.budget:.2f} USD in "
-          f"the worst case; spent so far: {money(spent(out, old))}", flush=True)
+          f"the worst case; spent so far: {money(spent(out, old, tasks))}", flush=True)
     if args.dry_run:
         print("nothing was started")
         return 0
@@ -1004,7 +1001,7 @@ def cmd_run(args):
     write_json(out / "plan.json", plan)
     failed = Runner(args, out, plan, tasks, shutil.which("claude")).all(missing)
     print(f"runs: {len(asked) - failed} of {len(asked)} have a record; spent so far: "
-          f"{money(spent(out, plan))}")
+          f"{money(spent(out, plan, tasks))}")
     return 1 if failed else 0
 
 
@@ -1026,8 +1023,10 @@ def cmd_report(args):
             problems.append(f"{folder}: task {name} does not exist; fix: use a commit that has it")
         elif tasks[name].digest() != digest:
             problems += mixed(folder, f"version of {name}").messages
+    if problems:
+        raise Failure(*problems)
     records = {}
-    for key in planned(plan):
+    for key in planned(plan, tasks):
         try:
             records[key] = load_record(folder, key)
         except Failure as failure:

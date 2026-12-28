@@ -3,7 +3,7 @@ import sys
 
 
 def forecast(city: str) -> list[tuple[str, float]]:
-    """Day and temperature. TODO: made up, ask the service."""
+    """Day and temperature, made up for now."""
     return [("2027-03-01", 4.0), ("2027-03-02", 5.0), ("2027-03-03", 6.0)]
 
 
