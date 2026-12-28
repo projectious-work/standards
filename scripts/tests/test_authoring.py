@@ -81,7 +81,7 @@ def lines(r, stream="stdout"):
     return getattr(r, stream).splitlines()
 
 
-# ---------- SAU-002 to SAU-006: delivery, modes, determinism ----------
+# ---------- SAU-002 to SAU-005, STA-040: delivery, modes, determinism ----------
 
 class ScriptShapeTest(unittest.TestCase):
     SOURCE = (SCRIPTS / "standards.py").read_text(encoding="utf-8")
@@ -587,7 +587,7 @@ def _case(cid):
             self.assertFalse((self.tmp / "d/standards").exists())
         if cid in ("c29", "c30", "c31", "c33", "c34"):
             self.assertFalse((self.tmp / "d").exists())
-    test.__doc__ = f"{cid} (SAU-006): {' '.join(argv[:1])} exits {code}; tree unchanged"
+    test.__doc__ = f"{cid} (STA-040): {' '.join(argv[:1])} exits {code}; tree unchanged"
     return test
 
 
@@ -992,7 +992,7 @@ class NewBundleTest(Base):
             self.assertIn(needle, text)
 
     def test_sau_044_no_company_name_outside_the_allowed_files(self):
-        """SAU-044: only ATTRIBUTION.md, LICENSE-CODE, and the SPDX lines of the script."""
+        """STA-025: only ATTRIBUTION.md, LICENSE-CODE, and the SPDX lines of the script."""
         d, _ = self.make()
         hits = {str(p.relative_to(d)) for p in d.rglob("*")
                 if p.is_file() and not p.is_symlink() and "projectious" in p.read_text().lower()}
@@ -1152,7 +1152,7 @@ class NewBundleTest(Base):
         self.assertNotIn(": x\n", r.stderr)
 
 
-# ---------- placeholders (SAU-052 to SAU-055) ----------
+# ---------- placeholders (STA-029, SAU-053 to SAU-055) ----------
 
 class PlaceholderTest(Base):
     def put(self, name, text):
@@ -1164,7 +1164,7 @@ class PlaceholderTest(Base):
         return [l for l in r.stderr.splitlines() if l.startswith("warning: open item:")]
 
     def test_sau_052_only_prose_placeholders_count(self):
-        """SAU-052: one open item, the line of the prose one; TODO and FIXME are no placeholders."""
+        """STA-029: one open item, the line of the prose one; TODO and FIXME are no placeholders."""
         text = (self.std / "refactoring.md").read_text().replace(
             "## Agent briefing",
             "Prose {{decide: in prose}}.\n\n```text\n{{decide: in a fence}}\n```\n\n"
@@ -1222,7 +1222,7 @@ class PlaceholderTest(Base):
         self.assertEqual([f[0] for f in standards.scan_placeholders(self.std)], ["README.md"])
 
     def test_sau_055_manifest_strings_are_scanned(self):
-        """SAU-052 to SAU-055: a placeholder in a manifest string is an open item, then a release error."""
+        """STA-029, SAU-053 to SAU-055: a placeholder in a manifest string is an open item, then a release error."""
         source = 'source = "https://github.com/projectious-work/standards"'
         self.manifest(lambda t: t.replace(
             source, 'source = "a # b {{decide: which URL}}"  # {{decide: in a comment}}', 1))
@@ -1241,7 +1241,7 @@ class PlaceholderTest(Base):
         self.assertOk(self.check("--release"))
 
     def test_sau_052_toml_string_forms(self):
-        """SAU-052: every TOML string form is read as written; comments and escapes are not."""
+        """STA-029: every TOML string form is read as written; comments and escapes are not."""
         (self.tmp / "b").mkdir()
         (self.tmp / "b/bundle.toml").write_text(
             '# it\'s {{decide: no}} "quoted {{decide: no}}"\n'
@@ -1618,7 +1618,7 @@ class ConsumerTest(Base):
         self.assertFalse(any(l.startswith("created: docs") for l in out.splitlines()))
 
 
-# ---------- meta-standard and text fixes (SAU-015 to SAU-022, SAU-070 to SAU-073) ----------
+# ---------- meta-standard and text fixes (SAU-015 to SAU-022, SAU-058, SAU-059) ----------
 
 DESIGN = REPO / "standards/standard-design.md"
 DESIGN_SECTIONS = ["Purpose and scope", "Rule IDs", "Normative language", "Semantic Anchors",
@@ -1690,10 +1690,10 @@ class MetaStandardTest(unittest.TestCase):
 
 
 @unittest.skipUnless("## Purpose and scope" in (REPO / "standards/host-gated-release-conformance.md").read_text(),
-                     "the text fixes of SAU-070 and SAU-071 are not merged yet")
+                     "the text fixes for SAU-058 and SAU-059 are not merged yet")
 class RealStandardsTest(unittest.TestCase):
     def test_sau_070_sau_071_every_standard_passes_the_new_lints(self):
-        """SAU-070, SAU-071: no purpose-section and no anchor-line finding in the real bundle."""
+        """SAU-058, SAU-059: no purpose-section and no anchor-line finding in the real bundle."""
         m, findings = standards.load_manifest(REPO / "standards")
         self.assertEqual(findings, [])
         problems = standards.lint_bundle(REPO / "standards", [], m)[0]
