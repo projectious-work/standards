@@ -28,8 +28,10 @@ formats, output, and messages; this file cites their `id`s.
   the identifier, the lower 32 bits the first four bytes of the SHA-256 of the identifier, read as a big-endian number,
   or 1 if that is 0 or 0xffffffff. The compiler refuses the value of another name.
 - **SPT-006** Then the command SHALL install the standards as `install` does. Before the first write it SHALL check, in
-  this order, language, folder, name, module path, and the conditions of `install` (`project.checkout`), and report all
-  findings in one run; with an unknown language, the reserved words are not checked. If a write fails, also one of the
+  this order, language, template (`project.template`), folder, name, module path, and the conditions of `install` (`project.checkout`), and report all
+  findings in one run; with an unknown language, or a manifest that is not valid,
+  the reserved words are not checked. Of several causes for `project.checkout`, only the first in the order of its text
+  SHALL be reported. If a write fails, also one of the
   installation, everything that the command created SHALL be removed, and nothing else. What cannot be removed SHALL be
   named (`project.write`).
 - **SPT-007** The command SHALL start no program except git, open no connection, and run no content of a template. The
@@ -40,8 +42,9 @@ formats, output, and messages; this file cites their `id`s.
 ## Templates
 
 - **SPT-009** There SHALL be one template for each entry of `languages`, and a guide for each. The manifest SHALL have
-  the form of `template`. Templates SHALL NOT be vendored, and `new-bundle` SHALL NOT copy them; in a bundle that it
-  made, `new-project` SHALL report `project.language` for every language.
+  the form of `template`. Templates SHALL NOT be vendored, and `new-bundle` SHALL NOT copy them. The languages that
+  `new-project` knows SHALL be the folders below `templates/projects/` with a tracked manifest; if there is none, as in
+  such a bundle, it SHALL report `project.none` and nothing else.
 - **SPT-010** Each template SHALL be a working example. For `web` it SHALL be a static page that lists tasks with their
   due time. For the others it SHALL be a command line program with the behavior `example`, split into rules without
   file access, an adapter that reads and validates the file, and the command line that connects them (`ARC-006` to
@@ -50,17 +53,19 @@ formats, output, and messages; this file cites their `id`s.
   input; for `web`, a browser test for the widths 320 and 1280 CSS pixels in light and dark, which finds no WCAG 2.2 AA
   violation with axe and no sideways scrolling.
 - **SPT-012** Each template SHALL hold: `README.md` that says what to replace, `AGENTS.md`, `CLAUDE.md` with only
-  `@AGENTS.md`, `standards.toml` with the profile and the language of `languages`, `.gitignore`, and `.env.example` if
-  the example reads the environment. `.env` SHALL be ignored by git. No file SHALL hold a secret or a licence text for
+  `@AGENTS.md`, `standards.toml` with the profile and the language of `languages`, `.gitignore`, `.tool-versions` where
+  `SPT-013` asks for it, and `.env.example` if the example reads the environment. `.env` SHALL be ignored by git. No file SHALL hold a secret or a licence text for
   the project.
 - **SPT-013** The tools, their settings, and the verification commands SHALL be those of the guide of the language.
   Versions SHALL be pinned: libraries in a lockfile or by content hash, the toolchain in the file that the guide names,
-  and every other program that the gate calls in `.tool-versions`, one line `<program> <version>` each. Where the
+  and every formatter, linter, build tool, and package manager that the gate calls and no such file pins in
+  `.tool-versions`, one line `<program> <version>` each. Git, the shell, and POSIX utilities SHALL NOT be pinned. Where the
   package manager supports a waiting time for new versions, it SHALL be set to 7 days (`SSC-031`).
 - **SPT-014** `sh scripts/check.sh` SHALL be the gate of every template. It SHALL run all verification commands of the
   guide, stop at the first failure, and work from any current folder. It SHALL fail if a program is missing or, up to
   the number of parts that `.tool-versions` gives, has another version. It SHALL check every file of the language that
-  git tracks or could track, and fail if there is none.
+  git tracks or could track, except those below `.standards/`, `.agents/skills/`, and `.claude/skills/`, and fail if there
+  is none.
 - **SPT-025** The gate SHALL pass in a new project after `setup`, for every name that `SPT-002` allows, with
   `.standards/` and the generated skills in place. So nothing in the code whose wrapping, alignment, or order a
   formatter sets SHALL depend on the name; C and C++ use the fixed prefix or namespace `app` instead.
@@ -75,11 +80,11 @@ formats, output, and messages; this file cites their `id`s.
   write the `fault` of the manifest and run the gate again, which SHALL fail and print the text `reports`. It SHALL
   print `output.trial` and exit 0 only if every selected template passed. A missing program of `needs` SHALL be reported
   as not checked, exit 1. If the checkout is not clean, it SHALL report `project.checkout` and try nothing. An unknown
-  language SHALL be a usage error (exit 2). The folder of a failed template SHALL stay and be named; the others SHALL be
+  language SHALL be a usage error (exit 2). The first name that fails SHALL end the trial of this language, and its folder SHALL stay and be named; the others SHALL be
   removed.
 - **SPT-016** The unit tests SHALL check offline, for every template: the manifest; that the files that come from the
   template contain `starter` in no letter case, in path or content; that `reserved` holds every package of the
-  lockfile; that a guide, a key in the settings schema, and a template exist for each entry of `languages`; and the
+  lockfile except the project itself; that a guide, a key in the settings schema, and a template exist for each entry of `languages`; and the
   behavior of the command.
 
 ## Rules in the standards
@@ -98,8 +103,8 @@ formats, output, and messages; this file cites their `id`s.
   exception (`PRF-005`).
 - **SPT-021** The guides `cpp` (`LNG-CPP`) and `web` (`LNG-WEB`) SHALL exist with the sections of their kind, and their keys
   in `repository.languages`. The guide `web` SHALL say that it recommends no library. The guides for C and C++ SHALL have
-  a section on assembly. `LNG-007` SHALL exempt from the declaration a script that only starts the checks, and the
-  configuration and tests that the guide of a declared language asks for. `LNG-014` SHALL also allow a guide
+  a section on assembly. `LNG-007` SHALL exempt from the declaration a script that only runs the checks of the
+  declared languages and tests their preconditions, and the configuration and tests that the guide of a declared language asks for. `LNG-014` SHALL also allow a guide
   that the owner asks for before a repository uses the language.
 - **SPT-022** `LNG-009` SHALL recommend `new-project` for a new repository. A rule SHALL require, before a release of the
   standards, that the versions in every template are updated to the newest ones that `SSC-031` allows, or that the
@@ -124,11 +129,14 @@ formats, output, and messages; this file cites their `id`s.
   before use and never run (`SPT-002`). The templates are part of the release checkout and as trusted as the tool.
   `[libraries]` is untrusted text of the repository under check: its values are checked for their form, and they SHALL NOT
   appear in `AGENTS.md` or in skills.
-- **STRIDE:** spoofing: a library name in a guide could be taken over by someone else; name and publisher are checked
-  before it enters a guide (`SSC-032`). Tampering: lockfiles and hashes pin what a new project downloads. Repudiation:
-  `lock.json` names the commit that the project came from. Information disclosure: templates hold invented data only.
-  Denial of service: the command writes a fixed set of files. Elevation of privilege: writing outside `<dir>` is refused
-  (`SPT-003`, `STA-050`); no content is run by the command. `check-templates.py` runs the gates and thereby downloaded
-  packages, with the rights of the person who starts it.
 - **Data:** none stored or sent.
 - **Secrets, authentication, authorization, cryptography:** none.
+
+| Threat | Scenario | Mitigation | State | Evidence | Residual |
+|---|---|---|---|---|---|
+| Spoofing | Someone takes over the name of a library that a guide recommends | Name and publisher are checked before it enters a guide or a template (`SSC-032`, `SPT-019`) | planned | none yet | A publisher can be taken over later |
+| Tampering | A package is replaced between the release and the start of a project | Lockfiles and hashes (`SPT-013`) | planned | none yet | None known |
+| Repudiation | Nobody knows which template a project came from | `lock.json` names the commit (`SPT-006`) | planned | none yet | The user can delete it |
+| Information disclosure | Files left over in a template folder, such as `.env`, get into projects | Only tracked files are copied (`SPT-004`); templates hold invented data | planned | none yet | None known |
+| Denial of service | A call writes without end | A fixed set of files (`SPT-004`) | planned | none yet | None known |
+| Elevation of privilege | An argument leads to a write outside the folder, or runs a command | Fixed patterns, checks of the folder, no content is run (`SPT-002`, `SPT-003`, `SPT-007`) | planned | none yet | The trial runs downloaded packages with the rights of its user (accepted) |

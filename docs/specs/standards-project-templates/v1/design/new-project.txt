@@ -2,6 +2,7 @@ $ python3 scripts/standards.py new-project ../billing --language python
 created: .env.example
 created: .gitignore
 created: .python-version
+created: .tool-versions
 created: AGENTS.md
 created: CLAUDE.md
 created: README.md

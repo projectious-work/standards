@@ -56,7 +56,7 @@ table `[libraries]`.
   packages, must not get into a project.
 - **`commands` runs the parts one after another:** `scaffold` creates the files, then the existing installation runs. So
   no module is added, and `scaffold` does not depend on `commands`.
-- **The gate script needs no declared shell guide.** Otherwise every project would need two more programs for ten lines.
+- **The gate script needs no declared shell guide.** Otherwise every project would need two more programs for one short script.
 - **Values of `[libraries]` never enter `AGENTS.md`.** Free text from settings could carry instructions; agents read
   `standards.toml` first anyway.
 

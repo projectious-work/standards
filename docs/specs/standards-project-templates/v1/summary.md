@@ -3,8 +3,8 @@
 ## In short
 
 Whoever starts a project copies settings by hand today and has to choose each library alone. A new command creates a
-small working project with tests and checks in one of eight languages. For each topic, such as dates or databases, the
-guides name one recommended library, and every project can choose another.
+small working project with tests and checks in one of eight languages. For five languages the
+guides name one recommended library for each topic, such as dates or databases, and every project can choose another.
 
 ## What changes
 
@@ -13,7 +13,7 @@ guides name one recommended library, and every project can choose another.
 | Start of a project | Empty folder; settings copied from a guide | One command; the checks pass from the start |
 | Languages with a template | None | Python, TypeScript, Go, Rust, Zig, C, C++, and HTML with CSS |
 | Guides | None for C++ and for HTML with CSS | One for each; assembly is a section of the guides for C and C++ |
-| Libraries | A short list without topics | A table by topic with one default and the alternatives |
+| Libraries | A short list without topics | For Python, TypeScript, Go, Rust, and C++ a table by topic with one default and the alternatives; C and Zig keep their short list |
 | Another library than recommended | Needs a reason each time | One line in the settings of the project |
 | Tools that no longer fit together | Noticed in the next project | Noticed before each release, because every template is tried out |
 
@@ -73,7 +73,7 @@ A program for templates that can also update existing projects.
 |---|---|
 | The checks of a new project pass before the first own line, whatever its name. | `SPT-015`, `SPT-025` |
 | The checks really find mistakes: each template is also tried with a planted one. | `SPT-015` |
-| The command overwrites nothing and leaves nothing behind when it fails. | `SPT-003`, `SPT-006` |
+| The command overwrites nothing. If it fails, it removes what it created and names anything that it could not remove. | `SPT-003`, `SPT-006` |
 | The command opens no connection and starts no package manager. | `SPT-007` |
 | A project can replace every recommended library without asking, unless the guide advises against the new one. | `SPT-018`, `SPT-019` |
 | The rules on safety and licences apply to a library that a project chose, too. | `SPT-019` |
@@ -92,7 +92,7 @@ tests. It shows where rules, files, and the command line belong. Then the exampl
 For HTML with CSS the example is a page with the same list. Its checks also look at accessibility, at a narrow and a
 wide screen, and at light and dark colors.
 
-The guides get a table: for each topic one library that is the default, and others that are fine too. A project that
+The guides for Python, TypeScript, Go, Rust, and C++ get a table: for each topic one library that is the default, and others that are fine too. A project that
 wants another one writes it into its settings, and agents follow it. Nobody has to give a reason. What stays are the
 rules that protect: a library must exist, come from the right people, have a licence that fits, and must not be brand
 new. Libraries that a guide tells to avoid still need an exception.

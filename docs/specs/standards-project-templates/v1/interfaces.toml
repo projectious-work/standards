@@ -41,8 +41,8 @@ requirements = ["SPT-015", "SPT-025"]
 
 [[pattern]]
 id = "module_path"
-value = '[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(/[A-Za-z0-9_~]([A-Za-z0-9._~-]*[A-Za-z0-9_~-])?)*'
-meaning = "a domain with a dot, then parts that neither begin nor end with a dot"
+value = '[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(/[A-Za-z0-9_]([A-Za-z0-9._-]*[A-Za-z0-9_-])?)*'
+meaning = "a domain with a dot, then parts that neither begin nor end with a dot; no part is, up to its first dot and in any letter case, con, prn, aux, nul, com1 to com9, or lpt1 to lpt9, which Go refuses"
 requirements = ["SPT-002"]
 
 [[list]]
@@ -68,7 +68,7 @@ keys = [
   "needs: list of programs that setup and gate call",
   "setup: list of commands, each a list of arguments; may be empty",
   "gate: one command as a list of arguments; [\"sh\", \"scripts/check.sh\"]",
-  "reserved: list of names that the project cannot have: keywords, top-level modules of the standard library, every direct and transitive package of the lockfile, and reserved targets of the build tool",
+  "reserved: list of names that the project cannot have: keywords, top-level modules of the standard library, every direct and transitive package of the lockfile except the project itself, reserved targets of the build tool, and names that the template uses for other targets or packages",
   "fault: table with file (path in the project), content, and reports; the file is new or replaced; file and content are subject to SPT-004; the fault passes formatter and build, and the linter finds it, or the tests where the language has no linter; reports is a text of that finding",
 ]
 requirements = ["SPT-002", "SPT-008", "SPT-009", "SPT-015"]
@@ -86,7 +86,7 @@ id = "example"
 usage = "<name> [<file>]"
 default = "without <file>, the environment variable <IDENTIFIER>_FILE names it"
 input = "python, typescript, go, rust, zig: a JSON list of objects with exactly title and due, both strings; c, cpp: one line per task: due, a space, title; the last line may lack its line break"
-due = "an existing date and time; python, typescript, go, rust: RFC 3339 with an upper-case T and a zone, a fraction is cut off; c, cpp, zig: only the form 2026-01-05T09:00:00Z; no leap second"
+due = "an existing date and time; python, typescript, go, rust: RFC 3339 with an upper-case T and either an upper-case Z or an offset, a fraction is cut off before comparing and sorting; c, cpp, zig: only the form 2026-01-05T09:00:00Z; no leap second"
 limits = "c: 1000 tasks and 200 bytes per title, more is an error"
 effect = "prints the tasks that are due now, the oldest first, equal times in the order of the file, one line each: due in UTC as 2026-01-05T09:00:00Z, two spaces, title; an empty list or file prints nothing, exit 0"
 errors = "a missing file, input of another form, or an empty title: exit 1, a message on standard error that names the file, nothing on standard output; two operands, or no operand while the variable is not set or empty: exit 2"
@@ -121,7 +121,13 @@ requirements = ["SPT-015"]
 [[message]]
 id = "project.language"
 text = "--language <value> has no template; fix: use one of <languages>"
+languages = "sorted"
 requirements = ["SPT-006", "SPT-009"]
+
+[[message]]
+id = "project.none"
+text = "this repository has no project templates; fix: use a checkout of the company standards"
+requirements = ["SPT-009"]
 
 [[message]]
 id = "project.name"
@@ -145,10 +151,10 @@ requirements = ["SPT-006"]
 
 [[message]]
 id = "project.template"
-text = "templates/projects/<language>: <cause>; fix: run from a complete checkout of the standards repository"
+text = "templates/projects/<language>: <template.toml is not valid: <key> | <path> is a symlink>; fix: run from a complete checkout of the standards repository"
 requirements = ["SPT-004", "SPT-009"]
 
 [[message]]
 id = "project.checkout"
-text = "<the standards repository is not a clean checkout; fix: commit or discard its changes | HEAD is no release; fix: check out a release tag, or pass --allow-unreleased>"
+text = "<the standards repository is not a clean checkout; fix: commit or discard its changes | HEAD is no release; fix: check out a release tag, or pass --allow-unreleased | <cause as install names it>; fix: run from a complete checkout>"
 requirements = ["SPT-006", "SPT-015"]

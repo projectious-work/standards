@@ -28,7 +28,7 @@ kind = "screen"
 title = "A new project"
 file = "design/new-project.txt"
 caption = "What you see after one command"
-alt = "The command with the folder and the language. Below are the created files, the installed standards, and four next steps: go to the folder, set up git, install the packages, and run the checks."
+alt = "The command with the folder and the language. Below are the created files, the installed standards, and five next steps: go to the folder, set up git, install the packages, run the checks, and choose a licence and replace the example."
 
 [[view]]
 kind = "screen"
