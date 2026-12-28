@@ -3,7 +3,7 @@
 ## In short
 
 The standards are the common rules for all projectious.work projects, for people and for AI agents. They now also hold a
-small working project for each of eight languages, and they recommend one library for each topic.
+small working project for each of eight languages. For languages with many libraries, they recommend one for most topics.
 
 ## What changes
 
@@ -32,7 +32,7 @@ small working project for each of eight languages, and they recommend one librar
 
 | Promise | Kept by |
 |---|---|
-| The checks of a new project pass from the start, and they find mistakes. | `STS-054` |
+| Once its packages are installed, the checks of a new project pass, and they find mistakes. | `STS-054` |
 | A project can choose another library without asking, unless the guide advises against it. | `STS-055` |
 | The rules on security and licences also apply to a chosen library. | `STS-055` |
 

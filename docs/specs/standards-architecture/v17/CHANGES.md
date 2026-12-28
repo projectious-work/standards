@@ -9,7 +9,8 @@ Rationale: a new project starts with working tools and recommended libraries (ro
 
 Files that differ from v16: `SPEC.toml` (version, `supersedes`, basis, `roadmap`, answers, views), `requirements.md` (the
 requirements, two threats, trust boundary, title, basis reference), `interfaces.toml` (containers `project-templates` and
-`template-trial`, modules `commands` and `scaffold`, `command.new-project`, two formats, header), `journeys.md` (A18, table
+`template-trial`, content of `tool-repo`, modules `commands` and `scaffold`, `command.new-project`, two formats, header), `journeys.md` (A18, table
 of the proofs, title, basis reference), `overview.md` (title, basis references, introduction, "Changes from v16" in place
 of "Changes from v15", runtime view, deployment, D-27, D-28, one deviation, one risk, open points, release, trace),
-`summary.md`, `diagrams/context.toml` and `diagrams/container.toml` (what is new), `diagrams/components.toml` (removed).
+`summary.md`, `diagrams/context.toml` and `diagrams/container.toml` (what is new; one box for
+approval page and charts), `diagrams/components.toml` (removed).

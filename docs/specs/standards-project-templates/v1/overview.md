@@ -78,7 +78,8 @@ None.
 ## Release and rollback
 
 Everything is new or a recommendation, so this part fits into a minor release. Existing projects do nothing. The command
-can be removed without an effect on projects that were made with it.
+can be removed without an effect on projects that were made with it. A project that goes back to an older release removes
+`[libraries]` and the languages `cpp` and `web` from its settings.
 
 ## Trace: architecture requirements to feature requirements
 

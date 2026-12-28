@@ -146,7 +146,7 @@ Each journey is observable; the cited requirements make it testable.
 
 1. A user starts a project in one of the eight languages: the folder holds a working example and the standards. After the
    packages are installed, its checks pass (`STS-054`).
-2. The folder is not empty: exit 1, nothing changes (`STS-054`).
+2. The folder holds anything but `.git` and `LICENSE`: exit 1, nothing changes (`STS-054`).
 3. The trial before a release finds a template whose tools no longer fit together: it is updated before the release
    (`STS-054`).
 4. A project names another library for a topic in its settings: agents use it, and `check` exits 0. An unknown topic:

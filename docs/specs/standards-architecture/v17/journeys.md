@@ -1,7 +1,7 @@
 # standards-architecture: acceptance journeys (architecture, v17)
 
 Each journey is observable and cites requirement IDs; catalog ids are in `interfaces.toml`.
-Journeys of `standards@v13` (J1 to J17) stay valid; these add architecture-level checks.
+Journeys of `standards@v13` (J1 to J18) stay valid; these add architecture-level checks.
 
 ## A1 Generator runs from the manifest
 

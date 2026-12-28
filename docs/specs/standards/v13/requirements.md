@@ -170,8 +170,9 @@ Normative, *EARS* style. IDs `STS-NNN` are unique in this slug, never reused.
   they SHALL get a small working example with tests, the checks that the guide of the language names, and the installed
   standards. There SHALL be a template for Python, TypeScript, Go, Rust, Zig, C, C++, and HTML with CSS. Templates SHALL
   stay in the standards repository; a project SHALL get only the files of its own. Before each release, every template
-  SHALL be tried: a new project passes its checks, and they find a planted mistake. Only this trial needs a network and
-  the programs of the languages.
+  SHALL be tried: a new project passes its checks, and they find a planted mistake. The command
+  SHALL need neither a network nor the programs of the language; the installation of packages, the checks, and the
+  trial do.
 - **STS-055** The guides of languages with many libraries SHALL name at most one default library for each topic. A project
   SHALL be able to choose another one in its settings, without a reason and without an approval. The choice SHALL NOT
   lift the rules on security, licences, and new versions, nor the list of libraries to avoid.

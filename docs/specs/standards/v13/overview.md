@@ -80,4 +80,5 @@ None. The questions of the architecture are listed there.
 ## Release and rollback
 
 `STS-054` and `STS-055` are optional for a repository: the release can be a minor one. A repository that goes back to an
-older release removes the table `[libraries]` from its settings. Projects made from a template stay as they are.
+older release removes the table `[libraries]` and the new languages `cpp` and `web` from its settings, because the older
+release does not know them. The code of a project made from a template stays as it is.

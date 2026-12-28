@@ -82,7 +82,7 @@ requirements = ["STA-003", "STA-040", "STA-041", "STA-042", "STA-079"]
 id = "scaffold"
 owns = "The new-standard and new-bundle commands, and the files of new-project"
 api = ["cmd_new_standard(root, rest)", "cmd_new_bundle(root, rest)", "create_project(...)"]
-uses = ["lint", "views", "bundle", "foundation"]
+uses = ["lint", "views", "bundle", "formats", "foundation"]
 requirements = ["STA-018", "STA-019", "STA-021", "STA-022", "STA-023", "STA-028", "STA-079"]
 
 [[module]]

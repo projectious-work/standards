@@ -165,7 +165,7 @@ usage = "standards.py new-project <dir> --language <key> [--name <name>] [--modu
 requirements = ["STS-054"]
 status = "planned"
 effect = "creates a project from the template of a language and installs the standards in it"
-check = "after the installation of its packages the checks of the new project pass; a folder that is not empty stays as it is, exit 1"
+check = "after the installation of its packages the checks of the new project pass; a folder that holds anything but .git and LICENSE stays as it is, exit 1"
 
 [[surface]]
 id = "project-templates"

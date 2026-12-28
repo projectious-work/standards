@@ -116,7 +116,7 @@ standards repository (source mode)        consumer repository (consumer mode)
         +---------------------------------> standards.toml (repository's own settings)
 ```
 
-`templates/`, `src/`, the build, and `scripts/tests/` stay in the source repository. A bundle made by `new-bundle` is a
+`templates/`, `src/`, the build, `scripts/check-templates.py`, and `scripts/tests/` stay in the source repository. A bundle made by `new-bundle` is a
 source repository of its own (it has the manifest, script, and templates for standards) and is installed into
 consumers the same way.
 
@@ -211,7 +211,8 @@ They come from earlier versions and change no requirement of this one. The secti
 ## Release and rollback
 
 The release can be a minor one (`standards@v13`): without the table `[libraries]` nothing changes for a consumer. A
-consumer runs `install` with the new release. To go back, it removes the table and runs `install` with the previous one: the
+consumer runs `install` with the new release. To go back, it removes the table and the languages `cpp` and `web` from its
+settings, which the older release does not know, and runs `install` with the previous one: the
 files of `.standards/` and the generated views are replaced as a whole (`STA-041`, `STA-043`).
 
 ## Trace: concept requirements to architecture elements
@@ -219,7 +220,7 @@ files of `.standards/` and the generated views are replaced as a whole (`STA-041
 | STS | Elements |
 |---|---|
 | 001, 002 | `container.*`; `STA-005`, `STA-022` |
-| 003, 024 | `STA-001`, `STA-005`, `STA-006`, `STA-041`, `STA-054` to `STA-056`, `STA-074`; `container.history-script` |
+| 003, 024 | `STA-001`, `STA-005`, `STA-006`, `STA-041`, `STA-054` to `STA-056`, `STA-074`, `STA-079`; `container.history-script`, `container.project-templates` |
 | 004, 016, 018 | `STA-041`, `STA-043`; `command.install` |
 | 005, 010 | `STA-001`, `STA-002`, `STA-028`, `STA-049` |
 | 006 | this specification |
@@ -234,18 +235,18 @@ files of `.standards/` and the generated views are replaced as a whole (`STA-041
 | 027 | `STA-014` |
 | 028 | `STA-018` to `STA-021`; `command.new-standard` |
 | 029 | `STA-037` |
-| 030, 031 | local gates `STA-049`; owner approval is a git-host control; public-safe text by owner review |
+| 030, 031 | local gates `STA-049`; owner approval is a git-host control; public-safe text and templates by owner review |
 | 032, 033, 034 | `STA-022` to `STA-026`, `STA-029` to `STA-031`; `command.new-bundle` |
 | 035 | `STA-027` |
 | 036 | `STA-050`, `STA-053`, `STA-055`, `STA-057` |
-| 037, 038 | `STA-051`; `STA-053` and the secrets paragraph of the security section |
+| 037, 038 | `STA-051`; `STA-053` and the secrets paragraph of the security section; templates by `standards-project-templates@v1` |
 | 039, 040 | `STA-057`; `format.module-map`, `check.repo.module-map` |
 | 041, 042 | `STA-058`; `format.flag-registry`, `check.repo.flag-registry`, `check.repo.flag-overdue` |
 | 046, 047 | `STA-062` to `STA-064`; `format.setting-list`, `command.config`, `check.repo.setting-policy`, `check.lint.setting-list` |
 | 048 | `STA-065`; `command.impact` |
 | 053 | `STA-077`, `STA-078`; `command.check-plan`, `format.check-matrix`, `format.check-proof`, `check.repo.checks`, `check.lint.check-matrix` |
 | 054 | `STA-079`, `STA-080`; `command.new-project`, `container.project-templates`, `container.template-trial`, `format.project-template` |
-| 055 | `STA-006`, `STA-044`; `format.library-choice` |
+| 055 | `STA-006`, `STA-044`; `format.library-choice`; the tables in the guides by `standards-project-templates@v1` |
 | 052 | `STA-076`; `command.change-review`, `format.review-record` |
 | 051 | `STA-072`, `STA-073`; `command.release-tag` |
 | 049, 050 | `STA-066` to `STA-071`, `STA-074`, `STA-075`; `command.spec-page`, `format.rulebook`, `format.prototype`, `format.values`, `format.drawing`, `format.theme`, `check.specs.*`, `check.repo.theme`, `check.lint.review-data` |

@@ -253,9 +253,10 @@ defines the rest.
   template, and remove what it created when it fails. The project templates SHALL NOT be vendored. Which languages have
   one SHALL follow from the folders, not from `standards.py` (`STA-006`). A bundle without project templates, such as one
   made by `new-bundle`, SHALL need none.
-- **STA-080** The trial of the project templates SHALL be a script of its own, `scripts/check-templates.py`, in the
-  standards repository. It needs a network and runs downloaded programs. So it SHALL NOT be vendored, SHALL NOT be a
-  part of `standards.py`, and SHALL be called by no command and no unit test (`STA-001`, `STA-002`, `STA-049`).
+- **STA-080** The trial of the project templates before each release (`STS-054`) SHALL be a script of its own,
+  `scripts/check-templates.py`, in the standards repository. It needs a network and runs downloaded programs. So it SHALL
+  NOT be vendored, SHALL NOT be a part of `standards.py`, and SHALL be called by no command. Unit tests SHALL run it only
+  with simulated programs (`STA-001`, `STA-002`, `STA-049`).
 - **STA-045** Apart from `STA-067`, `check-specs` SHALL keep validating as `SPL-042` defines.
 
 ## Quality
@@ -294,7 +295,7 @@ defines the rest.
 | Elevation of privilege | A hook of the repository runs when the tag is set | `STA-073` | met | `test_no_hook_runs_and_failures_of_git_are_reported` | None known |
 | Spoofing | A review record claims that files were read, but nobody read them | The check finds files that are left out (`STA-076`) | partly met | `test_gaps_in_one_run` for files that are left out | Accepted: the tool cannot see whether somebody read a file |
 | Spoofing | A proof claims checks that never ran | A proof for other files, or without a check that is due, is refused (`STA-078`) | planned | The tests of `standards-check-matrix@v1` | Accepted: the tool cannot see whether a check ran. A project can require the result at its git host |
-| Tampering | An argument of `new-project` leads to a write outside its folder, or puts code into the project | Fixed patterns, a new or empty folder, resolved targets (`STA-050`, `STA-053`, `STA-079`) | planned | The tests of `standards-project-templates@v1` | None known |
+| Tampering | An argument of `new-project` leads to a write outside its folder, or puts code into the project | Fixed patterns, a folder that is new or holds only `.git` and `LICENSE`, resolved targets (`STA-050`, `STA-053`, `STA-079`) | planned | The tests of `standards-project-templates@v1` | None known |
 | Elevation of privilege | A downloaded package of a template runs hostile code during the trial | Pinned versions that are a week old; the trial is apart from the tool (`STA-080`) | planned | The tests of `standards-project-templates@v1` | Accepted: it runs with the rights of the person who starts it |
 | Information disclosure | The tool reads or leaks files outside the repository | `STA-051`, `STA-002` | partly met | `test_settings` and `test_roadmap` of `OutsideFilesTest`, `test_links_are_not_followed`, `test_sau_002_imports_stdlib_only_and_no_dynamic_code`. A data file of the bundle that is a symlink, such as `bundle.toml`, is followed and read | A finding can show a line of such a file; nothing leaves the computer |
 | Denial of service | A huge file, deep glob, or hung git stalls the check | `STA-052` | partly met | `test_sau_002_subprocess_only_in_git_with_timeout`, `test_sau_055_scan_scope`. Some readers have a size limit (placeholder and TODO scans, themes, views, values, prototypes, review records), the others have none | A large repository is slow, not unsafe |
@@ -320,7 +321,7 @@ defines the rest.
   allows, and substitute only the fixed template variables by plain string replacement, escaping
   `--title` and `--owner` for TOML and Markdown, so that neither value creates a placeholder.
   `new-project` SHALL replace only the four fixed texts that `standards-project-templates` names, by values that it has
-  checked against a fixed pattern.
+  checked against a fixed pattern, and for Zig the fingerprint, which it computes from the name.
 - **STA-068** Text from files and arguments SHALL be escaped for its place in a generated page and its drawings,
   values of a theme SHALL be accepted only in their fixed form, images SHALL be embedded as `img`
   elements only, and the Content Security Policy of the page SHALL forbid connections and every script except
@@ -329,7 +330,7 @@ defines the rest.
   of the approval page leave scripts, connections, styles, and images to that service; the policy of the frame SHALL stay.
   The list of hashes covers the page as a whole; that the program of a prototype runs only in its frame, the page
   ensures by holding it only as escaped text.
-- **Data:** the standards text, `.standards/`, `lock.json`, generated skills, the `AGENTS.md` block,
+- **Data:** the standards text, project templates, `.standards/`, `lock.json`, generated skills, the `AGENTS.md` block,
   `bundle.toml`. Class: public. A consumer's `standards.toml` and `docs/` keep that repository's class.
   No data store besides repository files; retention and deletion are git operations.
 - **Secrets, authentication, authorization:** none needed or stored; git credentials and signing keys stay
