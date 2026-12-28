@@ -3,7 +3,9 @@
 """The new-standard command."""
 import contextlib, io, os, sys
 
-from ..bundle import DiskSrc, MemSrc, lint_manifest, parse_manifest, require_manifest
+from ..bundle import (
+    DiskSrc, MemSrc, lint_manifest, parse_manifest, require_inside, require_manifest,
+)
 from ..foundation import (
     MANIFEST, MANIFEST_SCHEMA, SKILL_PREFIX, SOURCE_PREFIX, finding_exit, parse_options,
     qualify, read, shown, symlink_finding, unsafe_target, usage_error,
@@ -46,6 +48,11 @@ def cmd_new_standard(root, rest):
         usage_error(f"new-standard: --skill or --on-demand is required for kind {kind}")
     file_, prefix, title_ = opts["--file"], opts["--prefix"], opts["--title"]
     bundle = root / "standards"
+    linked = [symlink_finding(p.relative_to(root).as_posix())
+              for p in (bundle / "README.md", bundle / MANIFEST) if unsafe_target(root, p)]
+    if linked:
+        finding_exit(linked)
+    require_inside(bundle, SOURCE_PREFIX)
     m = require_manifest(bundle, SOURCE_PREFIX)
     lang = kind == "language"
     file_rx, prefix_rx = ((LANG_FILE_RE, LANG_PREFIX_RE) if lang

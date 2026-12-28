@@ -23,3 +23,18 @@
 - **History page:** no test shows that `git-graph.py` ignores a `standards.py` in the repository
   that it shows. A trial by hand showed that it does.
 - With either fix, the next `standards-architecture` has to update the row of its threat table.
+
+## 2026-12-28 Both gaps closed
+
+- **Symlinks among the data files:** each command looks first at the files of the bundle that
+  it opens by name (`README.md`, `language-guides.md`, each `*.toml` and `*.json`, and the
+  schemas). If a symlink leads one of them out of the repository, it names the file and exits
+  with 1 before it reads anything. Links inside the repository still work. Other Markdown
+  files behind a link were never opened. `new-standard` names a linked write target as before.
+- **`AGENTS.md`:** a link was refused before too, but only after it had been read.
+- **History page:** `test_tool_of_the_shown_repository_is_not_run` puts a `standards.py` in
+  three places of the shown repository; none of them runs.
+- **Evidence for the next `standards-architecture`:** `test_linked_bundle_files_are_not_read_in_the_source`,
+  `test_linked_bundle_files_are_not_read_in_a_consumer`, `test_linked_agents_file_is_not_read`,
+  and the test above let both rows become `met`; the same holds for the row on information
+  disclosure in `standards-authoring`.

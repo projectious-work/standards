@@ -3,7 +3,7 @@
 """The files of a bundle, on disk or in memory."""
 import re
 
-from ..foundation import read
+from ..foundation import OUTSIDE, finding_exit, inside, qualify, read
 
 
 def glob_regex(pattern):
@@ -75,6 +75,21 @@ def standard_files(bundle):
     return sorted(p for p in bundle.rglob("*.md")
                   if p.is_file() and not p.is_symlink()
                   and not {"sources", "schemas"} & set(p.relative_to(bundle).parts))
+
+
+NAMED_TEXTS = ("README.md", "language-guides.md")
+
+
+def require_inside(bundle, prefix):
+    """Refuse a bundle in which a symlink moves a file that the tool opens by
+    its name out of the repository, before anything of it is read (STA-051).
+    Other Markdown files behind a symlink are never opened."""
+    opened = [*(bundle / n for n in NAMED_TEXTS), *bundle.glob("*.toml"),
+              *bundle.glob("*.json"), *(bundle / "schemas").glob("*.json")]
+    outside = sorted(rel(bundle, p) for p in opened
+                     if p.is_file() and not inside(bundle.parent, p))
+    if outside:
+        finding_exit(qualify([f"{n}: {OUTSIDE}" for n in outside], prefix))
 
 
 def rel(bundle, path):

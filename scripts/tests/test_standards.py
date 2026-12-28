@@ -1570,6 +1570,76 @@ class InstallTest(TempDir):
         self.assertEqual(r.returncode, 1, r.stdout)
         self.assertFalse((outside / "skills/s-pause/SKILL.md").exists())
 
+    LINKED = ("bundle.toml", "settings.toml", "model-routing.toml", "review-parts.toml",
+              "theme.toml", "README.md", "language-guides.md",
+              "schemas/roadmap-v1.schema.json")
+
+    def assert_link_refused(self, script, bundle, name, *args):
+        """The command names the linked file, shows nothing of it, and writes nothing."""
+        outside = self.tmp / "outside" / name
+        outside.parent.mkdir(parents=True, exist_ok=True)
+        file, kept = bundle / name, (bundle / name).read_bytes()
+        outside.write_bytes(b"{{decide: CANARY}} CANARY = [\n")
+        file.unlink()
+        file.symlink_to(outside)
+        before = support.tree_hash(bundle.parent)
+        r = subprocess.run([sys.executable, str(script), *args], capture_output=True, text=True)
+        self.assertEqual((r.returncode, r.stdout, r.stderr),
+                         (1, f"error: {bundle.name}/{name}: {standards.OUTSIDE}\n", ""), args)
+        self.assertEqual(support.tree_hash(bundle.parent), before)
+        file.unlink()
+        file.write_bytes(kept)
+
+    def test_linked_bundle_files_are_not_read_in_the_source(self):
+        """STA-051: a data file of the bundle that is a symlink to outside."""
+        src = self.make_source(with_graph=False)
+        script, bundle = src / "scripts/standards.py", src / "standards"
+        for name in self.LINKED:
+            with self.subTest(name):
+                self.assert_link_refused(script, bundle, name, "sync", "--check")
+        for args in (["sync"], ["check-specs"], ["config"], ["impact", "SEC-007"],
+                     ["install", str(self.tmp)], ["spec-page", "x@v1"],
+                     ["model-charts", "--check"],
+                     ["new-bundle", str(self.tmp / "b"), "--name", "b", "--owner", "B"],
+                     ["new-standard", "--file", "x.md", "--prefix", "XYZ", "--kind", "process",
+                      "--title", "X", "--skill", "s-roadmap"]):
+            with self.subTest(args[0]):
+                self.assert_link_refused(script, bundle, "settings.toml", *args)
+
+    def test_linked_bundle_files_are_not_read_in_a_consumer(self):
+        """STA-051: the same in .standards/, the lock file included."""
+        src, target = self.make_source(with_graph=False), self.tmp / "target"
+        init_repo(target)
+        subprocess.run([sys.executable, str(src / "scripts/standards.py"), "install",
+                        str(target)], capture_output=True, check=True)
+        bundle = target / ".standards"
+        for name in (*self.LINKED, "lock.json"):
+            with self.subTest(name):
+                self.assert_link_refused(bundle / "standards.py", bundle, name, "check")
+
+    def test_link_inside_the_repository_is_read(self):
+        src = self.make_source(with_graph=False)
+        file = src / "standards/settings.toml"
+        shutil.move(file, src / "settings-kept.toml")
+        file.symlink_to("../settings-kept.toml")
+        r = subprocess.run([sys.executable, str(src / "scripts/standards.py"), "config"],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_linked_agents_file_is_not_read(self):
+        """STA-051: AGENTS.md as a symlink to outside; nothing is written there."""
+        src = self.make_source(with_graph=False)
+        outside = self.tmp / "agents.md"
+        outside.write_bytes(b"\xff CANARY")       # reading it would raise an error
+        (src / "AGENTS.md").unlink(missing_ok=True)
+        (src / "AGENTS.md").symlink_to(outside)
+        for args in (["sync"], ["sync", "--check"]):
+            r = subprocess.run([sys.executable, str(src / "scripts/standards.py"), *args],
+                               capture_output=True, text=True)
+            self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+            self.assertIn("AGENTS.md is not a regular file", r.stderr)
+        self.assertEqual(outside.read_bytes(), b"\xff CANARY")
+
     def test_skills_use_prefix_and_legacy_skills_are_removed(self):
         src = self.make_source(with_graph=False)
         target = self.tmp / "target"

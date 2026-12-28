@@ -667,6 +667,17 @@ class LookTests(unittest.TestCase):
             self.assertEqual((p.returncode, p.stdout), (1, ""), text)
             self.assertTrue(p.stderr.startswith("git-graph: error: standards.py does not fit"))
 
+    def test_tool_of_the_shown_repository_is_not_run(self):
+        """STA-074: only the standards.py beside the script is loaded."""
+        for place in (".", "scripts", ".standards"):
+            Path(self.r.path, place).mkdir(exist_ok=True)
+            Path(self.r.path, place, "standards.py").write_text(
+                "from pathlib import Path\nPath(__file__ + '.ran').touch()\nraise SystemExit(7)\n")
+        p = run("--repo", self.r.path, "--output", "-", cwd=self.r.path)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("<html", p.stdout)
+        self.assertEqual(list(Path(self.r.path).rglob("*.ran")), [])
+
     def test_legend_is_drawn(self):
         page, _ = generate(self.r)
         for text in ("Commit", "Merge", "Squash merge", "Cherry-pick", "First commit", "Main line",

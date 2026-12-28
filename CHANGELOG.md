@@ -46,6 +46,12 @@ All notable changes to the standards are listed here. The format follows
   the skill `s-html-pages` showed pages twice as long, partly with empty sections.
   Roadmap: RM-64.
 
+### Fixed
+
+- The tool no longer reads a data file of the standards that is a symlink to a file outside
+  the repository, such as `bundle.toml` or `settings.toml`, and no linked `AGENTS.md`. It
+  names the file and stops; a message could show a line of the target before. Roadmap: RM-48.
+
 ## [5.2.0] - 2026-12-27
 
 Minor release: the page of each GitHub release says itself what changed. There is

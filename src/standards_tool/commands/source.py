@@ -4,7 +4,7 @@
 import sys
 from pathlib import Path
 
-from ..bundle import require_manifest
+from ..bundle import require_inside, require_manifest
 from ..foundation import SOURCE_PREFIX, finding_exit, report, shown, usage_error
 from ..changes import cmd_change_review
 from ..impact import cmd_impact
@@ -54,6 +54,8 @@ def cmd_sync(root, check, release, base):
 
 
 def source_main(root, cmd, rest):
+    if cmd != "new-standard":   # it names a symlinked write target first
+        require_inside(root / "standards", SOURCE_PREFIX)
     if cmd == "install":
         opts, operands = split_operands(rest)
         if len(operands) != 1 or not set(opts) <= {"--allow-unreleased"}:

@@ -483,6 +483,21 @@ def standard_files(bundle):
                   and not {"sources", "schemas"} & set(p.relative_to(bundle).parts))
 
 
+NAMED_TEXTS = ("README.md", "language-guides.md")
+
+
+def require_inside(bundle, prefix):
+    """Refuse a bundle in which a symlink moves a file that the tool opens by
+    its name out of the repository, before anything of it is read (STA-051).
+    Other Markdown files behind a symlink are never opened."""
+    opened = [*(bundle / n for n in NAMED_TEXTS), *bundle.glob("*.toml"),
+              *bundle.glob("*.json"), *(bundle / "schemas").glob("*.json")]
+    outside = sorted(rel(bundle, p) for p in opened
+                     if p.is_file() and not inside(bundle.parent, p))
+    if outside:
+        finding_exit(qualify([f"{n}: {OUTSIDE}" for n in outside], prefix))
+
+
 def rel(bundle, path):
     return path.relative_to(bundle).as_posix()
 
@@ -10305,6 +10320,9 @@ def plan_views(target, src, prefix, m, version, consumer, notes=None):
     """Actions that bring the generated views of `target` up to date:
     [(kind, path, argument)]; kind is write, link, rmdir, or unlink."""
     require_view_roots(target)
+    agents = target / "AGENTS.md"
+    if agents.is_symlink():     # expected_outputs reads it
+        fail(f"{agents} is not a regular file; remove it and rerun")
     outputs = expected_outputs(target, src, prefix, m, version, consumer, notes)
     known = set(m.skill_names())
     actions = []
@@ -10376,6 +10394,7 @@ def consumer_context():
     lock_path = bundle / LOCK
     if not lock_path.is_file():
         fail(f"{lock_path} not found; install the standards first")
+    require_inside(bundle, f"{VENDOR_DIR}/")
     return bundle.parent, bundle, json.loads(read(lock_path))
 
 
@@ -10994,6 +11013,11 @@ def cmd_new_standard(root, rest):
         usage_error(f"new-standard: --skill or --on-demand is required for kind {kind}")
     file_, prefix, title_ = opts["--file"], opts["--prefix"], opts["--title"]
     bundle = root / "standards"
+    linked = [symlink_finding(p.relative_to(root).as_posix())
+              for p in (bundle / "README.md", bundle / MANIFEST) if unsafe_target(root, p)]
+    if linked:
+        finding_exit(linked)
+    require_inside(bundle, SOURCE_PREFIX)
     m = require_manifest(bundle, SOURCE_PREFIX)
     lang = kind == "language"
     file_rx, prefix_rx = ((LANG_FILE_RE, LANG_PREFIX_RE) if lang
@@ -11126,6 +11150,8 @@ def cmd_sync(root, check, release, base):
 
 
 def source_main(root, cmd, rest):
+    if cmd != "new-standard":   # it names a symlinked write target first
+        require_inside(root / "standards", SOURCE_PREFIX)
     if cmd == "install":
         opts, operands = split_operands(rest)
         if len(operands) != 1 or not set(opts) <= {"--allow-unreleased"}:
