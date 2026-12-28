@@ -1,0 +1,39 @@
+slug = "standards-architecture"
+kind = "architecture"
+version = 15
+status = "frozen"
+supersedes = "standards-architecture@v14"
+basis = ["standards@v11"]
+roadmap = ["RM-48"]
+decisions = []
+
+[answers]
+figures = false
+options = false
+plan = false
+concept = false
+incident = false
+running = false
+architecture = true
+module = "No module is added or removed."
+network = "The tool opens no connection."
+data = "Nothing is stored in a new way."
+process = "No step changes."
+messages = "Nobody exchanges other messages than before."
+code = false
+breaking = "Every command works as before. Only the description changes."
+costs = false
+
+[[view]]
+kind = "context"
+title = "The product and those who use it"
+file = "diagrams/context.toml"
+caption = "As before: the drawing shows the state of today."
+alt = "The owner, agents, and maintainers use the standards product. It takes the look of a company and the history from git, and makes pages for the person who approves."
+
+[[view]]
+kind = "container"
+title = "What the product consists of"
+file = "diagrams/container.toml"
+caption = "As before: no part is added or removed."
+alt = "The tool reads the rules and the theme, installs a copy in a project, makes the approval page and the charts, and prints and checks the review record. The history script makes the history page."
