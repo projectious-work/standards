@@ -31,9 +31,10 @@ release. Each project can change this table. A proof in the history shows what r
 | The defaults of the table | They apply to every project that sets up the table and changes nothing. |
 | The mandatory core | Your decision of 28 December. To change it for longer, a project needs a limited exception, which then opens the whole core. |
 | The table can be removed | Then core and proof are gone, and the rules from before apply. |
-| The variant `light` | No check of documentation, security, migration, or compatibility, not even at a release. |
+| The variant `light` | Only credentials, format, tests, known vulnerabilities, and the packages are checked, also at a release. |
+| A project without tests | It needs a limited exception, or it does not use the table. |
 | What can be skipped once | At a merge all but the search for credentials, even the tests. At a release only checks outside the core. |
-| A recommendation for now | No project has to use the table. So the next release can stay a minor one. |
+| A recommendation for now | Nobody has to use the table, so the release can stay a minor one. |
 | Accepted risk | Someone can claim checks that never ran. The tool cannot see it. A project can also require the result at GitHub, without GitHub Actions. |
 | Accepted risk: the check before a push can be bypassed | The merge runs the checks again. |
 | Names in the history | Who lets a check be skipped stays in the history for good. A role is enough. |
@@ -64,7 +65,7 @@ needs an exception with a reason and an end date.
 
 The checks themselves are run by a small program of the project, because only the project knows its tools. It asks the
 tool which checks are due, runs them one after the other, and stops at the first failure. If all is well, it prints a
-proof: a few lines that name the step, the exact state of the files, and the result of each check. If a check did not
+proof, except before a push: a few lines that name the step, the exact state of the files, and the result of each check. If a check did not
 fit the change, the reason stands there. If a person decided to skip one, the name stands there too.
 
 The tool then compares the proof with the table and with the files. A proof of yesterday does not count for today's

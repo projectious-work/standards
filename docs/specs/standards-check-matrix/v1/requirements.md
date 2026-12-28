@@ -35,7 +35,7 @@ their `id`s.
 
 - **STP-007** `check-plan` SHALL print the matrix in force (`output.matrix`). `check-plan <occasion>` SHALL print each
   check with a cell other than `never`, in the order of the catalog, with the value of the cell (`output.plan`). Both
-  SHALL work in both modes and also without a project table.
+  SHALL work in both modes and also without a project table. They use `standards.toml` of the work tree and need no git.
 - **STP-008** `check-plan <occasion> --proof <file>` SHALL check the proof in the file against the commit `HEAD`.
   `check-plan <occasion> --commit <ref>` SHALL check the proof in the message of that commit against that commit. The
   project table and the exceptions SHALL be those of `standards.toml` in this commit; without that file, there is no
@@ -66,10 +66,10 @@ their `id`s.
     `release-lts`, and never for a check whose cells are all core (`secrets`), unless an exception changed the cell.
 
   Everything else SHALL be `proof.check`. A check whose line is a finding of `proof.line` SHALL get no second finding,
-  if the line names the check.
+  if the word directly after `Check: ` is this check.
 - **STP-014** The findings SHALL come in one run in this order: `proof.line` in the order of the lines, `proof.occasion`,
-  `proof.tree`, `proof.check` in the order of the catalog, one for each check. If a line `Checks: ` breaks the format,
-  the comparisons of `STP-012` are left out. Without a finding, the command SHALL print `output.accepted` and exit 0;
+  `proof.tree`, `proof.check` in the order of the catalog, one for each check. If the line `Checks: ` is a finding of
+  `proof.line`, the comparisons of `STP-012` are left out; the checks are still compared for the occasion of the call. Without a finding, the command SHALL print `output.accepted` and exit 0;
   otherwise it SHALL exit 1.
 - **STP-015** The command SHALL write no file and contact no server. The same commit, proof, bundle, and day SHALL
   give the same output.

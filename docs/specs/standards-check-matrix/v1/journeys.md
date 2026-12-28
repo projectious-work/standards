@@ -39,11 +39,13 @@ consumer repository and `sync --check` in a source repository. Today is 2026-12-
 ## P4 Misuse
 
 1. No line `Checks: `, two of them, a file that is missing, too large, or not UTF-8, a commit message that is too large,
-   an unknown ref, a folder without git: exit 1 with cause and fix (`STP-010`, `STP-011`).
+   an unknown ref, `--proof` in a folder without git: exit 1 with cause and fix (`STP-010`, `STP-011`).
 2. `check-plan deploy`, `--proof` without an occasion, both options: exit 2 (`STP-009`).
-3. A reason with control characters is a finding and is printed escaped, on one line. A reason that holds
+3. `Checks: deploy <tree>` for `merge`, and no line for `tests`: `proof.line` and `proof.check`, nothing else
+   (`STP-014`).
+4. A reason with control characters is a finding and is printed escaped, on one line. A reason that holds
    U+2028 and then `Check: tests passed 5` stays one line and is a finding (`STP-011`, `STP-024`).
-4. A broken `standards.toml`: its errors, no plan (`STP-010`). A bundle made by `new-bundle`: `plan.none`, and its
+5. A broken `standards.toml`: its errors, no plan (`STP-010`). A bundle made by `new-bundle`: `plan.none`, and its
    checks pass (`STP-002`, `STP-010`).
 
 ## P5 Data and compatibility

@@ -58,7 +58,8 @@ Each journey is observable and cites requirement IDs; messages are in `interface
 4. A proof for `merge`, for another tree, without `tests`, or with `tests skipped by Dana: no time`: `checks` fails, no tag
    (`STL-021`). On `lts/v1` the occasion is `release-lts` (`STL-021`).
 5. The message holds a wrong proof and `--proof` names a right one: `ok`; the other way round: it fails (`STL-021`).
-6. `[checks.release] docs = "sometimes"` in the release commit: `checks` fails and names the error (`STL-021`).
+6. `[checks.release] docs = "sometimes"` in the release commit: or an exception with `expires = "soon"`: `checks`
+   fails with this error only (`STL-021`).
 
 ## Verification
 

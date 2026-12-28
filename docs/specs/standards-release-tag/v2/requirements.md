@@ -57,7 +57,9 @@ person approved; **metadata file** = a file of `metadata` in `interfaces.toml` o
   that `standards-check-matrix@v1` accepts (`STP-011` to `STP-013`) for the tree of the release commit and for the
   occasion `release` on `main`, or `release-lts` on `lts/*`. The proof SHALL be read from the message of the release
   commit, or, with `--proof <file>`, from this file only. The project table, the exceptions, and the bundle
-  are those that `STP-008` names. Each problem SHALL be a finding, also a project table that breaks its schema. Without
+  are those that `STP-008` names. Each problem SHALL be a finding. If `standards.toml` breaks its schema in
+  `checks` or `repository.exceptions`, this SHALL be the only finding of the check; errors elsewhere in the file do not
+  matter here. Without
   the project table, or if `standards.toml` cannot be read (`STL-014`), the check does not apply; `--proof` is then ignored.
 
 ## Result
@@ -77,7 +79,8 @@ person approved; **metadata file** = a file of `metadata` in `interfaces.toml` o
 ## Rule in the standards
 
 - **STL-019** The Git standard SHALL recommend this command for release tags, and SHALL say that the caller
-  fetches before and that a person runs it where the agent may not push tags. It SHALL stay a recommendation:
+  fetches before and that a person runs it where the agent may not push tags, and that a release
+  of an older line is tagged from a checkout of that line. It SHALL stay a recommendation:
   the approval of a release needs a person as before (`GIT-074`).
 
 ## Quality

@@ -3,7 +3,8 @@
 Rationale: a release needs the proof of its checks (roadmap item RM-70).
 
 - Added: `STL-021` (check `checks`, option `--proof`).
-- Changed: `STL-001` (the option), `STL-015` (the tag holds the proof).
+- Changed: `STL-001` (the option), `STL-015` (the tag holds the proof), `STL-019` (a release of an older
+  line is tagged from a checkout of that line).
 - Retired: none.
 
 Files that differ from v1: `SPEC.toml` (version, status, `supersedes`, basis, `roadmap`, answers, views),

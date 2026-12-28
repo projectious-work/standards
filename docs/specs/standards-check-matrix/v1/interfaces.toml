@@ -127,7 +127,7 @@ lines = [
   "Check: <check> not-applicable: <reason>",
   "Check: <check> skipped by <name>: <reason>",
 ]
-rules = ["fields are separated by one space", "a number has 1 to 9 digits 0-9 and no leading zero", "a name holds no colon", "name and reason are 1 to 200 printable characters", "the order of the lines is free", "name and reason neither begin nor end with a space"]
+rules = ["fields are separated by one space", "a number has 1 to 9 digits 0-9 and no leading zero; 0 stands only in the form with a reason", "a name holds no colon", "name and reason are 1 to 200 printable characters", "the order of the lines is free", "name and reason neither begin nor end with a space"]
 requirements = ["STP-011", "STP-012", "STP-013"]
 
 [[command]]
