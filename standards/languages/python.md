@@ -33,6 +33,18 @@ uv run mypy --strict .   # or: uv run pyright
 uv run pytest
 ```
 
+## Profiling
+
+The procedure is in [Finding bottlenecks](../software-architecture-and-code-design.md#finding-bottlenecks).
+
+| ID | Measurement | Choice |
+|---|---|---|
+| **LNG-PY-023** | Time | py-spy as a development dependency, started with the program: `py-spy record --idle -o profile.svg -- python app.py`. From Python 3.15 on, `python -m profiling.sampling run app.py` of the standard library instead |
+| **LNG-PY-024** | Memory | `tracemalloc` of the standard library |
+
+Without `--idle`, py-spy leaves out waiting (`ARC-086`). With `-f raw` it writes text that an
+agent can add up.
+
 ## Libraries
 
 | ID | Class | Libraries |

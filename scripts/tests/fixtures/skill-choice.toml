@@ -274,3 +274,11 @@ expect = "none"
 [[case]]
 task = "Write a short birthday greeting for a colleague."
 expect = "none"
+
+[[case]]
+task = "Der Import von 50.000 Zeilen dauert vier Minuten. Woran liegt das?"
+expect = "s-profiling"
+
+[[case]]
+task = "The service needs 6 GB after a day and then gets killed. Find out what fills it up."
+expect = "s-profiling"

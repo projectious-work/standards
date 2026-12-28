@@ -32,10 +32,11 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
   states only additions and deviations; it does not restate the source.
 - **LNG-002** Each guide names, in this order: style sources, doc-comment
   format, formatter, linter, type checker where the language has one, test
-  runner, the verification commands, a library list, and language-specific
-  rules.
+  runner, the verification commands, the profiler where the language has an
+  established one, a library list, and language-specific rules.
 - **LNG-003** Each guide names one tool per job (version and package
-  management, formatting, linting, type checking, testing). A repository does
+  management, formatting, linting, type checking, testing, and each kind of
+  profiling). A repository does
   not add a second tool for a job the guide already covers.
 - **LNG-004** The library list has three classes: use (the default choice),
   allowed (acceptable with a reason), and avoid (not added to new code). It
