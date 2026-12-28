@@ -301,7 +301,7 @@ groups:
       - id: RM-64
         title: Measure whether a skill helps
         summary: Skills that cost time without a better result are found and changed, because their effect is measured with and without them.
-        status: in_progress
+        status: done
         specs: []
         devNote: docs/dev-notes/RM-64-measured-effect-of-skills.md
       - id: RM-72

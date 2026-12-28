@@ -6,6 +6,13 @@ All notable changes to the standards are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- `HTM-008`: a page for a decision always shows open points, risks, and the decision;
+  before and after and the look only when they say something new. The first measurement of
+  the skill `s-html-pages` showed pages twice as long, partly with empty sections.
+  Roadmap: RM-64.
+
 ## [5.2.0] - 2026-12-27
 
 Minor release: the page of each GitHub release says itself what changed. There is
