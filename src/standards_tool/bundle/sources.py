@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 projectious.work
 """The files of a bundle, on disk or in memory."""
-import re
+import os, re
+from pathlib import Path
 
-from ..foundation import OUTSIDE, finding_exit, inside, qualify, read
+from ..foundation import OUTSIDE, finding_exit, inside, read
 
 
 def glob_regex(pattern):
@@ -77,19 +78,23 @@ def standard_files(bundle):
                   and not {"sources", "schemas"} & set(p.relative_to(bundle).parts))
 
 
-NAMED_TEXTS = ("README.md", "language-guides.md")
+def links_outside(repo, start):
+    """`start` and the files and directories below it that a symlink leads out
+    of `repo`, in order. A link to nothing cannot be read and is left out."""
+    found = [start]
+    if not start.is_symlink():
+        found += [Path(d, n) for d, dirs, files in os.walk(start) for n in dirs + files]
+    return sorted(p for p in found
+                  if p.is_symlink() and os.path.exists(p) and not inside(repo, p))
 
 
-def require_inside(bundle, prefix):
-    """Refuse a bundle in which a symlink moves a file that the tool opens by
-    its name out of the repository, before anything of it is read (STA-051).
-    Other Markdown files behind a symlink are never opened."""
-    opened = [*(bundle / n for n in NAMED_TEXTS), *bundle.glob("*.toml"),
-              *bundle.glob("*.json"), *(bundle / "schemas").glob("*.json")]
-    outside = sorted(rel(bundle, p) for p in opened
-                     if p.is_file() and not inside(bundle.parent, p))
+def require_inside(repo, *names):
+    """Refuse a link that leads out of `repo` in the named files and directories
+    of the bundle, before anything of them is read (STA-051)."""
+    outside = [p.relative_to(repo).as_posix()
+               for n in names for p in links_outside(repo, repo / n)]
     if outside:
-        finding_exit(qualify([f"{n}: {OUTSIDE}" for n in outside], prefix))
+        finding_exit([f"{n}: {OUTSIDE}" for n in outside])
 
 
 def rel(bundle, path):

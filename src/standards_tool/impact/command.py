@@ -5,7 +5,7 @@ import json, re
 
 from ..bundle import rel, require_manifest, standard_files
 from ..foundation import (
-    SPEC_ROOT, fail, finding_exit, git, line_of, printed, read, shown, usage_error,
+    SPEC_ROOT, fail, finding_exit, git, inside, line_of, printed, read, shown, usage_error,
 )
 from .citations import (
     citing_rule, definitions, lines, positions, retired_line,
@@ -85,7 +85,7 @@ def repository_texts(repo, prefix, m):
     for path in sorted(set(listed.split("\0")) - {""}):
         if path.startswith((prefix, *(f"{v}/" for v in views))) or path in views:
             continue
-        text = text_of(repo / path)
+        text = text_of(repo / path) if inside(repo, repo / path) else None
         if text is None:
             continue
         if path == "AGENTS.md" and m.begin in text and m.end in text:

@@ -667,6 +667,20 @@ class LookTests(unittest.TestCase):
             self.assertEqual((p.returncode, p.stdout), (1, ""), text)
             self.assertTrue(p.stderr.startswith("git-graph: error: standards.py does not fit"))
 
+    def test_theme_of_a_linked_bundle_is_not_read(self):
+        """STA-051: standards/ beside the script leads out of the repository."""
+        here, far = Path(self.r.path, "copy"), Path(self.r.path, "far")
+        (here / "scripts").mkdir(parents=True)
+        far.mkdir()
+        (far / "theme.toml").write_text("CANARY = [")
+        (here / "standards").symlink_to(far)
+        for name in ("git-graph.py", "standards.py"):
+            Path(here, "scripts", name).write_bytes((SCRIPT.parent / name).read_bytes())
+        p = subprocess.run([sys.executable, str(here / "scripts/git-graph.py"), "--repo",
+                            self.r.path, "--output", "-"], capture_output=True, text=True)
+        self.assertEqual((p.returncode, p.stdout), (1, ""))
+        self.assertIn("standards/theme.toml: resolves outside the repository", p.stderr)
+
     def test_tool_of_the_shown_repository_is_not_run(self):
         """STA-074: only the standards.py beside the script is loaded."""
         for place in (".", "scripts", ".standards"):

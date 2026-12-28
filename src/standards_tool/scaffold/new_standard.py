@@ -7,8 +7,8 @@ from ..bundle import (
     DiskSrc, MemSrc, lint_manifest, parse_manifest, require_inside, require_manifest,
 )
 from ..foundation import (
-    MANIFEST, MANIFEST_SCHEMA, SKILL_PREFIX, SOURCE_PREFIX, finding_exit, parse_options,
-    qualify, read, shown, symlink_finding, unsafe_target, usage_error,
+    MANIFEST, MANIFEST_SCHEMA, SKILL_PREFIX, SOURCE_PREFIX, TEMPLATES, finding_exit,
+    parse_options, qualify, read, shown, symlink_finding, unsafe_target, usage_error,
 )
 from ..views import plan_views, run_actions
 from .edits import edit_manifest, insert_readme_row, prefix_owner
@@ -49,10 +49,12 @@ def cmd_new_standard(root, rest):
     file_, prefix, title_ = opts["--file"], opts["--prefix"], opts["--title"]
     bundle = root / "standards"
     linked = [symlink_finding(p.relative_to(root).as_posix())
-              for p in (bundle / "README.md", bundle / MANIFEST) if unsafe_target(root, p)]
+              for p in (bundle / "README.md", bundle / MANIFEST,
+                        *([bundle / "languages"] if kind == "language" else []))
+              if unsafe_target(root, p)]
     if linked:
         finding_exit(linked)
-    require_inside(bundle, SOURCE_PREFIX)
+    require_inside(root, "standards", TEMPLATES)
     m = require_manifest(bundle, SOURCE_PREFIX)
     lang = kind == "language"
     file_rx, prefix_rx = ((LANG_FILE_RE, LANG_PREFIX_RE) if lang

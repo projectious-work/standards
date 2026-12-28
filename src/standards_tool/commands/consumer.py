@@ -28,7 +28,7 @@ def consumer_context():
     lock_path = bundle / LOCK
     if not lock_path.is_file():
         fail(f"{lock_path} not found; install the standards first")
-    require_inside(bundle, f"{VENDOR_DIR}/")
+    require_inside(bundle.parent, bundle.name)
     return bundle.parent, bundle, json.loads(read(lock_path))
 
 

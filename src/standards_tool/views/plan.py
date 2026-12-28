@@ -23,7 +23,8 @@ def require_view_roots(target):
 
 def is_generated_skill_dir(d, m):
     skill = d / "SKILL.md"
-    return (d.is_dir() and not d.is_symlink() and skill.is_file()
+    return (d.is_dir() and not d.is_symlink()
+            and skill.is_file() and not skill.is_symlink()
             and [p.name for p in d.iterdir()] == ["SKILL.md"]
             and m.generated in read(skill))
 

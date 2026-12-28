@@ -3,7 +3,7 @@
 """TODO and FIXME markers without a ticket."""
 import re
 
-from ..foundation import git
+from ..foundation import git, inside
 
 # A marker is a TODO or FIXME followed by ":" or "("; prose mentions do not count.
 MARKER = re.compile(r"\b(TO" r"DO|FIX" r"ME)\b(?=\s*[:(])(\s*\(([^)\n]*)\))?")
@@ -33,7 +33,8 @@ def tracked_text_files(repo, exclude):
         return []
     return sorted(f for f in set(out.split("\0")) if f
                   and not any(f == e or f.startswith(e + "/") for e in exclude)
-                  and (repo / f).is_file() and not (repo / f).is_symlink())
+                  and (repo / f).is_file() and not (repo / f).is_symlink()
+                  and inside(repo, repo / f))
 
 
 def check_todos(repo, exclude, warnings):

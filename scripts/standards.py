@@ -483,19 +483,23 @@ def standard_files(bundle):
                   and not {"sources", "schemas"} & set(p.relative_to(bundle).parts))
 
 
-NAMED_TEXTS = ("README.md", "language-guides.md")
+def links_outside(repo, start):
+    """`start` and the files and directories below it that a symlink leads out
+    of `repo`, in order. A link to nothing cannot be read and is left out."""
+    found = [start]
+    if not start.is_symlink():
+        found += [Path(d, n) for d, dirs, files in os.walk(start) for n in dirs + files]
+    return sorted(p for p in found
+                  if p.is_symlink() and os.path.exists(p) and not inside(repo, p))
 
 
-def require_inside(bundle, prefix):
-    """Refuse a bundle in which a symlink moves a file that the tool opens by
-    its name out of the repository, before anything of it is read (STA-051).
-    Other Markdown files behind a symlink are never opened."""
-    opened = [*(bundle / n for n in NAMED_TEXTS), *bundle.glob("*.toml"),
-              *bundle.glob("*.json"), *(bundle / "schemas").glob("*.json")]
-    outside = sorted(rel(bundle, p) for p in opened
-                     if p.is_file() and not inside(bundle.parent, p))
+def require_inside(repo, *names):
+    """Refuse a link that leads out of `repo` in the named files and directories
+    of the bundle, before anything of them is read (STA-051)."""
+    outside = [p.relative_to(repo).as_posix()
+               for n in names for p in links_outside(repo, repo / n)]
     if outside:
-        finding_exit(qualify([f"{n}: {OUTSIDE}" for n in outside], prefix))
+        finding_exit([f"{n}: {OUTSIDE}" for n in outside])
 
 
 def rel(bundle, path):
@@ -2637,6 +2641,9 @@ def neutral_theme(bundle, errors):
     """The theme of the bundle, or None; without the file no error."""
     if not (bundle / THEME).is_file():
         return None
+    if bundle.is_symlink() and not inside(bundle.parent, bundle):   # git-graph.py
+        errors.append("resolves outside the repository")
+        return None
     return theme_at(bundle, THEME, "the bundle", errors)
 
 
@@ -2827,7 +2834,7 @@ def repository_texts(repo, prefix, m):
     for path in sorted(set(listed.split("\0")) - {""}):
         if path.startswith((prefix, *(f"{v}/" for v in views))) or path in views:
             continue
-        text = text_of(repo / path)
+        text = text_of(repo / path) if inside(repo, repo / path) else None
         if text is None:
             continue
         if path == "AGENTS.md" and m.begin in text and m.end in text:
@@ -3809,7 +3816,7 @@ def draw_all(choice, theme):
 def drawn(repo, name):
     """The present text of a generated file, or None."""
     try:
-        return read(repo / name)
+        return read_inside(repo, repo / name)
     except (OSError, ValueError):
         return None
 
@@ -5317,7 +5324,8 @@ def tracked_text_files(repo, exclude):
         return []
     return sorted(f for f in set(out.split("\0")) if f
                   and not any(f == e or f.startswith(e + "/") for e in exclude)
-                  and (repo / f).is_file() and not (repo / f).is_symlink())
+                  and (repo / f).is_file() and not (repo / f).is_symlink()
+                  and inside(repo, repo / f))
 
 
 def check_todos(repo, exclude, warnings):
@@ -10307,7 +10315,8 @@ def require_view_roots(target):
 
 def is_generated_skill_dir(d, m):
     skill = d / "SKILL.md"
-    return (d.is_dir() and not d.is_symlink() and skill.is_file()
+    return (d.is_dir() and not d.is_symlink()
+            and skill.is_file() and not skill.is_symlink()
             and [p.name for p in d.iterdir()] == ["SKILL.md"]
             and m.generated in read(skill))
 
@@ -10394,7 +10403,7 @@ def consumer_context():
     lock_path = bundle / LOCK
     if not lock_path.is_file():
         fail(f"{lock_path} not found; install the standards first")
-    require_inside(bundle, f"{VENDOR_DIR}/")
+    require_inside(bundle.parent, bundle.name)
     return bundle.parent, bundle, json.loads(read(lock_path))
 
 
@@ -10510,7 +10519,7 @@ def cmd_install(source_root, target, allow_unreleased):
     if dest.exists():
         lock = dest / LOCK
         try:
-            ours = json.loads(read(lock)).get("source") == m.source
+            ours = json.loads(read_inside(target, lock)).get("source") == m.source
         except (OSError, ValueError):
             ours = False
         if not ours:
@@ -11014,10 +11023,12 @@ def cmd_new_standard(root, rest):
     file_, prefix, title_ = opts["--file"], opts["--prefix"], opts["--title"]
     bundle = root / "standards"
     linked = [symlink_finding(p.relative_to(root).as_posix())
-              for p in (bundle / "README.md", bundle / MANIFEST) if unsafe_target(root, p)]
+              for p in (bundle / "README.md", bundle / MANIFEST,
+                        *([bundle / "languages"] if kind == "language" else []))
+              if unsafe_target(root, p)]
     if linked:
         finding_exit(linked)
-    require_inside(bundle, SOURCE_PREFIX)
+    require_inside(root, "standards", TEMPLATES)
     m = require_manifest(bundle, SOURCE_PREFIX)
     lang = kind == "language"
     file_rx, prefix_rx = ((LANG_FILE_RE, LANG_PREFIX_RE) if lang
@@ -11120,6 +11131,10 @@ def cmd_new_standard(root, rest):
 
 # ---------- commands/source: Commands in the standards repository ----------
 
+# What the commands read or copy besides the repository's own files.
+SOURCES = ("standards", TEMPLATES, "LICENSE-CODE", "scripts/git-graph.py")
+
+
 def cmd_sync(root, check, release, base):
     bundle = root / "standards"
     m = require_manifest(bundle, SOURCE_PREFIX)
@@ -11151,7 +11166,7 @@ def cmd_sync(root, check, release, base):
 
 def source_main(root, cmd, rest):
     if cmd != "new-standard":   # it names a symlinked write target first
-        require_inside(root / "standards", SOURCE_PREFIX)
+        require_inside(root, *SOURCES)
     if cmd == "install":
         opts, operands = split_operands(rest)
         if len(operands) != 1 or not set(opts) <= {"--allow-unreleased"}:

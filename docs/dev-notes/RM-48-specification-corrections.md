@@ -24,17 +24,23 @@
   that it shows. A trial by hand showed that it does.
 - With either fix, the next `standards-architecture` has to update the row of its threat table.
 
-## 2026-12-28 Both gaps closed
+## 2026-12-28 Symlinks that leave the repository
 
-- **Symlinks among the data files:** each command looks first at the files of the bundle that
-  it opens by name (`README.md`, `language-guides.md`, each `*.toml` and `*.json`, and the
-  schemas). If a symlink leads one of them out of the repository, it names the file and exits
-  with 1 before it reads anything. Links inside the repository still work. Other Markdown
-  files behind a link were never opened. `new-standard` names a linked write target as before.
+- **What was open:** more than the first review saw. Beside the data files, a linked directory
+  in the bundle could put text from outside into a generated skill, and a linked standard or
+  template into a new bundle or standard. The review of the first fix found this.
+- **Bundle:** each command first looks for links in `standards/` or `.standards/`, `templates/`,
+  `LICENSE-CODE`, and `scripts/git-graph.py`. If one leads out of the repository, the command
+  names it and exits with 1 before it reads the bundle. This comes before the check of the
+  arguments, except in `new-standard`. Links inside the repository are treated as before; most
+  places refuse them. A link to nothing is reported as a missing file, as before.
+- **Other files:** `install` does not trust a linked `lock.json` of the target; `impact` and the
+  search for TODO markers skip files behind a linked directory; the charts and old generated
+  skills are not read through a link; `git-graph.py` refuses the theme of a linked `standards/`.
 - **`AGENTS.md`:** a link was refused before too, but only after it had been read.
 - **History page:** `test_tool_of_the_shown_repository_is_not_run` puts a `standards.py` in
   three places of the shown repository; none of them runs.
-- **Evidence for the next `standards-architecture`:** `test_linked_bundle_files_are_not_read_in_the_source`,
-  `test_linked_bundle_files_are_not_read_in_a_consumer`, `test_linked_agents_file_is_not_read`,
-  and the test above let both rows become `met`; the same holds for the row on information
-  disclosure in `standards-authoring`.
+- **For the next `standards-architecture` and `standards-authoring`:** the rows on information
+  disclosure and on the history page can become `met`. The evidence is in `InstallTest` (tests
+  with `linked`) and in the test above.
+- **Not covered:** a link that changes between the check and the reading.

@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 from ..bundle import require_inside, require_manifest
-from ..foundation import SOURCE_PREFIX, finding_exit, report, shown, usage_error
+from ..foundation import SOURCE_PREFIX, TEMPLATES, finding_exit, report, shown, usage_error
 from ..changes import cmd_change_review
 from ..impact import cmd_impact
 from ..lint import (
@@ -22,6 +22,10 @@ from ..views import apply
 from .arguments import parse_base, parse_charts, parse_sync, split_operands
 from .gates import gate_manifest, lint_and_settings
 from .install import cmd_install
+
+
+# What the commands read or copy besides the repository's own files.
+SOURCES = ("standards", TEMPLATES, "LICENSE-CODE", "scripts/git-graph.py")
 
 
 def cmd_sync(root, check, release, base):
@@ -55,7 +59,7 @@ def cmd_sync(root, check, release, base):
 
 def source_main(root, cmd, rest):
     if cmd != "new-standard":   # it names a symlinked write target first
-        require_inside(root / "standards", SOURCE_PREFIX)
+        require_inside(root, *SOURCES)
     if cmd == "install":
         opts, operands = split_operands(rest)
         if len(operands) != 1 or not set(opts) <= {"--allow-unreleased"}:
