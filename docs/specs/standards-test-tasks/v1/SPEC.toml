@@ -8,7 +8,7 @@ decisions = []
 
 [answers]
 figures = true
-options = false
+options = true
 plan = false
 concept = false
 incident = false
@@ -16,7 +16,7 @@ running = false
 architecture = "Script and tasks belong to the tests of the standards repository, which the architecture already has. No project receives them."
 module = "The tool that projects receive does not change."
 network = "The script opens no connection. The agent program that it starts uses the one it always has."
-data = "Results lie only in a folder that the caller names, and the caller deletes it."
+data = true
 process = true
 messages = "Only the script and the agent program take part."
 code = false
@@ -50,3 +50,10 @@ title = "From the task to the report"
 file = "diagrams/flow.toml"
 caption = "No task is used before its own check has passed."
 alt = "An author writes a task with its criteria and the program that checks them, then the example solutions. The script checks whether the untouched project fails everywhere and every right solution passes. If not, the author repairs the task. If so, an agent works on it with and without the standards, and the script checks the results and prints the report."
+
+[[view]]
+kind = "data"
+title = "What a run stores"
+file = "diagrams/data.toml"
+caption = "Everything lies in one folder that you name and delete."
+alt = "The folder of results holds one plan, one record with the result for each run, and a list of failed attempts. The tasks with their graders and solutions stay in the repository. The report is made from both and is not stored."

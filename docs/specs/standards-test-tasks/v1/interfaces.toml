@@ -50,6 +50,7 @@ keys = [
   "prompt: text",
   "criterion: list of {id, text, rule | from}; absent for a task without rules",
   "misses: table of wrong solution to list of criterion IDs",
+  "removed: table of <kind>/<name> to list of paths of the start that this solution deletes; optional",
 ]
 requirements = ["STK-002", "STK-003", "STK-006", "STK-007"]
 
@@ -61,21 +62,65 @@ exit = "0"
 requirements = ["STK-005"]
 
 [[format]]
+id = "agent-call"
+program = "claude, in the folder of the run, standard input closed"
+arguments = [
+  "-p <prompt>", "--model <model>", "--output-format stream-json", "--verbose", "--no-session-persistence",
+  "--setting-sources project", "--strict-mcp-config", "--tools Read,Write,Edit,Glob,Grep,Skill",
+  "--allowed-tools Skill", "--permission-mode acceptEdits", "--max-budget-usd <budget>",
+]
+requirements = ["STK-014"]
+
+[[format]]
+id = "log-values"
+form = "the log has one JSON object per line; all other values are dropped"
+values = [
+  "offered: skills of the bundle in 'skills' of the event type system, subtype init",
+  "model_used: 'model' of the same event", "claude: 'claude_code_version' of the same event",
+  "skills_loaded: 'input.skill' of each tool_use with the name Skill in an assistant event, skills of the bundle only",
+  "skills_opened: skills of the bundle whose SKILL.md a tool_use Read names in 'input.file_path'",
+  "standards_opened: files in .standards/ that a tool_use Read names in 'input.file_path'",
+  "ended, turns, cost_usd, output_tokens: 'subtype', 'num_turns', 'total_cost_usd', 'usage.output_tokens' of the event type result",
+  "outside: true if a tool_use of Read, Write, Edit, Glob, or Grep names a path outside the folder and its tool_result is no error",
+]
+result = "the event result exists, its is_error is false, and its subtype is success; subtype error_max_budget_usd is the ending cost limit"
+requirements = ["STK-014", "STK-015", "STK-016"]
+
+[[format]]
+id = "plan"
+place = "<folder>/plan.json"
+keys = [
+  "schema: 1", "commit: commit ID of the first run", "standards_digest", "model", "budget_usd",
+  "runs: table of task to runs per arm", "tasks: table of task to task_digest",
+]
+standards_digest = "SHA-256 over path and content of what install writes, without lock.json and the line in AGENTS.md that names the version"
+task_digest = "SHA-256 over prompt, settings, and start"
+requirements = ["STK-017"]
+
+[[format]]
 id = "run-record"
 place = "<folder>/<task>-<run>-<arm>/record.json, and the result in files/ beside it"
 keys = [
-  "commit, task, task_digest, run, arm, model, claude: what ran",
-  "ended: success or how the run stopped",
-  "skills_loaded: list of names", "standards_read: list of file names",
-  "turns, seconds, cost_usd, output_tokens: numbers",
-  "left_out: list of paths that were not copied",
+  "schema: 1", "task, run, arm, commit, task_digest, standards_digest, model",
+  "model_used, claude, skills_loaded, skills_opened, standards_opened, turns, cost_usd, output_tokens: from log-values",
+  "ended: success, cost limit, or time limit", "seconds: number",
+  "left_out: list of {path, reason}; reason is link, size, or number", "deleted: list of paths of the start",
+  "changed: list of installed files that the agent changed",
 ]
-task_digest = "SHA-256 over prompt, settings, and start"
-requirements = ["STK-015", "STK-017"]
+after_time_limit = "values of the log that are missing are null, and the cost counts as unknown"
+requirements = ["STK-015", "STK-016", "STK-017"]
+
+[[format]]
+id = "failure"
+place = "<folder>/failed.jsonl, one line per attempt"
+keys = ["task, run, arm", "cause: one of the causes of run.failed", "cost_usd: number or null"]
+requirements = ["STK-016"]
 
 [[output]]
 id = "report"
 form = "Markdown as in design/report.txt: title, state, table of criteria, table of skills, sums, results to look at"
+kept = "all graded runs times the criteria of their tasks, those with a source in the task included"
+printed_text = "paths from a result stand on one line without control characters"
 requirements = ["STK-018"]
 
 [[task]]
@@ -132,7 +177,7 @@ requirements = ["STK-004"]
 
 [[message]]
 id = "task.score"
-text = "tasks/<task>: <start | reference | other/<name> | wrong/<name>>: <criterion> is <met before any work | not met | met, but misses names it | not met, and misses does not name it>; fix: <action>"
+text = "tasks/<task>: <start | reference | other/<name> | wrong/<name>>: <criterion> is <met before any work | not met | met, but misses names it | in no list of misses | not met, and misses does not name it>; fix: <action>"
 requirements = ["STK-007"]
 
 [[message]]
@@ -147,10 +192,15 @@ requirements = ["STK-012"]
 
 [[message]]
 id = "run.failed"
-text = "<task>, run <n>, <arm>: <cause>; fix: repair the cause and start the same command again"
+text = "<task>, run <n>, <arm>: <not signed in or refused by the service | log unreadable | skills offered in the wrong group | skills missing | left its folder | exit <n>>; fix: repair the cause and start the same command again"
 requirements = ["STK-016"]
 
 [[message]]
 id = "run.mixed"
-text = "<folder> holds results of another <commit | model | version of <task>>; fix: use a new folder"
+text = "<folder> holds results of another <version of the standards | model | limit | version of <task>>; fix: use a new folder"
 requirements = ["STK-017"]
+
+[[message]]
+id = "report.input"
+text = "<folder>: <no plan.json | <record> is damaged | task <id> does not exist>; fix: <action>"
+requirements = ["STK-018"]

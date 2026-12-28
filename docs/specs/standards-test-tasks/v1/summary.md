@@ -31,25 +31,77 @@ it: an agent works on each of them with and without the standards, and a program
 
 ![From the task to the report](diagrams/flow.toml)
 
+## Options with pros and cons
+
+The question was how a result is judged.
+
+### Read the files only (recommended)
+
+A small program for each task looks at the files that the agent left.
+
+- For: Nothing that an agent wrote is started on your computer
+- For: Needs nothing but Python
+- Against: Does not see whether a program works
+- Against: Some rules cannot be tested this way
+- Safety: high
+- Effort: medium
+
+### Run the result in a container
+
+The program of the agent is started in a closed environment and tried out.
+
+- For: Shows whether a program works
+- For: Fewer right solutions are rejected by mistake
+- Against: Needs a container program on every computer that runs the suite
+- Against: Errors of the environment look like errors of the agent
+- Safety: medium
+- Effort: high
+
+### Let a second model judge
+
+Another model reads the result and gives points.
+
+- For: Can judge texts and design
+- Against: Judges differently each time
+- Against: Needs a check of its own and costs more
+- Safety: high
+- Effort: medium
+
 ## What you decide
 
 | Point | What it means |
 |---|---|
-| Cost | About 12 US dollars for each complete run, 33 at most. You start it yourself. |
-| When it runs | Recommended before each release with new features and before a new standard model. A missing run stops no release. |
-| Where it runs | On your computer, because the agent program is not signed in in the cloud. |
+| Cost | About 12 US dollars for each complete run, 33 at most with the default settings. Failed attempts that are repeated cost extra. |
+| Where and when | You start it on your computer, because the agent program is not signed in in the cloud. Recommended before releases with new features and before a new standard model. A missing run stops no release. |
 | No target value | The report counts and does not judge. A target would tempt people to write the standards for the test. |
-| Accepted limit: programs are not started | The check reads the files of a result. It does not see whether a program works. |
+| Accepted limit | The check does not see whether a program works. |
 | Accepted risk: chance | Three runs show large differences only. |
-| Only one agent program | Claude Code. Others can follow. |
-| Second part | The statistics on skills, exceptions, and findings in projects get a contract of their own. |
+| Accepted risk: a right solution is rejected | The report shows where to look. |
+| Accepted risk: other files | The agent program refuses other folders, and the script drops a run that got around it. A stricter mode exists, but it does not load skills. |
+| No foreign tool | The four rules come from a research project of NVIDIA; its program is not used. |
+| Only Claude Code | Other agent programs can follow. |
+| Second part | Statistics from real projects get a contract of their own. |
 | Open decisions | None. |
+
+## Data
+
+| Data | Kept for | About people |
+|---|---|---|
+| Files that the agent wrote in invented projects | Until you delete the folder | No. An agent could invent or insert a name, so look before you publish a result |
+| Skills loaded, cost, duration, and version | Until you delete the folder | No |
+
+## What you or others have to do
+
+| Who | What to do |
+|---|---|
+| You | Start the first run on your computer and send the report. Delete the folder when you no longer need it. |
+| Projects | Nothing |
 
 ## Costs
 
 | What | Once | Per month | Basis |
 |---|---|---|---|
-| One complete run | about 12 US dollars | 0 US dollars | 0.46 dollars with and 0.27 dollars without the standards for each run, measured on 26 December 2026 with other tasks |
+| One complete run | about 12 US dollars | 0 US dollars | 0.46 dollars with and 0.27 dollars without the standards for each run, measured on 26 December 2026 with other tasks. With one release a month it is about 12 US dollars a month |
 
 ## Promises
 
@@ -57,7 +109,8 @@ it: an agent works on each of them with and without the standards, and a program
 |---|---|
 | Doing nothing earns no point, and a right solution earns all. | `STK-007` |
 | A right solution that differs from the example passes too, as far as it is known. | `STK-007`, `STK-018` |
-| Agents are measured only by what they could know. | `STK-003` |
+| Each point that is checked names the rule or the passage of the request that it comes from. | `STK-003` |
+| A checking program that overlooks a broken rule is found. | `STK-007` |
 | The highest possible cost is shown before anything starts. | `STK-013` |
 | A failed run does not count as a mistake of the agent. | `STK-016` |
 | Nothing that an agent wrote is started on your computer. | `STK-005` |
