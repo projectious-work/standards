@@ -147,6 +147,8 @@ A security review follows its own steps (`SEC-020`) and keeps every finding
   a wrong finding costs a minute, and a lost one is never seen again.
 - **VER-052** The review SHOULD list changed behavior that users or callers notice
   apart from the findings, with before and after, also when the change is intended.
+- **VER-053** A review of agent-written code SHOULD look for the smells in `REF-016`. In
+  a refactoring it SHOULD also check that existing tests are unchanged (`REF-015`).
 
 ## Verification gates
 

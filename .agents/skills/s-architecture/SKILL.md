@@ -37,17 +37,17 @@ Full standard: `standards/software-architecture-and-code-design.md`. Sections:
 
 ## Refactoring standard
 
-Name the *Code Smells*, learn why code exists (*Chesterton's Fence*), secure
-behavior with characterization tests, apply *Refactoring Catalog* steps one
-at a time with green tests at every commit, use the *Mikado Method* for large
-changes, extract *Deep Modules*, limit scope by the *Boy Scout Rule* with
-cleanups in their own commit, and keep behavior changes out of `refactor:`
-commits.
+Name the *Code Smells*, also those of agent-written code (`REF-016`); learn why code exists
+(*Chesterton's Fence*). Secure behavior with characterization tests, then leave existing tests
+unchanged (`REF-015`). Apply *Refactoring Catalog* steps one at a time, green at every commit;
+*Mikado Method* for large changes. Extract *Deep Modules*, limit scope by the *Boy Scout Rule*
+with cleanups in their own commit, and keep behavior changes out of `refactor:` commits.
 
 Full standard: `standards/refactoring.md`. Sections:
 
 - Principles
 - Procedure
+- Smells of agent-written code
 - Commits and review
 
 ## Read on demand
