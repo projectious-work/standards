@@ -32,7 +32,7 @@ standard = ["always", "always", "always", "always", "always"]
 light = ["never", "always", "always", "always", "always"]
 [[check]]
 id = "tests"
-title = "Unit and component tests"
+title = "Unit, component, contract, and schema tests"
 rule = "VER-017"
 standard = ["changed", "always", "always", "always", "always"]
 light = ["never", "always", "always", "always", "always"]
@@ -45,13 +45,13 @@ standard = ["never", "always", "always", "always", "always"]
 light = ["never", "never", "never", "never", "never"]
 [[check]]
 id = "docs"
-title = "Documentation, links, and examples"
+title = "Documentation, links, examples, changelog, and roadmap"
 rule = "VER-017"
 standard = ["never", "changed", "changed", "always", "always"]
 light = ["never", "never", "never", "never", "never"]
 [[check]]
 id = "risk"
-title = "Integration, migration, and security by changed risk"
+title = "Integration, migration, and security by changed risk; at a release also extension contracts"
 rule = "VER-018"
 standard = ["never", "changed", "changed", "always", "always"]
 light = ["never", "never", "never", "never", "never"]
@@ -68,6 +68,7 @@ rule = "VER-020"
 standard = ["never", "changed", "changed", "always", "always"]
 light = ["never", "never", "never", "always", "always"]
 core = ["release", "release-lts"]
+may_be_empty = true # a project may have no dependencies
 [[check]]
 id = "platforms"
 title = "All supported versions and platforms"
@@ -96,7 +97,7 @@ requirements = ["STP-001", "STP-003", "STP-013"]
 [[format]]
 id = "check-matrix"
 path = "standards/checks.toml in the bundle; optional"
-keys = ["schema: 1", "occasions: list of ids", "core_rule: VER-066", "[[check]] id, title, rule, standard, light, core (optional); standard and light are tables occasion = value"]
+keys = ["schema: 1", "occasions: list of ids", "core_rule: VER-066", "[[check]] id, title, rule, standard, light, core (optional), may_be_empty (optional, true); standard and light are tables occasion = value"]
 requirements = ["STP-001", "STP-002"]
 
 [[format]]
@@ -125,9 +126,8 @@ lines = [
   "Check: <check> passed 0: <reason>",
   "Check: <check> not-applicable: <reason>",
   "Check: <check> skipped by <name>: <reason>",
-  "Check: <check> failed",
 ]
-rules = ["fields are separated by one space", "a name holds no colon", "name and reason are 1 to 200 printable characters", "the order of the lines is free", "a carriage return at the end of a line is ignored"]
+rules = ["fields are separated by one space", "a number has 1 to 9 digits 0-9 and no leading zero", "a name holds no colon", "name and reason are 1 to 200 printable characters", "the order of the lines is free", "name and reason neither begin nor end with a space"]
 requirements = ["STP-011", "STP-012", "STP-013"]
 
 [[command]]
@@ -145,7 +145,7 @@ preset: <standard | light>[, <n> values changed in standards.toml]
 <check, push, merge, merge-lts, release, release-lts as headings; one line per check, columns aligned with spaces>
 * core: another value needs an exception to VER-066
 """
-note = "a star follows each core cell"
+note = "a star follows each core cell; n counts the cells whose value in force differs from the preset; without one, the part in brackets is absent"
 [[output]]
 id = "plan"
 format = "<check> <always | changed>, one line per check"
@@ -154,9 +154,12 @@ id = "accepted"
 format = """
 checks: <occasion>, tree <12 digits>: accepted (<n> passed, <n> not applicable, <n> skipped)
   skipped: <check> by <name>: <reason>
+  empty: <check>: <reason>
 """
+note = "every line of the proof counts; passed 0 counts as passed; the lines below the first come in the order of the catalog"
 
-# Findings: 'error: <text>' on standard output, exit 1.
+# Findings: 'error: <text>' on standard output, exit 1. <cause> and <action> are free; everything else is fixed.
+# <source> is the file or the ref as the caller gave it.
 [[message]]
 id = "checks.core"
 text = "standards.toml: checks.<occasion>.<check>: <value> is weaker than the core; fix: remove it, or add a reviewed exception to VER-066 (PRF-005)"
@@ -164,6 +167,10 @@ requirements = ["STP-005"]
 [[message]]
 id = "checks.runner"
 text = "standards.toml: checks.runner: <path> is no file in this repository; fix: create the entry point (VER-067) or correct the path"
+requirements = ["STP-006"]
+[[message]]
+id = "checks.data"
+text = "standards.toml: checks: the installed standards have no checks.toml; fix: install a release that has it, or remove the table"
 requirements = ["STP-006"]
 [[message]]
 id = "lint.check-matrix"
@@ -179,15 +186,15 @@ text = "check-plan: <ref> names no commit here; fix: fetch it or correct the nam
 requirements = ["STP-010"]
 [[message]]
 id = "proof.none"
-text = "check-plan: <file or commit> holds no line 'Checks: '; fix: run the entry point and use the lines it prints"
+text = "check-plan: <source> holds no line 'Checks: '; fix: run the entry point and use the lines it prints"
 requirements = ["STP-011"]
 [[message]]
 id = "proof.twice"
-text = "check-plan: <file or commit> holds more than one line 'Checks: '; fix: keep the proof of this state only"
+text = "check-plan: <source> holds more than one line 'Checks: '; fix: keep the proof of this state only"
 requirements = ["STP-011"]
 [[message]]
-id = "proof.size"
-text = "check-plan: <file> is missing, no regular file, or larger than 1,000,000 bytes; fix: name the file with the proof"
+id = "proof.text"
+text = "check-plan: <source> is missing, no regular file, no UTF-8 text, or larger than 1,000,000 bytes; fix: name the text with the proof"
 requirements = ["STP-011"]
 [[message]]
 id = "proof.line"
@@ -203,5 +210,5 @@ text = "check-plan: the proof belongs to other files (tree <12 digits>, here <12
 requirements = ["STP-012"]
 [[message]]
 id = "proof.check"
-text = "check-plan: <check>: <has no result | has more than one result | failed | was not run, but always runs at <occasion> | passed 0 items without a reason | belongs to the core and cannot be skipped at a release | is no check>; fix: <action>"
+text = "check-plan: <check>: <has no result | has more than one result | was not run, but always runs at <occasion> | passed 0 items, but belongs to the core | belongs to the core and cannot be skipped at <occasion>>; fix: <action>"
 requirements = ["STP-013"]

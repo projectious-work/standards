@@ -12,7 +12,7 @@ release. Each project can change this table. A proof in the history shows what r
 | Which checks run | Spread over several rules, the agent has to remember them | One table for five steps, printed by a command |
 | A quick fix for an older version | Not told apart from a release | Tests and compatibility, no performance measurement |
 | Differences in a project | An exception for each rule | A line in the settings, or the simple variant `light` |
-| Skipping a check once | Not settled | A person decides, reason and name stay in the history |
+| Skipping a check once | An exception with an end date | A person decides, reason and name stay in the history |
 | Proof that the checks ran | Free text in the pull request | Fixed lines that the tool compares with the files |
 | Release tag | Does not look at the checks | Is set only with a complete proof, if the project uses the table |
 
@@ -29,12 +29,14 @@ release. Each project can change this table. A proof in the history shows what r
 | Point | What it means |
 |---|---|
 | The defaults of the table | They apply to every project that sets up the table and changes nothing. |
-| The mandatory core | Decided by you on 28 December: search for credentials always, tests at a merge and a release, dependencies at a release. To switch one off for good, a project needs a limited exception. |
-| Nothing of the core is skipped at a release | At a merge you can let a check be skipped once, even the tests. At a release only checks outside the core. |
-| A recommendation for now | Projects should set up the table, but do not have to. So the next release can stay a minor one. |
-| Accepted risk | Whoever writes the proof could claim checks that never ran. The tool cannot see that. A project can also require the result at GitHub, without GitHub Actions. |
-| Accepted risk: the check before a push can be bypassed | It is a help, not a lock. The merge needs a complete proof anyway. |
-| Names in the history | The name of the person who lets a check be skipped stays in the history for good. A role is enough. |
+| The mandatory core | Your decision of 28 December. To change it for longer, a project needs a limited exception, which then opens the whole core. |
+| The table can be removed | Then core and proof are gone, and the rules from before apply. |
+| The variant `light` | No check of documentation, security, migration, or compatibility, not even at a release. |
+| What can be skipped once | At a merge all but the search for credentials, even the tests. At a release only checks outside the core. |
+| A recommendation for now | No project has to use the table. So the next release can stay a minor one. |
+| Accepted risk | Someone can claim checks that never ran. The tool cannot see it. A project can also require the result at GitHub, without GitHub Actions. |
+| Accepted risk: the check before a push can be bypassed | The merge runs the checks again. |
+| Names in the history | Who lets a check be skipped stays in the history for good. A role is enough. |
 | Open decisions | None. |
 
 ## Promises
@@ -43,7 +45,7 @@ release. Each project can change this table. A proof in the history shows what r
 |---|---|
 | A proof for other files does not count. | `STP-012` |
 | No check that is due can be missing without being named. | `STP-013`, `STP-014` |
-| A project cannot weaken the core unnoticed. | `STP-005` |
+| A project that uses the table cannot weaken the core without an exception. | `STP-005` |
 | The tool never runs programs of a project. | `STP-006` |
 | Without the new table, everything stays as it is. | `STP-022` |
 

@@ -17,27 +17,32 @@ consumer repository and `sync --check` in a source repository. Today is 2026-12-
 
 1. `[checks.release] docs = "never"`: `check` passes, no exception is needed (`STP-005`).
 2. `[checks.merge] tests = "changed"`: `check` reports `checks.core`, and the plan still says `always`. With an
-   exception to `VER-066` that expires today: accepted. With one from yesterday: as before (`STP-005`).
+   exception to `VER-066` that expires today: accepted, `tests not-applicable` too. With one from yesterday: as before
+   (`STP-005`, `STP-013`). `[checks.push] lint = "always"` equals the preset and counts as no change (`STP-007`).
 3. No `runner`, an unknown check, the value `sometimes`: errors of the schema (`STP-004`). A runner that does not
-   exist, is a directory, or is a link that leads outside: `checks.runner`; one that exists is not run (`STP-006`).
+   exist, is a directory, or is a link that leads outside: `checks.runner`; one that exists is not run (`STP-006`). A project table and a bundle without the data: `checks.data` (`STP-006`).
 
 ## P3 A proof
 
 1. The proof of `design/proof.txt`: accepted, with the skipped check and the name (`STP-008`, `STP-013`, `STP-014`).
 2. Squash-merge the branch with these lines in the message: `check-plan merge --commit main` accepts it, although the
    commit is new (`STP-008`, `STP-012`). With another file on `main` before the merge: `proof.tree` (`STP-012`).
-3. A check is missing, stands twice, failed, passed 0 items without a reason, is `not-applicable` although it always
-   runs, or is unknown: each is a finding, all in one run (`STP-013`, `STP-014`).
+3. A check is missing, stands twice, or is `not-applicable` although it always runs: `proof.check` for each, all in one
+   run. `tests pased 418`, `tests failed`, `lint passed 0`, `lint passed 007`, or an unknown check: `proof.line` only
+   (`STP-011`, `STP-013`, `STP-014`). `docs passed 0: no documents`: accepted and shown as empty (`STP-013`).
 4. `tests skipped by Dana: urgent fix`: accepted for `merge`, refused for `release`. `docs` skipped: accepted for
-   both (`STP-013`).
-5. A proof for `push` where `merge` was asked: `proof.occasion` (`STP-012`).
+   both. `secrets skipped by Dana: no scanner`: refused everywhere (`STP-013`).
+5. At a release, `tests passed 0: no time` is refused; `dependencies passed 0: none declared` is accepted (`STP-013`).
+6. `platforms passed 3` for `merge`, where it is not asked for: accepted and counted; twice: refused (`STP-013`).
+7. A proof for `merge-lts` where `merge` was asked: `proof.occasion` only (`STP-012`).
 
 ## P4 Misuse
 
-1. No proof, two proofs, an unknown result, a file that is missing or too large, an unknown ref, a ref that begins
-   with `--`: exit 1 with cause and fix (`STP-010`, `STP-011`).
+1. No line `Checks: `, two of them, a file that is missing, too large, or not UTF-8, a commit message that is too large,
+   an unknown ref, a folder without git: exit 1 with cause and fix (`STP-010`, `STP-011`).
 2. `check-plan deploy`, `--proof` without an occasion, both options: exit 2 (`STP-009`).
-3. A reason with control characters is a finding and is printed escaped, on one line (`STP-011`, `STP-024`).
+3. A reason with control characters is a finding and is printed escaped, on one line. A reason that holds
+   U+2028 and then `Check: tests passed 5` stays one line and is a finding (`STP-011`, `STP-024`).
 4. A broken `standards.toml`: its errors, no plan (`STP-010`). A bundle made by `new-bundle`: `plan.none`, and its
    checks pass (`STP-002`, `STP-010`).
 

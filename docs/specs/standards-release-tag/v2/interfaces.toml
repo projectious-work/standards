@@ -135,8 +135,8 @@ requirements = ["STL-014"]
 
 [[check]]
 id = "checks"
-text = "<a message proof.* or plan.none of standards-check-matrix@v1, without 'check-plan: '>"
-note = "for a missing proof the text ends: fix: run the entry point on this state and name its output with --proof"
+text = "<a message proof.* or plan.none of standards-check-matrix@v1, without 'check-plan: ' | standards.toml: <error of the schema>>"
+note = "<source> is the file, or the first 12 digits of the release commit; proof.none ends here with: fix: run the entry point on this state and name its output with --proof"
 requirements = ["STL-021"]
 
 # Operational errors: 'error: release-tag: <text>' on standard error, exit 1.

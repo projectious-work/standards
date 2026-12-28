@@ -25,9 +25,11 @@ their `id`s.
   required in it.
 - **STP-005** If the project table gives a core cell another value than `always`, and `repository.exceptions` has no
   entry for `VER-066` whose `expires` is today or later, then the value SHALL NOT apply, and `check` and `sync --check`
-  SHALL report `checks.core`. Every other cell SHALL need no exception.
+  SHALL report `checks.core`. One such exception opens every core cell. Every other cell SHALL need no exception.
+  With an exception, the cell follows the rules of its value, no longer those of the core.
 - **STP-006** `check` and `sync --check` SHALL report `checks.runner` if the entry point is not a regular file inside
-  the repository. The tool SHALL NOT run it.
+  the repository, and `checks.data` if there is a project table but the bundle has no matrix. The tool SHALL NOT run the
+  entry point.
 
 ## Command
 
@@ -36,30 +38,39 @@ their `id`s.
   SHALL work in both modes and also without a project table.
 - **STP-008** `check-plan <occasion> --proof <file>` SHALL check the proof in the file against the commit `HEAD`.
   `check-plan <occasion> --commit <ref>` SHALL check the proof in the message of that commit against that commit. The
-  matrix SHALL be that of the `standards.toml` in the commit.
+  project table and the exceptions SHALL be those of `standards.toml` in this commit; without that file, there is no
+  project table. The data and the schema SHALL always be those of the bundle that the command belongs to.
 - **STP-009** An unknown occasion, two occasions, an unknown or repeated option, both options together, or one of them
   without an occasion SHALL be a usage error (exit 2).
 - **STP-010** If the bundle has no matrix, `standards.toml` cannot be read or breaks its schema, or the ref names no
-  commit, the command SHALL report `plan.none`, the errors of the settings, or `plan.commit`, and print no plan.
+  commit (`HEAD` included, also outside a git repository), the command SHALL report `plan.none`, the errors of the
+  settings, or `plan.commit`, and print no plan.
 
 ## Proof
 
-- **STP-011** The proof SHALL be found by its lines: exactly one that begins with `Checks: `, and those that begin with
-  `Check: `. All other lines SHALL be ignored. No such line, two lines `Checks: `, a line that breaks the format, or a
-  file of more than 1,000,000 bytes SHALL be `proof.none`, `proof.twice`, `proof.line`, or `proof.size`.
-- **STP-012** If the occasion or the tree of the proof is not that of the call, the command SHALL report
-  `proof.occasion` or `proof.tree`. The comparison SHALL use the tree, so that a proof stays valid when a squash merge
-  leaves the files unchanged.
-- **STP-013** Each check with the cell `always` or `changed` SHALL have exactly one line. Accepted SHALL be:
-  - `passed` with a number of items of at least 1, or with 0 and a reason (`VER-045`);
-  - `not-applicable` with a reason, only for the cell `changed`; and
-  - `skipped` with a reason and the name of the person who decided it, except for a core cell of `release` and
-    `release-lts`.
+- **STP-011** The text that holds the proof SHALL be UTF-8 and at most 1,000,000 bytes, as a file and as a commit
+  message; otherwise, `proof.text` is the only finding. Only a line feed SHALL end a line; a carriage return before it is
+  ignored. The proof SHALL be the one line that begins with `Checks: ` and all lines that begin with `Check: `; other lines
+  are ignored. No line `Checks: ` SHALL be `proof.none`, more than one SHALL be `proof.twice`, and each of them is
+  then the only finding. A line of the proof that breaks the format, or names an unknown occasion or check, SHALL be
+  `proof.line`.
+- **STP-012** If the occasion of the proof is not that of the call, `proof.occasion` SHALL be the only finding besides
+  those of `proof.line`. If the tree is not that of the commit, the command SHALL report `proof.tree`. The comparison
+  SHALL use the tree, so that a proof stays valid when a squash merge leaves the files unchanged.
+- **STP-013** Each check with the cell `always` or `changed` SHALL have exactly one line, and a check with the cell
+  `never` at most one. Accepted SHALL be:
+  - `passed` with at least 1 item;
+  - `passed 0` with a reason (`VER-045`), for a core cell only if the check has `may_be_empty`;
+  - `not-applicable` with a reason, but not for the cell `always`; and
+  - `skipped` with a reason and the name of the person who decided it, but not for a core cell of `release` or
+    `release-lts`, and never for a check whose cells are all core (`secrets`), unless an exception changed the cell.
 
-  Everything else, `failed` included, SHALL be `proof.check`. A line for a check with the cell `never` SHALL be
-  accepted if its form is right; one for an unknown check SHALL be `proof.check`.
-- **STP-014** All problems SHALL be reported in one run. If there are none, the command SHALL print `output.accepted`,
-  with each skipped check, its reason, and the name, and exit 0; otherwise it SHALL exit 1.
+  Everything else SHALL be `proof.check`. A check whose line is a finding of `proof.line` SHALL get no second finding,
+  if the line names the check.
+- **STP-014** The findings SHALL come in one run in this order: `proof.line` in the order of the lines, `proof.occasion`,
+  `proof.tree`, `proof.check` in the order of the catalog, one for each check. If a line `Checks: ` breaks the format,
+  the comparisons of `STP-012` are left out. Without a finding, the command SHALL print `output.accepted` and exit 0;
+  otherwise it SHALL exit 1.
 - **STP-015** The command SHALL write no file and contact no server. The same commit, proof, bundle, and day SHALL
   give the same output.
 
@@ -70,23 +81,28 @@ their `id`s.
 
 ## Rules in the standards
 
-- **STP-017** The verification standard SHALL define the occasions (`VER-063`), the matrix and that `VER-017`,
-  `VER-018`, and `VER-020` ask only for the checks in force where a repository has the project table (`VER-064`), the
-  setting (`VER-065`), and the core (`VER-066`). It SHALL show the default matrix as a table that is equal to the data.
+- **STP-017** The verification standard SHALL define the occasions (`VER-063`), the matrix (`VER-064`), the setting
+  (`VER-065`), and the core (`VER-066`). `VER-064` SHALL show the default matrix as a table that is equal to the data,
+  and assign each duty of `VER-017`, `VER-018`, and `VER-020` to one check. Where a repository has the project table,
+  these three rules ask only for the checks in force. A duty without a check SHALL remain.
 - **STP-018** It SHALL define the entry point (`VER-067`):
-  1. It is called as `<runner> <occasion>`, asks `check-plan` for the checks, and holds no copy of the matrix.
+  1. It is called as `<runner> <occasion>`, asks `check-plan` for the checks, and holds no copy of the matrix. Each
+     `--skip <check> <name> <reason>` leaves out one check (`STP-020`).
   2. It ends at the first failure with an exit status other than 0, and prints no proof then.
   3. It fails if a check selected nothing and there is no reason (`VER-045`).
-  4. For every occasion except `push`, it refuses to start while files of the repository have uncommitted changes,
-     because a proof names a commit.
-  5. After success it prints the proof on standard output and everything else on standard error.
+  4. For every occasion except `push`, it refuses to start while the work tree differs from the commit, untracked files
+     that are not ignored included, because a proof names a commit.
+  5. After success it prints the proof on standard output and everything else on standard error. For `push` it prints
+     no proof.
   6. It reports a check as `not-applicable` only by a condition that is written in it, never by the judgment of the
      agent that calls it.
 - **STP-019** It SHALL define the proof (`VER-068`): it goes into the pull request and into the message of the squash
-  commit; an agent merges only after `check-plan` accepted it; and if the target branch moved, so that the merged
-  files differ, the checks of the occasion run again on the merged commit (`GIT-025`).
-- **STP-020** It SHALL define how a check is skipped once (`VER-069`): only a person decides it (`GIT-075`), with a
-  reason, and the proof shows it. At a release, no check of the core can be skipped.
+  commit, and an agent merges only after `check-plan` accepted it. If the target branch moved, so that the merged
+  files differ, the checks of the occasion run again on the merged commit (`GIT-025`), and the new proof goes into a
+  comment of the pull request.
+- **STP-020** It SHALL define how a check is skipped once (`VER-069`): only a person decides it, with a reason. The line
+  in the proof is then the record that `GIT-075` asks for, and it holds for this one merge or release. `GIT-075` SHALL say
+  so. What cannot be skipped stands in `STP-013`.
 - **STP-021** It SHALL recommend a `pre-push` hook that calls the entry point with `push` (`VER-070`), and say that each
   clone activates it once and that it can be bypassed. It SHALL allow a project to report the result to the git host
   and to require it there before a merge (`VER-071`); that is not CI (`VER-002`).
@@ -103,11 +119,12 @@ their `id`s.
 
 - **Surfaces and trust boundaries:** arguments, `standards.toml`, the proof, and commit messages. All of them are
   untrusted: they are parsed and compared, never run. The ref goes to git after `--end-of-options` (`STA-053`).
-- **STP-024** The command SHALL print text of the proof and of arguments on one line and without control characters.
+- **STP-024** The command SHALL print text of the proof and of arguments on one line, with control characters escaped.
 - **STRIDE:** spoofing: whoever writes a proof can claim checks that never ran, or name a person who decided nothing;
   the tool cannot see it, and the summary says so. A project that needs more requires the result at its git host
   (`STP-021`). Tampering: a proof of other files is refused (`STP-012`); a weaker core needs a reviewed exception
-  (`STP-005`). Repudiation: the merge commit holds the proof and the name behind each skipped check. Information
+  (`STP-005`). Removing the project table removes the core and the proof; it is a reviewed change of a file.
+  Repudiation: the merge commit holds the proof and the name behind each skipped check. Information
   disclosure: reasons and names become as public as the history; the standard says so. Denial of service: limit for
   the size of a proof (`STP-011`), time limit for git (`STA-052`). Elevation of privilege: the tool never runs the
   entry point (`STP-006`). A hook runs only after a person activated it in their clone.

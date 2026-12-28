@@ -70,7 +70,7 @@ None.
 
 ## Release and rollback
 
-For a project without the table nothing changes, so the release can be a minor one. Without it, tags are set by hand as before. A tag that
+For a project without the table nothing changes, so the release can be a minor one. Without the command, tags are set by hand. A tag that
 was set but not pushed can be deleted in the clone (`git tag -d`); a published tag stays (`GIT-039`).
 
 ## Trace: architecture requirements to feature requirements
@@ -78,7 +78,7 @@ was set but not pushed can be deleted in the clone (`git tag -d`); a published t
 | STA | STL |
 |---|---|
 | `STA-072` | `STL-001` to `STL-014`, `STL-016` to `STL-018` |
-| `STA-078` | `STL-021` |
+| `STA-078`, `STS-053` (concept) | `STL-021` |
 | `STA-073` | `STL-015`, `STL-020` |
 | `STA-040`, `STA-046` | messages in `interfaces.toml` |
 | `STS-051` (concept) | `STL-001` to `STL-020` |

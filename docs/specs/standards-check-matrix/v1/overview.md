@@ -47,6 +47,8 @@ standards repository itself, with its own entry point and hook.
 - **Plain lines, not TOML or JSON.** They fit into a commit message, and a shell script can write them.
 - **Measurement is a check, profiling is not.** A gate needs a limit. The search for the cause follows a failed
   measurement (RM-68).
+- **No result `failed`, and no proof for a push.** The entry point stops at a failure, and nobody compares a proof of a
+  push.
 - **Three values for a cell.** A free condition for each cell: rejected, it would be a small language of its own.
 
 ## Risks
@@ -59,6 +61,13 @@ standards repository itself, with its own entry point and hook.
 | A slow `push` check is bypassed | medium | The success criteria limit it; `merge` runs the rest anyway |
 | A project sets a cell to `never` for good, and nobody notices | low | The first line of `check-plan` counts the changed values; the setting is reviewed |
 | Someone writes the squash message without the proof | low | `release-tag` also accepts the proof as a file |
+
+## Notes for the implementation
+
+- A release tag for an older line is set with the bundle of that line, from a checkout of it. A newer bundle may know
+  checks that the proof never had.
+- The exception to `VER-066` is one for the whole core, because an exception names a rule (`PRF-005`). Its reason says
+  which check is meant.
 
 ## Open points
 

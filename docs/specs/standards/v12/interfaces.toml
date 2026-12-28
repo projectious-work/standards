@@ -1,5 +1,5 @@
 # Public surfaces of the standards product at user level (concept v12).
-# An entry is implemented unless its status says "planned"; this version has no planned entry.
+# "planned" entries are decided but not yet implemented. So are the option --proof of release-tag and the setting checks.
 
 [[surface]]
 id = "bundle"
@@ -132,6 +132,7 @@ check = "a record without one of the changed files exits 1 and names the file"
 name = "check-plan"
 usage = "standards.py check-plan [<occasion> [--proof <file> | --commit <ref>]]"
 requirements = ["STS-053"]
+status = "planned"
 effect = "prints which checks are due at a push, a merge, or a release, or compares a proof with them; writes nothing"
 check = "a proof that lacks a check that is due exits 1 and names it"
 

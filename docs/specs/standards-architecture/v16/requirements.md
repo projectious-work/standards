@@ -242,7 +242,8 @@ defines the rest.
   `check-matrix`), not of `standards.py` (`STA-006`). The tool SHALL lint this data with the bundle
   (`lint.check-matrix`). `check` and `sync --check` SHALL fail on a table `[checks]` in `standards.toml` that weakens the
   core without an exception or names an entry point that is not there (`repo.checks`). A bundle without this data, such as
-  one made by `new-bundle`, SHALL have no such table.
+  one made by `new-bundle`, SHALL need none; if
+  `standards.toml` has the table `[checks]` anyway, `check` SHALL fail.
 - **STA-078** The command `check-plan` SHALL print the matrix in force or the checks of one occasion, and SHALL compare a
   proof with them and with the tree of a commit, in both modes. It SHALL write nothing and SHALL NOT run the entry point
   or a check (`STA-053`). `release-tag` SHALL use the same comparison.

@@ -23,6 +23,7 @@ table which checks a push, a merge, and a release need. A project can change the
 |---|---|
 | One new ability | Nothing is removed, and no project has to use it. The release that brings it can be a minor one. |
 | The tool runs no checks | Each project has a small program for that. The tool says what is due and compares the result. |
+| The table can be removed | Then the core and the proof are gone too, and the rules from before apply again. |
 | Accepted risk | Someone can write a proof for checks that never ran. The tool cannot see that. |
 | Open decisions | None. |
 
@@ -31,7 +32,7 @@ table which checks a push, a merge, and a release need. A project can change the
 | Promise | Kept by |
 |---|---|
 | A project that uses the table gets a release tag only with a complete proof. | `STS-053` |
-| The small core cannot be switched off without an approved exception. | `STS-053` |
+| While a project uses the table, it cannot switch off the small core without an approved exception. | `STS-053` |
 | A project that does not use the table keeps its rules. | `STS-053` |
 
 ## The contract in prose

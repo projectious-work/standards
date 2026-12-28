@@ -4,8 +4,8 @@ Normative, *EARS* style. IDs `STL-NNN` are unique in this slug, never reused. Ba
 `standards-architecture@v16` (`STA-NNN`). Terms of the basis apply. Additional terms: **version** = the
 argument, a release `vX.Y.Z` or a prerelease; **line** = `main` or a branch `lts/*`; **release commit** = the
 commit that the tag will point to (`STL-004`); **approved commit** = the head of the release branch that a
-person approved; **metadata file** = a file of `metadata` in `interfaces.toml` or named with `--metadata`; **proof** and **project table** = as in
-`standards-check-matrix@v1`.
+person approved; **metadata file** = a file of `metadata` in `interfaces.toml` or named with `--metadata`;
+**proof** and **project table** = as in `standards-check-matrix@v1`.
 `interfaces.toml` holds the output, the checks, and the messages; this file cites their `id`s.
 
 ## Command
@@ -56,8 +56,9 @@ person approved; **metadata file** = a file of `metadata` in `interfaces.toml` o
 - **STL-021** `checks`: where `standards.toml` of the release commit has the project table, the release SHALL have a proof
   that `standards-check-matrix@v1` accepts (`STP-011` to `STP-013`) for the tree of the release commit and for the
   occasion `release` on `main`, or `release-lts` on `lts/*`. The proof SHALL be read from the message of the release
-  commit, or, with `--proof <file>`, from this file only. Each problem SHALL be a finding. Without the project
-  table, or if `standards.toml` cannot be read (`STL-014`), the check does not apply; `--proof` is then ignored.
+  commit, or, with `--proof <file>`, from this file only. The project table, the exceptions, and the bundle
+  are those that `STP-008` names. Each problem SHALL be a finding, also a project table that breaks its schema. Without
+  the project table, or if `standards.toml` cannot be read (`STL-014`), the check does not apply; `--proof` is then ignored.
 
 ## Result
 
@@ -65,7 +66,7 @@ person approved; **metadata file** = a file of `metadata` in `interfaces.toml` o
   commit, with the message `tag-message`. With `--sign`, or where git is set to sign tags, git SHALL sign it. The
   command SHALL read the tag back; if git did not set it, or it points elsewhere, it SHALL report `git.tag` or
   `git.target`. A missing identity of git SHALL be `git.identity`. If `STL-021` accepted a proof, the message SHALL end
-  with its lines.
+  with its lines, without a carriage return at their ends.
 - **STL-016** The command SHALL change nothing but this tag. It SHALL contact no server.
 - **STL-017** The output SHALL be `output.text`: the release commit and its line, each check with `ok`,
   `FAILED`, or `does not apply`, and after a tag was set the command that publishes it. Exit 0 only without a
