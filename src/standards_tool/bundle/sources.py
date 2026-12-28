@@ -1,10 +1,9 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 projectious.work
 """The files of a bundle, on disk or in memory."""
-import os, re
-from pathlib import Path
+import re
 
-from ..foundation import OUTSIDE, finding_exit, inside, read
+from ..foundation import OUTSIDE, finding_exit, links_outside, read
 
 
 def glob_regex(pattern):
@@ -76,16 +75,6 @@ def standard_files(bundle):
     return sorted(p for p in bundle.rglob("*.md")
                   if p.is_file() and not p.is_symlink()
                   and not {"sources", "schemas"} & set(p.relative_to(bundle).parts))
-
-
-def links_outside(repo, start):
-    """`start` and the files and directories below it that a symlink leads out
-    of `repo`, in order. A link to nothing cannot be read and is left out."""
-    found = [start]
-    if not start.is_symlink():
-        found += [Path(d, n) for d, dirs, files in os.walk(start) for n in dirs + files]
-    return sorted(p for p in found
-                  if p.is_symlink() and os.path.exists(p) and not inside(repo, p))
 
 
 def require_inside(repo, *names):

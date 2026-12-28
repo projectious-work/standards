@@ -4,7 +4,7 @@
 import hashlib, re
 
 from ..drawing import load_drawing
-from ..foundation import SPEC_ROOT, digest, level2_sections, read, rows_of
+from ..foundation import SPEC_ROOT, digest, level2_sections, links_outside, read, rows_of
 from .freeze import freeze_lines
 from .parts import OPEN_POINTS, requirement_blocks
 from .pictures import (
@@ -100,7 +100,7 @@ def load_reviewed(root, book, slug, n, errors):
     places = (where, f"{SPEC_ROOT}/{slug}/v{n - 1}")
     problems = [f for f in found if f.startswith(tuple(p + c for p in places for c in "/:"))
                 or f.startswith(f"{SPEC_ROOT}/{slug}: is a symlink")]
-    if not exists:
+    if not exists or links_outside(root, root / places[1]):     # reported by scan_specs
         errors.extend(problems)
         return None
     vdir = root / where

@@ -32,8 +32,10 @@
 - **Bundle:** each command first looks for links in `standards/` or `.standards/`, `templates/`,
   `LICENSE-CODE`, and `scripts/git-graph.py`. If one leads out of the repository, the command
   names it and exits with 1 before it reads the bundle. This comes before the check of the
-  arguments, except in `new-standard`. Links inside the repository are treated as before; most
-  places refuse them. A link to nothing is reported as a missing file, as before.
+  arguments, except in `new-standard`. Directories behind a link inside the repository are
+  searched too. Such links are otherwise treated as before; most places refuse them. A link to nothing is reported as a missing file, as before.
+- **Specifications:** a version with a link that leads out was reported before and is now not
+  read any more; `check-specs` could show a value from the target.
 - **Other files:** `install` does not trust a linked `lock.json` of the target; `impact` and the
   search for TODO markers skip files behind a linked directory; the charts and old generated
   skills are not read through a link; `git-graph.py` refuses the theme of a linked `standards/`.

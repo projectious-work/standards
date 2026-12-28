@@ -5,7 +5,7 @@ import os, re
 from pathlib import Path
 
 from ..formats import load_toml
-from ..foundation import SPEC_ROOT, git, read
+from ..foundation import SPEC_ROOT, git, links_outside, read
 
 LEGACY_SPEC_ROOT = "spec"
 SLUG = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")  # use fullmatch
@@ -73,7 +73,8 @@ SPEC_SYMLINK_FIX = ("fix: replace it with a regular file or directory; "
 
 def scan_specs(root, errors):
     """Return {slug: [N, ...]} of well-formed slug and version directories.
-    Symlinked slug or version directories are reported and skipped."""
+    Symlinked slug or version directories are reported and skipped, and so are
+    versions with a link that leads out of the repository."""
     spec_root, slugs = root / SPEC_ROOT, {}
     parts = Path(SPEC_ROOT).parts
     for i in range(1, len(parts) + 1):
@@ -121,7 +122,8 @@ def scan_specs(root, errors):
                 errors.append(f"{where}/v{n}/{name!r}: file name contains a "
                               "control character; fix: rename it (file names "
                               "in specifications are printable)")
-        slugs[sdir.name] = [n for n in versions if n not in bad]
+        slugs[sdir.name] = [n for n in versions if n not in bad
+                            and not links_outside(root, sdir / f"v{n}")]
     return slugs
 
 

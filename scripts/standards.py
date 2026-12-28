@@ -162,6 +162,24 @@ OUTSIDE = ("resolves outside the repository; fix: replace the symlink with a "
            "file inside the repository (SEC-007)")
 
 
+def links_outside(repo, start):
+    """`start` and the paths below it that a symlink leads out of `repo`, in
+    order; directories behind a link inside `repo` count as below. A link to
+    nothing and a directory without access cannot be read and are left out."""
+    found, seen, todo = [], set(), [start]
+    while todo:
+        path = todo.pop()
+        if path.is_symlink() and os.path.exists(path) and not inside(repo, path):
+            found.append(path)
+        elif os.path.isdir(path) and os.path.realpath(path) not in seen:
+            seen.add(os.path.realpath(path))
+            try:
+                todo += [path / name for name in os.listdir(path)]
+            except OSError:
+                continue
+    return sorted(found)
+
+
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -481,16 +499,6 @@ def standard_files(bundle):
     return sorted(p for p in bundle.rglob("*.md")
                   if p.is_file() and not p.is_symlink()
                   and not {"sources", "schemas"} & set(p.relative_to(bundle).parts))
-
-
-def links_outside(repo, start):
-    """`start` and the files and directories below it that a symlink leads out
-    of `repo`, in order. A link to nothing cannot be read and is left out."""
-    found = [start]
-    if not start.is_symlink():
-        found += [Path(d, n) for d, dirs, files in os.walk(start) for n in dirs + files]
-    return sorted(p for p in found
-                  if p.is_symlink() and os.path.exists(p) and not inside(repo, p))
 
 
 def require_inside(repo, *names):
@@ -6491,7 +6499,8 @@ SPEC_SYMLINK_FIX = ("fix: replace it with a regular file or directory; "
 
 def scan_specs(root, errors):
     """Return {slug: [N, ...]} of well-formed slug and version directories.
-    Symlinked slug or version directories are reported and skipped."""
+    Symlinked slug or version directories are reported and skipped, and so are
+    versions with a link that leads out of the repository."""
     spec_root, slugs = root / SPEC_ROOT, {}
     parts = Path(SPEC_ROOT).parts
     for i in range(1, len(parts) + 1):
@@ -6539,7 +6548,8 @@ def scan_specs(root, errors):
                 errors.append(f"{where}/v{n}/{name!r}: file name contains a "
                               "control character; fix: rename it (file names "
                               "in specifications are printable)")
-        slugs[sdir.name] = [n for n in versions if n not in bad]
+        slugs[sdir.name] = [n for n in versions if n not in bad
+                            and not links_outside(root, sdir / f"v{n}")]
     return slugs
 
 
@@ -9699,7 +9709,7 @@ def load_reviewed(root, book, slug, n, errors):
     places = (where, f"{SPEC_ROOT}/{slug}/v{n - 1}")
     problems = [f for f in found if f.startswith(tuple(p + c for p in places for c in "/:"))
                 or f.startswith(f"{SPEC_ROOT}/{slug}: is a symlink")]
-    if not exists:
+    if not exists or links_outside(root, root / places[1]):     # reported by scan_specs
         errors.extend(problems)
         return None
     vdir = root / where

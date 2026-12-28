@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 projectious.work
 """Reading, writing, and confining file access to a root."""
-import hashlib
+import hashlib, os
 
 
 def read(path):
@@ -28,6 +28,24 @@ def read_inside(repo, path):
 
 OUTSIDE = ("resolves outside the repository; fix: replace the symlink with a "
            "file inside the repository (SEC-007)")
+
+
+def links_outside(repo, start):
+    """`start` and the paths below it that a symlink leads out of `repo`, in
+    order; directories behind a link inside `repo` count as below. A link to
+    nothing and a directory without access cannot be read and are left out."""
+    found, seen, todo = [], set(), [start]
+    while todo:
+        path = todo.pop()
+        if path.is_symlink() and os.path.exists(path) and not inside(repo, path):
+            found.append(path)
+        elif os.path.isdir(path) and os.path.realpath(path) not in seen:
+            seen.add(os.path.realpath(path))
+            try:
+                todo += [path / name for name in os.listdir(path)]
+            except OSError:
+                continue
+    return sorted(found)
 
 
 def digest(path):

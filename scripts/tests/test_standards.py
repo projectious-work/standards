@@ -708,6 +708,18 @@ class SpecsTest(TempDir):
                           "symlinks (SEC-007)", out)
         self.assertNotIn("docs/specs/shop-concept/v2: missing", out)
 
+    def test_version_with_a_link_to_outside_is_not_read(self):
+        """STA-051: the link is reported, and nothing of its target is shown."""
+        vdir = self.version("shop-concept", 1, "concept")
+        outside = self.tmp / "SPEC.toml"
+        shutil.move(vdir / "SPEC.toml", outside)
+        outside.write_text(outside.read_text().replace('"concept"', '"CANARY"'))
+        (vdir / "SPEC.toml").symlink_to(outside)
+        code, out = self.run_check()
+        self.assertEqual(code, 1, out)
+        self.assertIn("docs/specs/shop-concept/v1/SPEC.toml: is a symlink", out)
+        self.assertNotIn("CANARY", out)
+
     def test_crlf_freeze_manifest(self):
         vdir = self.version("shop-concept", 1, "concept", status="frozen")
         crlf = standards.freeze_lines(vdir).replace("\n", "\r\n")
@@ -1634,6 +1646,43 @@ class InstallTest(TempDir):
                            capture_output=True, text=True)
         self.assertEqual((r.returncode, r.stdout),
                          (1, f"error: standards/linked: {standards.OUTSIDE}\n"))
+
+    def test_link_behind_a_link_inside_is_refused(self):
+        """STA-051: a link inside the repository leads to one that leaves it."""
+        src = self.make_source(with_graph=False)
+        put(self.tmp / "far/x.md", "# CANARY\n\n## Agent briefing\n\nCANARY\n")
+        (src / "stuff").mkdir()
+        (src / "stuff/sub").symlink_to(self.tmp / "far")
+        (src / "stuff/loop").symlink_to(".")
+        link = src / "standards/linked"
+        link.symlink_to("../stuff")
+        script = [sys.executable, str(src / "scripts/standards.py")]
+        r = subprocess.run([*script, "sync"], capture_output=True, text=True)
+        self.assertEqual((r.returncode, r.stdout),
+                         (1, f"error: standards/linked/sub: {standards.OUTSIDE}\n"))
+        link.unlink()
+        shutil.move(src / "standards", src / "real")
+        (src / "standards").symlink_to("real")
+        self.link_outside(src / "real/settings.toml")
+        r = subprocess.run([*script, "config"], capture_output=True, text=True)
+        self.assertEqual((r.returncode, r.stdout, r.stderr),
+                         (1, f"error: standards/settings.toml: {standards.OUTSIDE}\n", ""))
+
+    def test_generated_files_are_not_read_through_a_link(self):
+        """STA-051: a chart and an old skill whose target has the right content."""
+        repo, far = self.tmp / "repo", self.tmp / "far"
+        put(far / "pareto.svg", "chart")
+        put(far / "SKILL.md", GENERATED)
+        put(repo / "docs/models/own.svg", "chart")
+        (repo / "docs/models/pareto.svg").symlink_to(far / "pareto.svg")
+        (repo / "s-old").mkdir()
+        (repo / "s-old/SKILL.md").symlink_to(far / "SKILL.md")
+        put(repo / "s-own/SKILL.md", GENERATED)
+        self.assertEqual(standards.drawn(repo, "docs/models/own.svg"), "chart")
+        self.assertIsNone(standards.drawn(repo, "docs/models/pareto.svg"))
+        m = mock.Mock(generated=GENERATED)
+        self.assertTrue(standards.is_generated_skill_dir(repo / "s-own", m))
+        self.assertFalse(standards.is_generated_skill_dir(repo / "s-old", m))
 
     def test_lock_file_of_the_target_is_not_read_outside(self):
         """STA-051: install does not trust a linked lock.json."""

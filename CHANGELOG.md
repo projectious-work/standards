@@ -49,7 +49,7 @@ All notable changes to the standards are listed here. The format follows
 ### Fixed
 
 - The tool no longer follows a symlink that leads out of the repository, in the standards,
-  the templates, `AGENTS.md`, or the files it searches. If the standards contain such a link,
+  the templates, a specification, `AGENTS.md`, or the files it searches. If the standards contain such a link,
   each command names it and stops. Before, text of the target could get into a message, a
   generated skill, or a new set of rules. Roadmap: RM-48.
 
