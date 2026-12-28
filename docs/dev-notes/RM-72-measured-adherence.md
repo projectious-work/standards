@@ -12,7 +12,7 @@
 - **Acceptance tests:** an agent that knew only the contract wrote the 28 tests. In the first run 26
   passed. The two others showed that the program stored the number of runs for each arm instead of
   one number for each task, as the contract says; the program was corrected, not the tests.
-- **Review:** a second agent read everything and tried 18 invented results on the graders. All
+- **Review:** a second agent read everything and tried invented results on the graders. All
   graders had false verdicts, so all five changed after the solutions existed. The reasons
   (`STK-009`):
   - `service-key`: comments and tests that name the open address counted as its use; an address
