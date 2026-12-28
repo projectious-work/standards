@@ -49,3 +49,11 @@ def git_exact(repo, *args):
         "GIT_ALLOW_PROTOCOL": "", "GIT_NO_LAZY_FETCH": "1", "LC_ALL": "C"})
     out, err = (raw.decode("utf-8", "surrogateescape") for raw in (r.stdout, r.stderr))
     return out if r.returncode == 0 else None, err
+
+
+def commit_message(repo, commit):
+    """The message of a commit as the bytes that git holds, or None."""
+    raw = git_exact(repo, "cat-file", "commit", commit)[0]
+    if raw is None:
+        return None
+    return raw.partition("\n\n")[2].encode("utf-8", "surrogateescape")

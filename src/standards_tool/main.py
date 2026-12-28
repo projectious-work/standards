@@ -43,8 +43,11 @@ Usage inside a consumer repository:
     python3 .standards/standards.py spec-page <slug>@v<N>... [--findings <file>]
             [--translation <slug>@v<N>:<language>=<file>]... [--hosted] > review.html
                                             # HTML page for an approval
+    python3 .standards/standards.py check-plan [<occasion>
+        [--proof <file> | --commit <ref>]]  # checks that are due, or check a proof
     python3 .standards/standards.py release-tag <version> --approved <commit>
-        --approver <name> --channel <text> [--metadata <file>]... [--sign] [--check]
+        --approver <name> --channel <text> [--metadata <file>]... [--proof <file>]
+        [--sign] [--check]
                                             # check a merged release and tag it
 
 Every command accepts -h/--help; --version prints the bundle version; `--`
@@ -69,7 +72,8 @@ subset), harness pointer files that link AGENTS.md, the product design file
 (`DESIGN.md`: sections and brand version) for the `ui` profile or a
 `[design]` table, the module map `modules.toml` when
 `architecture.modularization` is `advanced`, the flag registry `flags.toml`
-when it exists, the choice of models `models.toml` when it exists, and
+when it exists, the choice of models `models.toml` when it exists, the table
+`[checks]` with its core, and
 warnings for overdue feature flags, an old choice of models, a missing `[agents]`
 table, color literals in the design file, and TODO/FIXME markers without a
 ticket.
@@ -107,13 +111,23 @@ reviewer fills it in; `--check` fails until each file is reviewed, or skipped wi
 reason. It writes nothing and does not judge the change. Uncommitted work is not
 part of it.
 
+`check-plan`, here and in a consumer repository, prints which checks a push, a merge,
+or a release needs: from `checks.toml` of the bundle and the table `[checks]` of
+`standards.toml`. With an occasion (push, merge, merge-lts, release, release-lts) it
+prints only the checks that are due. `--proof` compares a proof, the lines that the
+entry point of the repository printed, with them and with the files of HEAD;
+`--commit` does the same with the message of a commit. It runs no check, writes
+nothing, and cannot see whether a check really ran.
+
 `release-tag`, here and in a consumer repository, finds the merged commit
 `chore(release): <version>` on `main` or an `lts/*` line, checks it, and sets the
 annotated tag in this clone. `--approved` is the commit the person approved, that
 is, the head of the release branch; its tree must equal the release. `--approver`
 and `--channel` say who approved and where; both stand in the tag, which becomes
 public with the repository. `--metadata` names a further file that holds the
-version. `--sign` signs the tag with the key of git, and `--check` sets no tag. The
+version. If `standards.toml` has the table `[checks]`, the message of the release commit,
+or the file of `--proof`, must hold a complete proof of the checks, which then stands in
+the tag. `--sign` signs the tag with the key of git, and `--check` sets no tag. The
 command contacts no server: run `git fetch origin --tags` before, and push the tag
 after.
 

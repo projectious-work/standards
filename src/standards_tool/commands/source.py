@@ -7,6 +7,7 @@ from pathlib import Path
 from ..bundle import require_manifest
 from ..foundation import SOURCE_PREFIX, finding_exit, report, shown, usage_error
 from ..changes import cmd_change_review
+from ..checks import cmd_check_plan
 from ..impact import cmd_impact
 from ..lint import (
     lint_changelog, lint_duplicates, lint_vanished_ids, report_placeholders,
@@ -73,6 +74,8 @@ def source_main(root, cmd, rest):
         return cmd_model_charts(root, root / "standards", parse_charts(rest))
     if cmd == "config":
         return cmd_config(root, root / "standards", rest)
+    if cmd == "check-plan":
+        return cmd_check_plan(root, root / "standards", rest)
     if cmd == "release-tag":
         return cmd_release_tag(root, rest)
     if cmd == "sync":

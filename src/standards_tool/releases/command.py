@@ -4,13 +4,14 @@
 import os, re
 
 from ..foundation import (
-    fail, finding_exit, git, parse_options, shown, usage_error,
+    bundle_of, fail, finding_exit, git, parse_options, shown, usage_error,
 )
 from ..lint import resolve_ref
 from .evidence import (
     approval_mode, check_approver, check_candidate, check_changelog, check_content,
     check_line, check_metadata, check_order, check_squash, check_tree,
 )
+from .gates import check_proof
 from .history import release_commits, release_lines
 from .tags import RELEASE_TAG
 
@@ -22,7 +23,7 @@ NO_HOOKS = ("-c", f"core.hooksPath={os.devnull}")   # a hook may be repository c
 
 def parse_release_tag(rest):
     """(version, options) of the arguments."""
-    opts, operands = parse_options("release-tag", rest, REQUIRED,
+    opts, operands = parse_options("release-tag", rest, (*REQUIRED, "--proof"),
                                    flags=("--check", "--sign"), repeated=("--metadata",))
     if len(operands) != 1:
         usage_error("release-tag: expected one version, for example v1.4.0")
@@ -63,14 +64,15 @@ def find_release(repo, version):
     return commit, line, parents
 
 
-def tag_message(version, line, approved, tree, mode, opts):
+def tag_message(version, line, approved, tree, mode, opts, proof):
     return (f"{version}\n\n"
             f"Release-line: {line.removeprefix('origin/')}\n"
             f"Approved-commit: {approved}\n"
             f"Approved-tree: {tree}\n"
             f"Approved-by: {opts['--approver']}\n"
             f"Approval-mode: {mode}\n"
-            f"Approval-channel: {opts['--channel']}\n")
+            f"Approval-channel: {opts['--channel']}\n"
+            + "".join(f"{line}\n" for line in proof))
 
 
 def create_tag(repo, version, commit, message, sign):
@@ -107,6 +109,8 @@ def cmd_release_tag(repo, rest):
                       "example refs/pull/<number>/head after fetching it"])
     metadata = opts.get("--metadata", [])
     mode, approvers, findings = approval_mode(repo, commit)
+    tree = git(repo, "rev-parse", f"{commit}^{{tree}}")
+    unproven, proof = check_proof(repo, bundle_of(repo), commit, line, tree, opts.get("--proof"))
     results = {
         "squash commit": check_squash(commit, parents),
         "version line": check_line(version, line),
@@ -117,6 +121,7 @@ def cmd_release_tag(repo, rest):
         "release content": check_content(repo, commit, parents, metadata),
         "release candidate": check_candidate(repo, version, commit, metadata),
         "approver": check_approver(mode, approvers, findings, opts["--approver"]),
+        "checks": unproven,
     }
     print(f"release: {version}, commit {commit} on {line}")
     for name, problems in results.items():
@@ -128,7 +133,7 @@ def cmd_release_tag(repo, rest):
     if "--check" in opts:
         print(f"{version}: ready, no tag set (--check)")
         return
-    tree = git(repo, "rev-parse", f"{commit}^{{tree}}")
     create_tag(repo, version, commit,
-               tag_message(version, line, approved, tree, mode, opts), "--sign" in opts)
+               tag_message(version, line, approved, tree, mode, opts, proof),
+               "--sign" in opts)
     print(f"{version}: tag set in this clone\nnext: git push origin refs/tags/{version}")

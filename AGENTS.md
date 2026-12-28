@@ -10,7 +10,9 @@ company strategy live in other repositories.
   `## Agent briefing` and the rule IDs of changed rules (see
   `standards/README.md#rule-ids`). Then run `python3 scripts/standards.py sync`; never edit
   generated skills or the block below by hand.
-- `python3 scripts/standards.py sync --check` must exit 0 before a merge.
+- `scripts/check merge > ../proof.txt` must pass before a merge, `scripts/check release` before
+  a release. The proof goes into the pull request and the squash message (`VER-068`). Activate
+  the check before a push once: `git config core.hooksPath .githooks`.
 - `scripts/standards.py` is built. Change its source in `src/standards_tool/`
   (module guide: `src/standards_tool/README.md`), then run
   `python3 scripts/build-standards.py`. Modules are declared in `modules.toml`.

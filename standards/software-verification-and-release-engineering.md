@@ -212,6 +212,123 @@ these rules.
   against weakening. When a new release of the standards is installed, compare the list
   with the changed rules.
 
+## Checks for each step
+
+A quick fix for an older line does not need what a release needs. This section says which
+checks belong to which step, how a repository changes that, and how it shows what ran.
+Setting it up is recommended, not required.
+
+- **VER-063** There are five occasions. The branch that receives the change decides, and
+  whether it is a release:
+
+  | Occasion | When |
+  |---|---|
+  | `push` | A push of a work branch (`feat/`, `fix/`, `chore/`, `spec/`, or a track branch) |
+  | `merge` | A work branch into `main` |
+  | `merge-lts` | A work branch into `lts/*` |
+  | `release` | `release/*` into `main`, prereleases included |
+  | `release-lts` | `release/*` into `lts/*` |
+
+- **VER-064** The matrix below, `checks.toml` of the bundle, says which checks an occasion
+  needs. `always`: the check runs. `changed`: it runs if the change touches its subject.
+  `never`: it is not asked for. A star marks the core (`VER-066`).
+
+  | Check | `push` | `merge` | `merge-lts` | `release` | `release-lts` |
+  |---|---|---|---|---|---|
+  | `secrets` | always* | always* | always* | always* | always* |
+  | `lint` | always | always | always | always | always |
+  | `tests` | changed | always* | always* | always* | always* |
+  | `standards` | never | always | always | always | always |
+  | `docs` | never | changed | changed | always | always |
+  | `risk` | never | changed | changed | always | always |
+  | `compatibility` | never | changed | always | always | always |
+  | `dependencies` | never | changed | changed | always* | always* |
+  | `platforms` | never | never | never | always | always |
+  | `performance` | never | never | never | changed | changed |
+  | `build` | never | never | never | always | always |
+
+  In a repository with the table `[checks]`, `VER-017`, `VER-018`, and `VER-020` ask only
+  for the checks in force. Each of their duties belongs to one check, and a duty that is
+  missing here remains:
+
+  | Check | Duties |
+  |---|---|
+  | `secrets` | Search for credentials (`SDC-001`) |
+  | `lint` | Formatting, static analysis, types |
+  | `tests` | Unit, component, contract, and schema tests |
+  | `standards` | The repository's own checks (`VER-062`) and `standards.py check` |
+  | `docs` | Documentation build, links, maintained examples, generated references, golden output, changelog, and roadmap |
+  | `risk` | Black-box, integration, concurrency, race, fuzz, security, and migration tests as the changed risk asks; at a release also the evidence for public extension contracts |
+  | `compatibility` | Public interfaces against the last release of the line |
+  | `dependencies` | Licences and known vulnerabilities |
+  | `platforms` | The complete matrix of versions and platforms, with the lowest and highest supported version of each dependency |
+  | `performance` | A measurement against the last release of the line |
+  | `build` | Artifacts for each release target, installed and started |
+
+- **VER-065** A repository SHOULD have the table `[checks]` in `standards.toml`. `runner`
+  names its entry point (`VER-067`). `preset` is `standard`, the matrix above, or `light`
+  for small projects. A table for each occasion changes single values:
+
+  ```toml
+  [checks]
+  runner = "scripts/check"
+
+  [checks.push]
+  tests = "always"
+
+  [checks.release]
+  docs = "changed"
+  ```
+
+  `python3 .standards/standards.py check-plan` prints the values in force, with an occasion
+  only the checks that are due.
+- **VER-066** The core is always due. Another value for it does not apply without an
+  exception to this rule (`PRF-005`), and one exception opens the whole core, so its reason
+  names the check. Every other value is free. In the core, a check that found nothing to
+  check has not passed; only `dependencies` may be empty, with a reason.
+- **VER-067** The entry point is a program of the repository that runs the checks:
+  1. It is called as `<runner> <occasion>`, asks `check-plan` for the checks, and holds no
+     copy of the matrix. Each `--skip <check> <name> <reason>` leaves out one check
+     (`VER-069`).
+  2. It ends at the first failure with an exit status other than 0, and prints no proof
+     then.
+  3. It fails if a check selected nothing and there is no reason (`VER-045`).
+  4. Except for `push`, it refuses to start while the work tree differs from the commit,
+     untracked files that are not ignored included, because a proof names a commit.
+  5. After success it prints the proof on standard output and everything else on standard
+     error. For `push` it prints no proof.
+  6. It reports a check as `not-applicable` only by a condition that is written in it, never
+     by the judgment of the agent that calls it.
+- **VER-068** The proof names the occasion, the tree (`git rev-parse HEAD^{tree}`), and one
+  result for each check that is due:
+
+  ```text
+  Checks: merge 2b36a333f6a7107a092cd1160afb39dc8bfb1a08
+  Check: secrets passed 312
+  Check: tests passed 418
+  Check: dependencies passed 0: the project has none
+  Check: risk not-applicable: no file of an adapter changed
+  Check: docs skipped by Dana: the link checker is broken, ticket 88
+  ```
+
+  Save it outside the repository. It goes into the pull request and into the message of
+  the squash commit. An agent merges only after `check-plan <occasion> --proof <file>`
+  accepted it. If the target branch moved, so that the merged files differ, the checks of
+  the occasion run again on the merged commit (`GIT-025`), and the new proof goes into a
+  comment of the pull request. The proof shows gaps; it cannot show whether a check really
+  ran.
+- **VER-069** Only a person decides that a check is skipped once, with a reason. The line in
+  the proof is the record that `GIT-075` asks for, and it holds for this one merge or
+  release. `secrets` cannot be skipped, and at a release no check of the core. The name
+  stays in the history for good, as public as the repository; a role is enough.
+- **VER-070** A `pre-push` hook SHOULD call the entry point with `push`. Keep it in the
+  repository, for example in `.githooks/`; each clone activates it once with
+  `git config core.hooksPath .githooks`. It is a help, not a lock: `git push --no-verify`
+  bypasses it.
+- **VER-071** A repository MAY report the result to its git host, for example as a commit
+  status, and require it there before a merge. The checks still run locally, so this is no
+  CI (`VER-002`).
+
 ## Verification gates
 
 ### Local fast
@@ -357,8 +474,8 @@ product, or implementation language is required.
 ## Agent briefing
 
 > Review the proof, not the diff: every change carries its evidence (commands and results,
-> screenshots for UI); for UI, drive the running app. Code review: each changed file from git
-> reviewed or skipped with a reason; findings name a concrete case (`VER-048`). All gates run locally
-> (no CI); a gate that checked nothing fails. Property-based tests for large input spaces; feature
-> flags tested in both states. Select checks by profile and risk, verify exact candidate artifacts,
-> then what was published.
+> screenshots for UI; drive the running app). Code review: each changed file from git reviewed or
+> skipped with a reason; findings name a concrete case (`VER-048`). Gates run locally (no CI); one that
+> checked nothing fails. With `[checks]` in `standards.toml`, `check-plan` names the checks due; their
+> proof goes into the squash message (`VER-068`). Property-based tests for large input spaces. Verify
+> candidate artifacts, then what was published.

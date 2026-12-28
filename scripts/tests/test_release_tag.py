@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 projectious.work
 """Tests of the command release-tag (feature specification
-standards-release-tag@v1), in temporary repositories."""
+standards-release-tag@v2), in temporary repositories."""
 import shutil, sys, tempfile, unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from support import SCRIPTS, commit_all, git, init_repo, run, standards
+from support import REPO, SCRIPTS, commit_all, git, init_repo, run, standards
 
 HEAD = "# Changelog\n\n## [Unreleased]\n"
 OK = ("--approver", "Dana", "--channel", "PR 7")
@@ -60,7 +60,7 @@ class Repo:
                    cwd=self.path, env=env)
 
 
-class ReleaseTagTest(unittest.TestCase):
+class RepoTest(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -77,6 +77,8 @@ class ReleaseTagTest(unittest.TestCase):
             self.assertIn(text, r.stdout + r.stderr)
         self.assertNotIn(version, self.repo.git("tag").splitlines())
 
+
+class ReleaseTagTest(RepoTest):
     def test_sets_an_annotated_tag_with_the_record(self):
         commit = self.repo.release("v1.1.0")
         self.repo.change()   # the release need not be the newest commit
@@ -308,6 +310,114 @@ class ReleaseTagTest(unittest.TestCase):
         r = run(bundle / "standards.py", "release-tag", "v1.1.0", "--approved",
                 "release/v1.1.0", *OK, cwd=self.tmp)
         self.assertIn("v1.1.0: tag set in this clone", self.passes(r))
+
+
+RESULTS = {**{c: "passed 3" for c in (
+    "secrets", "lint", "tests", "standards", "docs", "risk", "compatibility", "dependencies",
+    "platforms", "build")}, "performance": "not-applicable: no performance target"}
+TABLE = 'schema = 1\n[repository]\nprofiles = ["cli"]\n[checks]\nrunner = "check.sh"\n'
+
+
+class ProofOfTheChecksTest(RepoTest):
+    """L6: a release of a repository with the table [checks] needs a proof."""
+
+    def setUp(self):
+        super().setUp()
+        std = self.repo.path / "standards/schemas"
+        std.mkdir(parents=True)
+        name = "schemas/repository-settings-v1.schema.json"
+        for file in ("checks.toml", name):
+            shutil.copy2(REPO / "standards" / file, self.repo.path / "standards" / file)
+        self.settings()
+
+    def settings(self, text=TABLE):
+        self.repo.change("standards.toml", text, "chore: settings")
+
+    def proof(self, ref="HEAD", occasion="release", **changed):
+        lines = {**RESULTS, **changed}
+        return "\n".join([f"Checks: {occasion} {self.repo.git('rev-parse', ref + '^{tree}')}",
+                          *(f"Check: {c} {r}" for c, r in lines.items() if r)]) + "\n"
+
+    def merged(self, proof=None, version="v1.1.0", line="main"):
+        """Release a version; its squash message holds the proof."""
+        self.repo.release(version, line)
+        text = self.proof() if proof is None else proof
+        self.repo.git("commit", "-q", "--amend", "-m", f"chore(release): {version} (#7)\n\n{text}")
+
+    def file(self, text):
+        path = self.tmp / "proof.txt"
+        path.write_bytes(text.encode())
+        return str(path)
+
+    def test_l6_1_without_the_table_it_does_not_apply(self):
+        self.settings('schema = 1\n[repository]\nprofiles = ["cli"]\n')
+        self.repo.release("v1.1.0")
+        out = self.passes(self.repo.tag("v1.1.0", "--proof", "missing.txt"))
+        self.assertIn("  approver: ok\n  checks: does not apply\n", out)
+        self.assertNotIn("Check", self.repo.git("tag", "-l", "--format=%(contents)", "v1.1.0"))
+
+    def test_l6_2_the_message_holds_the_proof(self):
+        self.merged()
+        proof = self.proof()
+        out = self.passes(self.repo.tag("v1.1.0"))
+        self.assertIn("  approver: ok\n  checks: ok\n", out)
+        message = self.repo.git("tag", "-l", "--format=%(contents)", "v1.1.0")
+        self.assertTrue(message.endswith("Approval-channel: PR 7\n" + proof.strip()), message)
+
+    def test_l6_3_a_forgotten_proof_comes_as_a_file(self):
+        self.merged("")
+        self.fails(self.repo.tag("v1.1.0"), "  checks: FAILED\n", "holds no line 'Checks: '; "
+                   "fix: run the entry point on this state and name its output with --proof\n")
+        proof = self.proof("release/v1.1.0")
+        self.passes(self.repo.tag("v1.1.0", "--proof",
+                                  self.file(proof.replace("\n", "\r\n"))))
+        message = self.repo.git("cat-file", "tag", "v1.1.0")
+        self.assertTrue(message.endswith(proof.strip()), message)
+
+    def test_l6_4_a_proof_that_does_not_fit(self):
+        self.merged("")
+        for proof, text in (
+                (self.proof(occasion="merge"), "the proof is for merge, not for release"),
+                (self.proof("v1.0.0"), "the proof belongs to other files"),
+                (self.proof(tests=None), "tests: has no result"),
+                (self.proof(tests="skipped by Dana: no time"),
+                 "tests: belongs to the core and cannot be skipped at release"),
+                (self.proof(tests="passed 0: no time"), "tests: passed 0 items")):
+            with self.subTest(text):
+                self.fails(self.repo.tag("v1.1.0", "--proof", self.file(proof)),
+                           f"error: release-tag: {text}")
+
+    def test_l6_4_the_occasion_of_an_older_line(self):
+        self.repo.git("branch", "lts/v1")
+        self.repo.release("v1.0.1", line="lts/v1")
+        r = self.repo.tag("v1.0.1", "--proof", self.file(self.proof()))
+        self.fails(r, "the proof is for release, not for release-lts", version="v1.0.1")
+        self.passes(self.repo.tag("v1.0.1", "--proof",
+                                  self.file(self.proof(occasion="release-lts"))))
+
+    def test_l6_5_the_named_file_counts_alone(self):
+        self.merged(self.proof(tests=None))
+        self.passes(self.repo.tag("v1.1.0", "--proof", self.file(self.proof()), "--check"))
+        self.merged(version="v1.2.0")
+        self.fails(self.repo.tag("v1.2.0", "--proof", self.file("nothing")),
+                   "holds no line 'Checks: '", version="v1.2.0")
+
+    def test_l6_6_broken_settings_are_the_only_finding(self):
+        exception = ('exceptions = [{ rule = "VER-066", reason = "x", approved_by = "Dana", '
+                     'expires = "soon" }]\n[checks]')
+        for n, (text, error) in enumerate((
+                (TABLE + '[checks.release]\ndocs = "sometimes"\n', "checks.release.docs"),
+                (TABLE.replace("[checks]", exception), "repository.exceptions[0].expires")), 1):
+            self.settings(text)
+            self.repo.release(f"v1.{n}.0")
+            r = self.repo.tag(f"v1.{n}.0")
+            self.fails(r, f"error: release-tag: standards.toml: {error}: ")
+            self.assertEqual(r.stdout.count("error: "), 1, r.stdout)
+
+    def test_other_errors_of_the_settings_do_not_matter(self):
+        self.settings(TABLE + "[checksum]\n[writing]\nlanguage = 5\n")
+        self.merged()
+        self.passes(self.repo.tag("v1.1.0"))
 
 
 if __name__ == "__main__":

@@ -12,6 +12,12 @@ language = "en"
 [approval]
 mode = "owner"
 
+[checks]
+runner = "scripts/check"
+
+[checks.push]
+tests = "never"   # they take more than a minute; the merge runs them
+
 [architecture]
 modularization = "advanced"
 

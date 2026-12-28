@@ -1,0 +1,287 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 projectious.work
+"""Run the checks of this repository for one occasion and print their proof (VER-067).
+
+    scripts/check <push|merge|merge-lts|release|release-lts>
+                  [--skip <check> <name> <reason>]... > ../proof.txt
+
+`standards.py check-plan` says which checks are due; this file only knows how each one
+runs here. The proof goes to standard output, everything else to standard error. Only a
+person decides about --skip (VER-069).
+
+What the checks do not see (VER-056): `secrets` finds keys with a known form, not a
+password in a sentence. `lint` checks syntax, warnings of the compiler, and the module
+boundaries, not style. `risk` drives the approval page in a browser; attacks on the
+command line are part of the unit tests.
+"""
+import argparse, ast, os, re, shutil, subprocess, sys, tempfile
+import warnings
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+TOOL = "scripts/standards.py"
+TESTS = "scripts/tests"
+PYTHONS = ("3.11", "3.12", "3.13")
+SECRET = re.compile(
+    rb"-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----|\bAKIA[0-9A-Z]{16}\b|\bgh[pousr]_[A-Za-z0-9]{36}"
+    rb"|\bgithub_pat_[A-Za-z0-9_]{50}|\bsk-(?:ant|proj)-[A-Za-z0-9_-]{20}|\bAIza[0-9A-Za-z_-]{35}"
+    rb"|\bxox[abprs]-[0-9A-Za-z-]{10}|\bglpat-[0-9A-Za-z_-]{20}|\bnpm_[A-Za-z0-9]{36}"
+    rb"|\bpypi-[A-Za-z0-9_-]{50}")
+OPTIONAL_IMPORTS = {"yaml"}   # used when it is installed, never required
+MANIFESTS = {"pyproject.toml", "requirements.txt", "package.json", "Cargo.toml", "go.mod"}
+CODE = ("src/", "scripts/", "standards/", "templates/")
+PAGES = ("src/standards_tool/review/", "src/standards_tool/drawing/", "src/standards_tool/theme/",
+         "scripts/tests/browser/")
+
+
+class Failed(Exception):
+    """A check that found something, or could not run."""
+
+
+def say(text):
+    print(text, file=sys.stderr, flush=True)
+
+
+def run(*args, cwd=ROOT, env=None):
+    """The output of a program; Failed with its output when it fails."""
+    r = subprocess.run([str(a) for a in args], cwd=cwd, capture_output=True, text=True,
+                       stdin=subprocess.DEVNULL, env=env)
+    if r.returncode:
+        raise Failed(f"{' '.join(map(str, args))}\n{(r.stdout + r.stderr)[-6000:]}")
+    return r.stdout
+
+
+def tool(*args):
+    return run(sys.executable, TOOL, *args)
+
+
+def number(pattern, text):
+    m = re.search(pattern, text)
+    if not m:
+        raise Failed(f"no count {pattern!r} in the output:\n{text[-2000:]}")
+    return int(m.group(1))
+
+
+def files():
+    return [f for f in run("git", "ls-files", "-z").split("\0") if f]
+
+
+def python_files():
+    named = [f for f in files() if f.endswith(".py")]
+    return [*named, "scripts/check"]
+
+
+def secrets(base):
+    found, checked = [], 0
+    for name in files():
+        path = ROOT / name
+        if path.is_file() and not path.is_symlink():
+            checked += 1
+            for n, line in enumerate(path.read_bytes().split(b"\n"), 1):
+                if SECRET.search(line):
+                    found.append(f"{name}:{n}: looks like a credential (SDC-001)")
+    if found:
+        raise Failed("\n".join(found))
+    return checked
+
+
+def lint(base):
+    names = python_files()
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        for name in names:
+            try:
+                compile((ROOT / name).read_bytes(), name, "exec")
+            except (SyntaxError, SyntaxWarning) as e:
+                raise Failed(f"{name}: {e}") from None
+    run(sys.executable, "scripts/build-standards.py", "--check")
+    return len(names)
+
+
+def test_names(python):
+    """The test classes, as names for unittest."""
+    code = ("import sys, unittest\n"
+            f"sys.path.insert(0, {TESTS!r})\n"
+            f"def walk(s):\n    for t in s:\n        yield from walk(t) if "
+            "isinstance(t, unittest.TestSuite) else [t]\n"
+            f"found = list(walk(unittest.defaultTestLoader.discover({TESTS!r})))\n"
+            "for t in found: print(type(t).__module__ + '.' + type(t).__qualname__)\n")
+    names = run(python, "-c", code).split()
+    return sorted(set(names), key=lambda n: (-names.count(n), n)), len(names)
+
+
+def run_tests(python):
+    """Every test under one Python, the classes side by side; the number of tests."""
+    classes, expected = test_names(python)
+    env = {**os.environ, "PYTHONPATH": str(ROOT / TESTS)}
+
+    def one(name):
+        r = subprocess.run([python, "-m", "unittest", name], cwd=ROOT, env=env, text=True,
+                           capture_output=True, stdin=subprocess.DEVNULL)
+        if r.returncode:
+            raise Failed(f"{name} under {python}\n{(r.stdout + r.stderr)[-6000:]}")
+        return number(r"Ran (\d+) tests?", r.stderr)
+
+    with ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as pool:
+        ran = sum(pool.map(one, classes))
+    if ran != expected:
+        raise Failed(f"{ran} of {expected} tests ran under {python}")
+    return ran
+
+
+def tests(base):
+    return run_tests(sys.executable)
+
+
+def standards(base):
+    return number(r"(\d+) rules", tool("sync", "--check"))
+
+
+def docs(base):
+    return number(r"(\d+) versions? checked", tool("check-specs", "--base", base))
+
+
+def risk(base):
+    if not shutil.which("node"):
+        raise Failed("the browser checks of the approval page need Node.js and Playwright")
+    with tempfile.TemporaryDirectory() as tmp:
+        pages = run(sys.executable, f"{TESTS}/browser/make_pages.py", ROOT, tmp).split()
+        out = run("node", f"{TESTS}/browser/operated_page.js", *pages)
+    return len([line for line in out.splitlines() if line.strip()])
+
+
+def last_release():
+    return run("git", "describe", "--tags", "--abbrev=0", "--match", "v[0-9]*").strip()
+
+
+def compatibility(base):
+    """Every rule ID, retired ID, and changelog entry of the last release is still there."""
+    return number(r"(\d+) rules", tool("sync", "--check", "--base", last_release()))
+
+
+def dependencies(base):
+    found = [f for f in files() if Path(f).name in MANIFESTS]
+    known = sys.stdlib_module_names | OPTIONAL_IMPORTS | {
+        p.stem for p in (ROOT / TESTS).glob("*.py")}
+    for name in python_files():
+        for node in ast.walk(ast.parse((ROOT / name).read_bytes())):
+            names = ([a.name for a in node.names] if isinstance(node, ast.Import) else
+                     [node.module] if isinstance(node, ast.ImportFrom) and not node.level else [])
+            found += [f"{name}: imports {n}" for n in names if n.split(".")[0] not in known]
+    if found:
+        raise Failed("a dependency without a check of its licence and vulnerabilities; extend "
+                     "scripts/check:\n" + "\n".join(found))
+    return 0, "the tool uses only the Python standard library"
+
+
+def platforms(base):
+    total = 0
+    for version in PYTHONS:
+        python = shutil.which(f"python{version}")
+        if not python:
+            raise Failed(f"python{version} is not installed; the tool supports {PYTHONS}")
+        say(f"  Python {version}")
+        total += run_tests(python)
+    return total
+
+
+def build(base):
+    """The tool equals its source, and installs into a new repository that then passes."""
+    run(sys.executable, "scripts/build-standards.py", "--check")
+    with tempfile.TemporaryDirectory() as tmp:
+        clone, app = Path(tmp, "standards"), Path(tmp, "app")
+        run("git", "clone", "-q", "--no-hardlinks", ROOT, clone)
+        app.mkdir()
+        run("git", "init", "-q", "-b", "main", app)
+        (app / "standards.toml").write_text(
+            'schema = 1\n\n[repository]\nprofiles = ["cli"]\n\n[approval]\nmode = "owner"\n')
+        run(sys.executable, clone / TOOL, "install", app, "--allow-unreleased", cwd=clone)
+        run(sys.executable, app / ".standards/standards.py", "check", cwd=app)
+    return 2
+
+
+CHECKS = {"secrets": secrets, "lint": lint, "tests": tests, "standards": standards, "docs": docs,
+          "risk": risk, "compatibility": compatibility, "dependencies": dependencies,
+          "platforms": platforms, "build": build}
+# For the value `changed`: the paths that touch the subject of a check, and what to say if none did.
+SUBJECTS = {
+    "tests": (CODE, "no program, rule, or template changed"),
+    "docs": (("docs/", "standards/", "README.md", "CHANGELOG.md"), "no document changed"),
+    "risk": (PAGES, "nothing changed that makes or shows the approval page"),
+    "compatibility": (("standards/", "src/", "scripts/standards.py", "CHANGELOG.md"),
+                      "no rule and no command changed"),
+    "dependencies": (("src/", "scripts/", *MANIFESTS), "no import and no manifest changed"),
+    "performance": ((), "this repository has no performance target"),
+}
+
+
+def base_of(occasion):
+    """The branch that the change goes to, as origin has it."""
+    if not occasion.endswith("-lts"):
+        return "origin/main"
+    lines = run("git", "for-each-ref", "--format=%(refname:short)", "refs/remotes/origin/lts/").split()
+    if not lines:
+        raise Failed("origin has no branch lts/*; run git fetch origin")
+    return min(lines, key=lambda b: int(run("git", "rev-list", "--count", f"{b}..HEAD")))
+
+
+def result(name, value, base, changed):
+    """The rest of the proof line of one check."""
+    if value == "changed":
+        paths, reason = SUBJECTS[name]
+        if not any(f.startswith(paths) for f in changed) or not paths:
+            return f"not-applicable: {reason}"
+    if name not in CHECKS:
+        raise Failed("scripts/check has no way to run this check")
+    found = CHECKS[name](base)
+    count, reason = found if isinstance(found, tuple) else (found, None)
+    if count == 0 and not reason:
+        raise Failed("nothing was selected (VER-045)")
+    return f"passed {count}: {reason}" if reason else f"passed {count}"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("occasion")
+    parser.add_argument("--skip", nargs=3, action="append", default=[],
+                        metavar=("CHECK", "NAME", "REASON"))
+    args = parser.parse_args()
+    skipped = {check: f"skipped by {name}: {reason}" for check, name, reason in args.skip}
+    step = "check-plan"
+    try:
+        plan = [line.split() for line in tool("check-plan", args.occasion).splitlines()]
+        unknown = set(skipped) - {name for name, _ in plan}
+        if unknown:
+            raise Failed(f"--skip names no check that is due: {', '.join(sorted(unknown))}")
+        if args.occasion != "push" and run("git", "status", "--porcelain"):
+            raise Failed("the work tree differs from the commit; commit or remove the changes, "
+                         "and save the proof outside the repository")
+        tree = run("git", "rev-parse", "HEAD^{tree}").strip()
+        base = base_of(args.occasion)
+        changed = run("git", "diff", "--name-only", "-z", f"{base}...HEAD").split("\0")[:-1]
+        proof = [f"Checks: {args.occasion} {tree}"]
+        for step, value in plan:
+            say(f"{step} ...")
+            entry = skipped.get(step) or result(step, value, base, changed)
+            say(f"{step}: {entry}")
+            proof.append(f"Check: {step} {entry}")
+        if args.occasion != "push":
+            step = "end"
+            if run("git", "rev-parse", "HEAD^{tree}").strip() != tree \
+                    or run("git", "status", "--porcelain"):
+                raise Failed("the files changed while the checks ran; run them again")
+            with tempfile.TemporaryDirectory() as tmp:   # a wrong --skip shows here
+                path = Path(tmp, "proof.txt")
+                path.write_text("\n".join(proof) + "\n", encoding="utf-8")
+                say(tool("check-plan", args.occasion, "--proof", path).strip())
+    except Failed as e:
+        say(f"error: {step}: {e}")
+        sys.exit(1)
+    if args.occasion != "push":
+        print("\n".join(proof))
+
+
+if __name__ == "__main__":
+    main()

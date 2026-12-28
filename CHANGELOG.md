@@ -8,6 +8,16 @@ All notable changes to the standards are listed here. The format follows
 
 ### Added
 
+- Section `Checks for each step` with `VER-063` to `VER-071`: one table says which checks a
+  push, a merge, and a release need, on `main` and on `lts/*`. A repository can change it in
+  the new table `[checks]` of `standards.toml`, take the preset `light`, or have a person
+  skip a check once. A small core stays: credentials, tests, and dependencies at a release.
+  Setting it up is recommended; without the table nothing changes. Roadmap: RM-70.
+- Command `check-plan`: it prints the checks that are due and compares a proof of them with
+  the table and the exact files. It runs no check. Roadmap: RM-70.
+- `release-tag` with the option `--proof`: in a repository with the table `[checks]`, a
+  release gets its tag only with a complete proof, which then stands in the tag.
+  Roadmap: RM-70.
 - Skill `s-profiling` with `ARC-082` to `ARC-090`: it leads from the question to a
   repeatable measurement, the bottleneck in the own code, one change at a time, and the
   proof of the gain. Waiting is looked for as well as processor time. Roadmap: RM-68.
@@ -28,6 +38,9 @@ All notable changes to the standards are listed here. The format follows
 
 ### Changed
 
+- `VER-017`, `VER-018`, and `VER-020` ask only for the checks in force where a repository
+  has the table `[checks]` (`VER-064`). `GIT-036`, `GIT-075`, and `GIT-077` name the proof.
+  Roadmap: RM-70.
 - `LNG-002` and `LNG-003`: a language guide also names the profiler of its language. A
   committed choice of a repository stays as it is (`LNG-008`). Roadmap: RM-68.
 - `ARC-070`: a fitness function may be a check of the repository's own instead of a
