@@ -132,11 +132,12 @@ the rules start as recommendations.
 ## Decision
 
 The owner asked on 2026-12-27 for a matrix per branch that a project can configure,
-simplify, and bypass. The scope of the core and the release are open.
+simplify, and bypass. On 2026-12-28 the owner decided that the small core stays
+mandatory: switching a part of it off for good needs a time-limited exception
+(`PRF-005`), and everything else is free. The release is open.
 
 ## Open questions
 
-- Is the core right, or may a project switch off everything without an exception?
 - Where is the proof kept, so that `release-tag` finds it in another clone? Candidates:
   git notes, or a second run in the clone that sets the tag.
 - Do the rules start as recommendations in a minor release?
