@@ -1,3 +1,0 @@
-$ python3 scripts/standards.py new-project ../work --language python --name import
-error: new-project: ../work is not empty; fix: name a new or empty folder
-error: new-project: --name import is a reserved word of python; fix: choose another name

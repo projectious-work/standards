@@ -98,20 +98,16 @@ dates = "whenever"
 - Formatters, linters, and other tools need no entry: the committed configuration of the
   project already wins (`LNG-008`).
 
-### Languages
+### Order
 
-All of them come with the next release, as the owner decided on 2026-12-28:
+1. **Next release:** the command, `[libraries]`, the topic tables of the four languages
+   above, and the templates for Python, TypeScript, Go, and Rust.
+2. **Afterwards:** a guide for C++ and the templates for C, C++, and Zig; then a guide for
+   HTML and CSS. Assembly becomes a section of the C and C++ guides, because it has no
+   project layout and hardly any libraries of its own.
 
-- **Python, TypeScript, Go, and Rust:** template and topic table.
-- **C and Zig:** a template. Their guides keep the short library list, because they start
-  from the standard library.
-- **C++:** a new guide with the key `cpp` and its template.
-- **HTML and CSS:** a new guide with the key `web` and a template of a static page.
-- **Assembly:** a section of the C and C++ guides, because it has no project layout and
-  hardly any libraries of its own.
-
-`LNG-014` therefore also allows a guide that the owner asks for before a repository uses
-the language.
+For the second step, `LNG-014` also allows a guide that the owner asks for before a
+repository uses the language.
 
 ### What a trial showed on 2026-12-28
 
@@ -165,10 +161,11 @@ of the tools, because a second list of versions can differ from `uv.lock` (`LNG-
 ## Decision
 
 The owner asked on 2026-12-27 to put the idea on the roadmap, and on 2026-12-28 for this
-draft. On the same day the owner accepted it, with the templates in this repository and
-with all languages in the next release.
+draft, with specification and implementation to follow for the next release.
 
 ## Open questions
 
+- Is the place in this repository accepted instead of one repository per language?
+- Is the order accepted, with C, C++, Zig, and HTML and CSS after the next release?
 - Does a project often need another kind of start, such as a web service or a library?
   Proposed: one template per language first, and more only after a project missed it.

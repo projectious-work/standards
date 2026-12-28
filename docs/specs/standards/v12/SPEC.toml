@@ -1,0 +1,32 @@
+slug = "standards"
+kind = "concept"
+version = 12
+status = "frozen"
+supersedes = "standards@v11"
+basis = []
+roadmap = ["RM-70"]
+decisions = []
+
+[answers]
+figures = false
+options = false
+plan = false
+concept = false
+incident = false
+running = false
+architecture = "The building blocks change in standards-architecture@v16, which is approved together with this version."
+module = "The new module stands in standards-architecture@v16."
+network = "The tool opens no connection."
+data = "The proof stands in the message of the merge commit, which git keeps anyway."
+process = true
+messages = "Only the project, the tool, and the person who approves take part, one after the other."
+code = false
+breaking = "A repository that does not use the table keeps its rules."
+costs = false
+
+[[view]]
+kind = "flow"
+title = "From the change to the release"
+file = "diagrams/flow.toml"
+caption = "In a project that uses the table, a release without a proof gets no tag."
+alt = "The project runs the checks that are due. If one fails, the change is repaired. If all pass, there is a proof, and the tool compares it with the table and the files. Then the change is merged with the proof in its message. A release gets its tag only if the proof is there."
