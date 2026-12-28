@@ -19,22 +19,123 @@ pytest) and a short list of libraries (`LNG-002` to `LNG-004`). Three things are
 
 ## Proposal
 
-- **Template per language:** directory layout, tool configuration, pinned versions, one
-  small working example with a test, and a gate that passes from the first commit. A
-  test creates a project from the template and runs the gate there, as in RM-35.
-- **Libraries by topic:** each guide lists topics (for example command line, HTTP,
-  validation, database, logging, dates, tests) with the recommended library and the
-  allowed alternatives.
-- **Languages:** guides exist for Python, TypeScript and JavaScript, Go, Rust, Zig, and
-  C. New guides for C++, HTML and CSS, and assembly, the last one as a part of the C and
-  C++ guides if it is too small for its own.
-- **Order:** Python first, then TypeScript, Rust, and Go, then C, C++, and Zig.
-- **Projects decide:** every recommendation can be changed in the configuration of the
-  project. For tools this holds today (`LNG-008`). For libraries there is no such
-  place: an allowed library needs a reason (`LNG-004`), and one to avoid needs an
-  exception with an expiry date (`PRF-005`). A setting in `standards.toml` with the policy
-  `free` (`PRF-040`) closes this gap, for example the preferred library for a topic. It
-  changes the settings schema and therefore needs a specification.
+### One command starts a project
+
+```sh
+python3 <standards clone>/scripts/standards.py new-project ../billing --language python --name billing
+```
+
+It copies the template into an empty directory, puts the name of the project in, writes
+`standards.toml`, and installs the standards. It downloads nothing and starts no package
+manager; it ends with the two commands that do, for Python `uv sync --locked` and
+`sh scripts/check.sh`.
+
+- **Place:** `templates/projects/<language>/` in this repository. A guide and its template
+  then change in one pull request and carry one version. Projects do not receive the
+  templates, because `install` copies only the bundle.
+- **Not chosen: one repository per language**, the first proposal. It gives the template
+  button of GitHub, but each change of a guide needs a second pull request elsewhere, and
+  nothing notices when it is forgotten. The template for MCP servers stays where it is
+  (`STS-008`).
+- **Not chosen: Copier.** It can update existing projects, but every project then depends
+  on one more tool. Instead, the changelog names each change of a template that an existing
+  project should copy.
+
+### What each template holds
+
+| Part | Content |
+|---|---|
+| Example | A small program that works: rules without file access, one port, one adapter that validates its input, and a command line that wires them (`ARC-006` to `ARC-009`) |
+| Tests | One for the rules, one for the program from outside, with valid and invalid input |
+| Tools | The settings of the guide, versions pinned by a lockfile, a waiting time of 7 days for new versions where the package manager supports it (`SSC-031`) |
+| Gate | One script that runs the verification commands of the guide. RM-70 replaces it by `scripts/check <occasion>` |
+| Texts | `README.md`, `AGENTS.md`, `CLAUDE.md` as a pointer, `standards.toml`, `.gitignore`, `.env.example` |
+
+A script creates a project from each template under another name and runs its gate. It
+needs the network and the toolchains, so it is not a part of the unit tests: it runs when
+a template or its guide changes, and before every release with updated versions.
+
+### Libraries by topic
+
+The table of each guide gets one row per topic, with the default and the allowed
+alternatives. The list to avoid stays. Entries that the guides do not have today are in
+*italics*. Each new package exists in its registry and
+had a release in 2026; the choice itself is a judgement.
+
+| Topic | Python | TypeScript | Go | Rust |
+|---|---|---|---|---|
+| Command line | *argparse*; Typer, Click | *`parseArgs` of Node.js*; commander | *`flag`*; cobra | clap |
+| Configuration | *pydantic-settings* | *Zod over `process.env`* | *`os.Getenv`*; *caarlos0/env* | *serde with toml*; *config* |
+| Validation | Pydantic | Zod; *Valibot* | *own constructors* | serde with *own constructors*; *garde* |
+| HTTP client | *HTTPX2*; HTTPX | `fetch` | `net/http` | reqwest; *ureq* |
+| Web service | *FastAPI*; *Litestar* | *Fastify*; *Hono* | `net/http` | *axum* |
+| Database | SQLAlchemy; psycopg | Kysely with `pg`; postgres.js | pgx; `database/sql`, *sqlc* | sqlx; *rusqlite* |
+| Migrations | *Alembic* | *Kysely* | *goose* | *sqlx* |
+| Logging | `logging`; structlog | pino | `log/slog` | tracing |
+| Dates | *`datetime` with `zoneinfo`*; *whenever* | date-fns; *temporal-polyfill* | *`time`* | *jiff*; *chrono* |
+| Tables of data | *Polars*; *pandas*, *DuckDB* | – | – | – |
+| Tests | pytest | Vitest; Playwright | `testing`, go-cmp | `cargo test`; *insta* |
+| Property tests | Hypothesis | *fast-check* | *rapid* | proptest |
+
+The first name is the default. psycopg (LGPL-3.0) and Hypothesis (MPL-2.0) need the
+licence review of `SSC-009`.
+
+### A project chooses its own libraries
+
+```toml
+[libraries.python]
+http = "aiohttp"        # instead of the default of the guide
+dates = "whenever"
+```
+
+- Whoever writes code reads this table first and takes the guide for all other topics. No
+  reason and no approval is needed.
+- `check` reports an unknown language or topic. It does not search the code for imports;
+  the linter does that for banned libraries (`LNG-PY-021`).
+- **These rules stay binding:** the check of name and publisher (`SSC-032`), the waiting
+  time (`SSC-031`), licences (`SSC-007`), and the rules for cryptography and secrets. A
+  library from the list to avoid still needs an exception with an expiry date (`PRF-005`).
+- Formatters, linters, and other tools need no entry: the committed configuration of the
+  project already wins (`LNG-008`).
+
+### Order
+
+1. **Next release:** the command, `[libraries]`, the topic tables of the four languages
+   above, and the templates for Python, TypeScript, Go, and Rust.
+2. **Afterwards:** a guide for C++ and the templates for C, C++, and Zig; then a guide for
+   HTML and CSS. Assembly becomes a section of the C and C++ guides, because it has no
+   project layout and hardly any libraries of its own.
+
+For the second step, `LNG-014` also allows a guide that the owner asks for before a
+repository uses the language.
+
+### What a trial showed on 2026-12-28
+
+- **Python works.** A template of 16 files, about 280 lines besides the lockfile, passes
+  its gate in under a second once installed, also after renaming and after installing the
+  standards. A planted `import pickle`, a time without a zone, and a missing type were
+  reported.
+- **The TypeScript guide does not work with current versions.** TypeScript 7.1.2 is the
+  current release, but typescript-eslint 8.76.0 stops with "does not support TS 7.0". The
+  [arrangement that Microsoft describes](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/)
+  works: `tsc` from version 7, and version 6 under the name `typescript` for the linter. The guide
+  has to name it. `eslint-plugin-import`, which `LNG-TS-018` relies on, does not declare support for
+  ESLint 10 either; `eslint-plugin-import-x` does.
+- **HTTPX has a successor.** Pydantic continues it as
+  [HTTPX2](https://github.com/pydantic/httpx2), and the MCP SDK 2.4.1 already depends on it.
+  HTTPX still had a release on 2026-11-26, so it stays allowed.
+
+The second and third point show why a template has to be tested before each release: a
+guide alone does not notice that its tools no longer fit together.
+
+### What changes in the standards
+
+- `language-guides.md`: `LNG-002`, `LNG-004`, `LNG-009`, and `LNG-014`, and new rules for the
+  templates and `[libraries]`; the library tables of four guides; the TypeScript toolchain.
+- The settings schema gains `[libraries]`, and `standards.py` gains `new-project`.
+- A new specification `standards-project-templates@v1`, on top of the next versions of
+  `standards` and `standards-architecture`.
+- Nothing that a project must act on, so a minor release is enough for this part.
 
 ### Contents of the Python template
 
@@ -55,15 +156,12 @@ of the tools, because a second list of versions can differ from `uv.lock` (`LNG-
 
 ## Decision
 
-The owner asked on 2026-12-27 to put the idea on the roadmap. Scope and release are open.
+The owner asked on 2026-12-27 to put the idea on the roadmap, and on 2026-12-28 for this
+draft, with specification and implementation to follow for the next release.
 
 ## Open questions
 
-- Where do the templates live? Proposed: in their own repositories, as in RM-35, because
-  every project receives a copy of the standards and needs at most a few templates.
-- Do existing projects receive later changes of a template? Plain copies do not;
-  [Copier](https://copier.readthedocs.io/en/latest/comparisons/) can update them, but is
-  one more tool.
-- `LNG-014` adds a guide only when a repository first uses the language. Is it relaxed for
-  C++, HTML and CSS, and assembly, or do these wait for the first project?
-- Which rules, such as security, stay binding when a project chooses its own libraries?
+- Is the place in this repository accepted instead of one repository per language?
+- Is the order accepted, with C, C++, Zig, and HTML and CSS after the next release?
+- Does a project often need another kind of start, such as a web service or a library?
+  Proposed: one template per language first, and more only after a project missed it.
