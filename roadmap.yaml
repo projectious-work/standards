@@ -298,7 +298,8 @@ groups:
       - id: RM-67
         title: Every GitHub release describes itself
         summary: Users see on the release page what was added, changed, removed, and fixed and what they have to do, without searching the changelog.
-        status: done
+        status: released
+        release: v5.2.0
         specs: []
         devNote: docs/dev-notes/RM-67-release-descriptions.md
   - id: product-assurance

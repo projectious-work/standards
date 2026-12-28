@@ -11,3 +11,10 @@
 - **Private repositories:** SHOULD only, because the `DOC` rules cover public ones.
 - **No automatic check:** the text is in the release pull request, so the approver sees it.
   `release-tag` contacts no server and cannot read it.
+
+## 2026-12-28 Released in v5.2.0
+
+- **Roadmap item:** RM-67, released in v5.2.0 (release commit f0d5ce7).
+- **Checks on the release content:** 697 tests under Python 3.11, 3.12, and 3.13, all
+  passed; sample repositories upgraded from v3.4.0, v4.2.0, v5.0.0, and v5.1.0. The
+  published tag was cloned, installed in an empty repository, and checked.
