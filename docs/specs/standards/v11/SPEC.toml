@@ -1,0 +1,29 @@
+slug = "standards"
+kind = "concept"
+version = 11
+status = "draft"
+supersedes = "standards@v10"
+basis = []
+roadmap = ["RM-48"]
+decisions = []
+
+[answers]
+figures = false
+options = false
+plan = false
+concept = false
+incident = false
+running = false
+architecture = "Only the description is corrected. The product stays as it is."
+module = "No module is added or removed."
+network = "The product opens no connection."
+data = "Nothing is stored in a new way."
+process = "No step changes."
+messages = "Nobody exchanges other messages than before."
+code = false
+breaking = "Nothing that works today changes."
+costs = false
+
+[[view]]
+kind = "screen"
+none = "A concept has no screen. The summary shows a call instead."
