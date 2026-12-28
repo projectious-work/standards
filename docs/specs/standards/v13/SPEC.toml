@@ -28,5 +28,5 @@ costs = false
 kind = "flow"
 title = "From the template to the project"
 file = "diagrams/flow.toml"
-caption = "The templates are tried before each release. So the checks of a new project pass from the start."
-alt = "The maintainers try each template before a release. A template that fails is updated and tried again. If all pass, they are released. Then a user starts a project from a template with one command, its checks pass, and the project chooses its libraries."
+caption = "The templates are tried before each release. So its checks pass once the packages are installed."
+alt = "The maintainers try each template before a release. A template that fails is updated and tried again. If all pass, they are released. Then a user starts a project from a template with one command and installs the packages, the checks pass, and the project chooses its libraries."

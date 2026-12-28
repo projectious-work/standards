@@ -8,7 +8,7 @@ Rationale: a new project starts with working tools and recommended libraries (ro
 - Retired: none.
 
 Files that differ from v16: `SPEC.toml` (version, `supersedes`, basis, `roadmap`, answers, views), `requirements.md` (the
-requirements, two threats, trust boundary, title, basis reference), `interfaces.toml` (containers `project-templates` and
+requirements, two threats, trust boundary, data, title, basis reference), `interfaces.toml` (containers `project-templates` and
 `template-trial`, content of `tool-repo`, modules `commands` and `scaffold`, `command.new-project`, two formats, header), `journeys.md` (A18, table
 of the proofs, title, basis reference), `overview.md` (title, basis references, introduction, "Changes from v16" in place
 of "Changes from v15", runtime view, deployment, D-27, D-28, one deviation, one risk, open points, release, trace),
