@@ -414,8 +414,9 @@ groups:
       - id: RM-48
         title: Specifications say only what holds today
         summary: Readers of the specifications find each promise once and no outdated statement, because the findings of the first review are corrected.
-        status: planned
-        specs: []
+        status: done
+        specs: [standards@v11, standards-architecture@v15, standards-authoring@v5]
+        devNote: docs/dev-notes/RM-48-specification-corrections.md
       - id: RM-53
         title: Forms that keep input and explain errors
         summary: Users of a form lose no input, see what to correct, and can undo what they did.

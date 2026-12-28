@@ -91,7 +91,7 @@ def usage_error(msg):
 
 def qualify(problems, prefix):
     """Prefix bundle-relative findings with the bundle root (repository
-    relative paths, SAU-006); findings without a file are left as they are."""
+    relative paths, STA-040); findings without a file are left as they are."""
     return [p if p.startswith(("always-on context", "--")) else prefix + p
             for p in problems]
 

@@ -1,0 +1,81 @@
+[[node]]
+id = "run"
+name = "Run the checks"
+column = 0
+row = 0
+type = "the project"
+text = "those that the matrix names"
+source = "STP-018"
+new = true
+
+[[node]]
+id = "passed"
+name = "Do all pass?"
+column = 1
+row = 0
+role = "decision"
+type = "the project"
+text = "ends at the first failure"
+source = "STP-018"
+
+[[node]]
+id = "repair"
+name = "Repair"
+column = 1
+row = 1
+type = "agent or person"
+text = "there is no proof"
+
+[[node]]
+id = "compare"
+name = "Is the proof complete?"
+column = 2
+row = 0
+role = "decision"
+type = "tool"
+text = "compares it with matrix and files"
+source = "STP-013"
+new = true
+
+[[node]]
+id = "merge"
+name = "Merge"
+column = 2
+row = 1
+type = "after your approval"
+text = "the message holds the proof"
+source = "STP-019"
+
+[[node]]
+id = "tag"
+name = "Set the release tag"
+column = 2
+row = 2
+type = "tool"
+text = "only for a release, only with proof"
+source = "STP-016"
+
+[[link]]
+from = "run"
+to = "passed"
+text = "results"
+
+[[link]]
+from = "passed"
+to = "repair"
+text = "no"
+
+[[link]]
+from = "passed"
+to = "compare"
+text = "yes"
+
+[[link]]
+from = "compare"
+to = "merge"
+text = "yes"
+
+[[link]]
+from = "merge"
+to = "tag"
+text = "release"
