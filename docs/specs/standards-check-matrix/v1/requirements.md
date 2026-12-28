@@ -1,6 +1,6 @@
 # standards-check-matrix: requirements (feature, v1)
 
-Normative, *EARS* style. IDs `STP-NNN` are unique in this slug, never reused. Basis: `standards-architecture@v14`
+Normative, *EARS* style. IDs `STP-NNN` are unique in this slug, never reused. Basis: `standards-architecture@v16`
 (`STA-NNN`). Terms of the basis apply. Additional terms: **occasion** = one of `occasion.*`; **check** = one of
 `check.*`; **cell** = the value of a check at an occasion, `always`, `changed`, or `never`; **matrix** = all cells;
 **core** = the cells that `core` in the catalog names; **project table** = `[checks]` in `standards.toml`; **entry

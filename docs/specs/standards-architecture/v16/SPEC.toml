@@ -1,0 +1,46 @@
+slug = "standards-architecture"
+kind = "architecture"
+version = 16
+status = "draft"
+supersedes = "standards-architecture@v15"
+basis = ["standards@v12"]
+roadmap = ["RM-70"]
+decisions = []
+
+[answers]
+figures = false
+options = false
+plan = false
+concept = false
+incident = false
+running = false
+architecture = true
+module = true
+network = "The tool opens no connection."
+data = "The tool stores nothing. The proof stands in the message of the merge commit."
+process = "The steps stand in standards-check-matrix@v1, which is approved together with this version."
+messages = "Only the project and the tool take part."
+code = false
+breaking = "Without the new table in the settings, every command works as before."
+costs = false
+
+[[view]]
+kind = "context"
+title = "The product and those who use it"
+file = "diagrams/context.toml"
+caption = "New: whoever merges can have a proof of the checks compared."
+alt = "The owner, agents, and maintainers use the standards product. It takes the look of a company and the history from git, and makes pages for the person who approves. New is that agents ask it which checks are due and have their proof compared."
+
+[[view]]
+kind = "container"
+title = "What the product consists of"
+file = "diagrams/container.toml"
+caption = "Only the tool changes; the proof is new."
+alt = "The tool reads the rules and the theme, installs a copy in a project, and makes the approval page and the charts. The history script makes the history page. The tool prints and checks the review record. New is the proof of the checks, which a project writes and the tool compares."
+
+[[view]]
+kind = "component"
+title = "The modules that compare a proof"
+file = "diagrams/components.toml"
+caption = "One module is new. Release tags use it too."
+alt = "The module commands starts the new module checks. The module releases asks it about the proof of a release. The module checks reads settings and table with formats and gets the state of the files through foundation, the only module that starts git."

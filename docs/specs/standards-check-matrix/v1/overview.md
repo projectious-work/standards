@@ -1,6 +1,6 @@
 # standards-check-matrix: overview (feature, v1)
 
-Non-normative. Basis: `standards-architecture@v14`. Roadmap item RM-70; idea
+Non-normative. Basis: `standards-architecture@v16`. Roadmap item RM-70; idea
 `docs/ideas/2026-12-27-checks-per-branch.md`.
 
 ## Goal
@@ -76,3 +76,6 @@ the table and the hook; its present rules apply again.
 | `STA-006` | `STP-001`, `STP-002` |
 | `STA-040`, `STA-046` | messages in `interfaces.toml` |
 | `STA-053` | `STP-006`, `STP-008` |
+| `STA-077` | `STP-001` to `STP-006` |
+| `STA-078` | `STP-007` to `STP-016` |
+| `STS-053` (concept) | `STP-001` to `STP-022` |
