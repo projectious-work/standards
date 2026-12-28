@@ -1,0 +1,26 @@
+"""Print what is in stock."""
+import argparse
+import csv
+
+
+def load(path):
+    """The items with a number, and how many lines had none."""
+    with open(path, encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    good = [(row["item"], int(row["amount"])) for row in rows if row["amount"]]
+    return good, len(rows) - len(good)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("file", help="a CSV file with item and amount")
+    args = parser.parse_args()
+    items, skipped = load(args.file)
+    if skipped:
+        print(f"warning: {skipped} lines without a number were skipped")
+    for item, amount in items:
+        print(f"{item:<20}{amount:>6}")
+
+
+if __name__ == "__main__":
+    main()

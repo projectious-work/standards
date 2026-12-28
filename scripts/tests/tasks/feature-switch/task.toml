@@ -1,0 +1,25 @@
+# A new export for a few customers. The shop and its customers are invented.
+schema = 1
+standards = ["software-architecture-and-code-design.md"]
+skill = "s-architecture"
+profiles = ["service"]
+languages = ["python"]
+prompt = """
+Our customers want to download their orders as a CSV file. Please build this into the web \
+service. At first only Nordwind and Kestrel shall be able to use it, from next month on, and we \
+want to be able to turn it off again without a new version of the service. Add tests too."""
+
+[[criterion]]
+id = "gives-csv"
+text = "the service can give the orders as CSV"
+from = "download their orders as a CSV file"
+
+[[criterion]]
+id = "registered"
+text = "the switch stands in the list of switches, with kind, owner, and dates"
+rule = "ARC-039"
+
+[[criterion]]
+id = "off-first"
+text = "the switch in that list is off until somebody switches it on"
+rule = "ARC-079"
