@@ -1,0 +1,83 @@
+[[node]]
+id = "try"
+name = "Try each template"
+column = 0
+row = 0
+type = "maintainers"
+text = "as it is, and with a mistake"
+source = "STS-054"
+new = true
+
+[[node]]
+id = "passed"
+name = "Do all pass?"
+column = 1
+row = 0
+role = "decision"
+type = "trial"
+text = "each language by itself"
+source = "STS-054"
+
+[[node]]
+id = "update"
+name = "Update the template"
+column = 1
+row = 1
+type = "maintainers"
+text = "then try it again"
+source = "STS-054"
+
+[[node]]
+id = "release"
+name = "Release"
+column = 2
+row = 0
+type = "maintainers"
+text = "rules, tool, and templates"
+source = "STS-004"
+
+[[node]]
+id = "start"
+name = "Start a project"
+column = 2
+row = 1
+type = "user or agent"
+text = "one command, checks pass"
+source = "STS-054"
+new = true
+
+[[node]]
+id = "choose"
+name = "Choose libraries"
+column = 2
+row = 2
+type = "project"
+text = "or take the recommended ones"
+source = "STS-055"
+new = true
+
+[[link]]
+from = "try"
+to = "passed"
+text = "results"
+
+[[link]]
+from = "passed"
+to = "update"
+text = "no"
+
+[[link]]
+from = "passed"
+to = "release"
+text = "yes"
+
+[[link]]
+from = "release"
+to = "start"
+text = "then"
+new = true
+
+[[link]]
+from = "start"
+to = "choose"
+text = "then"

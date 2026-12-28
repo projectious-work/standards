@@ -1,0 +1,32 @@
+slug = "standards"
+kind = "concept"
+version = 13
+status = "frozen"
+supersedes = "standards@v12"
+basis = []
+roadmap = ["RM-69"]
+decisions = []
+
+[answers]
+figures = false
+options = false
+plan = false
+concept = false
+incident = false
+running = false
+architecture = "The building blocks change in standards-architecture@v17, which is approved together with this version."
+module = "No module is added or removed."
+network = "The tool opens no connection."
+data = "Nothing is stored except the files of the new project and the choice of libraries in its settings."
+process = true
+messages = "Only the user and the tool take part."
+code = false
+breaking = "Existing projects do not have to do anything."
+costs = false
+
+[[view]]
+kind = "flow"
+title = "From the template to the project"
+file = "diagrams/flow.toml"
+caption = "The templates are tried before each release. So the checks of a new project pass once its packages are installed."
+alt = "The maintainers try each template before a release. A template that fails is updated and tried again. If all pass, they are released. Then a user starts a project from a template with one command and installs the packages, the checks pass, and the project chooses its libraries."
