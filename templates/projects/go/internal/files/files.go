@@ -7,13 +7,20 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"regexp"
+	"strings"
 	"time"
+	"unicode"
 
 	"example.com/starter-app/internal/tasks"
 )
 
 // ErrInvalid reports a task file that breaks the format.
 var ErrInvalid = errors.New("not valid")
+
+// Package time alone would also accept other forms, such as an hour with one digit.
+var rfc3339 = regexp.MustCompile(
+	`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]([01]\d|2[0-3]):[0-5]\d)$`)
 
 // JSON is a task source in one JSON file.
 type JSON struct {
@@ -56,8 +63,14 @@ func parse(record map[string]string) (tasks.Task, error) {
 	if _, ok := record["due"]; !ok || record["title"] == "" || len(record) != fields {
 		return tasks.Task{}, errors.New("needs exactly a title that is not empty, and due")
 	}
-	var due time.Time
-	if err := due.UnmarshalText([]byte(record["due"])); err != nil {
+	if strings.ContainsFunc(record["title"], unicode.IsControl) {
+		return tasks.Task{}, errors.New("title: needs one line of text")
+	}
+	if !rfc3339.MatchString(record["due"]) {
+		return tasks.Task{}, errors.New("due: needs a time such as 2026-01-05T09:00:00Z")
+	}
+	due, err := time.Parse(time.RFC3339, record["due"])
+	if err != nil {
 		return tasks.Task{}, fmt.Errorf("due: %w", err)
 	}
 	due = due.UTC().Truncate(time.Second)

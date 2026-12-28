@@ -1,9 +1,10 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { readdirSync } from "node:fs";
 
 const wcag22aa = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const site = new URL("../site/", import.meta.url);
-const pages = ["index.html"];
+const pages = readdirSync(site, { recursive: true }).filter((path) => path.endsWith(".html"));
 
 for (const path of pages) {
   test(`${path} has no accessibility finding and no sideways scrolling`, async ({ page }) => {

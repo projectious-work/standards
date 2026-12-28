@@ -25,11 +25,23 @@
   | C, C++ | `run-clang-tidy` also read downloaded libraries | clang-tidy gets the files from git |
   | Zig | the compiler refuses a renamed package with the old fingerprint | `new-project` computes it |
 
-- **Versions:** on 2026-12-28 every locked package was at least 7 days old (checked
-  in their registries). Rust stays at 1.100.1, because 1.101.0 is from 2026-12-24.
+- **Independent review:** two other agents read the implementation. They found no blocker,
+  11 major and 19 minor points. Fixed, among others: a failure now removes only what the
+  command itself created; Go accepted times that are not RFC 3339; Rust refused the last
+  day of the year 9999; Python printed years before 1000 without zeros; the web tests now
+  open every page; pnpm, uv, and GoogleTest were out of date. The tests now also notice the
+  changes that the reviewers planted.
+- **Titles:** the examples refuse control characters in a title, because the contract asks
+  for one line for each task.
+- **Versions:** on 2026-12-28 every locked package was at least 7 days old, checked in the
+  registries. Kept back: Rust stays at 1.100.1, because 1.101.0 is from 2026-12-24;
+  `@types/node` stays at 22, the oldest Node.js that the template supports.
 - **Not in the templates:** a licence for the project, because its owner chooses it, and a
   second kind of start such as a web service.
-- **Known limits:** no second agent has reviewed the implementation; the Zig example accepts a list of small numbers where a text belongs,
-  because the JSON reader of the standard library does. The trial ran on Linux only;
-  macOS and Windows were not tried.
-- **Version:** a minor release is enough. Nothing binds an existing project.
+- **Known limits:** the check scripts of Go, Rust, and Zig read the syntax of every file, but
+  compile only those that the program reaches; the AGENTS.md of these templates says so. A
+  tracked file that was deleted but not staged stops the check of C, C++, and Zig with a
+  message about a missing file. The trial ran on Linux only; macOS and Windows were not
+  tried.
+- **Version:** a minor release is enough. Nothing binds an existing project (`LNG-007`,
+  `LNG-016`).

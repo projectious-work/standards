@@ -36,13 +36,16 @@ for task in \
   '"title": "Report", "due": "2020-02-30T09:00:00Z"' \
   '"title": "Report", "due": 1577869200' \
   '"title": "", "due": "2020-01-01T09:00:00Z"' \
+  '"title": "a\u000ab", "due": "2020-01-01T09:00:00Z"' \
+  '"title": [82, 101], "due": "2020-01-01T09:00:00Z"' \
   '"title": "Report", "due": "2020-01-01T09:00:00Z", "done": true'; do
   printf '[{%s}]' "$task" >"$file"
   refuses
 done
 
 printf '[]' >"$file"
-[ -z "$("$program" "$file")" ]
+out=$("$program" "$file")
+[ -z "$out" ]
 file=$folder/none.json
 code=0
 "$program" "$file" 2>/dev/null || code=$?

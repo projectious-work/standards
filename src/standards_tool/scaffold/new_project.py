@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 projectious.work
 """The files of a new project: a template of one language with another name."""
-import hashlib, os, re, shlex, shutil, sys, zlib
+import hashlib, os, re, shlex, sys, zlib
 from pathlib import Path
 
 from ..formats import load_toml
 from ..foundation import (
-    TEMPLATES, VENDOR_DIR, finding_exit, git, git_exact, parse_options, plain, shown,
-    usage_error,
+    TEMPLATES, VENDOR_DIR, finding_exit, git, git_exact, parse_options, plain, printed,
+    shown, usage_error,
 )
 
 PROJECTS = f"{TEMPLATES}/projects"
@@ -23,6 +23,7 @@ KEPT = {".git", "LICENSE"}   # what an existing folder may hold
 REPLACED = re.compile(r"example\.com/starter-app|starter-app|starter_app|STARTER_APP")
 FINGERPRINT = re.compile(r"(\.fingerprint = )0x[0-9a-f]+")
 PROJECT_FAILURES = (OSError, SystemExit, KeyboardInterrupt)
+INSTALLED = (VENDOR_DIR, ".agents", ".claude")   # what the installation adds
 
 
 class ProjectOptions:
@@ -48,28 +49,33 @@ class ProjectOptions:
 
 
 def template_languages(root):
-    """The languages with a tracked manifest, sorted."""
+    """The languages with a tracked manifest, sorted; None if git cannot read HEAD."""
     found = git(root, "ls-tree", "-r", "-z", "--name-only", "HEAD", "--",
-                f"{PROJECTS}/", strip=False) or ""
+                f"{PROJECTS}/", strip=False)
+    if found is None:
+        return None
     parts = [p.split("/") for p in found.split("\0")]
     return sorted(p[2] for p in parts if len(p) == 4 and p[3] == TEMPLATE_MANIFEST)
 
 
 def template_files(root, language):
-    """{path in the template: (text, executable)} as git holds them at HEAD. The
-    text can hold undecodable bytes. ValueError names a path that is no file."""
-    prefix, files = f"{PROJECTS}/{language}/", {}
+    """({path in the template: (text, executable)} as git holds them at HEAD, what is
+    wrong with the first path that is no file, or None). The text can hold undecodable
+    bytes."""
+    prefix, files, problem = f"{PROJECTS}/{language}/", {}, None
     listed = git(root, "ls-tree", "-r", "-z", "HEAD", "--", prefix, strip=False) or ""
     for entry in filter(None, listed.split("\0")):
         head, path = entry.split("\t", 1)
         mode, _, blob = head.split()
         if mode not in ("100644", "100755"):
-            raise ValueError(f"{shown(path)} is a symlink")
+            problem = problem or f"{shown(path)} is a symlink"
+            continue
         text, _ = git_exact(root, "cat-file", "blob", blob)
         if text is None:
-            raise ValueError(f"{shown(path)} is missing in git")
+            problem = problem or f"{shown(path)} is missing in git"
+            continue
         files[path[len(prefix):]] = text, mode == "100755"
-    return files
+    return files, problem
 
 
 def is_words(value):
@@ -85,7 +91,7 @@ def template_manifest(text, language):
         raise ValueError(f"{TEMPLATE_MANIFEST} is not valid: no TOML") from None
     fault = data.get("fault")
     right = {
-        "schema": data.get("schema") == 1,
+        "schema": type(data.get("schema")) is int and data["schema"] == 1,
         "language": data.get("language") == language,
         "needs": is_words(data.get("needs")),
         "setup": isinstance(data.get("setup"), list)
@@ -102,7 +108,7 @@ def template_manifest(text, language):
 
 
 def folder_problem(root, target):
-    """Why the folder cannot become a project, or None."""
+    """Why the folder cannot become a project, or None. OSError if it cannot be read."""
     if target.is_symlink():
         return "is a symlink"
     if not target.parent.is_dir():
@@ -164,40 +170,73 @@ def project_files(files, options):
     return dict(sorted(out.items()))
 
 
-def write_project(target, files):
-    target.mkdir(exist_ok=True)
-    for path, (data, executable) in files.items():
-        out = target / path
-        out.parent.mkdir(parents=True, exist_ok=True)
-        with open(out, "xb") as f:   # never through a link, never over a file
+class Creation:
+    """What the command creates in a folder, so that a failure removes that and nothing
+    else. Whatever exists already belongs to somebody else."""
+
+    def __init__(self, target):
+        self.target = target
+        self.paths = []   # in the order of their creation
+
+    def folder(self, path):
+        if path != self.target.parent and not path.is_dir():
+            self.folder(path.parent)
+            path.mkdir()
+            self.paths.append(path)
+
+    def file(self, path, data, executable):
+        self.folder(path.parent)
+        with open(path, "xb") as f:   # never through a link, never over a file
+            self.paths.append(path)
             f.write(data)
         if executable:
-            out.chmod(out.stat().st_mode | 0o111)
+            path.chmod(path.stat().st_mode | 0o111)
+
+    def write(self, files):
+        for path, (data, executable) in files.items():
+            self.file(self.target / path, data, executable)
+
+    def install(self, install, allow_unreleased):
+        """Run the installation; its new folders belong to the command."""
+        added = [p for name in INSTALLED
+                 if not os.path.lexists(p := self.target / name)]
+        try:
+            return install(self.target, allow_unreleased)
+        finally:
+            for top in added:
+                if top.is_dir() and not top.is_symlink():
+                    self.paths.append(top)
+                    for folder, folders, names in os.walk(top):
+                        self.paths += [Path(folder, n) for n in folders + names]
+
+    def undo(self):
+        """Remove what was created; return what could not be removed."""
+        left = []
+        for path in reversed(self.paths):
+            try:
+                if path.is_dir() and not path.is_symlink():
+                    path.rmdir()
+                elif os.path.lexists(path):
+                    path.unlink()
+            except OSError:
+                if not any(path in p.parents for p in left):
+                    left.append(path)
+        return sorted(left)
 
 
-def remove_project(target, kept, existed):
-    """Remove what the command created; return what could not be removed."""
-    left = []
-    for path in sorted(target.iterdir()) if target.is_dir() else []:
-        if path.name in kept:
-            continue
-        try:
-            if path.is_dir() and not path.is_symlink():
-                shutil.rmtree(path)
-            else:
-                path.unlink()
-        except OSError:
-            left.append(path)
-    if not existed and not left and target.is_dir():
-        try:
-            target.rmdir()
-        except OSError:
-            left.append(target)
-    return left
+def shell_word(text):
+    """The text as one word of a POSIX shell, on one line."""
+    if text.startswith("-"):
+        text = f"./{text}"
+    if text.isprintable():
+        return shlex.quote(text)
+    raw = os.fsencode(text)
+    return "$'" + "".join(chr(b) if 32 <= b < 127 and b not in b"'\\" else f"\\{b:03o}"
+                          for b in raw) + "'"
 
 
 def next_steps(shown_dir, manifest):
-    steps = [f"cd {shlex.quote(shown_dir)}", "git init, unless the folder is a clone"]
+    steps = [f"cd {shell_word(shown_dir)}", "git init, unless the folder is a clone"]
     if manifest["setup"]:
         steps.append(" && ".join(shlex.join(c) for c in manifest["setup"]))
     steps += [shlex.join(manifest["gate"]),
@@ -205,9 +244,18 @@ def next_steps(shown_dir, manifest):
     return "\n".join(["next steps:", *(f"  {i}. {s}" for i, s in enumerate(steps, 1))])
 
 
+def write_problem(options, cause, left):
+    kept = ("nothing was kept" if not left else
+            "could not be removed: " + ", ".join(shown(str(p)) for p in left))
+    return (f"{shown(options.shown_dir)}: cannot be written ({plain(cause)}); fix: check "
+            f"the folder; {kept}")
+
+
 def plan_project(root, options, checkout_problem):
     """(manifest, files), or exit 1 with every finding of the arguments."""
     languages = template_languages(root)
+    if languages is None:
+        finding_exit([f"new-project: {checkout_problem(options.allow_unreleased)}"])
     if not languages:
         finding_exit(["new-project: this repository has no project templates; fix: use "
                       "a checkout of the company standards"])
@@ -216,16 +264,22 @@ def plan_project(root, options, checkout_problem):
         findings.append(f"--language {shown(options.language)} has no template; fix: "
                         f"use one of {', '.join(languages)}")
     else:
+        files, problem = template_files(root, options.language)
         try:
-            files = template_files(root, options.language)
-            manifest = template_manifest(files[TEMPLATE_MANIFEST][0], options.language)
+            manifest = template_manifest(files.get(TEMPLATE_MANIFEST, ("[",))[0],
+                                         options.language)
         except ValueError as e:
-            findings.append(f"{PROJECTS}/{options.language}: {e}; fix: run from a "
+            problem = e
+        if problem:
+            findings.append(f"{PROJECTS}/{options.language}: {problem}; fix: run from a "
                             "complete checkout of the standards repository")
-    problem = folder_problem(root, options.dir)
-    if problem:
-        findings.append(f"{shown(options.shown_dir)} {problem}; fix: name a new or empty "
-                        "folder")
+    try:
+        problem = folder_problem(root, options.dir)
+        if problem:
+            findings.append(f"{shown(options.shown_dir)} {problem}; fix: name a new or "
+                            "empty folder")
+    except OSError as e:
+        findings.append(write_problem(options, e.strerror or str(e), []))
     problem = name_problem(options.name, options.language,
                            manifest["reserved"] if manifest else [])
     if problem:
@@ -247,22 +301,20 @@ def create_project(root, rest, checkout_problem, install):
     installs them and returns what was installed."""
     options = ProjectOptions(rest)
     manifest, files = plan_project(root, options, checkout_problem)
-    target = options.dir.parent.resolve() / options.dir.name
-    existed = target.is_dir()
-    kept = {p.name for p in target.iterdir()} if existed else set()
+    creation = Creation(options.dir.parent.resolve() / options.dir.name)
     try:
-        write_project(target, files)
-        installed = install(target, options.allow_unreleased)
-    except PROJECT_FAILURES as e:
-        left = remove_project(target, kept, existed)
+        creation.write(files)
+        installed = creation.install(install, options.allow_unreleased)
+    except BaseException as e:
+        left = creation.undo()
+        if not isinstance(e, PROJECT_FAILURES):
+            raise
         cause = str(e).removeprefix("error: ") or type(e).__name__
-        kept_text = ("nothing was kept" if not left else
-                     "could not be removed: " + ", ".join(shown(str(p)) for p in left))
-        finding_exit([f"new-project: {shown(options.shown_dir)}: cannot be written "
-                      f"({plain(cause)}); fix: check the folder; {kept_text}"])
+        finding_exit([f"new-project: {write_problem(options, cause, left)}"])
+    sys.stdout.reconfigure(errors="backslashreplace")   # the project exists: say so
     for path in files:
         print(f"created: {path}")
     folder = options.shown_dir.rstrip("/") or "/"
-    print(f"installed {installed} into {folder}/{VENDOR_DIR}")
+    print(f"installed {installed} into {printed(folder)}/{VENDOR_DIR}")
     print(next_steps(options.shown_dir, manifest))
     sys.exit(0)

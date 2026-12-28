@@ -29,14 +29,15 @@ expected='2020-01-01T09:00:00Z  First
 [ "$(STARTER_APP_FILE=$file "$program")" = "$expected" ]
 
 for bad in '2020-01-01T09:00:00 No zone' '2020-02-30T09:00:00Z No such day' '1577869200 A number' \
-  '2020-01-01T09:00:00Z ' '2020-01-01T09:00:00Z' 'text' ''; do
+  "$(printf '2020-01-01T09:00:00Z a\033[31mb')" '2020-01-01T09:00:00Z ' '2020-01-01T09:00:00Z' 'text' ''; do
   printf '%s\n' "$bad" >"$file"
   fails_with 1 "$file"
   grep -q 'tasks.txt:1: needs' "$folder/stderr"
 done
 
 : >"$file"
-[ -z "$("$program" "$file")" ]
+out=$("$program" "$file")
+[ -z "$out" ]
 fails_with 1 "$folder/none.txt"
 grep -q 'none.txt' "$folder/stderr"
 fails_with 2

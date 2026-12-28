@@ -14,11 +14,13 @@ done <.tool-versions
 files() { # <pattern>...: files that git tracks or could track
   git ls-files -z -co --exclude-standard -- "$@" ':!.standards' ':!.agents' ':!.claude'
 }
-test -n "$(files '*.cpp' | tr -d '\0')" || { echo "error: no C++ file to check" >&2 && exit 1; }
+sources='*.cpp *.cc *.cxx'
+set -f # the patterns are for git
+test -n "$(files $sources | tr -d '\0')" || { echo "error: no C++ file to check" >&2 && exit 1; }
 
-files '*.cpp' '*.hpp' | xargs -0 clang-format --dry-run --Werror
+files $sources '*.hpp' '*.hh' '*.hxx' '*.h' | xargs -0 clang-format --dry-run --Werror
 cmake --preset asan-ubsan
 cmake --build --preset asan-ubsan
-files '*.cpp' | xargs -0 clang-tidy -p build/asan-ubsan --quiet
+files $sources | xargs -0 clang-tidy -p build/asan-ubsan --quiet
 ctest --preset asan-ubsan
 doxygen Doxyfile

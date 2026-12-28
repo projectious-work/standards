@@ -1,0 +1,45 @@
+slug = "standards-adherence"
+kind = "feature"
+version = 1
+status = "frozen"
+basis = ["standards-architecture@v18"]
+roadmap = ["RM-72"]
+decisions = []
+
+[answers]
+figures = false
+options = true
+plan = false
+concept = false
+incident = false
+running = false
+architecture = "The building blocks change in standards-architecture@v18, which is approved together with this version."
+module = "The new module stands in standards-architecture@v18."
+network = "The tool opens no connection."
+data = "Nothing is stored in a new place. The lines stand in the message of the merge commit, which git keeps anyway."
+process = true
+messages = "Only the agent or person who merges and the tool take part, one after the other."
+code = false
+breaking = "Without the new line in the settings, every project works as before."
+costs = false
+
+[[view]]
+kind = "screen"
+title = "The report"
+file = "design/report.txt"
+caption = "What a project sees, here with invented numbers"
+alt = "The number of changes and how many of them have records. A table of skills with how often each was used or missed, and why. The skills that no change names. A table of rules with how often a check, a review, or somebody later found them broken. Then the checks that were skipped and the exceptions with their end dates."
+
+[[view]]
+kind = "screen"
+title = "The lines of one change"
+file = "design/message.txt"
+caption = "What an agent adds to the message of a merge"
+alt = "The message of a merge commit. Below the text stand four lines: one skill that was used, one that was missed because its description did not fit, and two rules that were found broken, one by a check and one in the review."
+
+[[view]]
+kind = "flow"
+title = "From the work to the report"
+file = "diagrams/flow.toml"
+caption = "The report reads the history. Nothing else is stored."
+alt = "An agent works on a change with skills, checks, and a review. Before the merge it looks back at which skills would have fitted. It writes the lines into the message of the merge. The tool counts the lines of many changes, and a person decides what to improve."

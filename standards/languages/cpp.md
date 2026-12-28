@@ -25,7 +25,7 @@ GCC, Clang, and MSVC implement nearly all of it; support for C++23 still differs
 errors, clang-tidy, the sanitizer test build, and Doxygen:
 
 ```sh
-git ls-files -z -co --exclude-standard '*.cpp' '*.hpp' | xargs -0 clang-format --dry-run --Werror
+git ls-files -z -co --exclude-standard '*.cpp' '*.hpp' '*.h' | xargs -0 clang-format --dry-run --Werror
 cmake --preset asan-ubsan && cmake --build --preset asan-ubsan
 git ls-files -z -co --exclude-standard '*.cpp' | xargs -0 clang-tidy -p build/asan-ubsan --quiet
 ctest --preset asan-ubsan

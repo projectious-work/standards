@@ -144,6 +144,29 @@ class NewProjectTest(ProjectCase):
         self.create(self.out / "billing", "--language", "zig")
         self.assertIn(".fingerprint = 0xec224caa0c95c7ec",
                       (self.out / "billing/build.zig.zon").read_text())
+        for digest in (b"\0" * 32, b"\xff" * 32):   # the compiler refuses these halves
+            with mock.patch.object(standards.hashlib, "sha256") as sha256:
+                sha256.return_value.digest.return_value = digest
+                self.assertEqual(standards.zig_fingerprint("billing"), 0xec224caa00000001)
+
+    def test_an_executable_file_stays_one(self):
+        copy = self.broken_copy()
+        (copy / "templates/projects/c/scripts/check.sh").chmod(0o755)
+        commit_all(copy, "make the gate executable")
+        r = self.new(self.out / "p", "--language", "c", "--name", "billing",
+                     "--allow-unreleased", repo=copy)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertTrue(os.access(self.out / "p/scripts/check.sh", os.X_OK))
+        self.assertFalse(os.access(self.out / "p/README.md", os.X_OK))
+
+    def test_the_folder_as_a_word_of_the_shell(self):
+        for text, word in (("a b", "'a b'"), ("-", "./-"), ("it's", "'it'\"'\"'s'"),
+                           ("a\nb\x1b'", "$'a\\012b\\033\\047'")):
+            with self.subTest(text=text):
+                self.assertEqual(standards.shell_word(text), word)
+        target = self.out / "one\ntwo"
+        out = self.create(target, "--language", "c", "--name", "billing")
+        self.assertNotIn("\ntwo", out)
 
     def test_the_same_arguments_give_the_same_files(self):
         for folder in ("one", "two"):
@@ -174,6 +197,12 @@ class RefusalTest(ProjectCase):
                              findings=["is inside or contains the standards repository"])
         self.assertEqual(tree_hash(self.out), before)
         self.assertFalse((self.repo / "billing").exists())
+        (self.out / "way").symlink_to(self.repo)   # leads into the repository
+        self.refused(self.out / "way/billing", "--language", "python",
+                     "--allow-unreleased",
+                     findings=["is inside or contains the standards repository"])
+        self.refused(self.out / ("a" * 300), "--language", "python", "--name", "billing",
+                     "--allow-unreleased", findings=["cannot be written (File name too long)"])
 
     def test_names(self):
         form, word = "does not match", "is a reserved word of"
@@ -191,6 +220,11 @@ class RefusalTest(ProjectCase):
                              "--name", "billing", "--allow-unreleased",
                              findings=["is not a module path"])
         self.assertEqual(list(self.out.iterdir()), [])
+        self.assertTrue(standards.module_ok("a.org/" + "b" * 194))
+        self.assertFalse(standards.module_ok("a.org/" + "b" * 195))
+        self.assertIsNotNone(standards.name_problem("a-b", "c", ["a_b"]))
+        self.assertIsNotNone(standards.name_problem("a-b", "c", ["a-b"]))
+        self.assertIsNone(standards.name_problem("a-b", "c", ["ab"]))
 
     def test_all_findings_in_one_run_and_the_release(self):
         (self.out / "full").mkdir()
@@ -217,6 +251,13 @@ class RefusalTest(ProjectCase):
                      findings=["templates/projects/python: template.toml is not valid: "])
         self.refused(self.out / "p", "--language", "go", "--name", "billing",
                      "--allow-unreleased", repo=copy, findings=["is a symlink"])
+        self.refused(self.out / "p", "--language", "go", "--name", "go",
+                     "--allow-unreleased", repo=copy,
+                     findings=["is a symlink", "is a reserved word of go"])
+        (copy / ".git/HEAD").write_text("nothing\n")
+        self.refused(self.out / "p", "--language", "go", "--name", "billing",
+                     "--allow-unreleased", repo=copy,
+                     findings=["git cannot read the standards repository"])
 
     def test_a_bundle_without_templates(self):
         r = run(self.repo / "scripts/standards.py", "new-bundle", self.out / "bundle",
@@ -265,6 +306,59 @@ class RollbackTest(unittest.TestCase):
 
     def left(self):
         return sorted(p.name for p in self.target.iterdir())
+
+    def test_a_new_folder_disappears_again(self):
+        self.target = self.target.parent / "new"
+
+        def install(folder, _):
+            (folder / ".standards/sub").mkdir(parents=True)
+            (folder / ".standards/sub/file").write_text("x")
+            (folder / ".claude").mkdir()
+            (folder / ".claude/link").symlink_to(self.target.parent / "billing")
+            raise OSError("no space left")
+
+        self.assertIn("nothing was kept", self.create(install))
+        self.assertFalse(self.target.exists())
+        self.assertTrue((self.target.parent / "billing/LICENSE").is_file())
+
+    def test_a_file_of_somebody_else_stays(self):
+        self.target = self.target.parent / "new"
+
+        def install(folder, _):
+            (folder / "notes.txt").write_text("mine\n")
+            (folder / "src/notes.txt").write_text("mine\n")
+            raise OSError("no space left")
+
+        said = self.create(install)
+        self.assertIn(f"could not be removed: {self.target / 'src'}", said)
+        self.assertEqual(self.left(), ["notes.txt", "src"])
+        self.assertEqual([p.name for p in (self.target / "src").iterdir()], ["notes.txt"])
+
+    def test_nothing_is_written_over_or_through_a_link(self):
+        """Another run of the command was faster and owns the folder."""
+        other = self.target.parent / "other"
+        other.write_text("mine\n")
+        real = standards.plan_project
+
+        def plan(*args):
+            planned = real(*args)
+            (self.target / ".env.example").symlink_to(other)
+            (self.target / "README.md").write_text("mine\n")
+            return planned
+
+        with mock.patch.object(standards, "plan_project", plan):
+            self.create(lambda *_: self.fail("the installation must not start"))
+        self.assertEqual(self.left(), [".env.example", ".git", "LICENSE", "README.md"])
+        self.assertEqual(other.read_text(), "mine\n")
+
+    def test_an_unexpected_error_also_removes_the_project(self):
+        def install(*_):
+            raise UnicodeDecodeError("utf-8", b"x", 0, 1, "broken")
+
+        with self.assertRaises(UnicodeDecodeError):
+            standards.create_project(REPO, [str(self.target), "--language", "python"],
+                                     lambda allowed: None, install)
+        self.assertEqual(self.left(), [".git", "LICENSE"])
 
     def test_the_fourth_file_cannot_be_written(self):
         real, count = builtins.open, []
@@ -320,7 +414,8 @@ def lock_packages(folder):
         return {p["name"] for p in lock["package"]}
     if (folder / "pnpm-lock.yaml").exists():
         text = (folder / "pnpm-lock.yaml").read_text(encoding="utf-8")
-        packages = text.split("\npackages:\n")[1].split("\nsnapshots:\n")[0]
+        parts = text.split("\npackages:\n")[1:]   # one of pnpm itself, one of the project
+        packages = "\n".join(p.split("\nsnapshots:\n")[0] for p in parts)
         return set(re.findall(r"^  '?(@?[^@'\s]+)@", packages, re.M))
     return set()
 
@@ -368,6 +463,7 @@ class TemplateTest(unittest.TestCase):
         text = (PROJECTS / "c/template.toml").read_text(encoding="utf-8")
         for old, new, key in (("schema = 1", "schema = 2", "schema"),
                               ('language = "c"', 'language = "d"', "language"),
+                              ("schema = 1", "schema = true", "schema"),
                               ("needs = [", "need = [", "need"),
                               ("setup = []", "setup = [[]]", "setup"),
                               ("reports = ", "says = ", "fault")):
@@ -399,7 +495,7 @@ class TemplateTest(unittest.TestCase):
 
     def test_the_words_of_the_template_disappear(self):
         for language in LANGUAGES:
-            for path, (text, _) in standards.template_files(REPO, language).items():
+            for path, (text, _) in standards.template_files(REPO, language)[0].items():
                 if path != "template.toml":
                     new = standards.renamed(path + "\n" + text, "billing-api",
                                             "example.com/billing-api")
@@ -444,8 +540,9 @@ class LibraryChoiceTest(ProjectCase):
 class TrialTest(ProjectCase):
     """P3.2: the trial script, with programs that only pretend to be there."""
 
-    def trial(self, *languages, gate_finds=True, missing=()):
-        """(exit status, lines) of a trial with simulated steps."""
+    def trial(self, *languages, gate_finds=True, missing=(), fails=None, says=None):
+        """(exit status, lines) of a trial with simulated steps. `fails` is a word of the
+        command that fails, `says` what the gate prints about the fault."""
         trial = load_trial()
         self.steps = []
 
@@ -453,6 +550,8 @@ class TrialTest(ProjectCase):
             self.steps.append(command)
             if command[:2] == ["git", "status"]:
                 return True, ""
+            if fails and any(fails in word for word in command):
+                return False, "it broke\n"
             if "new-project" in command:
                 Path(command[3]).mkdir()
             planted = list(Path(folder).rglob("*fault*")) or "zig" in str(folder)
@@ -460,7 +559,7 @@ class TrialTest(ProjectCase):
                 self.gates = getattr(self, "gates", 0) + 1
                 manifest = tomllib.loads((PROJECTS / self.language(folder) / "template.toml")
                                          .read_text())
-                return not gate_finds, manifest["fault"]["reports"]
+                return not gate_finds, says or manifest["fault"]["reports"]
             return True, ""
 
         said = []
@@ -487,6 +586,39 @@ class TrialTest(ProjectCase):
             "templates: 1 of 2 passed"]))
         names = [c[c.index("--name") + 1] for c in self.steps if "--name" in c]
         self.assertEqual(names, LISTS["trial_names"])
+        steps = [c for c in self.steps if "new-project" not in c and c[:2] != ["git", "status"]]
+        check = [sys.executable, ".standards/standards.py", "check"]
+        once = [["git", "init", "--quiet"], ["uv", "sync", "--locked"], GATE.split(), check]
+        self.assertEqual(steps, [*once, *once, GATE.split(), *once])
+        self.assertEqual(list((self.out / "trial").iterdir()) if (self.out / "trial").exists()
+                         else [], [])
+
+    def test_each_step_can_fail(self):
+        for word, step in (("new-project", "new-project"), ("init", "git init"),
+                           ("download", "setup"), ("check.sh", "gate"),
+                           (".standards/", "standards check")):
+            with self.subTest(step=step):
+                shutil.rmtree(self.out / "trial", ignore_errors=True)
+                code, said = self.trial("go", fails=word)
+                self.assertEqual(code, 1)
+                self.assertEqual(said[0], "it broke\n")
+                self.assertRegex(said[1], f"^go: failed at {step} with the name ab; fix: ")
+                self.assertEqual(said[2], "templates: 0 of 1 passed")
+        shutil.rmtree(self.out / "trial", ignore_errors=True)
+        code, said = self.trial("go", says="something else")
+        self.assertEqual(code, 1)
+        self.assertIn("failed at planted fault", "".join(said))
+
+    def test_removing_a_project_follows_no_link(self):
+        folder, outside = self.out / "project", self.out / "outside"
+        (folder / "locked").mkdir(parents=True)
+        outside.mkdir(mode=0o700)
+        (folder / "locked/link").symlink_to(outside)
+        (folder / "locked/dangling").symlink_to(self.out / "nothing")
+        (folder / "locked").chmod(0o500)
+        load_trial().remove(folder)
+        self.assertFalse(folder.exists())
+        self.assertEqual(outside.stat().st_mode & 0o777, 0o700)
 
     def test_a_fault_that_stays_hidden(self):
         code, said = self.trial("go", gate_finds=False)

@@ -1,14 +1,14 @@
 //! The rules. This module knows no files and no command line.
 
-use jiff::Timestamp;
+use jiff::civil::DateTime;
 
 /// Something to do until a point in time.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Task {
     /// What to do.
     pub title: String,
-    /// When it is due.
-    pub due: Timestamp,
+    /// When it is due, in UTC.
+    pub due: DateTime,
 }
 
 /// Where the tasks come from.
@@ -23,11 +23,11 @@ pub trait TaskSource {
     fn tasks(&self) -> Result<Vec<Task>, Self::Error>;
 }
 
-/// Returns the tasks that are due at `now`, the oldest first.
+/// Returns the tasks that are due at `now` (UTC), the oldest first.
 ///
 /// # Errors
 /// Passes on the error of the source.
-pub fn due_tasks<S: TaskSource>(source: &S, now: Timestamp) -> Result<Vec<Task>, S::Error> {
+pub fn due_tasks<S: TaskSource>(source: &S, now: DateTime) -> Result<Vec<Task>, S::Error> {
     let mut tasks = source.tasks()?;
     tasks.retain(|task| task.due <= now);
     tasks.sort_by_key(|task| task.due);
@@ -37,6 +37,8 @@ pub fn due_tasks<S: TaskSource>(source: &S, now: Timestamp) -> Result<Vec<Task>,
 #[cfg(test)]
 mod tests {
     use std::convert::Infallible;
+
+    use jiff::civil::date;
 
     use super::*;
 
@@ -50,17 +52,17 @@ mod tests {
         }
     }
 
-    fn task(second: i64) -> Task {
+    fn task(second: i8) -> Task {
         Task {
             title: second.to_string(),
-            due: Timestamp::from_second(second).unwrap(),
+            due: date(2026, 1, 5).at(12, 0, second, 0),
         }
     }
 
     #[test]
     fn due_tasks_come_oldest_first() {
         let source = Fixed(vec![task(10), task(11), task(5)]);
-        let now = Timestamp::from_second(10).unwrap();
+        let now = date(2026, 1, 5).at(12, 0, 10, 0);
         assert_eq!(due_tasks(&source, now), Ok(vec![task(5), task(10)]));
     }
 }

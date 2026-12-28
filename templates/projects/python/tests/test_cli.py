@@ -19,14 +19,14 @@ def test_prints_due_tasks_oldest_first(file: Path, capsys: pytest.CaptureFixture
         """[
             {"title": "Second", "due": "2020-01-02T09:00:00Z"},
             {"title": "Third", "due": "2020-01-02T11:00:00.75+02:00"},
-            {"title": "First", "due": "2020-01-01T09:00:00Z"},
+            {"title": "First", "due": "0999-01-01T09:00:00Z"},
             {"title": "Far", "due": "2999-01-01T09:00:00Z"}
         ]""",
         encoding="utf-8",
     )
     assert main([str(file)]) == 0
     assert capsys.readouterr().out.splitlines() == [
-        "2020-01-01T09:00:00Z  First",
+        "0999-01-01T09:00:00Z  First",
         "2020-01-02T09:00:00Z  Second",
         "2020-01-02T09:00:00Z  Third",
     ]
@@ -40,6 +40,7 @@ def test_prints_due_tasks_oldest_first(file: Path, capsys: pytest.CaptureFixture
         ('[{"title": "Report", "due": "0001-01-01T00:00:00+01:00"}]', "0.due"),
         ('[{"title": "Report", "due": 1577869200}]', "0.due"),
         ('[{"title": "", "due": "2020-01-01T09:00:00Z"}]', "0.title"),
+        ('[{"title": "a\\nb", "due": "2020-01-01T09:00:00Z"}]', "0.title"),
         ('[{"title": "Report", "due": "2020-01-01T09:00:00Z", "done": true}]', "0.done"),
         ("no JSON", "file"),
     ],

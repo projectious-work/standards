@@ -14,7 +14,7 @@ It needs a network and the programs that each manifest names, and it runs downlo
 packages with your rights. Commit first: a project gets the files of HEAD. Exit
 codes: 0 every template passed, 1 one failed or was not checked, 2 usage error.
 """
-import shutil, subprocess, sys, tempfile, tomllib
+import os, shutil, subprocess, sys, tempfile, tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -85,17 +85,22 @@ def try_language(language, workplace):
             print(f"{language}: failed at {step} with the name {name}; fix: read the "
                   f"output above; kept: {folder}", flush=True)
             return False
-        shutil.rmtree(folder, onexc=make_writable) if sys.version_info >= (3, 12) else \
-            shutil.rmtree(folder, onerror=make_writable)
+        remove(folder)
     print(f"{language}: ok ({len(TRIAL_NAMES)} names, planted fault found)", flush=True)
     return True
 
 
-def make_writable(remove, path, _):
-    """Some package managers write files that nobody may change."""
-    Path(path).parent.chmod(0o755)
-    Path(path).chmod(0o755)
-    remove(path)
+def remove(folder):
+    """Remove a project. Go writes folders that nobody may change, so they become
+    writable first; a link is never followed."""
+    for path, folders, _ in os.walk(folder):
+        for name in folders:
+            inner = Path(path, name)
+            if not inner.is_symlink():
+                inner.chmod(0o755)
+    shutil.rmtree(folder, ignore_errors=True)
+    if folder.exists():
+        print(f"warning: {folder} could not be removed", file=sys.stderr, flush=True)
 
 
 def main(arguments):

@@ -42,7 +42,7 @@ def _parse_time(value: object) -> datetime:
 class _TaskRecord(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
-    title: str = Field(min_length=1)
+    title: str = Field(pattern=r"^\P{Cc}+$")  # one line, no control characters
     due: Annotated[datetime, BeforeValidator(_parse_time)]
 
 

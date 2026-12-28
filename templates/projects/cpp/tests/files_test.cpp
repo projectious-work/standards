@@ -25,7 +25,7 @@ TEST(TextTaskFile, ReadsWhatItWrites) {
 
 TEST(TextTaskFile, RefusesInvalidLines) {
     for (const auto *line : {"2026-01-05T09:00:00 No zone", "2026-02-30T09:00:00Z No such day",
-                             "2026-01-05T09:00:00Z ", "text"}) {
+                             "2026-01-05T09:00:00Z ", "2026-01-05T09:00:00Z a\x1b[31mb", "text"}) {
         const app::TextTaskFile file{write(line)};
         EXPECT_THROW((void)file.tasks(), app::TaskFileError) << line;
     }

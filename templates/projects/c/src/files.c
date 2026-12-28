@@ -1,5 +1,6 @@
 #include "app/files.h"
 
+#include <ctype.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -9,7 +10,7 @@
 #include "banned.h" // IWYU pragma: keep
 
 /* Reads the next line without its line break into `text`. A line that is longer than `size - 1`
- * bytes, or that holds a zero byte, gives a length of `size`. Returns false at the end. */
+ * bytes, or that holds a control character, gives a length of `size`. Returns false at the end. */
 static bool read_line(FILE *file, char *text, size_t size, size_t *length) {
     int byte = getc(file);
     if (byte == EOF) {
@@ -18,7 +19,7 @@ static bool read_line(FILE *file, char *text, size_t size, size_t *length) {
     size_t used = 0;
     bool fits = true;
     for (; byte != EOF && byte != '\n'; byte = getc(file)) {
-        if (byte == '\0' || used == size - 1) {
+        if (iscntrl(byte) || used == size - 1) {
             fits = false;
         } else {
             text[used++] = (char)byte;

@@ -27,5 +27,6 @@ def main(arguments: Sequence[str] | None = None) -> int:
         print(f"error: {error}", file=sys.stderr)
         return 1
     for task in tasks:
-        print(f"{task.due.astimezone(UTC):%Y-%m-%dT%H:%M:%SZ}  {task.title}")
+        due = task.due.astimezone(UTC).replace(tzinfo=None)
+        print(f"{due.isoformat()}Z  {task.title}")
     return 0

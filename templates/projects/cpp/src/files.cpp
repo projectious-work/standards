@@ -1,5 +1,6 @@
 #include "app/files.hpp"
 
+#include <algorithm>
 #include <chrono>
 #include <cstddef>
 #include <filesystem>
@@ -27,6 +28,12 @@ int number(std::string_view text, std::size_t start, std::size_t length) {
         value = (value * decimal) + (digit - '0'); // digits only, checked before
     }
     return value;
+}
+
+bool is_title(std::string_view text) {
+    constexpr unsigned char delete_sign = 0x7F;
+    const auto is_control = [](unsigned char byte) { return byte < ' ' || byte == delete_sign; };
+    return !text.empty() && std::ranges::none_of(text, is_control);
 }
 
 } // namespace
@@ -70,7 +77,7 @@ std::vector<Task> TextTaskFile::tasks() const {
         const std::string_view text{line};
         const auto space = text.find(' ');
         const auto due = parse_time(text.substr(0, space));
-        if (!due || space == std::string_view::npos || space + 1 == text.size()) {
+        if (!due || space == std::string_view::npos || !is_title(text.substr(space + 1))) {
             throw TaskFileError{std::format(
                 "{}:{}: needs a time such as 2026-01-05T09:00:00Z, a space, and a title",
                 path_.string(), number)};

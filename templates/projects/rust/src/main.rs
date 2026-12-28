@@ -1,9 +1,12 @@
 //! The command line: wires the file to the rules and prints the result.
 
-use std::path::PathBuf;
+use std::{
+    io::{Write, stdout},
+    path::PathBuf,
+};
 
 use clap::Parser;
-use jiff::Timestamp;
+use jiff::{Timestamp, tz::TimeZone};
 
 use starter_app::{core::due_tasks, files::JsonTaskFile};
 
@@ -20,8 +23,10 @@ struct Arguments {
 
 fn main() -> anyhow::Result<()> {
     let arguments = Arguments::parse();
-    for task in due_tasks(&JsonTaskFile::new(arguments.file), Timestamp::now())? {
-        println!("{}  {}", task.due, task.title);
+    let now = TimeZone::UTC.to_datetime(Timestamp::now());
+    let mut out = stdout().lock();
+    for task in due_tasks(&JsonTaskFile::new(arguments.file), now)? {
+        writeln!(out, "{}Z  {}", task.due, task.title)?;
     }
     Ok(())
 }

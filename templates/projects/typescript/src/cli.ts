@@ -24,7 +24,8 @@ async function main(): Promise<number> {
   }
   try {
     for (const task of await dueTasks(jsonTaskFile(file), new Date())) {
-      console.log(`${task.due.toISOString().slice(0, 19)}Z  ${task.title}`);
+      // Unlike console.log, this does not hide a full disk.
+      process.stdout.write(`${task.due.toISOString().slice(0, 19)}Z  ${task.title}\n`);
     }
     return 0;
   } catch (error) {

@@ -26,6 +26,7 @@ test.each([
   ['[{"title": "Report", "due": "0001-01-01T00:00:00+01:00"}]', "0.due"],
   ['[{"title": "Report", "due": 1577869200}]', "0.due"],
   ['[{"title": "", "due": "2020-01-01T09:00:00Z"}]', "0.title"],
+  [String.raw`[{"title": "a\nb", "due": "2020-01-01T09:00:00Z"}]`, "0.title"],
   ['[{"title": "Report", "due": "2020-01-01T09:00:00Z", "done": true}]', "done"],
   ["no JSON", "cannot be read"],
 ])("names the invalid place in %s", (content, cause) => {

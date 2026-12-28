@@ -14,7 +14,10 @@ const Time = z.iso
   .transform((text) => new Date(Math.floor(Date.parse(text) / msPerSecond) * msPerSecond))
   .refine((time) => time.getUTCFullYear() > 0 && time.getUTCFullYear() < 10_000, "year");
 
-const Records = z.array(z.strictObject({ title: z.string().min(1), due: Time }));
+/** One line of text without control characters. */
+const Title = z.string().regex(/^\P{Cc}+$/u, "needs one line of text");
+
+const Records = z.array(z.strictObject({ title: Title, due: Time }));
 
 /** The task file is missing or not valid. */
 export class TaskFileError extends Error {

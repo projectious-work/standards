@@ -3,7 +3,7 @@
 use std::{collections::BTreeMap, fs, path::PathBuf};
 
 use anyhow::{Context, bail, ensure};
-use jiff::Timestamp;
+use jiff::{SignedDuration, civil::DateTime};
 
 use crate::core::{Task, TaskSource};
 
@@ -39,7 +39,10 @@ fn parse(record: &BTreeMap<String, String>) -> anyhow::Result<Task> {
     let (Some(title), Some(due), 2) = (record.get("title"), record.get("due"), record.len()) else {
         bail!("needs exactly title and due");
     };
-    ensure!(!title.is_empty(), "title: is empty");
+    ensure!(
+        !title.is_empty() && !title.contains(char::is_control),
+        "title: needs one line of text"
+    );
     let due = parse_time(due).context("due: needs a time such as 2026-01-05T09:00:00Z")?;
     Ok(Task {
         title: title.clone(),
@@ -47,9 +50,9 @@ fn parse(record: &BTreeMap<String, String>) -> anyhow::Result<Task> {
     })
 }
 
-/// Reads a time of RFC 3339 and cuts off what is smaller than a second. jiff alone would also
-/// accept other forms, such as a space instead of the `T`.
-fn parse_time(text: &str) -> Option<Timestamp> {
+/// Reads a time of RFC 3339, in UTC and without what is smaller than a second. jiff alone would
+/// also accept other forms, such as a space instead of the `T`.
+fn parse_time(text: &str) -> Option<DateTime> {
     const WITHOUT_ZONE: &str = "dddd-dd-ddTdd:dd:dd";
     let (time, rest) = text.split_at_checked(WITHOUT_ZONE.len())?;
     let zone_start = rest.find(['Z', '+', '-'])?;
@@ -57,8 +60,27 @@ fn parse_time(text: &str) -> Option<Timestamp> {
     let valid = has_form(time, WITHOUT_ZONE)
         && !time.ends_with("60")
         && (fraction.is_empty() || is_fraction(fraction))
-        && (zone == "Z" || (has_form(&zone[1..], "dd:dd") && &zone[1..] < "24"));
-    valid.then(|| format!("{time}{zone}").parse().ok())?
+        && (zone == "Z"
+            || (has_form(&zone[1..], "dd:dd") && &zone[1..] < "24" && &zone[4..] < "60"));
+    if !valid {
+        return None;
+    }
+    let local: DateTime = time.parse().ok()?;
+    let utc = local.checked_sub(offset(zone)?).ok()?;
+    (utc.year() > 0).then_some(utc)
+}
+
+/// The offset of a zone that has the form `Z` or `+01:00`.
+fn offset(zone: &str) -> Option<SignedDuration> {
+    let Some((hours, minutes)) = zone.get(1..)?.split_once(':') else {
+        return Some(SignedDuration::ZERO);
+    };
+    let seconds = (hours.parse::<i64>().ok()? * 60 + minutes.parse::<i64>().ok()?) * 60;
+    Some(SignedDuration::from_secs(if zone.starts_with('-') {
+        -seconds
+    } else {
+        seconds
+    }))
 }
 
 fn is_fraction(text: &str) -> bool {

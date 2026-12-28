@@ -57,6 +57,8 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
   one-off generated files. Two things need no declaration: a script that only
   runs the checks of the declared languages and tests their preconditions, and
   the configuration and tests that the guide of a declared language asks for.
+  A repository that used a language before its guide existed MAY declare it
+  later.
 - **LNG-008** The repository's committed tool configuration (formatter,
   linter, type checker, compiler flags) is authoritative. Where it differs
   from the guide, the configuration wins and the difference is deliberate.
@@ -79,7 +81,8 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
 - **LNG-016** Whoever writes code uses the library that `[libraries.<language>]`
   in `standards.toml` names for a topic, else the default of the guide. An entry
   needs neither a reason nor an approval; for a topic that the guide leaves out,
-  it is the recommendation of the project. It does not lift the check of name and
+  it is the recommendation of the project. A library that a project already uses
+  stays, also without an entry. The table does not lift the check of name and
   publisher (`SSC-032`), the waiting time (`SSC-031`), the licence rules
   (`SSC-007`), the rules for cryptography and secrets, or the list to avoid,
   which needs an exception (`PRF-005`).

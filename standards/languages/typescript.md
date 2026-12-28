@@ -12,7 +12,7 @@ in `standards.toml`. The general rules are in the
 |---|---|---|
 | **LNG-TS-001** | Style sources | Effective TypeScript (Vanderkam) and the typescript-eslint `strictTypeChecked` and `stylisticTypeChecked` configurations |
 | **LNG-TS-002** | Doc comments | TSDoc (`/** ... */`), presence checked by `eslint-plugin-jsdoc` on exported declarations |
-| **LNG-TS-003** | Versions and packages | Node.js version in `.nvmrc` or `engines`; pnpm, recorded in `packageManager`; `pnpm-lock.yaml` committed |
+| **LNG-TS-003** | Versions and packages | Node.js version in `.nvmrc` or `engines`, 22.18 or newer to run TypeScript without a build; pnpm, recorded in `packageManager`; `pnpm-lock.yaml` committed |
 | **LNG-TS-004** | Formatter | Prettier |
 | **LNG-TS-005** | Linter | ESLint with typescript-eslint; `eslint-plugin-import-x` for the rules on imports and exports |
 | **LNG-TS-006** | Type checker | `tsc --noEmit` of TypeScript 7 (`LNG-TS-023`) |

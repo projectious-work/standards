@@ -23,10 +23,13 @@ class NotInstallable(Exception):
 def release_state(source_root, allow_unreleased):
     """(version, commit) of the checkout; NotInstallable when it is not clean, or
     no release and that is not allowed."""
-    if git(source_root, "status", "--porcelain") != "":
+    status = git(source_root, "status", "--porcelain")
+    if status != "":
         raise NotInstallable(
             f"{source_root}: not a clean git checkout; commit or discard "
             "changes and rerun",
+            "git cannot read the standards repository; fix: run from a complete checkout"
+            if status is None else
             "the standards repository is not a clean checkout; fix: commit or discard "
             "its changes")
     commit = git(source_root, "rev-parse", "HEAD")

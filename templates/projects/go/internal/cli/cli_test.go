@@ -49,6 +49,11 @@ func TestRefusesInvalidFiles(t *testing.T) {
 	cases := map[string]string{
 		"no zone":        `[{"title": "Report", "due": "2020-01-01T09:00:00"}]`,
 		"30 February":    `[{"title": "Report", "due": "2020-02-30T09:00:00Z"}]`,
+		"short hour":     `[{"title": "Report", "due": "2020-01-01T9:00:00Z"}]`,
+		"comma":          `[{"title": "Report", "due": "2020-01-01T09:00:00,5Z"}]`,
+		"large offset":   `[{"title": "Report", "due": "2020-01-01T09:00:00+24:00"}]`,
+		"offset minutes": `[{"title": "Report", "due": "2020-01-01T09:00:00+01:60"}]`,
+		"two lines":      `[{"title": "a\nb", "due": "2020-01-01T09:00:00Z"}]`,
 		"number":         `[{"title": "Report", "due": 1577869200}]`,
 		"empty title":    `[{"title": "", "due": "2020-01-01T09:00:00Z"}]`,
 		"no due":         `[{"title": "Report"}]`,

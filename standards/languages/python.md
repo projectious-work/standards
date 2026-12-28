@@ -69,7 +69,7 @@ agent can add up.
 
 | ID | Avoid |
 |---|---|
-| **LNG-PY-012** | `pickle` or `shelve` for data from outside the process; `requests` in new code (HTTPX2 covers it, also async) |
+| **LNG-PY-012** | `pickle` or `shelve` for data from outside the process; `requests` in new async-capable code (HTTPX2 covers both) |
 
 ## Rules
 

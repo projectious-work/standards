@@ -34,7 +34,7 @@ fn prints_due_tasks_oldest_first() {
             {"title": "Second", "due": "2020-01-02T09:00:00Z"},
             {"title": "Third", "due": "2020-01-02T11:00:00.75+02:00"},
             {"title": "First", "due": "2020-01-01T09:00:00Z"},
-            {"title": "Far", "due": "2999-01-01T09:00:00Z"}
+            {"title": "Never", "due": "9999-12-31T23:59:59Z"}
         ]"#,
     );
     let (code, out, _) = run(&[&file], "");
@@ -52,6 +52,9 @@ fn refuses_invalid_files() {
         r#"[{"title": "Report", "due": "2020-01-01 09:00:00Z"}]"#,
         r#"[{"title": "Report", "due": "2020-01-01T09:00:60Z"}]"#,
         r#"[{"title": "Report", "due": "2020-02-30T09:00:00Z"}]"#,
+        r#"[{"title": "Report", "due": "2020-01-01T09:00:00+01:60"}]"#,
+        r#"[{"title": "Report", "due": "0001-01-01T00:00:00+01:00"}]"#,
+        r#"[{"title": "a\nb", "due": "2020-01-01T09:00:00Z"}]"#,
         r#"[{"title": "Report", "due": 1577869200}]"#,
         r#"[{"title": "", "due": "2020-01-01T09:00:00Z"}]"#,
         r#"[{"title": "Report", "due": "2020-01-01T09:00:00Z", "done": ""}]"#,

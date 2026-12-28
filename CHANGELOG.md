@@ -49,13 +49,16 @@ All notable changes to the standards are listed here. The format follows
 - The guides for Python, TypeScript, Go, and Rust list their libraries by topic, with one
   default each (`LNG-004`). New defaults, among others: HTTPX2 in place of HTTPX, FastAPI,
   Fastify, axum, Alembic, Polars, and jiff. Existing choices stay as they are
-  (`LNG-008`). Roadmap: RM-69.
+  (`LNG-016`). `LNG-RS-020` keeps thiserror, anyhow, and tokio outside the table.
+  Roadmap: RM-69.
 - `LNG-TS-018` is checked by `eslint-plugin-import-x`, because `eslint-plugin-import` does
-  not support ESLint 10. `LNG-GO-004`: `go.mod` pins `goimports`. `LNG-C-006` leaves out a
+  not support ESLint 10. `LNG-TS-006`: `tsc` comes from TypeScript 7. `LNG-GO-004` and
+  `LNG-GO-008`: `go.mod` pins `goimports`, and the gate calls `go tool goimports`. `LNG-C-006` leaves out a
   check that reports every `fprintf`, and `LNG-C-009` also covers new files. `LNG-RS-003`:
   Cargo 1.100 can wait 7 days for new versions itself. Roadmap: RM-69.
 - `LNG-007` and `LNG-014`: check scripts and the configuration that a guide asks for need
-  no declared language, and the owner may ask for a guide early. Roadmap: RM-69.
+  no declared language, and the owner may ask for a guide early. A repository that already
+  has C++ or HTML and CSS may declare the new guides later. Roadmap: RM-69.
 
 - `LNG-002` and `LNG-003`: a language guide also names the profiler of its language. A
   committed choice of a repository stays as it is (`LNG-008`). Roadmap: RM-68.

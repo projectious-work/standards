@@ -1,0 +1,46 @@
+slug = "standards-architecture"
+kind = "architecture"
+version = 18
+status = "frozen"
+supersedes = "standards-architecture@v17"
+basis = ["standards@v14"]
+roadmap = ["RM-72"]
+decisions = []
+
+[answers]
+figures = false
+options = false
+plan = false
+concept = false
+incident = false
+running = false
+architecture = true
+module = true
+network = "The tool opens no connection."
+data = "The tool stores nothing. The lines stand in the message of the merge commit."
+process = "The steps stand in standards-adherence@v1, which is approved together with this version."
+messages = "Only the project and the tool take part."
+code = false
+breaking = "Without the new line in the settings, every command writes the same files as before."
+costs = false
+
+[[view]]
+kind = "context"
+title = "The product and those who use it"
+file = "diagrams/context.toml"
+caption = "New: a maintainer sees how the standards are used."
+alt = "The owner, agents, and maintainers use the standards product. It takes the look of a company and the history from git, and makes pages for the person who approves. New is that maintainers get a report on the use of skills and rules, which the product counts from the history."
+
+[[view]]
+kind = "container"
+title = "What the product consists of"
+file = "diagrams/container.toml"
+caption = "Only the lines in the history say more than before."
+alt = "The tool reads the rules and the theme, installs a copy in a project, creates projects from templates, compares proofs, and makes the approval page and the charts. The history script makes the history page. The tool also reads lines in the messages of merges. New is that these lines name skills and broken rules, which the tool counts."
+
+[[view]]
+kind = "component"
+title = "The modules that count the records"
+file = "diagrams/components.toml"
+caption = "One module is new."
+alt = "The module commands starts the new module adherence. It asks checks for the lines of a proof, repository for the settings, bundle for the skills, formats for the data files, and foundation for the history, the only module that starts git."
