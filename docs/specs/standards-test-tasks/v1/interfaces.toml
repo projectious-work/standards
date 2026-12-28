@@ -22,7 +22,7 @@ options = [
   "--dry-run: print the plan and start nothing",
 ]
 time_limit = "20 minutes for one run"
-exit = "0 if every run has a result, 1 otherwise, 2 for a wrong call"
+exit = "0 if every run that was asked for has a record, 1 otherwise, 2 for a wrong call"
 requirements = ["STK-011", "STK-012", "STK-013", "STK-014", "STK-015", "STK-016", "STK-017"]
 
 [[command]]
@@ -50,7 +50,7 @@ keys = [
   "prompt: text",
   "criterion: list of {id, text, rule | from}; absent for a task without rules",
   "misses: table of wrong solution to list of criterion IDs",
-  "removed: table of <kind>/<name> to list of paths of the start that this solution deletes; optional",
+  "removed: table of reference, other/<name>, or wrong/<name> to list of paths of the start that this solution deletes; optional",
 ]
 requirements = ["STK-002", "STK-003", "STK-006", "STK-007"]
 
@@ -81,7 +81,7 @@ values = [
   "skills_opened: skills of the bundle whose SKILL.md a tool_use Read names in 'input.file_path'",
   "standards_opened: files in .standards/ that a tool_use Read names in 'input.file_path'",
   "ended, turns, cost_usd, output_tokens: 'subtype', 'num_turns', 'total_cost_usd', 'usage.output_tokens' of the event type result",
-  "outside: true if a tool_use of Read, Write, Edit, Glob, or Grep names a path outside the folder and its tool_result is no error",
+  "outside: true if a tool_use of Read, Write, Edit, Glob, or Grep names a path outside the folder (STK-014) and its tool_result is no error",
 ]
 result = "the event result exists, its is_error is false, and its subtype is success; subtype error_max_budget_usd is the ending cost limit"
 requirements = ["STK-014", "STK-015", "STK-016"]
@@ -172,12 +172,12 @@ requirements = ["STK-003"]
 
 [[message]]
 id = "task.hint"
-text = "tasks/<task>: <prompt | file> names <word>; fix: describe the work only"
+text = "tasks/<task>: <prompt | file> names <word>; fix: describe the work only | start holds <file>; fix: remove it"
 requirements = ["STK-004"]
 
 [[message]]
 id = "task.score"
-text = "tasks/<task>: <start | reference | other/<name> | wrong/<name>>: <criterion> is <met before any work | not met | met, but misses names it | in no list of misses | not met, and misses does not name it>; fix: <action>"
+text = "tasks/<task>: <start | reference | other/<name> | wrong/<name>>: <criterion> is <met before any work | not met | met, but misses names it | in no list of misses | missed only by solutions that meet nothing | not met, and misses does not name it>; fix: <action>"
 requirements = ["STK-007"]
 
 [[message]]

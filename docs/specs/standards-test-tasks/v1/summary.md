@@ -74,12 +74,12 @@ Another model reads the result and gives points.
 | Cost | About 12 US dollars for each complete run, 33 at most with the default settings. Failed attempts that are repeated cost extra. |
 | Where and when | You start it on your computer, because the agent program is not signed in in the cloud. Recommended before releases with new features and before a new standard model. A missing run stops no release. |
 | No target value | The report counts and does not judge. A target would tempt people to write the standards for the test. |
-| Accepted limit | The check does not see whether a program works. |
-| Accepted risk: chance | Three runs show large differences only. |
+| Accepted limit | The check does not see whether a program works. Starting the results in a container and a second model as judge were rejected. |
+| Accepted risk: chance | Three runs show only large differences. |
 | Accepted risk: a right solution is rejected | The report shows where to look. |
 | Accepted risk: other files | The agent program refuses other folders, and the script drops a run that got around it. A stricter mode exists, but it does not load skills. |
 | No foreign tool | The four rules come from a research project of NVIDIA; its program is not used. |
-| Only Claude Code | Other agent programs can follow. |
+| Only Claude Code | Others can follow. |
 | Second part | Statistics from real projects get a contract of their own. |
 | Open decisions | None. |
 
@@ -132,7 +132,8 @@ project, or the installed standards is checked. A command tests this for all tas
 each time the standards are tested.
 
 The runs themselves cost money. The script therefore names the number of runs and the highest sum first. Each agent works
-in a folder of its own, without a command line, and the checking programs are out of its reach. Interrupted runs can be
+in a folder of its own, without a command line. The checking programs are not in that folder, and the agent program refuses
+access to others. Interrupted runs can be
 continued.
 
 The report shows for each rule how often it was kept with and without the standards. A rule that is kept without them

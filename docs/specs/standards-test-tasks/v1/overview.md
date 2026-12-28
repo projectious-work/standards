@@ -29,8 +29,8 @@ In scope: a suite of small tasks in this repository, the check of the tasks, the
 ## Assumptions and dependencies
 
 - The runs need a computer on which the program `claude` is signed in. The check and the report need only Python.
-- The harness refuses an agent without a shell to use files outside its folder. This is tried before the first complete
-  run (`STK-014`).
+- The harness refuses an agent without a shell to use files outside its folder. This is tried before the first
+  complete run (`STK-014`).
 - The rules that the first tasks cite stay in force.
 
 ## Decisions and alternatives
@@ -39,13 +39,14 @@ In scope: a suite of small tasks in this repository, the check of the tasks, the
   reference full on each criterion, grader before the reference solution, other right solutions pass, nothing graded
   that the agent could not know. The program itself is not used: it is a research script and needs Docker.
 - **"Could know" includes the installed standards.** Whether an agent finds a rule that the task does not mention is
-  what is measured. So each criterion names either a rule or a passage of the task. In the runs without the standards a
-  missed rule is no mistake of the agent, only the point of comparison.
+  what is measured. So each criterion names either a rule or a passage of the task. In the runs without the standards
+  a missed rule is no mistake of the agent, only the point of comparison.
 - **"Does not do X" counts only after the work was done.** Otherwise the untouched project would keep such a rule.
 - **Runs and grading are separate.** The run saves the files, and the report grades them. A repaired grader needs no
   new runs, and no grader is near the agent. Grading during the run: rejected for both reasons.
 - **Graders read files and run nothing from them.** A result is written by an agent and is untrusted. Running it in a
   container: rejected for now, it needs a container engine on the computer.
+- **No second model as a judge.** It judges differently each time, needs control cases of its own, and costs more.
 - **The agent has file tools but no shell.** With a shell it could reach the graders and the rest of the computer.
 - **Runs stopped at a limit are not repeated.** Otherwise only the lucky, cheap attempts would count.
 - **Each criterion needs a wrong solution that breaks it.** Without one, a grader that ignores the rule and looks only
