@@ -1,0 +1,100 @@
+[[node]]
+id = "commands"
+name = "commands"
+column = 0
+row = 0
+type = "module, changed"
+text = "starts a command"
+
+[[node]]
+id = "adherence"
+name = "adherence"
+column = 1
+row = 0
+height = 5
+role = "main"
+type = "module"
+text = "counts the records"
+source = "STA-082"
+new = true
+
+[[node]]
+id = "foundation"
+name = "foundation"
+column = 2
+row = 0
+type = "module"
+text = "the only place that starts git"
+source = "STA-052"
+
+[[node]]
+id = "checks"
+name = "checks"
+column = 2
+row = 1
+type = "module, changed"
+text = "reads the lines of a proof"
+source = "STA-078"
+
+[[node]]
+id = "bundle"
+name = "bundle"
+column = 2
+row = 2
+type = "module"
+text = "knows the skills"
+source = "STA-005"
+
+[[node]]
+id = "formats"
+name = "formats"
+column = 2
+row = 4
+type = "module"
+text = "reads data files"
+source = "STA-007"
+
+[[link]]
+from = "commands"
+to = "adherence"
+text = "starts"
+new = true
+
+[[link]]
+from = "adherence"
+to = "foundation"
+text = "messages?"
+new = true
+
+[[link]]
+from = "adherence"
+to = "checks"
+text = "skipped?"
+new = true
+
+[[link]]
+from = "adherence"
+to = "bundle"
+text = "which skills?"
+new = true
+
+[[link]]
+from = "adherence"
+to = "formats"
+text = "read this"
+new = true
+
+[[node]]
+id = "repository"
+name = "repository"
+column = 2
+row = 3
+type = "module"
+text = "checks the settings"
+source = "STA-044"
+
+[[link]]
+from = "adherence"
+to = "repository"
+text = "exceptions?"
+new = true
