@@ -304,6 +304,12 @@ groups:
         status: in_progress
         specs: []
         devNote: docs/dev-notes/RM-64-measured-effect-of-skills.md
+      - id: RM-72
+        title: Projects see whether the standards are followed
+        summary: Whoever runs a project sees which skills are used or missing, which rules are broken or switched off, and whether agents follow the standards without being told.
+        status: idea
+        dependencies: [RM-44, RM-64]
+        specs: []
       - id: RM-66
         title: Converted documents are checked against the original
         summary: Readers can rely on numbers and quotations from office files, and hidden text in them does not steer an agent.
