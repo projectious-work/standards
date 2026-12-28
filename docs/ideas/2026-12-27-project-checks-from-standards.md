@@ -34,8 +34,29 @@ keeps it, and fails when it checked nothing (`VER-045`). A list shows for each r
 applies whether it is checked fully, partly, or by a reviewer, so that a green run does
 not claim more than it proves.
 
+## Trial of 2026-12-28
+
+One agent wrote a check for `ARC-008` (Hexagonal Architecture), `ARC-009`, `ARC-016`,
+`ARC-027`, `LNG-012`, and `SEC-009` and ran it on a local copy of processkit. Nothing was
+committed there. The check uses only the Python standard library and reads 194 files in
+under a second.
+
+- It found all ten violations that were planted one at a time.
+- It reports 41 findings: none for `ARC-008`, `ARC-016`, and `SEC-009`, one borderline
+  case for `ARC-009`, 8 suppressions without a reason, and 32 exception handlers without
+  a comment. None is a proven defect.
+- The 32 depend on how strictly the agent read `ARC-027`: some handlers give their reason
+  in the docstring, which the check does not see.
+- processkit already tests its architecture with code of its own. That test missed a
+  planted relative import and a planted dynamic import of an adapter.
+
+Three steps follow for the skill: look for the checks that a project already has and test
+them with planted violations, write down how each rule is read before the check is
+written, and go through the first findings before the check may block a merge.
+
 ## Open questions
 
-- Do the checks run in the local gate, or does `VER-002`, which rules out CI, change?
 - Does each rule carry a mark in the standards that says how far a program can check it?
-- Which project is the first trial?
+- Is this a skill of its own, or a part of an existing one?
+
+The owner chose on 2026-12-28 to try the checks locally first, so `VER-002` stays.
