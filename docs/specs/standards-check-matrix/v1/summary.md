@@ -28,14 +28,14 @@ release. Each project can change this table. A proof in the history shows what r
 
 | Point | What it means |
 |---|---|
-| The defaults of the table | They apply to every project that sets up the table and changes nothing. |
+| The defaults of the table | They apply to every project that uses the table unchanged. |
 | The mandatory core | Your decision of 28 December. To change it for longer, a project needs a limited exception, which then opens the whole core. |
 | The table can be removed | Then core and proof are gone, and the rules from before apply. |
 | The variant `light` | Only credentials, format, tests, known vulnerabilities, and the packages are checked, also at a release. |
 | A project without tests | It needs a limited exception, or it does not use the table. |
 | What can be skipped once | At a merge all but the search for credentials, even the tests. At a release only checks outside the core. |
 | A recommendation for now | Nobody has to use the table, so the release can stay a minor one. |
-| Accepted risk | Someone can claim checks that never ran. The tool cannot see it. A project can also require the result at GitHub, without GitHub Actions. |
+| Accepted risk | Someone can claim checks that never ran, unseen by the tool. A project can also require the result at GitHub, without GitHub Actions. |
 | Accepted risk: the check before a push can be bypassed | The merge runs the checks again. |
 | Names in the history | Who lets a check be skipped stays in the history for good. A role is enough. |
 | Open decisions | None. |
