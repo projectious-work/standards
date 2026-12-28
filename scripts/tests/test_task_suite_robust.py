@@ -67,7 +67,9 @@ class LogTest(unittest.TestCase):
         for event in (use("Skill", skill=["s-one"]), use("Skill", skill={"a": 1}),
                       use("Read", file_path=7), use("Glob", pattern=[".."]),
                       line("assistant", "text", 5, None), {"type": "user", "message": 3},
-                      {"type": ["user"]}, {"type": "result", "usage": 4}):
+                      {"type": ["user"]}, {"type": "result", "usage": 4},
+                      {"type": "result", "total_cost_usd": 10 ** 400},
+                      {"type": "result", "total_cost_usd": float("nan")}):
             with self.subTest(event=event):
                 self.assertEqual(self.verdict(init(*SKILLS), event, DONE), ("success", None))
 
@@ -116,7 +118,8 @@ class FormTest(unittest.TestCase):
             task_suite.shutil.copytree(old / "new-idea", Path(tmp) / "new-idea")
             for a, b in changes:
                 self.assertIn(a, good)
-                (Path(tmp) / "new-idea/task.toml").write_text(good.replace(a, b, 1), "utf-8")
+                changed = "extra = 1\n" + good.replace(a, b, 1)  # two problems at once
+                (Path(tmp) / "new-idea/task.toml").write_text(changed, "utf-8")
                 with self.subTest(change=b):
                     found = task_suite.check_task("new-idea", task_suite.bundle_skills(),
                                                   task_suite.standard_names(), rules, retired)

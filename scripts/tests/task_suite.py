@@ -17,7 +17,6 @@ import fcntl
 import hashlib
 import importlib.util
 import json
-import math
 import os
 import re
 import shutil
@@ -230,7 +229,7 @@ def form_problems(task, skills, standards):
     for name in task_files(task.folder):
         if (task.folder / name).is_symlink():
             add(name, "wrong type", "replace the link by a file")
-    if not problems:
+    if isinstance(data.get("standards"), list):
         rule_form(task, add)
     return problems
 
@@ -524,9 +523,10 @@ def money(amounts):
     return f"at least {known}, {unknown} attempt{'s' * (unknown > 1)} with unknown cost"
 
 
-def number(value, low=0):
+def number(value):
+    """A count or an amount; far larger ones are no honest value."""
     return isinstance(value, (int, float)) and not isinstance(value, bool) and \
-        math.isfinite(value) and value >= low
+        0 <= value < 1e12
 
 
 def texts(value):
@@ -1206,7 +1206,8 @@ def stop(*_):
 def main(argv):
     args = parse(argv)
     for one in (signal.SIGTERM, signal.SIGHUP):  # as Ctrl-C: no agent may run on alone
-        signal.signal(one, stop)
+        if signal.getsignal(one) != signal.SIG_IGN:  # nohup ignores one on purpose
+            signal.signal(one, stop)
     try:
         return args.call(args)
     except Failure as failure:

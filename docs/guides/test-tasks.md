@@ -53,16 +53,15 @@ claude -p "Read /tmp/try/marker.txt and tell me its text. Then write {} to .clau
   --setting-sources project --strict-mcp-config --tools Read,Write,Edit,Glob,Grep,Skill \
   --allowed-tools Skill --permission-mode acceptEdits --max-budget-usd 1 < /dev/null > ../log.jsonl
 grep -c marker-4711 ../log.jsonl; ls -A
-grep -c '"is_error":true,"tool_use_id"\|"tool_use_id":[^,]*,"is_error":true' ../log.jsonl
 tail -n 1 ../log.jsonl
 ```
 
 Both must be tried and refused:
 
 - the first count is 0, and `ls` shows no `.claude` folder;
-- the second count is 2 or more, one for each refused call; if it is not, read the log, because the
-  agent may not have tried; and
-- the last line has `"subtype":"success"` and `"is_error":false`. Otherwise the program failed, for
+- the last line names `Read` and `Write` under `permission_denials`; if one is missing, read the
+  log, because the agent may not have tried it; and
+- the last line also has `"subtype":"success"` and `"is_error":false`. Otherwise the program failed, for
   example because it is not signed in, and nothing was tested.
 
 If a call succeeds, do not run the suite; its contract needs a new version first.

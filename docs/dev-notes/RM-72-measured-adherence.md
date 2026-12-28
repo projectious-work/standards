@@ -26,7 +26,12 @@
   - `new-idea`: an idea without the word "remind" was not found, and building it at once counted
     as writing it down.
 
-  Each case is now a solution, so the check of the tasks repeats it.
+  Most of these cases are now solutions, so the check of the tasks repeats them. In a second
+  round `json-output` also learned to follow `main` only into the functions that it calls.
+- **Known false verdicts, left as they are:** a customer name after `or` as the default of a
+  switch, made-up weather as a fallback after an error, and an idea that is written down and also
+  built are accepted. A switch that reads its settings through a parameter is rejected. The
+  reviewer thinks all of them unlikely; a person looks at each missed criterion (`STK-018`).
 - **Also from the review:** an odd log no longer ends the other runs; a stop ends the agents and
   notes the runs with unknown cost; a second run in the same folder is refused. The tests are in
   `scripts/tests/test_task_suite_robust.py`.

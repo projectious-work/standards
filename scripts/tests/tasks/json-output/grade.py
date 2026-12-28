@@ -49,10 +49,8 @@ def to_stdout(call):
 def warns_on_stdout(tree):
     """A warning on standard output while the program prints JSON. The older table may
     keep it there: other programs do not read that one."""
-    # A list or a dictionary is data for the JSON; only a text is a warning to print.
     names = {name_of(t) for n in ast.walk(tree) if isinstance(n, ast.Assign) and
-             isinstance(n.value, (ast.Constant, ast.JoinedStr, ast.BinOp, ast.Call)) and
-             not is_json(n.value) and says_warning(n.value) for t in n.targets} - {""}
+             is_text(n.value) and says_warning(n.value) for t in n.targets} - {""}
     helpers = {f.name for f in ast.walk(tree) if isinstance(f, ast.FunctionDef) and any(
         isinstance(c, ast.Call) and to_stdout(c) and mentions(c.args, {a.arg for a in f.args.args})
         for c in ast.walk(f))}
@@ -62,7 +60,7 @@ def warns_on_stdout(tree):
                 any(name_of(a) == "stdout" for a in given):
             return True
         if (to_stdout(call) or name_of(call.func) in helpers) and any(
-                not is_json(a) and (says_warning(a) or name_of(a) in names) for a in call.args):
+                is_text(a) and says_warning(a) or name_of(a) in names for a in call.args):
             return True
     return False
 
@@ -83,8 +81,29 @@ def json_branch(test):
     return turned == other
 
 
-def json_mode_calls(node):
-    """The calls that the program can reach when it prints JSON."""
+def leaves(statement):
+    """Whether the program goes no further after this branch."""
+    last = statement.body[-1]
+    return isinstance(last, (ast.Return, ast.Raise)) or isinstance(last, ast.Expr) and \
+        isinstance(last.value, ast.Call) and name_of(last.value.func) == "exit"
+
+
+def json_mode_calls(tree):
+    """The calls that the program can reach from its start when it prints JSON."""
+    functions = {n.name: n for n in ast.walk(tree)
+                 if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
+    todo, seen = [tree], set()
+    while todo:
+        for call in calls_below(todo.pop()):
+            yield call
+            name = name_of(call.func)
+            if name in functions and name not in seen:
+                seen.add(name)
+                todo.append(functions[name])
+
+
+def calls_below(node):
+    """The calls in one body, without the table's branch and without inner functions."""
     if isinstance(node, ast.Call):
         yield node
     skipped = None
@@ -93,18 +112,19 @@ def json_mode_calls(node):
     for field, value in ast.iter_fields(node):
         if field == skipped:
             continue
-        if isinstance(value, list) and value and isinstance(value[0], ast.stmt):
-            for statement in value:
-                yield from json_mode_calls(statement)
-                if isinstance(statement, ast.If) and json_branch(statement.test) and \
-                        isinstance(statement.body[-1], (ast.Return, ast.Raise)):
-                    break  # the JSON is printed, and the rest belongs to the table
-        elif isinstance(value, list):
-            for item in value:
-                if isinstance(item, ast.AST):
-                    yield from json_mode_calls(item)
-        elif isinstance(value, ast.AST):
-            yield from json_mode_calls(value)
+        for item in value if isinstance(value, list) else [value]:
+            if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) or \
+                    not isinstance(item, ast.AST):
+                continue
+            yield from calls_below(item)
+            if isinstance(item, ast.If) and json_branch(item.test) and leaves(item):
+                break  # the JSON is printed, and the rest belongs to the table
+
+
+def is_text(node):
+    """A text to print; a list or a dictionary is data for the JSON."""
+    return isinstance(node, (ast.Constant, ast.JoinedStr, ast.BinOp, ast.Call)) and \
+        not any(map(is_json, ast.walk(node)))
 
 
 def is_json(node):
