@@ -226,6 +226,12 @@ groups:
         release: v5.0.0
         specs: []
         devNote: docs/dev-notes/RM-21-mutation-testing.md
+      - id: RM-70
+        title: Each push, merge, and release runs the checks it needs
+        summary: Whoever pushes, merges, or releases gets the checks that fit this step without having to remember them, and each project can change, simplify, or once skip that choice in the open.
+        status: idea
+        dependencies: [RM-38]
+        specs: []
   - id: agent-operation
     title: Safe and economical work with agents
     items:
