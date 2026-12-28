@@ -5,7 +5,7 @@
 Public API: the names imported below. Everything else is private.
 """
 from .console import (
-    EXAMPLES_CONSUMER, EXAMPLES_SOURCE, fail, finding_exit, printed, qualify,
+    EXAMPLES_CONSUMER, EXAMPLES_SOURCE, fail, finding_exit, plain, printed, qualify,
     report, set_consumer_mode, shown, usage_error, usage_text,
 )
 from .files import (

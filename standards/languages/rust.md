@@ -11,7 +11,7 @@ general rules are in the [language guides standard](../language-guides.md).
 |---|---|---|
 | **LNG-RS-001** | Style sources | Rust API Guidelines and the Rust Style Guide (implemented by rustfmt) |
 | **LNG-RS-002** | Doc comments | rustdoc (`///` items, `//!` crates and modules); `missing_docs` denied; `cargo doc` runs with warnings denied |
-| **LNG-RS-003** | Versions and packages | Cargo; `rust-toolchain.toml` pins the toolchain; `Cargo.lock` committed for binaries and libraries |
+| **LNG-RS-003** | Versions and packages | Cargo; `rust-toolchain.toml` pins the toolchain; `Cargo.lock` committed for binaries and libraries; `global-min-publish-age = "7 days"` under `[registry]` in `.cargo/config.toml` (`SSC-031`, Cargo 1.100 or newer) |
 | **LNG-RS-004** | Formatter | rustfmt |
 | **LNG-RS-005** | Linter | Clippy with warnings denied; restriction and pedantic lints this guide names are enabled in `[lints.clippy]` of `Cargo.toml` |
 | **LNG-RS-006** | Test runner | `cargo test`; cargo-nextest allowed as the runner |
@@ -40,14 +40,32 @@ The procedure is in [Finding bottlenecks](../software-architecture-and-code-desi
 
 ## Libraries
 
-| ID | Class | Libraries |
+`LNG-004` explains the table. A project replaces a default in `[libraries.rust]` of
+`standards.toml` (`LNG-016`).
+
+| Topic | Default (**LNG-RS-009**) | Allowed (**LNG-RS-010**) |
 |---|---|---|
-| **LNG-RS-009** | Use | serde, thiserror (library errors), anyhow (application errors), clap (CLIs), tracing, tokio (async runtime), rmcp (MCP servers) |
-| **LNG-RS-010** | Allowed | reqwest (HTTP), proptest (property tests), sqlx (database access with checked queries) |
-| **LNG-RS-011** | Avoid | `failure` (deprecated), `lazy_static` and `once_cell` in new code (use `std::sync::LazyLock` and `OnceLock`) |
+| `command-line` | clap | – |
+| `configuration` | serde with toml | config |
+| `validation` | serde with own constructors | garde |
+| `http-client` | reqwest | ureq |
+| `web-service` | axum | – |
+| `database` | sqlx (checked queries) | rusqlite |
+| `migrations` | sqlx | – |
+| `logging` | tracing | – |
+| `dates` | jiff | chrono |
+| `mcp-server` | rmcp | – |
+| `tests` | `cargo test` | insta |
+| `property-tests` | proptest | – |
+
+| ID | Avoid |
+|---|---|
+| **LNG-RS-011** | `failure` (deprecated), `lazy_static` and `once_cell` in new code (use `std::sync::LazyLock` and `OnceLock`) |
 
 ## Rules
 
+- **LNG-RS-020** Beyond the topics of the table, thiserror is the default for errors of
+  libraries, anyhow for errors of applications, and tokio for async code.
 - **LNG-RS-012** No `unwrap` or `expect` outside tests and proven
   invariants: Clippy `unwrap_used` and `expect_used` are denied in
   `[lints.clippy]`, and `clippy.toml` sets `allow-unwrap-in-tests = true` and

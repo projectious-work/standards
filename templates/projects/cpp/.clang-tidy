@@ -1,0 +1,10 @@
+Checks: >
+  -*,bugprone-*,cert-*,clang-analyzer-*,concurrency-*,cppcoreguidelines-*,misc-*,modernize-*,
+  performance-*,readability-function-size,readability-function-cognitive-complexity,
+  -bugprone-easily-swappable-parameters,
+  -modernize-use-trailing-return-type
+WarningsAsErrors: '*'
+HeaderFilterRegex: '(src|include)/.*'
+CheckOptions:
+  readability-function-size.LineThreshold: 100
+  readability-function-cognitive-complexity.IgnoreMacros: true

@@ -19,6 +19,8 @@ usage (standards repository):
   standards.py new-standard --file <name> --prefix <PFX> --kind <kind> --title <text>
                             [--skill <name> | --on-demand <skill>]
   standards.py new-bundle <dir> --name <slug> --owner <text>
+  standards.py new-project <dir> --language <key> [--name <name>] [--module <path>]
+                           [--allow-unreleased]
 options: -h, --help   show this help; --version   print the bundle version"""
 
 USAGE_CONSUMER = """\

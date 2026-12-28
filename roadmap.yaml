@@ -27,8 +27,9 @@ groups:
       - id: RM-69
         title: New projects start from a template for their language
         summary: Whoever starts a project gets a working layout with the recommended tools and libraries of its language, and can replace each of them in the configuration of the project.
-        status: idea
-        specs: []
+        status: in_progress
+        specs: [standards@v13, standards-architecture@v17, standards-project-templates@v1]
+        devNote: docs/dev-notes/RM-69-project-templates.md
   - id: agent-work
     title: How agents work
     items:

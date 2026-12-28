@@ -16,7 +16,7 @@ support is still uneven across compilers and platform toolchains.
 | **LNG-C-003** | Doc comments | Doxygen (`/** ... */`) on every declaration in a public header; Doxygen runs with `WARN_IF_UNDOCUMENTED` and `WARN_AS_ERROR` |
 | **LNG-C-004** | Build | CMake with a committed toolchain and presets file; Meson allowed |
 | **LNG-C-005** | Formatter | clang-format with a committed `.clang-format` |
-| **LNG-C-006** | Linter | clang-tidy with a committed `.clang-tidy`; starting checks `bugprone-*`, `cert-*`, `clang-analyzer-*`, `misc-*`, `readability-function-size` |
+| **LNG-C-006** | Linter | clang-tidy with a committed `.clang-tidy`; starting checks `bugprone-*`, `cert-*`, `clang-analyzer-*`, `misc-*`, `readability-function-size`, without `clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling`, which reports every `fprintf` and `memcpy` |
 | **LNG-C-007** | Test runner | CTest; test builds run under AddressSanitizer and UndefinedBehaviorSanitizer |
 | **LNG-C-008** | Function length | clang-tidy `readability-function-size`, starting at `LineThreshold: 100` |
 
@@ -26,9 +26,9 @@ support is still uneven across compilers and platform toolchains.
 warnings as errors, clang-tidy, the sanitizer test build, and Doxygen:
 
 ```sh
-clang-format --dry-run --Werror $(git ls-files '*.c' '*.h')
+git ls-files -z -co --exclude-standard '*.c' '*.h' | xargs -0 clang-format --dry-run --Werror
 cmake --preset asan-ubsan && cmake --build --preset asan-ubsan
-run-clang-tidy -p build/asan-ubsan
+git ls-files -z -co --exclude-standard '*.c' | xargs -0 clang-tidy -p build/asan-ubsan --quiet
 ctest --preset asan-ubsan
 doxygen Doxyfile
 ```
@@ -77,10 +77,22 @@ The procedure is in [Finding bottlenecks](../software-architecture-and-code-desi
   builds (`ARC-042`); `assert` is for invariants only, never for input
   validation.
 
+## Assembly
+
+- **LNG-C-023** Assembly SHOULD be written only where a measurement shows that compiler
+  output and intrinsics are not enough, or where the hardware offers no other way. The
+  reason stands next to the code.
+- **LNG-C-024** Assembly SHOULD be in files of its own (`.S`) behind a function declared in
+  a header, not inline, and SHOULD follow the calling convention of the platform. Inline
+  assembly names every register and memory it changes.
+- **LNG-C-025** Each routine SHOULD have a version in C with the same behavior. The
+  tests run both on the same input, and the build picks the version for other processors.
+
 ## Agent briefing
 
 > C: ISO C17 with `-pedantic-errors`; SEI CERT C rules; Doxygen on public
 > headers with warnings as errors. clang-format, clang-tidy, strict warnings
 > as errors, CTest under ASan and UBSan. Banned: `gets`, `strcpy`, `strcat`,
 > `sprintf`, `strtok`, `atoi`, unbounded `scanf`. Check every error return;
-> one owner per allocation; check size arithmetic for overflow.
+> one owner per allocation; check size arithmetic for overflow. Assembly only
+> with a measured reason, in its own file, tested against a C version.

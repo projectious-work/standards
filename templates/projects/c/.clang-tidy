@@ -1,0 +1,10 @@
+Checks: >
+  -*,bugprone-*,cert-*,clang-analyzer-*,misc-*,readability-function-size,
+  -bugprone-easily-swappable-parameters,
+  -clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling
+WarningsAsErrors: '*'
+HeaderFilterRegex: '(src|include)/.*'
+CheckOptions:
+  readability-function-size.LineThreshold: 100
+  bugprone-unsafe-functions.CustomFunctions: >
+    ^::(gets|strcpy|strcat|sprintf|vsprintf|strtok|atoi|atol)$,a bounded function,is not bounded

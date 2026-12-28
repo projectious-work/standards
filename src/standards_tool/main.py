@@ -25,6 +25,8 @@ Usage (from a checkout of the standards repository at a release tag):
                                                 # fails on open placeholders;
                                                 # --base adds checks against a ref
     python3 scripts/standards.py check-specs [--base <ref>]
+    python3 scripts/standards.py new-project <dir> --language <key> [--name <name>]
+        [--module <path>] [--allow-unreleased]  # start a project from a template
 
 Usage inside a consumer repository:
 
@@ -106,6 +108,11 @@ of the commits between `<ref>` and HEAD: one entry for each changed file. The
 reviewer fills it in; `--check` fails until each file is reviewed, or skipped with a
 reason. It writes nothing and does not judge the change. Uncommitted work is not
 part of it.
+
+`new-project` copies the template `templates/projects/<language>/` into a new or empty
+folder, puts in the name of the project, and installs the standards there. It starts no
+package manager; the output names the next steps. If it fails, it removes what it
+created. `--module` is the module path of a Go project.
 
 `release-tag`, here and in a consumer repository, finds the merged commit
 `chore(release): <version>` on `main` or an `lts/*` line, checks it, and sets the

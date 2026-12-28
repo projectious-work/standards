@@ -1,0 +1,32 @@
+# Manifest of this template (standards-project-templates); it is not copied into projects.
+schema = 1
+language = "go"
+needs = ["go", "golangci-lint", "cc"]
+setup = [["go", "mod", "download"]]
+gate = ["sh", "scripts/check.sh"]
+# Names that a project cannot have: words of the language, packages of the lockfile, and targets of the build.
+reserved = [
+  "all", "break", "bufio", "bytes", "case", "chan", "cmd", "cmp", "const", "context", "continue", "crypto",
+  "default", "defer", "else", "embed", "encoding", "errors", "expvar", "fallthrough", "flag", "fmt", "for", "func",
+  "github.com/google/go-cmp", "github.com/yuin/goldmark", "go", "goimports", "golang.org/x/mod", "golang.org/x/net",
+  "golang.org/x/sync", "golang.org/x/sys", "golang.org/x/telemetry", "golang.org/x/tools", "golangci-lint", "goto",
+  "hash", "html", "if", "image", "import", "interface", "internal", "io", "iter", "log", "main", "map", "maps",
+  "math", "mime", "net", "os", "package", "path", "plugin", "range", "reflect", "regexp", "return", "runtime",
+  "select", "slices", "sort", "std", "strconv", "strings", "struct", "structs", "switch", "sync", "syscall",
+  "testing", "time", "tool", "type", "unicode", "unique", "unsafe", "uuid", "var", "vendor", "weak", "work",
+]
+
+[fault]
+file = "internal/fault/fault.go"
+content = """
+// Package fault has a planted fault.
+package fault
+
+import "os"
+
+// Planted ignores an error.
+func Planted() {
+	os.Remove("planted")
+}
+"""
+reports = "errcheck"
