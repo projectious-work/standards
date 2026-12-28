@@ -184,6 +184,12 @@ groups:
         summary: Slow code is made faster at the place that costs the time, because an agent measures it with an established tool of the language before and after the change.
         status: idea
         specs: []
+      - id: RM-73
+        title: Closer checks of Python code and refactorings
+        summary: Hard-to-read Python code, avoided libraries, and tests that were adapted during a refactoring are noticed before the merge.
+        status: in_progress
+        specs: []
+        devNote: docs/dev-notes/RM-73-closer-checks-of-python-and-refactoring.md
   - id: supply-chain
     title: Dependencies and licences
     items:

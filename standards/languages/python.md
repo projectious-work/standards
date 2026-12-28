@@ -16,10 +16,11 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
 | **LNG-PY-002** | Doc comments | Google-style docstrings, checked by Ruff's `D` rules with `convention = "google"` |
 | **LNG-PY-003** | Versions and packages | uv; `.python-version`, `pyproject.toml`, and `uv.lock` are committed |
 | **LNG-PY-004** | Formatter | `ruff format` |
-| **LNG-PY-005** | Linter | `ruff check`; starting rule set `E`, `W`, `F`, `I`, `B`, `UP`, `SIM`, `D`, `ANN`, `BLE`, `S`, `ASYNC`, `PL`, `RUF` |
+| **LNG-PY-005** | Linter | `ruff check`; starting rule set `E`, `W`, `F`, `I`, `B`, `C901`, `UP`, `SIM`, `D`, `ANN`, `BLE`, `S`, `ASYNC`, `DTZ`, `PL`, `TID251`, `RUF` |
 | **LNG-PY-006** | Type checker | mypy with `--strict`, or Pyright in `strict` mode; one per repository |
 | **LNG-PY-007** | Test runner | pytest |
 | **LNG-PY-008** | Function length | Ruff `PLR0915`, starting at `max-statements = 60` |
+| **LNG-PY-020** | Nesting and branches | Ruff `C901`, starting at `max-complexity = 10` |
 
 ## Verification commands
 
@@ -62,6 +63,17 @@ uv run pytest
   or a `pyproject.toml` script.
 - **LNG-PY-019** Paths use `pathlib.Path`; text files are opened with an
   explicit `encoding`.
+- **LNG-PY-021** A library that this guide or the project avoids altogether SHOULD be
+  banned in the Ruff configuration, so that the linter reports the import. A place that
+  still needs it carries a suppression with a reason (`LNG-012`):
+
+  ```toml
+  [tool.ruff.lint.flake8-tidy-imports.banned-api]
+  "requests".msg = "LNG-PY-012: use HTTPX"
+  ```
+
+- **LNG-PY-022** A point in time SHOULD carry its time zone, for example
+  `datetime.now(UTC)`; Ruff's `DTZ` rules report the calls without one.
 
 ## Agent briefing
 
@@ -69,4 +81,5 @@ uv run pytest
 > `ruff format`, `ruff check`, mypy `--strict` or Pyright strict, pytest.
 > Type hints everywhere; validate with Pydantic at trust boundaries; no bare
 > `except`, wrap with `raise ... from`; no blocking calls in async code; no
-> `shell=True` unless reviewed (`SEC-008`).
+> `shell=True` unless reviewed (`SEC-008`). Ban avoided libraries with `TID251`;
+> times carry a time zone.
