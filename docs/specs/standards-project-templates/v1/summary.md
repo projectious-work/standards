@@ -25,28 +25,57 @@ guides name one recommended library, and every project can choose another.
 
 ![From the command to the first change](diagrams/flow.toml)
 
+## Options with pros and cons
+
+### Templates in the repository of the standards (recommended)
+
+You chose this way on 28 December 2026.
+
+- For: a guide and its template change together and carry one version.
+- Against: this repository gets eight small programs that have to be kept up to date.
+- Effort: medium
+
+### One repository per language
+
+Each template has a repository of its own, as the one for MCP servers has.
+
+- For: a button on GitHub creates the project.
+- Against: each change of a guide needs a second change elsewhere, and nobody notices when it is forgotten.
+- Effort: high
+
+### Copier
+
+A program for templates that can also update existing projects.
+
+- For: later changes of a template reach projects that already exist.
+- Against: every project depends on one more program.
+- Effort: medium
+
 ## What you decide
 
 | Point | What it means |
 |---|---|
-| Free use of the template code | Projects may use the code of a template without naming us (licence 0BSD). Otherwise every new project would have to carry our notice. |
-| One template per language | A small command line program, and a static page for HTML with CSS. Templates for web services or libraries follow only when a project misses them. |
-| No later updates | A project gets a copy. If a template changes later, the changelog says what existing projects should copy. |
+| Free use of the template code | Projects need not name us (licence 0BSD). Otherwise each would carry our notice. |
+| One template per language | A small command line program, and a static page for HTML with CSS. More only when a project misses them. |
+| Not in this version | No repositories of their own, and no program that updates existing projects. The changelog says what they should copy. |
 | A recommendation | New projects should start from a template, but do not have to. |
-| Check of the choice | The tool checks that topic and language exist. It does not check whether the code really uses the chosen library. |
-| The TypeScript guide changes | The linter does not support TypeScript 7 yet. The guide names an arrangement of two versions until it does. |
-| Accepted effort | Before each release, the versions in eight templates are updated and tried out. This needs a network and all eight toolchains. |
+| Check of the choice | The tool does not check whether the code really uses the chosen library. |
+| TypeScript | The linter does not support version 7 yet. The guide names an arrangement of two versions until it does. |
+| Accepted effort | Before each release, eight templates are updated and tried. This needs a network and all eight toolchains. |
+| Accepted risk: weaknesses | A template can hold a version with a known weakness until the next release. |
+| Accepted risk: the trial | It runs packages from the network with the rights of the person who starts it. |
+| Accepted risk: Zig | Projects of the same name get the same package number until someone renews it. |
 | Open decisions | None. |
 
 ## Promises
 
 | Promise | Kept by |
 |---|---|
-| The checks of a new project pass before the first own line. | `SPT-014`, `SPT-015` |
+| The checks of a new project pass before the first own line, whatever its name. | `SPT-015`, `SPT-025` |
 | The checks really find mistakes: each template is also tried with a planted one. | `SPT-015` |
 | The command overwrites nothing and leaves nothing behind when it fails. | `SPT-003`, `SPT-006` |
 | The command opens no connection and starts no package manager. | `SPT-007` |
-| A project can replace every recommended library without asking. | `SPT-018` |
+| A project can replace every recommended library without asking, unless the guide advises against the new one. | `SPT-018`, `SPT-019` |
 | The rules on safety and licences apply to a library that a project chose, too. | `SPT-019` |
 
 ## The contract in prose
@@ -69,5 +98,5 @@ rules that protect: a library must exist, come from the right people, have a lic
 new. Libraries that a guide tells to avoid still need an exception.
 
 A template gets old when nobody uses it. That is not a theory: during the trial it came out that the current versions
-of two tools in the TypeScript guide do not work together. So a script creates a project from every template before each
-release, runs its checks, plants a mistake, and expects the checks to find it.
+of two tools in the TypeScript guide do not work together. So before each release the versions are
+updated. Then a script creates projects from every template, runs their checks, plants a mistake, and expects the checks to find it.

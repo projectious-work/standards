@@ -15,7 +15,7 @@ column = 1
 row = 0
 role = "main"
 type = "tool"
-text = "template, name, and standards"
+text = "or write nothing and name the repair"
 source = "SPT-004"
 new = true
 
@@ -42,8 +42,8 @@ source = "SPT-014"
 [[node]]
 id = "replace"
 name = "Replace the example"
-column = 1
-row = 1
+column = 2
+row = 2
 role = "person"
 type = "user or agent"
 text = "with the first own feature"
@@ -54,6 +54,21 @@ from = "command"
 to = "create"
 text = "starts"
 new = true
+
+[[node]]
+id = "repair"
+name = "Repair the call"
+column = 1
+row = 1
+role = "person"
+type = "user"
+text = "another folder or name"
+source = "SPT-006"
+
+[[link]]
+from = "create"
+to = "repair"
+text = "refused"
 
 [[link]]
 from = "create"

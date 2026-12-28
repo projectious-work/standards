@@ -48,7 +48,15 @@ table `[libraries]`.
   package manager is needed.
 - **`web` as one guide** for HTML and CSS, because no project has one without the other. Its tools run on Node.js.
 - **The fingerprint of Zig is computed from the name.** A random one would give other files on each run (`STA-004`).
-  Two projects of the same name get the same one; the README of the template says how to renew it before publishing.
+  Two projects of the same name get the same one, which matters only
+  when both are published as packages; the README of the template says how to renew it before publishing.
+- **Code does not depend on the length of the name.** A formatter wraps and sorts lines by it, so a check that passes for
+  one name fails for another; a review found this in C, C++, Rust, and Python. C and C++ have a fixed prefix instead.
+- **Only files that git tracks are copied.** What work on a template leaves behind, such as `.env` or installed
+  packages, must not get into a project.
+- **`commands` runs the parts one after another:** `scaffold` creates the files, then the existing installation runs. So
+  no module is added, and `scaffold` does not depend on `commands`.
+- **The gate script needs no declared shell guide.** Otherwise every project would need two more programs for ten lines.
 - **Values of `[libraries]` never enter `AGENTS.md`.** Free text from settings could carry instructions; agents read
   `standards.toml` first anyway.
 
@@ -57,6 +65,7 @@ table `[libraries]`.
 | Risk | Level | Response |
 |---|---|---|
 | Templates get old between releases | medium | The trial is required before each release, with updated versions |
+| The trial runs downloaded packages with the rights of the person who starts it | medium | Accepted: versions are pinned and a week old; the same happens in each project |
 | The trial needs eight toolchains, and somebody skips some | medium | A skipped language is reported as not checked and fails |
 | A recommendation is a matter of taste | low | Each project can replace it with one line |
 | A pinned version has a known vulnerability until the next release | medium | The host reports it for the lockfiles in this repository; a new project updates before its first release |

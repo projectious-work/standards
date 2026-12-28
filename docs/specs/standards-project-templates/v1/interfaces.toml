@@ -24,12 +24,31 @@ requirements = ["SPT-015"]
 [[list]]
 id = "languages"
 values = ["python", "typescript", "go", "rust", "zig", "c", "cpp", "web"]
-requirements = ["SPT-009", "SPT-016"]
+profile = "cli; for web: documentation, because the page needs no design file"
+declared = "the language itself, no other"
+requirements = ["SPT-009", "SPT-012", "SPT-016"]
+
+[[list]]
+id = "table_languages"
+values = ["python", "typescript", "go", "rust", "cpp"]
+requirements = ["SPT-017"]
+
+[[list]]
+id = "trial_names"
+values = ["ab", "billing-api", "customer-relations-archive-app"]
+reason = "the shortest, a common, and the longest name (30 characters)"
+requirements = ["SPT-015", "SPT-025"]
+
+[[pattern]]
+id = "module_path"
+value = '[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(/[A-Za-z0-9_~]([A-Za-z0-9._~-]*[A-Za-z0-9_~-])?)*'
+meaning = "a domain with a dot, then parts that neither begin nor end with a dot"
+requirements = ["SPT-002"]
 
 [[list]]
 id = "library_languages"
 values = ["python", "typescript", "go", "rust", "zig", "c", "cpp"]
-requirements = ["SPT-017", "SPT-018"]
+requirements = ["SPT-018"]
 
 [[list]]
 id = "topics"
@@ -49,15 +68,15 @@ keys = [
   "needs: list of programs that setup and gate call",
   "setup: list of commands, each a list of arguments; may be empty",
   "gate: one command as a list of arguments; [\"sh\", \"scripts/check.sh\"]",
-  "reserved: list of identifiers that cannot be a name, such as keywords and names of the standard library in use",
-  "fault: table with file (path in the project, may hold starter_app) and content; the file is new or replaced",
+  "reserved: list of names that the project cannot have: keywords, top-level modules of the standard library, every direct and transitive package of the lockfile, and reserved targets of the build tool",
+  "fault: table with file (path in the project), content, and reports; the file is new or replaced; file and content are subject to SPT-004; the fault passes formatter and build, and the linter finds it, or the tests where the language has no linter; reports is a text of that finding",
 ]
 requirements = ["SPT-002", "SPT-008", "SPT-009", "SPT-015"]
 
 [[format]]
 id = "libraries"
 path = "standards.toml, table [libraries.<language>]"
-keys = ["<topic>: name of the library in its registry; one line, 1 to 100 characters, no control characters"]
+keys = ["<topic>: name of the library in its registry; matches [A-Za-z0-9@][A-Za-z0-9@/._:+-]{0,99}"]
 languages = "library_languages"
 topics = "topics"
 requirements = ["SPT-018"]
@@ -66,10 +85,11 @@ requirements = ["SPT-018"]
 id = "example"
 usage = "<name> [<file>]"
 default = "without <file>, the environment variable <IDENTIFIER>_FILE names it"
-input = "python, typescript, go, rust, zig: a JSON list of {title, due}; c, cpp: one line per task: due, a space, title"
-due = "RFC 3339 with a zone; c, cpp, zig: UTC in the form 2026-01-05T09:00:00Z"
-effect = "prints the tasks that are due now, the oldest first, one line each: due, two spaces, title"
-errors = "a missing file, a time without a zone, an empty title, or an unknown JSON field: exit 1, a message on standard error that names the file, nothing on standard output; no file named at all or two operands: exit 2"
+input = "python, typescript, go, rust, zig: a JSON list of objects with exactly title and due, both strings; c, cpp: one line per task: due, a space, title; the last line may lack its line break"
+due = "an existing date and time; python, typescript, go, rust: RFC 3339 with an upper-case T and a zone, a fraction is cut off; c, cpp, zig: only the form 2026-01-05T09:00:00Z; no leap second"
+limits = "c: 1000 tasks and 200 bytes per title, more is an error"
+effect = "prints the tasks that are due now, the oldest first, equal times in the order of the file, one line each: due in UTC as 2026-01-05T09:00:00Z, two spaces, title; an empty list or file prints nothing, exit 0"
+errors = "a missing file, input of another form, or an empty title: exit 1, a message on standard error that names the file, nothing on standard output; two operands, or no operand while the variable is not set or empty: exit 2"
 requirements = ["SPT-010", "SPT-011"]
 
 [[output]]
@@ -84,24 +104,24 @@ next steps:
   4. <gate>
   5. choose a licence, then replace the example; README.md says where
 """
-detail = "the lines that install prints for each generated skill and link are left out"
+detail = "created names only the files that come from the template; the lines that install prints for each skill, link, and block are left out"
 requirements = ["SPT-008"]
 
 [[output]]
 id = "trial"
 format = """
-<language>: ok (gate passed, planted fault found)
-<language>: failed at <setup | gate | standards check | planted fault>; fix: read the output above
+<language>: ok (<n> names, planted fault found)
+<language>: failed at <new-project | git init | setup | gate | standards check | planted fault> with the name <name>; fix: read the output above; kept: <folder>
 <language>: not checked, needs <program>[, <program>]
 templates: <n> of <n> passed
 """
 requirements = ["SPT-015"]
 
-# Messages: 'error: new-project: <text>', exit 1, on standard output. The conditions of install keep their own messages.
+# Messages: 'error: new-project: <text>', exit 1, on standard output, one line each.
 [[message]]
 id = "project.language"
 text = "--language <value> has no template; fix: use one of <languages>"
-requirements = ["SPT-001"]
+requirements = ["SPT-006", "SPT-009"]
 
 [[message]]
 id = "project.name"
@@ -120,10 +140,15 @@ requirements = ["SPT-003"]
 
 [[message]]
 id = "project.write"
-text = "<dir>: cannot be written (<cause>); fix: check the folder; nothing was kept"
+text = "<dir>: cannot be written (<cause>); fix: check the folder; <nothing was kept | could not be removed: <path>[, <path>]>"
 requirements = ["SPT-006"]
 
 [[message]]
 id = "project.template"
 text = "templates/projects/<language>: <cause>; fix: run from a complete checkout of the standards repository"
-requirements = ["SPT-009"]
+requirements = ["SPT-004", "SPT-009"]
+
+[[message]]
+id = "project.checkout"
+text = "<the standards repository is not a clean checkout; fix: commit or discard its changes | HEAD is no release; fix: check out a release tag, or pass --allow-unreleased>"
+requirements = ["SPT-006", "SPT-015"]
