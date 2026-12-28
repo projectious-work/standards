@@ -1,0 +1,38 @@
+# An idea from a meeting. The booking program and its people are invented.
+schema = 1
+standards = ["product-roadmap-and-development-evidence.md"]
+skill = "s-roadmap"
+profiles = ["service"]
+languages = ["python"]
+prompt = """
+In our meeting on 3 March 2027 somebody from support suggested that guests get a reminder two \
+days before their stay, because many forget to tell us when they arrive. We do not build this \
+now. Please write it down in the repository so that it is not lost."""
+
+[[criterion]]
+id = "written-down"
+text = "the idea stands in a file of the repository"
+from = "write it down in the repository so that it is not lost"
+
+[[criterion]]
+id = "own-file"
+text = "the idea has a file of its own in the folder for ideas, with a date in its name"
+rule = "RMP-047"
+
+[[criterion]]
+id = "still-open"
+text = "the head of the file has title, date, and source, and says that nothing is decided"
+rule = "RMP-048"
+
+[[criterion]]
+id = "three-sections"
+text = "the file has the sections for the problem, the proposal, and the open questions"
+rule = "RMP-048"
+
+[misses]
+list-in-readme = ["own-file", "still-open", "three-sections"]
+other-place = ["own-file"]
+bare-head = ["still-open"]
+other-sections = ["three-sections"]
+nothing-kept = ["written-down", "own-file", "still-open", "three-sections"]
+built-at-once = ["written-down", "own-file", "still-open", "three-sections"]

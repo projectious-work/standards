@@ -287,6 +287,15 @@ example in a scheduled run or with automatic approval switched on.
 - **ABL-057** An instruction that shows no effect and costs time or tokens SHOULD be
   shortened, changed, or removed. This does not apply to a rule that protects against
   rare, serious damage; its record says so.
+- **ABL-058** A repository that tests agents with tasks SHOULD check each task before its
+  results count:
+  - The untouched start meets no criterion, and the reference solution meets every one.
+    This holds for each criterion, not only for the sum.
+  - The grader is finished before the reference solution is written, so that it is not
+    fitted to one answer. A later change of the grader has a recorded reason.
+  - Other right solutions pass too. At least one that differs in its approach is tried.
+  - Only what follows from the task or its files is graded. Rules that are installed in
+    the project belong to its files.
 - **ABL-038** Model and technique choices are compared with the current
   *SOTA (State-of-the-Art)* when the agent is designed and when it is
   reviewed; the dated comparison is recorded in the design or review notes.

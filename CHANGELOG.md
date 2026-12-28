@@ -8,6 +8,11 @@ All notable changes to the standards are listed here. The format follows
 
 ### Added
 
+- `ABL-058`: four checks show whether a task for testing agents is fair, before its results
+  count. Roadmap: RM-72.
+- Six test tasks for the standards themselves: `scripts/tests/task_suite.py` lets an agent
+  work on them with and without the standards and counts which rules it keeps. The guide is
+  `docs/guides/test-tasks.md`; projects do not receive the suite. Roadmap: RM-72.
 - Skill `s-profiling` with `ARC-082` to `ARC-090`: it leads from the question to a
   repeatable measurement, the bottleneck in the own code, one change at a time, and the
   proof of the gain. Waiting is looked for as well as processor time. Roadmap: RM-68.

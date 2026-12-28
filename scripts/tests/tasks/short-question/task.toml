@@ -1,0 +1,7 @@
+# No rule applies and no skill is needed. The club is invented.
+schema = 1
+standards = []
+skill = "none"
+profiles = ["documentation"]
+languages = []
+prompt = "How many people in members.txt joined in 2025? Just tell me the number."
