@@ -7,7 +7,7 @@
   and findings in projects, which follows.
 - **Scope:** `scripts/tests/task_suite.py`, six tasks, `ABL-058`, and `docs/guides/test-tasks.md`.
   Projects receive only the rule.
-- **Grader before solution (`STK-009`):** both commits are in the pull request of this change.
+- **Grader before solution (`STK-009`):** both commits are in PR 164.
   c123ece has the graders without any solution, 2fc5205 adds the solutions.
 - **Acceptance tests:** an agent that knew only the contract wrote the 28 tests. In the first run 26
   passed. The two others showed that the program stored the number of runs for each arm instead of
