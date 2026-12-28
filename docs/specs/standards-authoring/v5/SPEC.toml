@@ -1,0 +1,29 @@
+slug = "standards-authoring"
+kind = "feature"
+version = 5
+status = "frozen"
+supersedes = "standards-authoring@v4"
+basis = ["standards-architecture@v15"]
+roadmap = ["RM-48"]
+decisions = []
+
+[answers]
+figures = false
+options = false
+plan = false
+concept = false
+incident = false
+running = false
+architecture = "The building blocks stay as in standards-architecture@v15, which is approved together with this version."
+module = "No module is added or removed."
+network = "The tool opens no connection."
+data = "Nothing is stored in a new way."
+process = "No step changes."
+messages = "Nobody exchanges other messages than before."
+code = false
+breaking = "Every command works as before. Only the description changes."
+costs = false
+
+[[view]]
+kind = "screen"
+none = "No output changes. The summary shows a message as it is today."
