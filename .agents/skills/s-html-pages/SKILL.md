@@ -1,6 +1,6 @@
 ---
 name: s-html-pages
-description: HTML pages that show work results: comparisons, plans, change walk-throughs, explainers, reports, prototypes, throwaway editors. Not for product interfaces (s-ui-design) or documentation sites (s-public-docs).
+description: HTML pages that show work results: comparisons, plans, change walk-throughs, explainers, reports, prototypes, editors. Not for product interfaces (s-ui-design) or documentation sites (s-public-docs).
 ---
 
 # s-html-pages

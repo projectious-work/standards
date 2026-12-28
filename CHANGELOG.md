@@ -8,6 +8,13 @@ All notable changes to the standards are listed here. The format follows
 
 ### Added
 
+- Skill `s-profiling` with `ARC-082` to `ARC-090`: it leads from the question to a
+  repeatable measurement, the bottleneck in the own code, one change at a time, and the
+  proof of the gain. Waiting is looked for as well as processor time. Roadmap: RM-68.
+- Section `Profiling` in the guides for Python (`LNG-PY-023`, `LNG-PY-024`), TypeScript
+  (`LNG-TS-021`, `LNG-TS-022`), Go (`LNG-GO-018` to `LNG-GO-020`), Rust (`LNG-RS-017` to
+  `LNG-RS-019`), Zig (`LNG-ZIG-016`, `LNG-ZIG-017`), C (`LNG-C-020` to `LNG-C-022`), and SQL
+  (`LNG-SQL-014`): one established profiler for each kind of measurement. Roadmap: RM-68.
 - Skill `s-project-checks` with `VER-054` to `VER-062`: it leads an agent from the
   standards and settings of a repository to a small check program that fits this
   repository, proves it with planted violations, and says what it does not cover.
@@ -21,10 +28,14 @@ All notable changes to the standards are listed here. The format follows
 
 ### Changed
 
+- `LNG-002` and `LNG-003`: a language guide also names the profiler of its language. A
+  committed choice of a repository stays as it is (`LNG-008`). Roadmap: RM-68.
 - `ARC-070`: a fitness function may be a check of the repository's own instead of a
   further tool. Roadmap: RM-71.
 - `LNG-PY-005`: the starting rule set of Ruff also has `C901`, `DTZ`, and `TID251`. A
   committed configuration stays as it is (`LNG-008`). Roadmap: RM-73.
+- `LNG-PY-011`: OR-Tools is an allowed library for scheduling, assignment, routing, and
+  packing problems.
 - `HTM-008`: a page for a decision always shows open points, risks, and the decision;
   before and after and the look only when they say something new. The first measurement of
   the skill `s-html-pages` showed pages twice as long, partly with empty sections.

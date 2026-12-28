@@ -28,6 +28,18 @@ zig build
 zig build test
 ```
 
+## Profiling
+
+The procedure is in [Finding bottlenecks](../software-architecture-and-code-design.md#finding-bottlenecks).
+
+| ID | Measurement | Choice |
+|---|---|---|
+| **LNG-ZIG-016** | Time | perf on Linux: `perf record --call-graph dwarf` and `perf report`; samply on macOS and Windows, on a `ReleaseSafe` build |
+| **LNG-ZIG-017** | Exact counts | Callgrind of Valgrind, on a build with `-mcpu=baseline` |
+
+A build for the own processor can contain instructions that Valgrind does not know; the
+program then stops at once.
+
 ## Libraries
 
 | ID | Class | Libraries |

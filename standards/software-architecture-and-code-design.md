@@ -488,7 +488,8 @@ tick loop also apply the
   the tool, and the environment. Without a measured problem, the simpler
   design stays (`ARC-005`). Object pools in runtimes with a generational
   garbage collector are measured with special care, because they often make
-  things slower.
+  things slower. [Finding bottlenecks](#finding-bottlenecks) says how to
+  measure.
 - **ARC-067** Every cache names its key, the events that invalidate an
   entry, and the code that owns the invalidation. A cache that can serve
   stale data states the staleness its users accept. Build and package
@@ -497,6 +498,63 @@ tick loop also apply the
   Scenario* of the *ISO/IEC 25010* characteristic performance efficiency,
   with its load and environment, and is checked by a benchmark or test that
   the change-risk gate selects (`VER-018`).
+
+## Finding bottlenecks
+
+How a person or an agent finds out why a program is too slow or uses too much memory, and
+proves that a change helped. `ARC-066` says when an optimization is allowed and `ARC-068`
+how a target is written. The profiler of each language is in its guide under
+`## Profiling` ([language guides](language-guides.md)). The `s-profiling` skill carries
+these rules.
+
+- **ARC-082** A bottleneck is named only from a measurement of the running program.
+  Reading the code gives a guess (`EVD-007`), which the measurement confirms or refutes.
+- **ARC-083** A profiler can need rights that the account does not have, for example to
+  attach to a running process or to read the counters of the kernel. An agent MUST NOT
+  change such a setting of the host, or profile a production system, without the approval
+  of a person. It starts the program under the profiler instead, or uses a tool that needs
+  no extra rights.
+
+### Procedure
+
+- **ARC-084** State the question: which operation, with which load, how long it takes or
+  how much memory it needs, and which number is good enough. Without an agreed target,
+  propose one after the baseline (`ARC-085`), mark it as a proposal, and go on. If the
+  target is already met, stop and say so.
+- **ARC-085** Build one command that repeats the slow case. It uses data of realistic size
+  and shape, without personal data (`SDC-007`), and the build that users get, with debug
+  symbols. Work on a copy of the data and keep the output of the first run. Run it at least
+  five times before any change; the median is the baseline, and the smallest and largest
+  value are its spread.
+- **ARC-086** Decide what to profile. Compare the elapsed time with the processor time:
+
+  | Observation | Profile |
+  |---|---|
+  | both nearly equal | processor time |
+  | elapsed time clearly longer | waiting: files, network, database, locks, timers |
+  | processor time longer | processor time of each thread |
+  | memory grows or is the complaint | allocations |
+
+  Some profilers leave out waiting unless told otherwise. A profile that covers much less
+  than the elapsed time is not finished.
+- **ARC-087** Run the profiler of the guide and name the bottleneck: file and line in the
+  repository's own code, its share of the total, and the cause. The function at the top is
+  often a library function such as a string comparison; follow the call path up to the own
+  code that calls it so often. If the time grows faster than the input, show it with an
+  input of double size. If nothing stands out, report that and change nothing.
+- **ARC-088** Estimate the gain before the change: a part with the share *p* of the time
+  makes the whole at most about 1 / (1 − *p*) times faster. If that does not reach the target,
+  say so first.
+- **ARC-089** Change one thing, then run the tests and the same command again, and compare
+  its output with the kept one. Doing less work comes before caches and concurrency
+  (`ARC-066`): a better algorithm or data structure, fewer queries, one request instead of
+  many, a value fetched once for each run instead of again and again. A value that outlives
+  the run is a cache (`ARC-067`). A change whose gain is not larger than the spread is taken
+  back. Repeat from `ARC-086` until the target is met.
+- **ARC-090** Report the target, the command, the environment, the profiler and its version,
+  each bottleneck with its share, the numbers before and after with their spread, and what
+  is the largest part now. Profiles go to a temporary folder, not into the repository,
+  because they can contain paths and data. Code added only for the measurement is removed.
 
 ## Retired rules
 

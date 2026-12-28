@@ -1,0 +1,71 @@
+[[node]]
+id = "folder"
+name = "Results"
+column = 0
+row = 0
+height = 3
+role = "main"
+type = "folder you name"
+text = "yours to delete"
+new = true
+source = "STK-011"
+
+[[node]]
+id = "plan"
+name = "Plan"
+column = 1
+row = 0
+type = "one file"
+text = "version, model, limit, tasks"
+new = true
+source = "STK-017"
+
+[[node]]
+id = "record"
+name = "Run"
+column = 1
+row = 1
+type = "one for each run"
+text = "ending, skills, cost, files of the agent"
+new = true
+source = "STK-015"
+
+[[node]]
+id = "failed"
+name = "Failed attempts"
+column = 1
+row = 2
+type = "one list"
+text = "cause and cost"
+new = true
+source = "STK-016"
+
+[[node]]
+id = "task"
+name = "Task"
+column = 2
+row = 1
+type = "in the repository"
+text = "criteria, grader, solutions"
+new = true
+source = "STK-002"
+
+[[link]]
+from = "folder"
+to = "record"
+text = "holds many"
+
+[[link]]
+from = "folder"
+to = "plan"
+text = "holds one"
+
+[[link]]
+from = "folder"
+to = "failed"
+text = "holds one"
+
+[[link]]
+from = "record"
+to = "task"
+text = "belongs to"

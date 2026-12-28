@@ -33,12 +33,24 @@ uv run mypy --strict .   # or: uv run pyright
 uv run pytest
 ```
 
+## Profiling
+
+The procedure is in [Finding bottlenecks](../software-architecture-and-code-design.md#finding-bottlenecks).
+
+| ID | Measurement | Choice |
+|---|---|---|
+| **LNG-PY-023** | Time | py-spy as a development dependency, started with the program: `py-spy record --idle -o profile.svg -- python app.py`. From Python 3.15 on, `python -m profiling.sampling run app.py` of the standard library instead |
+| **LNG-PY-024** | Memory | `tracemalloc` of the standard library |
+
+Without `--idle`, py-spy leaves out waiting (`ARC-086`). With `-f raw` it writes text that an
+agent can add up.
+
 ## Libraries
 
 | ID | Class | Libraries |
 |---|---|---|
 | **LNG-PY-010** | Use | Pydantic (validation at trust boundaries), HTTPX (HTTP clients), pytest, the standard `logging` module (logging), the official MCP SDK `mcp` (MCP servers) |
-| **LNG-PY-011** | Allowed | Typer or Click (CLIs), Hypothesis (property tests), SQLAlchemy (database access), psycopg (PostgreSQL driver), structlog (structured logging) |
+| **LNG-PY-011** | Allowed | Typer or Click (CLIs), Hypothesis (property tests), SQLAlchemy (database access), psycopg (PostgreSQL driver), structlog (structured logging), OR-Tools (scheduling, assignment, routing, and packing problems) |
 | **LNG-PY-012** | Avoid | `pickle` or `shelve` for data from outside the process; `requests` in new async-capable code (HTTPX covers both) |
 
 ## Rules

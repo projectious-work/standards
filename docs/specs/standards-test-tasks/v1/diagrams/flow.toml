@@ -1,0 +1,67 @@
+[[node]]
+id = "task"
+name = "Write the task"
+column = 0
+row = 0
+role = "person"
+type = "author"
+text = "criteria and grader first, solutions last"
+source = "STK-009"
+
+[[node]]
+id = "fair"
+name = "Is it fair?"
+column = 1
+row = 0
+role = "decision"
+type = "script"
+text = "tries all example solutions"
+source = "STK-007"
+
+[[node]]
+id = "repair"
+name = "Repair the task"
+column = 1
+row = 1
+role = "person"
+type = "author"
+text = "each problem has its repair"
+source = "STK-010"
+
+[[node]]
+id = "run"
+name = "Let agents work"
+column = 2
+row = 0
+type = "agent program"
+text = "with and without the standards"
+source = "STK-012"
+
+[[node]]
+id = "report"
+name = "Print the report"
+column = 2
+row = 1
+type = "script"
+text = "rules kept, skills loaded, cost"
+source = "STK-018"
+
+[[link]]
+from = "task"
+to = "fair"
+text = "done"
+
+[[link]]
+from = "fair"
+to = "repair"
+text = "no"
+
+[[link]]
+from = "fair"
+to = "run"
+text = "yes"
+
+[[link]]
+from = "run"
+to = "report"
+text = "results"

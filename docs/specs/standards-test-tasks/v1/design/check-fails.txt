@@ -1,0 +1,5 @@
+$ python3 scripts/tests/task_suite.py check
+error: tasks/new-idea: start: own-file is met before any work; fix: let the grader ask for the work first
+error: tasks/service-key: other/config-file: no-key is not met; fix: let the grader accept this solution too
+error: tasks/release-text: prompt names s-public-docs; fix: describe the work only
+tasks: 3 errors (6 tasks checked)

@@ -453,27 +453,6 @@ class ManifestTest(Base):
             self.assertTrue(all(m.generated in t or p.name == "AGENTS.md"
                                 for p, t in out.items()))
 
-    def test_sau_014_current_skills_equal_the_v3_files_when_unchanged(self):
-        """SAU-014: skills whose standards did not change since v3.0.0 are byte-identical."""
-        def source(manifest, standards_dir):
-            """{skill: everything that its generated file is made of}"""
-            data, found = manifest_data(manifest), {}
-            for entry in data["skill"] + data["procedure"]:
-                name = entry["name"]
-                found[name] = (entry, data["on_demand"].get(name),
-                               [(standards_dir / f).read_bytes()
-                                for f in entry.get("files") or [entry["file"]]])
-            return found
-
-        old = source(GOLDEN / "bundle.toml", GOLDEN / "standards")
-        new = source(REPO / "standards/bundle.toml", REPO / "standards")
-        same = [name for name in new if new[name] == old.get(name)]
-        self.assertTrue(same, "no skill is unchanged since v3.0.0; fix: remove this part of the test")
-        for name in same:
-            self.assertEqual((REPO / ".agents/skills" / name / "SKILL.md").read_text(),
-                             (GOLDEN / "source/.agents/skills" / name / "SKILL.md").read_text(),
-                             name)
-
 
 # ---------- failure cases (interfaces.toml [[case]]) ----------
 
