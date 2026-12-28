@@ -25,6 +25,8 @@ All notable changes to the standards are listed here. The format follows
   further tool. Roadmap: RM-71.
 - `LNG-PY-005`: the starting rule set of Ruff also has `C901`, `DTZ`, and `TID251`. A
   committed configuration stays as it is (`LNG-008`). Roadmap: RM-73.
+- `LNG-PY-011`: OR-Tools is an allowed library for scheduling, assignment, routing, and
+  packing problems.
 - `HTM-008`: a page for a decision always shows open points, risks, and the decision;
   before and after and the look only when they say something new. The first measurement of
   the skill `s-html-pages` showed pages twice as long, partly with empty sections.
