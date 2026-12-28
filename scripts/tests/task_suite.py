@@ -13,6 +13,7 @@
 """
 import argparse
 import concurrent.futures
+import fcntl
 import hashlib
 import importlib.util
 import json
@@ -42,6 +43,7 @@ ARMS = ("with", "without")
 MAX_FILES, MAX_BYTES = 200, 1_000_000
 FORBIDDEN = (".claude", ".mcp.json", ".standards", ".agents", "CLAUDE.md", "AGENTS.md",
              "standards.toml")
+CLUTTER = ("__pycache__", ".DS_Store")  # written by Python and by macOS, no part of a task
 FILE_TOOLS = ("Read", "Write", "Edit", "Glob", "Grep")
 ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 KEYS = {"schema": int, "standards": list, "skill": str, "profiles": list,
@@ -113,6 +115,10 @@ def files_below(folder):
     return sorted((f.replace(os.sep, "/") for f in found), key=os.fsencode)
 
 
+def task_files(folder):
+    return [n for n in files_below(folder) if not set(n.split("/")) & set(CLUTTER)]
+
+
 class Task:
     def __init__(self, name):
         self.id, self.folder, self.start = name, TASKS / name, TASKS / name / "start"
@@ -145,7 +151,7 @@ class Task:
         """SHA-256 over prompt, settings, and start (the format `plan`)."""
         parts = [json.dumps([self.data["prompt"], self.data["profiles"],
                              self.data["languages"]])]
-        return digest_of(parts, self.start, files_below(self.start))
+        return digest_of(parts, self.start, task_files(self.start))
 
     def solutions(self):
         """{name: folder}, the name as the messages write it."""
@@ -213,15 +219,15 @@ def form_problems(task, skills, standards):
     if isinstance(skill, str) and skill != "none" and skill not in skills:
         add("skill", "unknown", "name a skill of the bundle, or none")
     for name in data.get("standards", []) if isinstance(data.get("standards"), list) else []:
-        if name not in standards:
+        if isinstance(name, str) and name not in standards:
             add("standards", "unknown", f"name a file in standards/ instead of {name}")
-    if not files_below(task.start):
+    if not task_files(task.start):
         add("start", "missing", "add the project that the agent gets")
-    allowed = {"task.toml", "start", "grade.py", "solutions", "__pycache__"}
+    allowed = {"task.toml", "start", "grade.py", "solutions", *CLUTTER}
     for path in sorted(task.folder.iterdir()):
         if path.name not in allowed:
             add(path.name, "unknown", "remove it")
-    for name in files_below(task.folder):
+    for name in task_files(task.folder):
         if (task.folder / name).is_symlink():
             add(name, "wrong type", "replace the link by a file")
     if not problems:
@@ -277,7 +283,7 @@ def rule_form(task, add):
                     add(f"misses.{name}", "unknown", f"{one} is no criterion of the task")
     removed = data.get("removed")
     if isinstance(removed, dict):
-        start = set(files_below(task.start))
+        start = set(task_files(task.start))
         for name, paths in removed.items():
             if name not in solutions:
                 add(f"removed.{name}", "solution missing", "name a solution of the task")
@@ -294,8 +300,9 @@ def rule_form(task, add):
 
 
 def squeezed(folder):
-    return {name: b"".join((folder / name).read_bytes().split())
-            for name in files_below(folder)}
+    """The contents without spaces; the names of the files do not matter (STK-007)."""
+    return sorted(b"".join((folder / name).read_bytes().split())
+                  for name in task_files(folder))
 
 
 def criteria_form(criteria, add):
@@ -333,7 +340,7 @@ def text_or_none(path):
 
 def source_problems(task, rules):
     texts = [task.data["prompt"]] + [text_or_none(task.start / n) or ""
-                                     for n in files_below(task.start)]
+                                     for n in task_files(task.start)]
     problems = []
     for one in task.criteria:
         rule, passage, what, fix = one.get("rule"), one.get("from"), None, None
@@ -367,9 +374,9 @@ def hint_problems(task, skills, standards, rule_ids):
         problems.extend(f"{where} names {word}; fix: describe the work only"
                         for word in sorted(found))
     look("prompt", task.data["prompt"])
-    for name in files_below(task.start):
+    for name in task_files(task.start):
         look(name, name + "\n" + (text_or_none(task.start / name) or ""))
-    parts = {part for name in files_below(task.start) for part in name.split("/")}
+    parts = {part for name in task_files(task.start) for part in name.split("/")}
     problems += [f"start holds {name}; fix: remove it" for name in FORBIDDEN if name in parts]
     return problems
 
@@ -402,11 +409,12 @@ def grade(task, folder):
 
 def lay_out(task, target, name=None, folder=None):
     """The start, with a solution laid over it."""
-    shutil.copytree(task.start, target)
+    shutil.copytree(task.start, target, ignore=shutil.ignore_patterns(*CLUTTER))
     for path in task.data.get("removed", {}).get(name, []):
         (target / path).unlink()
     if folder:
-        shutil.copytree(folder, target, dirs_exist_ok=True)
+        shutil.copytree(folder, target, dirs_exist_ok=True,
+                        ignore=shutil.ignore_patterns(*CLUTTER))
 
 
 def score_problems(task):
@@ -466,19 +474,14 @@ def check_task(name, skills, standards, rules, retired):
     problems = [bad] if bad else form_problems(task, skills, standards)
     if not bad and isinstance(task.data.get("prompt"), str) and task.start.is_dir():
         problems += hint_problems(task, skills, standards, set(rules) | retired)
-    try:
-        usable = not bad and task.with_rules and all(
-            isinstance(task.data.get(k), t) for k, t in {**KEYS, **RULE_KEYS}.items()) and \
-            all(isinstance(c, dict) and isinstance(c.get("id"), str) for c in task.criteria)
-    except KeyError:
-        usable = False
-    if usable:
+    # A key of a wrong type is reported above; the steps below rely on the types.
+    if not any("wrong type" in p for p in problems) and task.data.get("standards") and \
+            all(k in task.data for k in {**KEYS, **RULE_KEYS}) and \
+            all("id" in c for c in task.criteria):
         problems += source_problems(task, rules)
-        lists = [*task.data["misses"].values(), *task.data.get("removed", {}).values()]
         removed = {p for v in task.data.get("removed", {}).values() for p in v}
         if (task.folder / "grade.py").is_file() and task.start.is_dir() and \
-                all(isinstance(v, list) for v in lists) and \
-                removed <= set(files_below(task.start)):
+                removed <= set(task_files(task.start)):
             problems += score_problems(task)
     return [f"tasks/{name}: {p}" for p in problems]
 
@@ -618,7 +621,11 @@ def write_json(path, data):
 # ---------- The log of the agent program ----------
 
 def is_inside(path, folder):
-    real, root = os.path.realpath(path), os.path.realpath(folder)
+    """Whether a path leads into a folder; one that cannot be resolved does not."""
+    try:
+        real, root = os.path.realpath(path), os.path.realpath(folder)
+    except ValueError:  # a NUL byte, or half of a character
+        return False
     return real == root or real.startswith(root.rstrip(os.sep) + os.sep)
 
 
@@ -675,13 +682,14 @@ class Log:
         name, given = part.get("name"), part.get("input")
         if not isinstance(given, dict):
             return
-        if name == "Skill" and given.get("skill") in self.skills:
+        if name == "Skill" and isinstance(given.get("skill"), str) and \
+                given["skill"] in self.skills:
             keep(self.loaded, given["skill"])
         if name in FILE_TOOLS:
             paths = [os.path.join(self.folder, os.path.expanduser(p))
                      for p in call_paths(name, given)]
             self.calls[str(part.get("id"))] = any(not is_inside(p, self.folder) for p in paths)
-            if name == "Read" and paths:
+            if name == "Read" and paths and not self.calls[str(part.get("id"))]:
                 self.opened(paths[0])
 
     def opened(self, path):
@@ -722,6 +730,8 @@ class Log:
         if timed_out:
             return "time limit", None
         result = self.result or {}
+        if result.get("subtype") == "error_max_budget_usd":
+            return "cost limit", None
         if self.refused or result.get("is_error") and result.get("subtype") == "success":
             return None, "not signed in or refused by the service"
         if status and not self.result and not self.damaged:
@@ -730,8 +740,6 @@ class Log:
             return None, "log unreadable"
         if arm == "with" and self.skills - self.offered():
             return None, "skills missing"
-        if result.get("subtype") == "error_max_budget_usd":
-            return "cost limit", None
         if result.get("subtype") == "success" and result.get("is_error") is False:
             return "success", None
         return None, f"exit {status}"
@@ -823,6 +831,10 @@ def save_files(folder, target, start, installed):
         [n for n in installed if after[n] != installed[n]]
 
 
+class Stopped(Exception):
+    """The caller stopped the script before the agent program was started."""
+
+
 class Runner:
     def __init__(self, args, out, plan, tasks, program):
         self.out, self.plan, self.tasks, self.program = out, plan, tasks, program
@@ -843,7 +855,7 @@ class Runner:
                 with self.lock:
                     for process in self.running:
                         kill(process)
-                raise
+                raise  # the pool first waits until each stopped run is noted with its cost
 
     def one(self, key):
         if self.stopped:
@@ -852,10 +864,10 @@ class Runner:
         folder = Path(tempfile.mkdtemp(prefix="project-"))
         try:
             ended, cause, cost = self.attempt(key, folder)
+        except Stopped:
+            return False
         finally:
             shutil.rmtree(folder, ignore_errors=True)
-        if self.stopped:
-            return False
         with self.lock:
             if cause:
                 with (self.out / "failed.jsonl").open("a", encoding="utf-8") as f:
@@ -871,7 +883,8 @@ class Runner:
         """(ending, cause of a failure, cost) of one run; saves its record."""
         name, run, arm = key
         task, installed = self.tasks[name], {}
-        shutil.copytree(task.start, folder, dirs_exist_ok=True)
+        shutil.copytree(task.start, folder, dirs_exist_ok=True,
+                        ignore=shutil.ignore_patterns(*CLUTTER))
         start = files_below(folder)
         if arm == "with":
             installed = snapshot(folder, install(folder, task.data["profiles"],
@@ -882,18 +895,22 @@ class Runner:
         log = Log(raw, folder, self.skills)
         ended, cause = log.verdict(arm, status, timed_out)
         values = log.values()
-        if cause or self.stopped:
+        if cause:
             return None, cause, values["cost_usd"]
         place = record_folder(self.out, key)
-        if place.exists():
-            shutil.rmtree(place)
-        left_out, deleted, changed = save_files(folder, place / "files", start, installed)
-        write_json(place / "record.json", {
-            "schema": 1, "task": name, "run": run, "arm": arm, "commit": self.commit,
-            "task_digest": self.plan["tasks"][name],
-            "standards_digest": self.plan["standards_digest"], "model": self.plan["model"],
-            **values, "ended": ended, "seconds": seconds, "left_out": left_out,
-            "deleted": deleted, "changed": changed})
+        try:
+            if place.exists():  # it has no record, or the run would not be missing
+                shutil.rmtree(place)
+            left_out, deleted, changed = save_files(folder, place / "files", start, installed)
+            write_json(place / "record.json", {
+                "schema": 1, "task": name, "run": run, "arm": arm, "commit": self.commit,
+                "task_digest": self.plan["tasks"][name],
+                "standards_digest": self.plan["standards_digest"], "model": self.plan["model"],
+                **values, "ended": ended, "seconds": seconds, "left_out": left_out,
+                "deleted": deleted, "changed": changed})
+        except OSError as err:  # for example a full disk; the cost must not be lost
+            complain(f"{place}: the result cannot be saved ({err.strerror}); fix: repair it")
+            return None, f"exit {status}", values["cost_usd"]
         return ended, None, values["cost_usd"]
 
     def start(self, task, folder):
@@ -903,7 +920,7 @@ class Runner:
         with tempfile.TemporaryFile() as log:
             with self.lock:
                 if self.stopped:
-                    return b"", 0, False
+                    raise Stopped
                 process = subprocess.Popen(command, cwd=folder, stdin=subprocess.DEVNULL,
                                            stdout=log, stderr=subprocess.DEVNULL,
                                            start_new_session=True)
@@ -919,7 +936,7 @@ class Runner:
                 self.running.discard(process)
             log.seek(0)
             raw = log.read()
-        if timed_out:
+        if process.returncode < 0:
             raw = raw[:raw.rfind(b"\n") + 1]  # the last line may be cut off
         return raw, process.returncode, timed_out
 
@@ -938,6 +955,8 @@ def state_problems(out, dry_run):
         problems.append("the work tree has changes; fix: commit or discard them")
     if is_inside(out, ROOT):
         problems.append(f"{out} is inside the repository; fix: name a folder outside of it")
+    if out.exists() and not out.is_dir():
+        problems.append(f"{out} is no folder; fix: name a folder")
     temporary = tempfile.gettempdir()
     for place, name in ((ROOT, "the repository"), (out, str(out))):
         if is_inside(temporary, place):
@@ -945,6 +964,15 @@ def state_problems(out, dry_run):
     if not dry_run and not shutil.which("claude"):
         problems.append("the program claude was not found; fix: install it and sign in")
     return problems
+
+
+def reserve(out):
+    """Hold the folder until this process ends, so that no second one repeats its runs."""
+    handle = os.open(out, os.O_RDONLY)
+    try:
+        fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        raise Failure(f"{out} is in use by another run; fix: wait for its end") from None
 
 
 def mixed(folder, what):
@@ -983,6 +1011,9 @@ def cmd_run(args):
     tasks = {name: Task(name) for name in all_tasks()}
     for task in tasks.values():
         task.load()
+    if not args.dry_run:
+        out.mkdir(parents=True, exist_ok=True)
+        reserve(out)
     plan, old = extend_plan(out, args, tasks)
     names = args.task or sorted(tasks)
     asked = [k for k in planned(plan, tasks) if k[0] in names and k[1] <= args.runs]
@@ -997,7 +1028,6 @@ def cmd_run(args):
     if args.dry_run:
         print("nothing was started")
         return 0
-    out.mkdir(parents=True, exist_ok=True)
     write_json(out / "plan.json", plan)
     failed = Runner(args, out, plan, tasks, shutil.which("claude")).all(missing)
     print(f"runs: {len(asked) - failed} of {len(asked)} have a record; spent so far: "
@@ -1169,8 +1199,14 @@ def parse(argv):
     return args
 
 
+def stop(*_):
+    raise KeyboardInterrupt
+
+
 def main(argv):
     args = parse(argv)
+    for one in (signal.SIGTERM, signal.SIGHUP):  # as Ctrl-C: no agent may run on alone
+        signal.signal(one, stop)
     try:
         return args.call(args)
     except Failure as failure:

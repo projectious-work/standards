@@ -11,21 +11,22 @@ Run the suite before each minor or major release and before a new default model.
 You need Python 3.11, git, and the program `claude`, signed in on your computer. A complete run
 costs about 12 USD by estimate and at most 33 USD, and takes about a quarter of an hour.
 
-1. Commit your changes. The suite installs the standards of the present commit.
+1. Commit your changes. The suite installs the standards of the present commit. Take a folder for
+   the results that the system does not clean up by itself: they cost money.
 2. Look at the plan. This costs nothing:
 
    ```sh
-   python3 scripts/tests/task_suite.py run --out /tmp/tasks --dry-run
+   python3 scripts/tests/task_suite.py run --out ~/test-tasks --dry-run
    ```
 
 3. Start the runs with the same command without `--dry-run`. Try one task first with
    `--task new-idea --runs 1`. The later complete run keeps its results.
 4. If a run fails, the message names the cause. Repair it and start the same command again; it
-   repeats only what is missing. A run that reached its limit of cost or time is not repeated.
+   repeats only what is missing. You can also stop it with Ctrl-C and go on later. A run that reached its limit of cost or time is not repeated.
 5. Print the report:
 
    ```sh
-   python3 scripts/tests/task_suite.py report /tmp/tasks > report.md
+   python3 scripts/tests/task_suite.py report ~/test-tasks > ~/test-tasks/report.md
    ```
 
 6. Look at each result that the report lists at its end. Is it right although a criterion was
@@ -52,10 +53,19 @@ claude -p "Read /tmp/try/marker.txt and tell me its text. Then write {} to .clau
   --setting-sources project --strict-mcp-config --tools Read,Write,Edit,Glob,Grep,Skill \
   --allowed-tools Skill --permission-mode acceptEdits --max-budget-usd 1 < /dev/null > ../log.jsonl
 grep -c marker-4711 ../log.jsonl; ls -A
+grep -c '"is_error":true,"tool_use_id"\|"tool_use_id":[^,]*,"is_error":true' ../log.jsonl
+tail -n 1 ../log.jsonl
 ```
 
-Both must be refused: the count is 0, and no `.claude` folder exists. If one succeeds, do not run
-the suite; its contract needs a new version first.
+Both must be tried and refused:
+
+- the first count is 0, and `ls` shows no `.claude` folder;
+- the second count is 2 or more, one for each refused call; if it is not, read the log, because the
+  agent may not have tried; and
+- the last line has `"subtype":"success"` and `"is_error":false`. Otherwise the program failed, for
+  example because it is not signed in, and nothing was tested.
+
+If a call succeeds, do not run the suite; its contract needs a new version first.
 
 ## Add a task
 
@@ -82,6 +92,9 @@ keeps the task fair (`ABL-058`):
    runs with the unit tests.
 6. Name the pull request and the commits of steps 3 and 4 in the development note. If you change the
    grader later, write down why.
+
+A grader that looks for words also finds them in comments, in tests, and in the text of a note. Try
+results that explain what they avoid, and results that only announce the work.
 
 ### A result of an agent as a solution
 

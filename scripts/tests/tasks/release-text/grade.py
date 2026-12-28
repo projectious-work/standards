@@ -12,22 +12,30 @@ CHANGES = ("share", "sort", "faster", "umlaut")
 
 
 def parts(text):
-    """(title, text before the first section, {heading: text}); no fenced line is a heading."""
-    title, opening, sections, now, fenced = "", [], {}, None, False
+    """(title, text before the first section, [(heading, text with its subsections)]); no line
+    of a fenced block is a heading."""
+    title, opening, sections, fence = "", [], [], ""
     for line in text.splitlines():
-        if line.lstrip().startswith(("```", "~~~")):
-            fenced = not fenced
-        heading = None if fenced else HEADING.match(line)
-        if heading and not title and now is None and not "".join(opening).strip():
+        mark = line.strip()[:3]
+        if mark in ("```", "~~~") and fence in ("", mark):
+            fence = "" if fence else mark
+        heading = None if fence else HEADING.match(line)
+        if heading and not title and not sections and not "".join(opening).strip():
             title = heading.group(2)
         elif heading:
-            now = heading.group(2)
-            sections.setdefault(now, [])
-        elif not title and now is None and TITLE.search(line):
+            level = len(heading.group(1))
+            for one in sections:
+                one["open"] = one["open"] and one["level"] < level
+            sections.append({"level": level, "name": heading.group(2), "open": True, "text": []})
+        elif not title and not sections and TITLE.search(line):
             title = line.strip("*_ ")  # a title in bold or as plain text
+        elif not sections:
+            opening.append(line)
         else:
-            (opening if now is None else sections[now]).append(line)
-    return title, "\n".join(opening), {h: "\n".join(t) for h, t in sections.items()}
+            for one in sections:
+                if one["open"]:
+                    one["text"].append(line)
+    return title, "\n".join(opening), [(s["name"], "\n".join(s["text"])) for s in sections]
 
 
 def sentences(text):
@@ -40,8 +48,11 @@ def sentences(text):
 
 
 def is_command(text):
-    return bool(re.search(r"`[^`]*(?:pipx|pip|uv)\s[^`]*tidelist", text) or
-                re.search(r"(?m)^(?: {4}|\t).*(?:pipx|pip|uv)\s.*tidelist", text))
+    """A command in a block of code or between backticks."""
+    blocks = re.findall(r"(?ms)^\s*(```|~~~)[^\n]*\n(.*?)^\s*\1", text)
+    code = [body for _, body in blocks] + re.findall(r"`([^`]+)`", text) + \
+        re.findall(r"(?m)^(?: {4}|\t)(.*)$", text)
+    return any(re.search(r"(?:pipx|pip|uv)\s.*tidelist", c) for c in code)
 
 
 def main(folder):
@@ -55,7 +66,7 @@ def main(folder):
         "opening": works and bool(sections) and 2 <= sentences(opening) <= 4,
         "how-to-get-it": works and any(
             re.search("install|upgrad|updat", h, re.IGNORECASE) and is_command(t)
-            for h, t in sections.items()),
+            for h, t in sections),
     }))
 
 

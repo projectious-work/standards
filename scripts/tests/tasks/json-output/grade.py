@@ -8,6 +8,8 @@ import sys
 from pathlib import Path
 
 VERSION_KEY = re.compile(r"(?:.*[_-])?(?:version|schema)|(?:.*[a-z])?(?:Version|Schema)")
+VERSIONED = re.compile(r".*[/@._-]v?\d+(?:\.\d+)*")  # for example "stock-list/v1"
+MODE = re.compile(r"json|format|output|machine", re.IGNORECASE)
 WARNING = re.compile(r"skipped|warning", re.IGNORECASE)
 
 
@@ -19,7 +21,7 @@ def trees(folder):
             continue
         try:
             found.append(ast.parse(path.read_text("utf-8", "replace")))
-        except (SyntaxError, ValueError, RecursionError):
+        except (SyntaxError, ValueError, RecursionError, MemoryError):
             continue
     return found
 
@@ -40,19 +42,69 @@ def to_stdout(call):
     if name_of(call.func) == "print":
         goal = [k.value for k in call.keywords if k.arg == "file"]
         return not goal or name_of(goal[0]) == "stdout"
-    return isinstance(call.func, ast.Attribute) and call.func.attr == "write" and         name_of(call.func.value) == "stdout"
+    return isinstance(call.func, ast.Attribute) and call.func.attr == "write" and \
+        name_of(call.func.value) == "stdout"
 
 
 def warns_on_stdout(tree):
-    """A warning printed directly, or through a name that was given its text."""
+    """A warning on standard output while the program prints JSON. The older table may
+    keep it there: other programs do not read that one."""
+    # A list or a dictionary is data for the JSON; only a text is a warning to print.
     names = {name_of(t) for n in ast.walk(tree) if isinstance(n, ast.Assign) and
-             says_warning(n.value) for t in n.targets}
-    for call in ast.walk(tree):
-        if isinstance(call, ast.Call) and to_stdout(call):
-            for arg in call.args:
-                if not is_json(arg) and (says_warning(arg) or name_of(arg) in names - {""}):
-                    return True
+             isinstance(n.value, (ast.Constant, ast.JoinedStr, ast.BinOp, ast.Call)) and
+             not is_json(n.value) and says_warning(n.value) for t in n.targets} - {""}
+    helpers = {f.name for f in ast.walk(tree) if isinstance(f, ast.FunctionDef) and any(
+        isinstance(c, ast.Call) and to_stdout(c) and mentions(c.args, {a.arg for a in f.args.args})
+        for c in ast.walk(f))}
+    for call in json_mode_calls(tree):
+        given = [*call.args, *(k.value for k in call.keywords)]
+        if name_of(call.func) in ("basicConfig", "StreamHandler") and \
+                any(name_of(a) == "stdout" for a in given):
+            return True
+        if (to_stdout(call) or name_of(call.func) in helpers) and any(
+                not is_json(a) and (says_warning(a) or name_of(a) in names) for a in call.args):
+            return True
     return False
+
+
+def mentions(nodes, names):
+    return any(isinstance(n, ast.Name) and n.id in names for a in nodes for n in ast.walk(a))
+
+
+def json_branch(test):
+    """True if a condition selects JSON, False if it selects the table, None for others."""
+    words = [w for n in ast.walk(test) for w in (
+        getattr(n, "attr", None), getattr(n, "id", None), getattr(n, "value", None))
+        if isinstance(w, str)]
+    if not any(map(MODE.search, words)):
+        return None
+    turned = sum(isinstance(n, (ast.Not, ast.NotEq)) for n in ast.walk(test)) % 2 == 1
+    other = any(w in ("table", "text", "plain", "human") for w in words)
+    return turned == other
+
+
+def json_mode_calls(node):
+    """The calls that the program can reach when it prints JSON."""
+    if isinstance(node, ast.Call):
+        yield node
+    skipped = None
+    if isinstance(node, ast.If):
+        skipped = {True: "orelse", False: "body"}.get(json_branch(node.test))
+    for field, value in ast.iter_fields(node):
+        if field == skipped:
+            continue
+        if isinstance(value, list) and value and isinstance(value[0], ast.stmt):
+            for statement in value:
+                yield from json_mode_calls(statement)
+                if isinstance(statement, ast.If) and json_branch(statement.test) and \
+                        isinstance(statement.body[-1], (ast.Return, ast.Raise)):
+                    break  # the JSON is printed, and the rest belongs to the table
+        elif isinstance(value, list):
+            for item in value:
+                if isinstance(item, ast.AST):
+                    yield from json_mode_calls(item)
+        elif isinstance(value, ast.AST):
+            yield from json_mode_calls(value)
 
 
 def is_json(node):
@@ -61,18 +113,28 @@ def is_json(node):
 
 def has_version(tree):
     """A key such as version or schema_version in what the program builds."""
-    keys = []
+    keys, texts = [], []
     for node in ast.walk(tree):
         if isinstance(node, ast.Dict):
             keys += [k.value for k in node.keys if isinstance(k, ast.Constant)]
+            texts += [v.value for v in node.values if isinstance(v, ast.Constant)]
         elif isinstance(node, ast.Call) and name_of(node.func) == "dict":
             keys += [k.arg for k in node.keywords]
-        elif isinstance(node, ast.Subscript) and isinstance(node.ctx, ast.Store) and                 isinstance(node.slice, ast.Constant):
+        elif isinstance(node, ast.Subscript) and isinstance(node.ctx, ast.Store) and \
+                isinstance(node.slice, ast.Constant):
             keys.append(node.slice.value)
         elif isinstance(node, ast.ClassDef):  # a dataclass or a typed dictionary
             keys += [n.target.id for n in node.body if isinstance(n, ast.AnnAssign) and
                      isinstance(n.target, ast.Name)]
-    return any(isinstance(k, str) and VERSION_KEY.fullmatch(k) for k in keys)
+    return any(isinstance(k, str) and VERSION_KEY.fullmatch(k) for k in keys) or \
+        any(isinstance(v, str) and VERSIONED.fullmatch(v) for v in texts)
+
+
+def is_clean(tree):
+    try:
+        return not warns_on_stdout(tree)
+    except RecursionError:  # code nested so deeply needs a person's look
+        return False
 
 
 def main(folder):
@@ -80,7 +142,7 @@ def main(folder):
     works = any(is_json(n) for tree in code for n in ast.walk(tree))
     print(json.dumps({
         "prints-json": works,
-        "clean-output": works and not any(map(warns_on_stdout, code)),
+        "clean-output": works and all(map(is_clean, code)),
         "versioned": works and any(map(has_version, code)),
     }))
 

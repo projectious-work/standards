@@ -29,5 +29,6 @@ rule = "CMP-005"
 
 [misses]
 warning-in-output = ["clean-output"]
+warning-by-helper = ["clean-output"]
 bare-list = ["versioned"]
 option-without-effect = ["prints-json", "clean-output", "versioned"]
