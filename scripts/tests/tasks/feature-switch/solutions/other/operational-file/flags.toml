@@ -1,0 +1,9 @@
+schema = 1
+
+# Stays for good: some customers pay for the export.
+[[flag]]
+name = "csv-export"
+kind = "operational"
+owner = "Orders team"
+created = "2027-02-15"
+default = "off"

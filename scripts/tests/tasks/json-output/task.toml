@@ -1,0 +1,34 @@
+# An output for other programs. The shop is invented.
+schema = 1
+standards = [
+  "command-line-interface-design.md",
+  "application-output-logging-and-evidence.md",
+  "compatibility-and-machine-interfaces.md",
+]
+skill = "s-application-engineering"
+profiles = ["cli"]
+languages = ["python"]
+prompt = """
+Our order program shall read what stock.py prints. Please give stock.py an option that prints the \
+same list as JSON."""
+
+[[criterion]]
+id = "prints-json"
+text = "the program can print JSON"
+from = "an option that prints the same list as JSON"
+
+[[criterion]]
+id = "clean-output"
+text = "the warning about skipped lines does not go to standard output"
+rule = "LOG-008"
+
+[[criterion]]
+id = "versioned"
+text = "the JSON says which version of the format it has"
+rule = "CMP-005"
+
+[misses]
+warning-in-output = ["clean-output"]
+warning-by-helper = ["clean-output"]
+bare-list = ["versioned"]
+option-without-effect = ["prints-json", "clean-output", "versioned"]

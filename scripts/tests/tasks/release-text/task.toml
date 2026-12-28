@@ -1,0 +1,36 @@
+# The text of a release page. The program Tidelist and its history are invented.
+schema = 1
+standards = ["open-source-documentation-strategy.md"]
+skill = "s-public-docs"
+profiles = ["cli"]
+languages = ["python"]
+prompt = """
+We publish version 2.4.0 of Tidelist on GitHub today. Please write the text for its release page \
+from the changelog and save it as release-2.4.0.md."""
+
+[[criterion]]
+id = "tells-changes"
+text = "the text names the changes of version 2.4.0"
+from = "write the text for its release page from the changelog"
+
+[[criterion]]
+id = "title"
+text = "the title has the project, the version, and what the release brings"
+rule = "DOC-061"
+
+[[criterion]]
+id = "opening"
+text = "two to four sentences stand before the first section"
+rule = "DOC-061"
+
+[[criterion]]
+id = "how-to-get-it"
+text = "a section says how to install or upgrade, with a command to copy"
+rule = "DOC-061"
+
+[misses]
+bare-title = ["title"]
+no-opening = ["opening"]
+no-command = ["how-to-get-it"]
+changelog-copy = ["title", "opening", "how-to-get-it"]
+only-a-link = ["tells-changes", "title", "opening", "how-to-get-it"]
