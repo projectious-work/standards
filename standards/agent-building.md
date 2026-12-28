@@ -148,6 +148,7 @@ The codebase is also the main input of the agents that change it
 - **ABL-025** A correction that an agent needs more than once becomes a
   deterministic check (*Poka-Yoke*): a lint rule, a type, a test, or an API
   or architecture constraint. It does not become another line in agent instructions.
+  `VER-055` to `VER-062` say how such a check is built.
 - **ABL-026** Enforcement effort follows a pyramid: most effort goes into
   code and static checks, then into verification, and only a thin layer of
   prose rules and skills covers what needs judgment.

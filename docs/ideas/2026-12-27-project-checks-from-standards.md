@@ -1,8 +1,9 @@
 ---
 title: Project checks built from the standards
-status: open
+status: adopted
 recorded: 2026-12-27
 source: the owner, in a conversation about checks that do not depend on an agent
+roadmap: RM-71
 ---
 
 ## Problem or opportunity
@@ -54,9 +55,11 @@ Three steps follow for the skill: look for the checks that a project already has
 them with planted violations, write down how each rule is read before the check is
 written, and go through the first findings before the check may block a merge.
 
+## Decision
+
+The owner chose on 2026-12-28 to try the checks locally first, so `VER-002` stays, and
+after the trial to build the skill. It is a skill of its own, `s-project-checks`.
+
 ## Open questions
 
 - Does each rule carry a mark in the standards that says how far a program can check it?
-- Is this a skill of its own, or a part of an existing one?
-
-The owner chose on 2026-12-28 to try the checks locally first, so `VER-002` stays.

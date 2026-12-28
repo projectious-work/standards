@@ -252,6 +252,14 @@ task = "Mach aus deiner Auswertung einen übersichtlichen Bericht zum Anklicken 
 expect = "s-html-pages"
 
 [[case]]
+task = "Our domain code must never import the database layer. Write something that finds every violation by itself, without installing another tool."
+expect = "s-project-checks"
+
+[[case]]
+task = "Welche unserer Regeln kann ein Programm prüfen? Bau das passend für dieses Projekt, damit es nicht mehr vom Agenten abhängt."
+expect = "s-project-checks"
+
+[[case]]
 task = "What is the capital of Portugal?"
 expect = "none"
 

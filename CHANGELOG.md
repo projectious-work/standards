@@ -6,6 +6,18 @@ All notable changes to the standards are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Skill `s-project-checks` with `VER-054` to `VER-062`: it leads an agent from the
+  standards and settings of a repository to a small check program that fits this
+  repository, proves it with planted violations, and says what it does not cover.
+  Roadmap: RM-71.
+
+### Changed
+
+- `ARC-070`: a fitness function may be a check of the repository's own instead of a
+  further tool. Roadmap: RM-71.
+
 ## [5.2.0] - 2026-12-27
 
 Minor release: the page of each GitHub release says itself what changed. There is

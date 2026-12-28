@@ -23,6 +23,7 @@ Full standard: `standards/software-verification-and-release-engineering.md`. Sec
 - Release identity and chain of custody
 - Test layers
 - Review the proof, not the diff
+- Checks built from the standards
 - Verification gates
 - Implementation integrity
 - Regression, isolation, and reliability

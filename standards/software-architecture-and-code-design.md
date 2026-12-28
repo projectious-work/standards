@@ -321,7 +321,8 @@ test style follows the
 - **ARC-070** Structural rules that a tool can check are fitness functions
   in the local fast gate (`VER-017`): inward dependencies (`ARC-008`),
   bounded contexts and module boundaries (`ARC-012`, `ARC-015`), acyclic
-  dependencies (`ARC-016`), and the composition root (`ARC-060`), with
+  dependencies (`ARC-016`), and the composition root (`ARC-060`). They are
+  checks of the repository's own, built as in `VER-055` to `VER-062`, or
   tools such as import-linter, dependency-cruiser, ArchUnit, or arch-go. The
   `architecture` specification names them.
 - **ARC-071** Every ADR has a Governance section that says how compliance
