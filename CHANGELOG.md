@@ -8,6 +8,10 @@ All notable changes to the standards are listed here. The format follows
 
 ### Added
 
+- Skill `s-project-checks` with `VER-054` to `VER-062`: it leads an agent from the
+  standards and settings of a repository to a small check program that fits this
+  repository, proves it with planted violations, and says what it does not cover.
+  Roadmap: RM-71.
 - `REF-015`: a refactoring should leave the existing tests unchanged, and a git command
   shows it. `REF-016` lists smells of agent-written code; `VER-053` asks reviews to look
   for both. Roadmap: RM-73.
@@ -17,6 +21,8 @@ All notable changes to the standards are listed here. The format follows
 
 ### Changed
 
+- `ARC-070`: a fitness function may be a check of the repository's own instead of a
+  further tool. Roadmap: RM-71.
 - `LNG-PY-005`: the starting rule set of Ruff also has `C901`, `DTZ`, and `TID251`. A
   committed configuration stays as it is (`LNG-008`). Roadmap: RM-73.
 - `HTM-008`: a page for a decision always shows open points, risks, and the decision;

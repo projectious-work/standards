@@ -310,6 +310,12 @@ groups:
         status: done
         specs: []
         devNote: docs/dev-notes/RM-64-measured-effect-of-skills.md
+      - id: RM-71
+        title: Projects check their rules with a program of their own
+        summary: Violations of the rules that matter to a project are found every time, without depending on the memory of an agent or on another installed tool.
+        status: in_progress
+        specs: []
+        devNote: docs/dev-notes/RM-71-project-checks.md
       - id: RM-72
         title: Projects see whether the standards are followed
         summary: Whoever runs a project sees which skills are used or missing, which rules are broken or switched off, and whether agents follow the standards without being told.
