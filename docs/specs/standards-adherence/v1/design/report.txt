@@ -1,0 +1,27 @@
+$ python3 .standards/standards.py adherence --since v1.4.0
+adherence: 42 changes since v1.4.0, 31 with records
+
+skill              used  missed  why missed
+s-architecture       14       3  description 2, overlooked 1
+s-language-guides    12       0
+s-security            2       4  description 3, direct 1
+29 skills are named in no change:
+  s-agent-building, s-agent-interfaces, s-agent-use, s-application-engineering, s-architecture-decision,
+  s-architecture-diagram, s-design-system, s-evidence, s-git-branching, s-host-gated-release,
+  s-html-pages, s-iso-audit, s-learn, s-mcp-server, s-model-routing,
+  s-operations, s-pause, s-profiling, s-project-checks, s-public-docs,
+  s-release-engineering, s-repository-settings, s-resume, s-roadmap, s-security-review,
+  s-security-test, s-spec-driven-development, s-standard-design, s-ui-design
+
+rule               check  review  later
+SEC-012                0       3      1
+LNG-PY-005             9       0      0
+
+check              skipped
+compatibility            2
+
+exception          until
+UID-012            2026-12-01, expired
+VER-066            2027-03-01, 63 days left
+
+11 changes have no records. A skill or rule that is not listed may still have been used or broken.

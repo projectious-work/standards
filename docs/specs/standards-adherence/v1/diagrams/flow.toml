@@ -1,0 +1,71 @@
+[[node]]
+id = "work"
+name = "Work on a change"
+column = 0
+row = 0
+type = "agent"
+text = "with skills, checks, and a review"
+
+[[node]]
+id = "look"
+name = "Look back"
+column = 1
+row = 0
+type = "before the merge"
+text = "which skills would have fitted?"
+source = "STH-005"
+new = true
+
+[[node]]
+id = "message"
+name = "Message of the merge"
+column = 2
+row = 0
+type = "in the history"
+text = "one line for each skill and rule"
+source = "STH-003"
+new = true
+
+[[node]]
+id = "report"
+name = "Report"
+column = 2
+row = 1
+role = "main"
+type = "tool"
+text = "counts the lines of many changes"
+source = "STH-009"
+new = true
+
+[[node]]
+id = "decide"
+name = "Improve"
+column = 1
+row = 1
+role = "person"
+text = "decides on each proposal"
+source = "STH-007"
+
+[[link]]
+from = "work"
+to = "look"
+text = "done"
+new = true
+
+[[link]]
+from = "look"
+to = "message"
+text = "writes"
+new = true
+
+[[link]]
+from = "message"
+to = "report"
+text = "is counted"
+new = true
+
+[[link]]
+from = "report"
+to = "decide"
+text = "trend"
+new = true
