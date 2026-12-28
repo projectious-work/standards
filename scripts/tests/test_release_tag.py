@@ -414,6 +414,24 @@ class ProofOfTheChecksTest(RepoTest):
             self.fails(r, f"error: release-tag: standards.toml: {error}: ")
             self.assertEqual(r.stdout.count("error: "), 1, r.stdout)
 
+    def test_an_expired_exception_does_not_count(self):
+        weak = TABLE + '[checks.release]\ntests = "changed"\n'
+        for n, (expires, ok) in enumerate((("2026-01-01", False), ("9999-12-31", True)), 1):
+            self.settings(weak.replace("[checks]", (
+                'exceptions = [{ rule = "VER-066", reason = "x", approved_by = "Dana", '
+                f'expires = "{expires}" }}]\n[checks]'), 1))
+            self.repo.release(f"v1.{n}.0")
+            r = self.repo.tag(f"v1.{n}.0", "--proof",
+                              self.file(self.proof(tests="not-applicable: no program")))
+            self.assertEqual(r.returncode, 0 if ok else 1, r.stdout + r.stderr)
+
+    def test_settings_that_are_no_utf8(self):
+        with (self.repo.path / "standards.toml").open("ab") as f:
+            f.write(b"# \xff\n")
+        commit_all(self.repo.path, "chore: settings")
+        self.merged()
+        self.fails(self.repo.tag("v1.1.0"), "  checks: FAILED\n", "is not UTF-8 text; fix: ")
+
     def test_other_errors_of_the_settings_do_not_matter(self):
         self.settings(TABLE + "[checksum]\n[writing]\nlanguage = 5\n")
         self.merged()

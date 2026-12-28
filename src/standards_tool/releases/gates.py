@@ -5,7 +5,9 @@ import datetime, json, re
 
 from ..checks import judge_proof
 from ..formats import load_toml, validate
-from ..foundation import SETTINGS, SETTINGS_SCHEMA, commit_message, read, read_bytes
+from ..foundation import (
+    NOT_UTF8, SETTINGS, SETTINGS_SCHEMA, commit_message, read, read_bytes,
+)
 from .history import file_at
 
 PROOF_LIMIT = 1_000_000
@@ -20,15 +22,26 @@ def table_errors(bundle, data):
             if OWN_KEYS.match(at)]
 
 
+def is_utf8(text):
+    """Whether git read the text from UTF-8; it keeps other bytes as surrogates."""
+    try:
+        return text.encode("utf-8") is not None
+    except UnicodeEncodeError:
+        return False
+
+
 def check_proof(repo, bundle, commit, line, tree, name):
     """(findings, proof lines for the tag). The findings are None when the release
     commit has no table [checks], or no readable settings."""
+    settings = file_at(repo, commit, SETTINGS) or ""
     try:
-        data = load_toml(file_at(repo, commit, SETTINGS) or "")
-    except ValueError:
+        data = load_toml(settings)
+    except ValueError:   # a finding of the approver
         return None, []
     if "checks" not in data:
         return None, []
+    if not is_utf8(settings):
+        return [f"{SETTINGS} at {commit[:12]} is {NOT_UTF8}"], []
     errors = table_errors(bundle, data)
     if errors:
         return errors, []

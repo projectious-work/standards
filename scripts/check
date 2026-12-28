@@ -10,13 +10,15 @@
 runs here. The proof goes to standard output, everything else to standard error. Only a
 person decides about --skip (VER-069).
 
+The checks run on the files of this work tree. A push of another branch than the one
+checked out is not checked.
+
 What the checks do not see (VER-056): `secrets` finds keys with a known form, not a
 password in a sentence. `lint` checks syntax, warnings of the compiler, and the module
 boundaries, not style. `risk` drives the approval page in a browser; attacks on the
 command line are part of the unit tests.
 """
-import argparse, ast, os, re, shutil, subprocess, sys, tempfile
-import warnings
+import argparse, ast, os, re, shutil, subprocess, sys, tempfile, warnings
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -74,7 +76,17 @@ def python_files():
 
 
 def secrets(base):
-    found, checked = [], 0
+    """The files, and every line that a commit of the change added, even if a later one
+    removed it: it stays in the history."""
+    found, checked, commit = [], 0, ""
+    log = subprocess.run(["git", "log", "-p", "-m", "--text", "--no-color", "--no-ext-diff",
+                          "--no-textconv", "--format=commit %h", f"{base}..HEAD"], cwd=ROOT,
+                         capture_output=True, check=True).stdout
+    for line in log.split(b"\n"):
+        if line.startswith(b"commit "):
+            commit = line.decode()
+        elif line.startswith(b"+") and SECRET.search(line):
+            found.append(f"{commit}: adds what looks like a credential (SDC-001)")
     for name in files():
         path = ROOT / name
         if path.is_file() and not path.is_symlink():
@@ -122,13 +134,16 @@ def run_tests(python):
                            capture_output=True, stdin=subprocess.DEVNULL)
         if r.returncode:
             raise Failed(f"{name} under {python}\n{(r.stdout + r.stderr)[-6000:]}")
-        return number(r"Ran (\d+) tests?", r.stderr)
+        skips = re.search(r"skipped=(\d+)", r.stderr)
+        if skips:
+            say(f"  {name}: {skips.group(1)} tests skipped, a tool is missing")
+        return (number(r"Ran (\d+) tests?", r.stderr), int(skips.group(1)) if skips else 0)
 
     with ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as pool:
-        ran = sum(pool.map(one, classes))
+        ran, skipped = map(sum, zip(*pool.map(one, classes)))
     if ran != expected:
         raise Failed(f"{ran} of {expected} tests ran under {python}")
-    return ran
+    return ran - skipped
 
 
 def tests(base):
@@ -218,7 +233,14 @@ SUBJECTS = {
 
 
 def base_of(occasion):
-    """The branch that the change goes to, as origin has it."""
+    """What the change is compared with: the branch it goes to, as origin has it. After the
+    merge that is the commit before."""
+    target = target_of(occasion)
+    merged = subprocess.run(["git", "merge-base", "--is-ancestor", "HEAD", target], cwd=ROOT)
+    return "HEAD^" if merged.returncode == 0 else target
+
+
+def target_of(occasion):
     if not occasion.endswith("-lts"):
         return "origin/main"
     lines = run("git", "for-each-ref", "--format=%(refname:short)", "refs/remotes/origin/lts/").split()
@@ -230,8 +252,8 @@ def base_of(occasion):
 def result(name, value, base, changed):
     """The rest of the proof line of one check."""
     if value == "changed":
-        paths, reason = SUBJECTS[name]
-        if not any(f.startswith(paths) for f in changed) or not paths:
+        paths, reason = SUBJECTS.get(name, ("", ""))   # "" is the start of every path
+        if not any(f.startswith(paths) for f in changed):
             return f"not-applicable: {reason}"
     if name not in CHECKS:
         raise Failed("scripts/check has no way to run this check")
@@ -240,6 +262,35 @@ def result(name, value, base, changed):
     if count == 0 and not reason:
         raise Failed("nothing was selected (VER-045)")
     return f"passed {count}: {reason}" if reason else f"passed {count}"
+
+
+def dirty():
+    return run("git", "status", "--porcelain", "--untracked-files=normal")
+
+
+def check_skips(occasion, plan, skipped):
+    """Whether these checks may be skipped here: check-plan judges a proof in which all
+    others passed, before anything runs."""
+    unknown = set(skipped) - {name for name, _ in plan}
+    if unknown:
+        raise Failed(f"--skip names no check that is due: {', '.join(sorted(unknown))}")
+    judge(occasion, [f"Checks: {occasion} {tree_of_head()}",
+                     *(f"Check: {name} {skipped.get(name, 'passed 1')}" for name, _ in plan)],
+          len(plan) + 1)
+
+
+def judge(occasion, proof, lines):
+    text = "\n".join(proof) + "\n"
+    if text.count("\n") != lines or "\r" in text:
+        raise Failed("a name or a reason of --skip is not one line")
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp, "proof.txt")
+        path.write_text(text, encoding="utf-8")
+        return tool("check-plan", occasion, "--proof", path).strip()
+
+
+def tree_of_head():
+    return run("git", "rev-parse", "HEAD^{tree}").strip()
 
 
 def main():
@@ -252,15 +303,14 @@ def main():
     step = "check-plan"
     try:
         plan = [line.split() for line in tool("check-plan", args.occasion).splitlines()]
-        unknown = set(skipped) - {name for name, _ in plan}
-        if unknown:
-            raise Failed(f"--skip names no check that is due: {', '.join(sorted(unknown))}")
-        if args.occasion != "push" and run("git", "status", "--porcelain"):
+        if skipped:
+            check_skips(args.occasion, plan, skipped)
+        if args.occasion != "push" and dirty():
             raise Failed("the work tree differs from the commit; commit or remove the changes, "
                          "and save the proof outside the repository")
-        tree = run("git", "rev-parse", "HEAD^{tree}").strip()
+        tree = tree_of_head()
         base = base_of(args.occasion)
-        changed = run("git", "diff", "--name-only", "-z", f"{base}...HEAD").split("\0")[:-1]
+        changed = run("git", "diff", "--name-only", "--no-renames", "-z", f"{base}...HEAD").split("\0")[:-1]
         proof = [f"Checks: {args.occasion} {tree}"]
         for step, value in plan:
             say(f"{step} ...")
@@ -269,13 +319,9 @@ def main():
             proof.append(f"Check: {step} {entry}")
         if args.occasion != "push":
             step = "end"
-            if run("git", "rev-parse", "HEAD^{tree}").strip() != tree \
-                    or run("git", "status", "--porcelain"):
+            if tree_of_head() != tree or dirty():
                 raise Failed("the files changed while the checks ran; run them again")
-            with tempfile.TemporaryDirectory() as tmp:   # a wrong --skip shows here
-                path = Path(tmp, "proof.txt")
-                path.write_text("\n".join(proof) + "\n", encoding="utf-8")
-                say(tool("check-plan", args.occasion, "--proof", path).strip())
+            say(judge(args.occasion, proof, len(plan) + 1))
     except Failed as e:
         say(f"error: {step}: {e}")
         sys.exit(1)

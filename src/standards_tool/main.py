@@ -139,7 +139,7 @@ from pathlib import Path
 
 from .commands import consumer_context, consumer_main, source_main
 from .foundation import (
-    EXAMPLES_CONSUMER, EXAMPLES_SOURCE, LOCK, git, set_consumer_mode, usage_error,
+    EXAMPLES_CONSUMER, EXAMPLES_SOURCE, LOCK, git, set_consumer_mode, shown, usage_error,
     usage_text,
 )
 
@@ -171,7 +171,7 @@ def main(argv):
     if cmd != "install" and "--" in rest:
         i = rest.index("--")
         if rest[i + 1:]:
-            usage_error(f"{cmd}: unexpected operands {' '.join(rest[i + 1:])}")
+            usage_error(f"{cmd}: unexpected operands {' '.join(map(shown, rest[i + 1:]))}")
         rest = rest[:i]
     if consumer:
         return consumer_main(cmd, rest)

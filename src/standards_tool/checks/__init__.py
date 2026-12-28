@@ -6,4 +6,4 @@ Public API: the names imported below. Everything else is private.
 """
 from .command import cmd_check_plan
 from .matrix import check_table, lint_check_data
-from .proof import judge_proof
+from .proof import judge_proof, skipped_checks

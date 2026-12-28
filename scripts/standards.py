@@ -1298,6 +1298,8 @@ def read_check_data(bundle):
     path = bundle / CHECK_DATA
     if not path.is_file():
         return None, []
+    if not (bundle / SETTINGS_SCHEMA).is_file():
+        return None, [("(top level)", f"{SETTINGS_SCHEMA} is missing", "reinstall the standards")]
     try:
         data = load_toml(read_inside(bundle, path))
     except ValueError as e:
@@ -1374,13 +1376,20 @@ def plan_of(data, settings, preset, today):
                         for o in data["occasions"]} for row in data["check"]}
 
 
+def is_entry_point(repo, path):
+    try:
+        return path.is_file() and inside(repo, path)
+    except (OSError, ValueError):   # no possible file name
+        return False
+
+
 def check_table(repo, bundle, settings, today):
     """(key path, cause, fix) of each problem of the table [checks]."""
     table = settings.get("checks")
     if table is None:
         return []
-    errors, runner = [], repo / table["runner"]
-    if not runner.is_file() or not inside(repo, runner):
+    errors = []
+    if not is_entry_point(repo, repo / table["runner"]):
         errors.append(("checks.runner", f"{shown(table['runner'])} is no file in this repository",
                        "create the entry point (VER-067) or correct the path"))
     data, broken = read_check_data(bundle)
@@ -1405,6 +1414,7 @@ RESULTS = {"passed": re.compile(r"passed [1-9][0-9]{0,8}"),
            "not applicable": re.compile(r"not-applicable: (?P<reason>.*)", re.S),
            "skipped": re.compile(r"skipped by (?P<name>[^:]*): (?P<reason>.*)", re.S)}
 REASON_MAX = 200
+CHECK_ID = re.compile(r"[a-z0-9-]{1,64}")
 
 
 def no_matrix():
@@ -1432,6 +1442,19 @@ def parse_entry(line, checks):
                               f"{shown(texts[wrong[0]][:REASON_MAX])}")
             return {"check": check, "result": result, "line": line, **texts}, None
     return None, f"{shown(rest[:REASON_MAX])} is no result"
+
+
+def skipped_checks(text):
+    """The checks that a commit message calls skipped, each once, in the order of the
+    text: whatever the rest of the proof says, and also checks this bundle does not know."""
+    found = []
+    for _, line in proof_lines(text):
+        check = line.removeprefix(ENTRY_START).partition(" ")[0]
+        entry = (parse_entry(line, {check})[0]
+                 if line.startswith(ENTRY_START) and CHECK_ID.fullmatch(check) else None)
+        if entry and entry["result"] == "skipped" and check not in found:
+            found.append(check)
+    return found
 
 
 def proof_lines(text):
@@ -4833,15 +4856,26 @@ def table_errors(bundle, data):
             if OWN_KEYS.match(at)]
 
 
+def is_utf8(text):
+    """Whether git read the text from UTF-8; it keeps other bytes as surrogates."""
+    try:
+        return text.encode("utf-8") is not None
+    except UnicodeEncodeError:
+        return False
+
+
 def check_proof(repo, bundle, commit, line, tree, name):
     """(findings, proof lines for the tag). The findings are None when the release
     commit has no table [checks], or no readable settings."""
+    settings = file_at(repo, commit, SETTINGS) or ""
     try:
-        data = load_toml(file_at(repo, commit, SETTINGS) or "")
-    except ValueError:
+        data = load_toml(settings)
+    except ValueError:   # a finding of the approver
         return None, []
     if "checks" not in data:
         return None, []
+    if not is_utf8(settings):
+        return [f"{SETTINGS} at {commit[:12]} is {NOT_UTF8}"], []
     errors = table_errors(bundle, data)
     if errors:
         return errors, []
@@ -11646,7 +11680,7 @@ def main(argv):
     if cmd != "install" and "--" in rest:
         i = rest.index("--")
         if rest[i + 1:]:
-            usage_error(f"{cmd}: unexpected operands {' '.join(rest[i + 1:])}")
+            usage_error(f"{cmd}: unexpected operands {' '.join(map(shown, rest[i + 1:]))}")
         rest = rest[:i]
     if consumer:
         return consumer_main(cmd, rest)

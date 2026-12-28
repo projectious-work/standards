@@ -6,7 +6,7 @@ import datetime, os, re, shutil, sys, tempfile, tomllib, unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from support import REPO, commit_all, copy_repo, git, init_repo, run
+from support import REPO, commit_all, copy_repo, git, init_repo, run, standards
 
 SPEC = REPO / "docs/specs/standards-check-matrix/v1"
 CATALOG = tomllib.loads((SPEC / "interfaces.toml").read_text())
@@ -187,7 +187,7 @@ class ChangeTheMatrixTest(PlanTest):
         (self.tmp / "outside").write_text("")
         (self.app / "folder").mkdir()
         os.symlink(self.tmp / "outside", self.app / "link")
-        for name in ("missing", "folder", "link"):
+        for name in ("missing", "folder", "link", "x" * 300):
             with self.subTest(name):
                 self.settings(TABLE.replace("check.sh", name))
                 self.assertIn(f"error: standards.toml: checks.runner: {name} is no file in this "
@@ -226,7 +226,8 @@ class ProofTest(PlanTest):
         commit_all(self.app)
         git(self.app, "merge", "-q", "--squash", "fix/a")
         git(self.app, "commit", "-q", "-m", f"fix: a (#1)\n\n{proof}")
-        self.errors(self.plan("merge", "--commit", "main"), "belongs to other files")
+        self.errors(self.plan("merge", "--commit", "main"), f"belongs to other files (tree {proof[14:26]}, here "
+                    f"{self.tree()[:12]}); fix: run the checks on this commit")
 
     def test_p3_2_the_settings_of_the_commit_count(self):
         self.settings(TABLE + '[checks.merge]\ndocs = "always"\n')
@@ -272,6 +273,18 @@ class ProofTest(PlanTest):
                     self.errors(r, f"{check}: belongs to the core and cannot be skipped at "
                                 f"{occasion}")
 
+    def test_p3_4_an_exception_lifts_the_core(self):
+        self.settings(TABLE + '[checks.release]\ntests = "changed"\n', exception(day(0)))
+        self.accepted(self.judge(self.text(RELEASE, "release", tests="skipped by Dana: none yet"),
+                                 "release"))
+
+    def test_the_order_of_what_is_listed(self):
+        out = self.accepted(self.judge("\n".join(reversed(self.text(
+            lint="skipped by Zoë: b", docs="passed 0: c", tests="skipped by A: d")
+            .splitlines()))))
+        self.assertEqual(out.splitlines()[1:], ["  skipped: lint by Zoë: b",
+                                                "  skipped: tests by A: d", "  empty: docs: c"])
+
     def test_p3_5_nothing_selected_in_the_core(self):
         self.errors(self.judge(self.text(RELEASE, "release", tests="passed 0: no time"),
                                "release"), "tests: passed 0 items, but belongs to the core")
@@ -294,9 +307,11 @@ class MisuseTest(PlanTest):
         proof = self.text()
         self.errors(self.judge("nothing\n"), "holds no line 'Checks: '")
         self.errors(self.judge("Check: tests passed 5\n"), "holds no line 'Checks: '")
-        self.errors(self.judge(proof + proof), "holds more than one line 'Checks: '")
+        self.errors(self.judge(proof + proof), "holds more than one line 'Checks: '; fix: keep "
+                    "the proof of this state only")
         for text in (proof.encode() + b"\xff", proof.encode() + b"x" * 1_000_000):
-            self.errors(self.judge(text), "no UTF-8 text, or larger than 1,000,000 bytes")
+            self.errors(self.judge(text), "no UTF-8 text, or larger than 1,000,000 bytes; "
+                        "fix: name the text with the proof")
         for name in ("missing.txt", self.tmp, "a\nb"):
             self.errors(self.plan("merge", "--proof", name), "is missing, no regular file")
         git(self.app, "commit", "-q", "--allow-empty", "-F",
@@ -360,11 +375,34 @@ class MisuseTest(PlanTest):
         r = run(tool, "sync", "--check", cwd=self.tmp / "own")
         self.assertNotIn("checks", r.stdout.replace("skills checked", ""), r.stdout)
 
+    def test_p4_5_settings_that_are_no_utf8(self):
+        with (self.app / "standards.toml").open("ab") as f:
+            f.write(b"# \xff\n")
+        commit_all(self.app)
+        for args in ([], ["merge", "--commit", "HEAD"]):
+            r = self.plan(*args)
+            self.assertEqual((r.returncode, r.stderr), (1, ""))
+            self.assertTrue(r.stdout.startswith("error: standards.toml: "), r.stdout)
+
     def test_p4_5_a_commit_without_settings(self):
         (self.app / "standards.toml").unlink()
         commit_all(self.app)
         self.accepted(self.judge(self.text()))
         self.accepted(self.plan())
+
+
+class SkippedChecksTest(unittest.TestCase):
+    """The function that standards-adherence@v1 uses (format `skipped`)."""
+
+    def test_each_check_once_whatever_else_the_text_says(self):
+        text = ("fix: a (#1)\n\nCheck: docs skipped by Dana: x\r\nCheck: tests failed\n"
+                "Check: own-check skipped by the owner: ticket 8: broken\n"
+                "Check: docs skipped by Dana: again\nCheck: lint skipped by : x\n"
+                "Check: Lint skipped by Dana: x\nCheck: risk passed 0: skipped by a: b\n"
+                " Check: build skipped by Dana: x\nCheck: a\u2028 skipped by Dana: x\n"
+                f"Check: {'a' * 65} skipped by Dana: x\nCheck: lint skipped by Dana: a\u2028b")
+        self.assertEqual(standards.skipped_checks(text), ["docs", "own-check"])
+        self.assertEqual(standards.skipped_checks(""), [])
 
 
 class DataTest(PlanTest):

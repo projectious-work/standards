@@ -15,6 +15,8 @@ def read_check_data(bundle):
     path = bundle / CHECK_DATA
     if not path.is_file():
         return None, []
+    if not (bundle / SETTINGS_SCHEMA).is_file():
+        return None, [("(top level)", f"{SETTINGS_SCHEMA} is missing", "reinstall the standards")]
     try:
         data = load_toml(read_inside(bundle, path))
     except ValueError as e:
@@ -91,13 +93,20 @@ def plan_of(data, settings, preset, today):
                         for o in data["occasions"]} for row in data["check"]}
 
 
+def is_entry_point(repo, path):
+    try:
+        return path.is_file() and inside(repo, path)
+    except (OSError, ValueError):   # no possible file name
+        return False
+
+
 def check_table(repo, bundle, settings, today):
     """(key path, cause, fix) of each problem of the table [checks]."""
     table = settings.get("checks")
     if table is None:
         return []
-    errors, runner = [], repo / table["runner"]
-    if not runner.is_file() or not inside(repo, runner):
+    errors = []
+    if not is_entry_point(repo, repo / table["runner"]):
         errors.append(("checks.runner", f"{shown(table['runner'])} is no file in this repository",
                        "create the entry point (VER-067) or correct the path"))
     data, broken = read_check_data(bundle)

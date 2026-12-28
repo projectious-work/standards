@@ -257,7 +257,7 @@ Setting it up is recommended, not required.
   | `lint` | Formatting, static analysis, types |
   | `tests` | Unit, component, contract, and schema tests |
   | `standards` | The repository's own checks (`VER-062`) and `standards.py check` |
-  | `docs` | Documentation build, links, maintained examples, generated references, golden output, changelog, and roadmap |
+  | `docs` | Documentation build, links, migration guides, maintained examples, generated references, golden output, changelog, and roadmap |
   | `risk` | Black-box, integration, concurrency, race, fuzz, security, and migration tests as the changed risk asks; at a release also the evidence for public extension contracts |
   | `compatibility` | Public interfaces against the last release of the line |
   | `dependencies` | Licences and known vulnerabilities |
@@ -305,11 +305,17 @@ Setting it up is recommended, not required.
   ```text
   Checks: merge 2b36a333f6a7107a092cd1160afb39dc8bfb1a08
   Check: secrets passed 312
+  Check: lint passed 96
   Check: tests passed 418
-  Check: dependencies passed 0: the project has none
-  Check: risk not-applicable: no file of an adapter changed
+  Check: standards passed 7
   Check: docs skipped by Dana: the link checker is broken, ticket 88
+  Check: risk not-applicable: no file of an adapter changed
+  Check: compatibility passed 12
+  Check: dependencies passed 0: the project has none
   ```
+
+  A number has at most nine digits and no leading zero, and 0 needs a reason. A name and a
+  reason have 1 to 200 printable characters on one line, and a name holds no colon.
 
   Save it outside the repository. It goes into the pull request and into the message of
   the squash commit. An agent merges only after `check-plan <occasion> --proof <file>`
@@ -319,7 +325,8 @@ Setting it up is recommended, not required.
   ran.
 - **VER-069** Only a person decides that a check is skipped once, with a reason. The line in
   the proof is the record that `GIT-075` asks for, and it holds for this one merge or
-  release. `secrets` cannot be skipped, and at a release no check of the core. The name
+  release. `secrets` cannot be skipped, and at a release no check of the core,
+  unless an exception to `VER-066` changed its value. The name
   stays in the history for good, as public as the repository; a role is enough.
 - **VER-070** A `pre-push` hook SHOULD call the entry point with `push`. Keep it in the
   repository, for example in `.githooks/`; each clone activates it once with

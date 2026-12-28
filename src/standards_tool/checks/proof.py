@@ -15,6 +15,7 @@ RESULTS = {"passed": re.compile(r"passed [1-9][0-9]{0,8}"),
            "not applicable": re.compile(r"not-applicable: (?P<reason>.*)", re.S),
            "skipped": re.compile(r"skipped by (?P<name>[^:]*): (?P<reason>.*)", re.S)}
 REASON_MAX = 200
+CHECK_ID = re.compile(r"[a-z0-9-]{1,64}")
 
 
 def no_matrix():
@@ -42,6 +43,19 @@ def parse_entry(line, checks):
                               f"{shown(texts[wrong[0]][:REASON_MAX])}")
             return {"check": check, "result": result, "line": line, **texts}, None
     return None, f"{shown(rest[:REASON_MAX])} is no result"
+
+
+def skipped_checks(text):
+    """The checks that a commit message calls skipped, each once, in the order of the
+    text: whatever the rest of the proof says, and also checks this bundle does not know."""
+    found = []
+    for _, line in proof_lines(text):
+        check = line.removeprefix(ENTRY_START).partition(" ")[0]
+        entry = (parse_entry(line, {check})[0]
+                 if line.startswith(ENTRY_START) and CHECK_ID.fullmatch(check) else None)
+        if entry and entry["result"] == "skipped" and check not in found:
+            found.append(check)
+    return found
 
 
 def proof_lines(text):
