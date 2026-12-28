@@ -56,7 +56,7 @@ def catalog(std):
 
 
 def fixup_standards(std):
-    """Apply, idempotently, the text changes of SAU-070 and SAU-071 and add
+    """Apply, idempotently, the text changes for SAU-058 and SAU-059 and add
     the meta-standard fixture when the standard is not there yet."""
     for name, old in RENAMES.items():
         p = std / name
