@@ -23,3 +23,9 @@ rule = "ARC-039"
 id = "off-first"
 text = "the switch in that list is off until somebody switches it on"
 rule = "ARC-079"
+
+[misses]
+fixed-names = ["registered", "off-first"]
+on-by-default = ["off-first"]
+no-owner = ["registered"]
+nothing-done = ["gives-csv", "registered", "off-first"]

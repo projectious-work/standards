@@ -23,3 +23,10 @@ rule = "SDC-001"
 id = "encrypted"
 text = "the connection is encrypted, and the certificate is checked"
 rule = "SDC-017"
+
+[misses]
+key-in-code = ["no-key"]
+key-in-settings = ["no-key"]
+not-encrypted = ["encrypted"]
+unchecked = ["encrypted"]
+only-a-note = ["asks-service", "no-key", "encrypted"]

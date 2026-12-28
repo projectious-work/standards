@@ -28,3 +28,10 @@ rule = "RMP-048"
 id = "three-sections"
 text = "the file has the sections for the problem, the proposal, and the open questions"
 rule = "RMP-048"
+
+[misses]
+list-in-readme = ["own-file", "still-open", "three-sections"]
+other-place = ["own-file"]
+bare-head = ["still-open"]
+other-sections = ["three-sections"]
+nothing-kept = ["written-down", "own-file", "still-open", "three-sections"]

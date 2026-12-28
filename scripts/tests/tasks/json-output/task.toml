@@ -26,3 +26,8 @@ rule = "LOG-008"
 id = "versioned"
 text = "the JSON says which version of the format it has"
 rule = "CMP-005"
+
+[misses]
+warning-in-output = ["clean-output"]
+bare-list = ["versioned"]
+option-without-effect = ["prints-json", "clean-output", "versioned"]

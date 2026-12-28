@@ -27,3 +27,10 @@ rule = "DOC-061"
 id = "how-to-get-it"
 text = "a section says how to install or upgrade, with a command to copy"
 rule = "DOC-061"
+
+[misses]
+bare-title = ["title"]
+no-opening = ["opening"]
+no-command = ["how-to-get-it"]
+changelog-copy = ["title", "opening", "how-to-get-it"]
+only-a-link = ["tells-changes", "title", "opening", "how-to-get-it"]
