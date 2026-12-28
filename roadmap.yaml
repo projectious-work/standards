@@ -24,6 +24,11 @@ groups:
         release: v5.0.0
         specs: [standards@v8, standards-architecture@v10, standards-contract-review@v2]
         devNote: docs/dev-notes/RM-47-readable-contracts.md
+      - id: RM-69
+        title: New projects start from a template for their language
+        summary: Whoever starts a project gets a working layout with the recommended tools and libraries of its language, and can replace each of them in the configuration of the project.
+        status: idea
+        specs: []
   - id: agent-work
     title: How agents work
     items:
@@ -174,6 +179,11 @@ groups:
         release: v4.0.0
         specs: [standards@v4, standards-architecture@v5, standards-flags@v1]
         devNote: docs/dev-notes/RM-9-feature-flag-checks.md
+      - id: RM-68
+        title: Bottlenecks are found with the profiler of the language
+        summary: Slow code is made faster at the place that costs the time, because an agent measures it with an established tool of the language before and after the change.
+        status: idea
+        specs: []
   - id: supply-chain
     title: Dependencies and licences
     items:
@@ -216,6 +226,12 @@ groups:
         release: v5.0.0
         specs: []
         devNote: docs/dev-notes/RM-21-mutation-testing.md
+      - id: RM-70
+        title: Each push, merge, and release runs the checks it needs
+        summary: Whoever pushes, merges, or releases gets the checks that fit this step without having to remember them, and each project can change, simplify, or once skip that choice in the open.
+        status: idea
+        dependencies: [RM-38]
+        specs: []
   - id: agent-operation
     title: Safe and economical work with agents
     items:
@@ -288,6 +304,12 @@ groups:
         status: in_progress
         specs: []
         devNote: docs/dev-notes/RM-64-measured-effect-of-skills.md
+      - id: RM-72
+        title: Projects see whether the standards are followed
+        summary: Whoever runs a project sees which skills are used or missing, which rules are broken or switched off, and whether agents follow the standards without being told.
+        status: idea
+        dependencies: [RM-44, RM-64]
+        specs: []
       - id: RM-66
         title: Converted documents are checked against the original
         summary: Readers can rely on numbers and quotations from office files, and hidden text in them does not steer an agent.
