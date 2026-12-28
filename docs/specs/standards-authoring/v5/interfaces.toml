@@ -254,7 +254,8 @@ errors = [
   "checkout is not clean",
   "HEAD has no release tag and --allow-unreleased is absent",
   "a file of standards/ is a symlink or not a regular file",
-  ".standards/ is a symlink, or its lock.json names another source",
+  ".standards/ is a symlink, or has no readable lock.json that names the same source",
+  "a directory for the generated views is a symlink or leaves the target (message.symlink)",
 ]
 requirements = ["SAU-013", "SAU-024", "SAU-066"]
 

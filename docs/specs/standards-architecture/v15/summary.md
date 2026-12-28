@@ -23,7 +23,7 @@ attacks the contract says whether it exists. The tool itself does not change.
 
 | Point | What it means |
 |---|---|
-| Eight protections are only partly met | They are: the origin of a release, the proof of who changed something, the claim that a file was read, very large files, a malicious prototype, pages on a service with its own scripts, data files of the rulebook that are links to other files, and a history page of a repository with its own tool. The last two are new in the list of gaps: the review found them. Nothing leaves the computer because of them. |
+| Eight protections are only partly met | They are: the origin of a release, the proof of who changed something, the claim that a file was read, very large files, a malicious prototype, pages on a service with its own scripts, data files of the rulebook that are links to other files, and a history page of a repository with its own tool. The last two are new in this list. Links in the data files are followed today. For the history page the protection is in place, but no test proves it yet. |
 | The parts of each kind of standard are confirmed | They are in use since release v3.1.0. The question goes off the list. |
 | Two open questions stay | Whether the 25 decisions in this contract get records of their own, by the next major release. And which licence a new set of rules gets, before the first one outside the company. |
 
