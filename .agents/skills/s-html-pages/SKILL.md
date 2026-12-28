@@ -14,7 +14,7 @@ Binding company standard. The rules below are the summary; the linked file is au
 A result becomes one self-contained HTML file when the reader must compare, see a
 structure, judge a look, or sort many items; else text. One reader, one purpose.
 First screen: result and what is asked. The content decides the views (`HTM-007`);
-decisions always show changes, look, open points, risks. Theme separate from content.
+decisions always show open points, risks, what to decide. Theme separate from content.
 SVG drawn for the reader. No network; light, dark, 320 px, keyboard; decisions export
 as text. Escape foreign text. Check in a browser.
 

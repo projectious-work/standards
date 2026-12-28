@@ -19,6 +19,12 @@ All notable changes to the standards are listed here. The format follows
 
 - `LNG-PY-005`: the starting rule set of Ruff also has `C901`, `DTZ`, and `TID251`. A
   committed configuration stays as it is (`LNG-008`). Roadmap: RM-73.
+### Changed
+
+- `HTM-008`: a page for a decision always shows open points, risks, and the decision;
+  before and after and the look only when they say something new. The first measurement of
+  the skill `s-html-pages` showed pages twice as long, partly with empty sections.
+  Roadmap: RM-64.
 
 ## [5.2.0] - 2026-12-27
 
