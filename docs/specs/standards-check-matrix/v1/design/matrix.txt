@@ -1,0 +1,15 @@
+$ python3 .standards/standards.py check-plan
+preset: standard
+check          push      merge     merge-lts  release   release-lts
+secrets        always*   always*   always*    always*   always*
+lint           always    always    always     always    always
+tests          changed   always*   always*    always*   always*
+standards      never     always    always     always    always
+docs           never     changed   changed    always    always
+risk           never     changed   changed    always    always
+compatibility  never     changed   always     always    always
+dependencies   never     changed   changed    always*   always*
+platforms      never     never     never      always    always
+performance    never     never     never      changed   changed
+build          never     never     never      always    always
+* core: another value needs an exception to VER-066
