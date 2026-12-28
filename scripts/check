@@ -31,6 +31,8 @@ SECRET = re.compile(
     rb"|\bgithub_pat_[A-Za-z0-9_]{50}|\bsk-(?:ant|proj)-[A-Za-z0-9_-]{20}|\bAIza[0-9A-Za-z_-]{35}"
     rb"|\bxox[abprs]-[0-9A-Za-z-]{10}|\bglpat-[0-9A-Za-z_-]{20}|\bnpm_[A-Za-z0-9]{36}"
     rb"|\bpypi-[A-Za-z0-9_-]{50}")
+SAMPLES = "scripts/tests/tasks/"   # small projects that agents work on in a trial; never shipped
+SLOW = ("tests", "platforms")   # they run last, so that a quick finding comes first
 OPTIONAL_IMPORTS = {"yaml"}   # used when it is installed, never required
 MANIFESTS = {"pyproject.toml", "requirements.txt", "package.json", "Cargo.toml", "go.mod"}
 CODE = ("src/", "scripts/", "standards/", "templates/")
@@ -177,10 +179,10 @@ def compatibility(base):
 
 
 def dependencies(base):
-    found = [f for f in files() if Path(f).name in MANIFESTS]
+    found = [f for f in files() if Path(f).name in MANIFESTS and not f.startswith(SAMPLES)]
     known = sys.stdlib_module_names | OPTIONAL_IMPORTS | {
         p.stem for p in (ROOT / TESTS).glob("*.py")}
-    for name in python_files():
+    for name in (f for f in python_files() if not f.startswith(SAMPLES)):
         for node in ast.walk(ast.parse((ROOT / name).read_bytes())):
             names = ([a.name for a in node.names] if isinstance(node, ast.Import) else
                      [node.module] if isinstance(node, ast.ImportFrom) and not node.level else [])
@@ -311,12 +313,14 @@ def main():
         tree = tree_of_head()
         base = base_of(args.occasion)
         changed = run("git", "diff", "--name-only", "--no-renames", "-z", f"{base}...HEAD").split("\0")[:-1]
-        proof = [f"Checks: {args.occasion} {tree}"]
-        for step, value in plan:
+        results = {}
+        for step, value in sorted(plan, key=lambda item: item[0] in SLOW):
             say(f"{step} ...")
             entry = skipped.get(step) or result(step, value, base, changed)
             say(f"{step}: {entry}")
-            proof.append(f"Check: {step} {entry}")
+            results[step] = entry
+        proof = [f"Checks: {args.occasion} {tree}",
+                 *(f"Check: {name} {results[name]}" for name, _ in plan)]
         if args.occasion != "push":
             step = "end"
             if tree_of_head() != tree or dirty():
