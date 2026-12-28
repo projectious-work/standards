@@ -36,6 +36,23 @@ pytest) and a short list of libraries (`LNG-002` to `LNG-004`). Three things are
   `free` (`PRF-040`) closes this gap, for example the preferred library for a topic. It
   changes the settings schema and therefore needs a specification.
 
+### Contents of the Python template
+
+Added on 2026-12-28 after a review of
+[How to Set Up a Python Project for Agentic Coding](https://realpython.com/python-project-for-agentic-coding/):
+
+- Code in `src/<package>/` and tests in `tests/`, as `uv init --package` starts it.
+- Development tools in the uv group `[dependency-groups] dev`, pinned by `uv.lock`.
+- The Ruff and mypy settings of the Python guide, with the banned libraries
+  (`LNG-PY-021`).
+- `.env` in `.gitignore`, and a committed `.env.example` that names each variable with a
+  placeholder. It holds no real value (`SDC-001`).
+- `AGENTS.md` as the only source of instructions, `CLAUDE.md` as a pointer (`ABL-043`).
+
+Two things from the article are left out: a fixed coverage limit of 90%, because coverage
+is a signal and no target (`VER-035`), and the `pre-commit` framework with its own copies
+of the tools, because a second list of versions can differ from `uv.lock` (`LNG-011`).
+
 ## Decision
 
 The owner asked on 2026-12-27 to put the idea on the roadmap. Scope and release are open.

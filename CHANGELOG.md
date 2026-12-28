@@ -6,6 +6,20 @@ All notable changes to the standards are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `REF-015`: a refactoring should leave the existing tests unchanged, and a git command
+  shows it. `REF-016` lists smells of agent-written code; `VER-053` asks reviews to look
+  for both. Roadmap: RM-73.
+- `LNG-PY-020` to `LNG-PY-022`: Ruff limits nesting and branches, reports the import of
+  an avoided library such as `requests`, and reports times without a time zone.
+  Roadmap: RM-73.
+
+### Changed
+
+- `LNG-PY-005`: the starting rule set of Ruff also has `C901`, `DTZ`, and `TID251`. A
+  committed configuration stays as it is (`LNG-008`). Roadmap: RM-73.
+
 ## [5.2.0] - 2026-12-27
 
 Minor release: the page of each GitHub release says itself what changed. There is

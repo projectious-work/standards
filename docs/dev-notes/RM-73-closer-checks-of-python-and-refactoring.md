@@ -1,0 +1,21 @@
+# RM-73 Closer checks of Python code and refactorings
+
+## 2026-12-28 Rules
+
+- **Scope:** `LNG-PY-020` to `LNG-PY-022`, `REF-015`, `REF-016`, `VER-053`, all
+  recommendations or starting values; `LNG-PY-005` has three more rules.
+- **Limit 10 for `C901`:** tried with Ruff 0.16.9 on the source of the standards tool
+  (680 functions) and on httpx 0.28.1, starlette 1.11.2, structlog 26.1.0, and typer
+  0.21.0 (1,495 functions). A limit of 10 reports 27 and 35 functions, a limit of 5, as in
+  the article, 125 and 112. Ten is also the default of Ruff.
+- **Left out, `ERA001` (commented-out code):** in the four packages 13 of 24 reports were
+  wrong, such as usage examples and the parts of an address in comments. The smell is in
+  `REF-016` for the review instead.
+- **Left out, `warn_unreachable` of mypy:** it also reports guards that a library keeps on
+  purpose for callers without types, and an agent might delete them.
+- **`pickle` is not banned:** the guide avoids it only for data from outside, and Ruff's
+  `S301` already reports the loading.
+- **Smells:** the list follows the article, in our own words and without its point on loops
+  that could be comprehensions, which is a matter of style. No measurement shows its
+  effect yet.
+- **The standards tool itself** has no Ruff configuration and is not changed here.
