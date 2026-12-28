@@ -121,11 +121,15 @@ repository uses the language.
   works: `tsc` from version 7, and version 6 under the name `typescript` for the linter. The guide
   has to name it. `eslint-plugin-import`, which `LNG-TS-018` relies on, does not declare support for
   ESLint 10 either; `eslint-plugin-import-x` does.
+- **The same example works in TypeScript, Go, and Rust.** Each passed the verification
+  commands of its guide: TypeScript with the arrangement above, Go 1.27.5 with golangci-lint
+  2.16.0, and Rust 1.100.1. Their remaining files, renaming, and the installation of the
+  standards were not tried yet.
 - **HTTPX has a successor.** Pydantic continues it as
   [HTTPX2](https://github.com/pydantic/httpx2), and the MCP SDK 2.4.1 already depends on it.
   HTTPX still had a release on 2026-11-26, so it stays allowed.
 
-The second and third point show why a template has to be tested before each release: a
+The points on TypeScript and HTTPX show why a template has to be tested before each release: a
 guide alone does not notice that its tools no longer fit together.
 
 ### What changes in the standards
