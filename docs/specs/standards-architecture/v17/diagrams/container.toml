@@ -1,0 +1,169 @@
+[[node]]
+id = "theme"
+name = "Theme"
+column = 0
+row = 0
+type = "data file"
+text = "colors, typefaces, logo"
+source = "STA-071"
+
+[[node]]
+id = "rules"
+name = "Rules and data"
+column = 0
+row = 1
+type = "text files"
+text = "what the standards say"
+source = "STA-005"
+
+[[node]]
+id = "history"
+name = "History script"
+column = 1
+row = 0
+type = "one Python file"
+text = "shows how a repository came about"
+source = "STA-074"
+
+[[node]]
+id = "tool"
+name = "Tool"
+column = 1
+row = 1
+height = 5
+role = "main"
+type = "one Python file"
+text = "installs, checks, makes pages"
+source = "STA-001, STA-003"
+
+[[node]]
+id = "hpage"
+name = "History page"
+column = 2
+row = 0
+type = "one HTML file"
+source = "STA-071"
+
+[[node]]
+id = "page"
+name = "Approval page, charts"
+column = 2
+row = 1
+text = "for the person who decides"
+type = "pages and pictures"
+source = "STA-066, STA-061"
+
+[[node]]
+id = "copy"
+name = "Copy in a project"
+column = 2
+row = 2
+type = "rules, tool, script"
+text = "with guides for agents"
+source = "STA-041"
+
+[[node]]
+id = "record"
+name = "Review record"
+column = 2
+row = 3
+type = "one text file"
+text = "an answer for each changed file"
+source = "STA-076"
+
+[[link]]
+from = "theme"
+to = "tool"
+text = "look"
+
+[[link]]
+from = "rules"
+to = "tool"
+text = "read"
+
+[[link]]
+from = "tool"
+to = "history"
+text = "look"
+
+[[link]]
+from = "history"
+to = "hpage"
+text = "writes"
+
+[[link]]
+from = "tool"
+to = "page"
+text = "prints, draws"
+
+[[link]]
+from = "tool"
+to = "copy"
+text = "installs"
+
+[[link]]
+from = "tool"
+to = "record"
+text = "prints, checks"
+
+[[node]]
+id = "proof"
+name = "Proof of the checks"
+column = 2
+row = 4
+type = "lines of text"
+text = "a result for each check that is due"
+source = "STA-078"
+
+[[link]]
+from = "tool"
+to = "proof"
+text = "compares"
+
+[[node]]
+id = "templates"
+name = "Project templates"
+column = 0
+row = 2
+type = "folders with files"
+text = "a working example per language"
+source = "STA-079"
+new = true
+
+[[node]]
+id = "trial"
+name = "Trial of the templates"
+column = 0
+row = 3
+type = "one Python file"
+text = "before each release"
+source = "STA-080"
+new = true
+
+[[node]]
+id = "project"
+name = "New project"
+column = 2
+row = 5
+type = "folder"
+text = "example, checks, and the rules"
+source = "STA-079"
+new = true
+
+[[link]]
+from = "templates"
+to = "tool"
+text = "copied"
+new = true
+
+[[link]]
+from = "trial"
+to = "tool"
+text = "starts projects"
+new = true
+
+[[link]]
+from = "tool"
+to = "project"
+text = "creates"
+new = true

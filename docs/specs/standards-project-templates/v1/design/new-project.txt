@@ -1,0 +1,25 @@
+$ python3 scripts/standards.py new-project ../billing --language python
+created: .env.example
+created: .gitignore
+created: .python-version
+created: .tool-versions
+created: AGENTS.md
+created: CLAUDE.md
+created: README.md
+created: pyproject.toml
+created: scripts/check.sh
+created: src/billing/__init__.py
+created: src/billing/cli.py
+created: src/billing/core.py
+created: src/billing/files.py
+created: standards.toml
+created: tests/test_cli.py
+created: tests/test_core.py
+created: uv.lock
+installed company standards v5.3.0 (1a2b3c4d5e6f) into ../billing/.standards
+next steps:
+  1. cd ../billing
+  2. git init, unless the folder is a clone
+  3. uv sync --locked
+  4. sh scripts/check.sh
+  5. choose a licence, then replace the example; README.md says where
