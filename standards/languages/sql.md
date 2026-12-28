@@ -28,6 +28,17 @@ sqlfluff lint .
 
 Query and migration tests run with the host language's test command.
 
+## Profiling
+
+The procedure is in [Finding bottlenecks](../software-architecture-and-code-design.md#finding-bottlenecks).
+
+| ID | Measurement | Choice |
+|---|---|---|
+| **LNG-SQL-014** | Time | the plan of the engine with measured values, in PostgreSQL `EXPLAIN (ANALYZE, BUFFERS)`, on a copy with realistic row counts |
+
+`ANALYZE` runs the statement. A statement that writes runs in a transaction that is rolled
+back.
+
 ## Libraries
 
 **LNG-SQL-007** Database drivers, query builders, and ORMs are chosen in the

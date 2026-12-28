@@ -1,6 +1,6 @@
 ---
 name: s-learn
-description: Learning run over finished sessions and pull requests: proposes checks, skill pitfalls, or notes against recurring mistakes. Not for one failing check, one retrospective, or evaluating an agent (s-agent-building).
+description: Learning run over finished sessions and pull requests: proposes checks, skill pitfalls, or notes against recurring mistakes. Not for one failing check or evaluating an agent (s-agent-building).
 ---
 
 # s-learn

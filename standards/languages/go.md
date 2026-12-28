@@ -31,6 +31,16 @@ golangci-lint run
 go test -race ./...
 ```
 
+## Profiling
+
+The procedure is in [Finding bottlenecks](../software-architecture-and-code-design.md#finding-bottlenecks).
+
+| ID | Measurement | Choice |
+|---|---|---|
+| **LNG-GO-018** | Time | a benchmark with `go test -bench . -cpuprofile cpu.out`, read with `go tool pprof`; for a running service `net/http/pprof` on an internal address only (`OPS-013`) |
+| **LNG-GO-019** | Waiting | `-blockprofile` and `-mutexprofile`, or `go tool trace` |
+| **LNG-GO-020** | Memory | `-benchmem -memprofile mem.out` |
+
 ## Libraries
 
 | ID | Class | Libraries |

@@ -34,6 +34,7 @@ Full standard: `standards/software-architecture-and-code-design.md`. Sections:
 - Diagrams
 - Runtime structure
 - Performance
+- Finding bottlenecks
 
 ## Refactoring standard
 

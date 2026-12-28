@@ -33,6 +33,16 @@ ctest --preset asan-ubsan
 doxygen Doxyfile
 ```
 
+## Profiling
+
+The procedure is in [Finding bottlenecks](../software-architecture-and-code-design.md#finding-bottlenecks).
+
+| ID | Measurement | Choice |
+|---|---|---|
+| **LNG-C-020** | Time | perf on Linux: `perf record --call-graph dwarf` and `perf report`; samply on macOS and Windows, on an optimized build with `-g` and without sanitizers |
+| **LNG-C-021** | Exact counts | Callgrind of Valgrind; it counts instructions, not time |
+| **LNG-C-022** | Memory | DHAT of Valgrind |
+
 ## Libraries
 
 | ID | Class | Libraries |

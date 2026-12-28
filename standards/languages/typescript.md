@@ -30,6 +30,18 @@ pnpm exec tsc --noEmit
 pnpm exec vitest run
 ```
 
+## Profiling
+
+The procedure is in [Finding bottlenecks](../software-architecture-and-code-design.md#finding-bottlenecks).
+
+| ID | Measurement | Choice |
+|---|---|---|
+| **LNG-TS-021** | Time | Node.js: `node --cpu-prof app.js`; browser: the Performance panel of the developer tools |
+| **LNG-TS-022** | Memory | Node.js: `node --heap-prof app.js`; browser: the Memory panel |
+
+The profile opens in the developer tools of Chromium. Waiting appears there as `(idle)`. V8
+merges small functions into their caller, so the line counts more than the function name.
+
 ## Libraries
 
 | ID | Class | Libraries |

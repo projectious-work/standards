@@ -28,6 +28,16 @@ RUSTDOCFLAGS="-D warnings" cargo doc --no-deps
 cargo test --all-features
 ```
 
+## Profiling
+
+The procedure is in [Finding bottlenecks](../software-architecture-and-code-design.md#finding-bottlenecks).
+
+| ID | Measurement | Choice |
+|---|---|---|
+| **LNG-RS-017** | Time | perf on Linux: `perf record --call-graph dwarf` and `perf report`; samply on macOS and Windows. The profile `profiling` in `Cargo.toml` inherits `release` and sets `debug = true` |
+| **LNG-RS-018** | Benchmark | criterion |
+| **LNG-RS-019** | Memory | DHAT of Valgrind |
+
 ## Libraries
 
 | ID | Class | Libraries |
