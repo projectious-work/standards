@@ -1,0 +1,32 @@
+slug = "standards"
+kind = "concept"
+version = 14
+status = "frozen"
+supersedes = "standards@v13"
+basis = []
+roadmap = ["RM-72"]
+decisions = []
+
+[answers]
+figures = false
+options = false
+plan = false
+concept = false
+incident = false
+running = false
+architecture = "The building blocks change in standards-architecture@v18, which is approved together with this version."
+module = "The new module stands in standards-architecture@v18."
+network = "The tool opens no connection."
+data = "The lines stand in the message of the merge commit, which git keeps anyway."
+process = true
+messages = "Only the project, the tool, and the person who decides take part, one after the other."
+code = false
+breaking = "A project that does not switch it on sees no difference."
+costs = false
+
+[[view]]
+kind = "flow"
+title = "From the work to the improvement"
+file = "diagrams/flow.toml"
+caption = "Only a project that switches it on writes these lines."
+alt = "Agents work with skills and checks. The message of each merge names the skills that were used or missed and the rules that were broken. The tool counts these lines over many changes. A learning run looks for causes that come back, a person decides, and a later release of the standards brings the improvement."
