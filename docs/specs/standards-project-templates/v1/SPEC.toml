@@ -2,7 +2,7 @@ slug = "standards-project-templates"
 kind = "feature"
 version = 1
 status = "draft"
-basis = ["standards-architecture@v15"]
+basis = ["standards-architecture@v17"]
 roadmap = ["RM-69"]
 decisions = []
 

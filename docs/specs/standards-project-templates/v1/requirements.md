@@ -1,6 +1,6 @@
 # standards-project-templates: requirements (feature, v1)
 
-Normative, *EARS* style. IDs `SPT-NNN` are unique in this slug, never reused. Basis: `standards-architecture@v15`
+Normative, *EARS* style. IDs `SPT-NNN` are unique in this slug, never reused. Basis: `standards-architecture@v17`
 (`STA-NNN`). Terms of the basis apply. Additional terms: **template** = one folder `templates/projects/<language>/` of
 the standards repository; **manifest** = its file `template.toml` (format `template`); **project** = the folder that
 `new-project` creates; **name** = the value of `--name`; **identifier** = the name with `_` for each `-`; **gate** = the

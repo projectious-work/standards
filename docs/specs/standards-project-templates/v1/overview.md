@@ -1,6 +1,6 @@
 # standards-project-templates: overview (feature, v1)
 
-Non-normative. Basis: `standards-architecture@v15`. Roadmap item RM-69; idea
+Non-normative. Basis: `standards-architecture@v17`. Roadmap item RM-69; idea
 `docs/ideas/2026-12-27-project-templates-per-language.md`.
 
 ## Goal
