@@ -1,0 +1,63 @@
+# standards-check-matrix: acceptance journeys (feature, v1)
+
+Each journey is observable and cites requirement IDs; messages are in `interfaces.toml`. `check` means `check` in a
+consumer repository and `sync --check` in a source repository. Today is 2026-12-28.
+
+## P1 Read the matrix
+
+1. No project table: `check-plan` prints the matrix of `design/matrix.txt`; `check-plan push` prints `secrets always`,
+   `lint always`, `tests changed` (`STP-001`, `STP-003`, `STP-007`).
+2. `preset = "light"`: `check-plan push` prints `secrets always` only; `release` prints secrets, lint, tests,
+   dependencies, and build (`STP-003`).
+3. `[checks.push] tests = "always"`: the plan says so, and the first line counts one changed value (`STP-003`,
+   `STP-007`).
+4. The same in both modes, without a network; `git status` shows no change (`STP-007`, `STP-015`).
+
+## P2 Change it
+
+1. `[checks.release] docs = "never"`: `check` passes, no exception is needed (`STP-005`).
+2. `[checks.merge] tests = "changed"`: `check` reports `checks.core`, and the plan still says `always`. With an
+   exception to `VER-066` that expires today: accepted. With one from yesterday: as before (`STP-005`).
+3. No `runner`, an unknown check, the value `sometimes`: errors of the schema (`STP-004`). A runner that does not
+   exist, is a directory, or is a link that leads outside: `checks.runner`; one that exists is not run (`STP-006`).
+
+## P3 A proof
+
+1. The proof of `design/proof.txt`: accepted, with the skipped check and the name (`STP-008`, `STP-013`, `STP-014`).
+2. Squash-merge the branch with these lines in the message: `check-plan merge --commit main` accepts it, although the
+   commit is new (`STP-008`, `STP-012`). With another file on `main` before the merge: `proof.tree` (`STP-012`).
+3. A check is missing, stands twice, failed, passed 0 items without a reason, is `not-applicable` although it always
+   runs, or is unknown: each is a finding, all in one run (`STP-013`, `STP-014`).
+4. `tests skipped by Dana: urgent fix`: accepted for `merge`, refused for `release`. `docs` skipped: accepted for
+   both (`STP-013`).
+5. A proof for `push` where `merge` was asked: `proof.occasion` (`STP-012`).
+
+## P4 Misuse
+
+1. No proof, two proofs, an unknown result, a file that is missing or too large, an unknown ref, a ref that begins
+   with `--`: exit 1 with cause and fix (`STP-010`, `STP-011`).
+2. `check-plan deploy`, `--proof` without an occasion, both options: exit 2 (`STP-009`).
+3. A reason with control characters is a finding and is printed escaped, on one line (`STP-011`, `STP-024`).
+4. A broken `standards.toml`: its errors, no plan (`STP-010`). A bundle made by `new-bundle`: `plan.none`, and its
+   checks pass (`STP-002`, `STP-010`).
+
+## P5 Data and compatibility
+
+1. Each fault of `STP-002` in the data: one error (`STP-002`).
+2. A repository without the project table: the result of `check` is the same as before (`STP-022`).
+
+## Verification
+
+The journeys above are the acceptance tests, in `scripts/tests/test_check_plan.py`.
+
+| Requirements | Method | Proof |
+|---|---|---|
+| `STP-001`, `STP-003`, `STP-007`, `STP-015` | test | P1 |
+| `STP-004` to `STP-006` | test | P2 |
+| `STP-008`, `STP-012` to `STP-014` | test | P3 |
+| `STP-009` to `STP-011`, `STP-024` | test | P4 |
+| `STP-002`, `STP-022` | test | P5 |
+| `STP-016` | test | journeys of `standards-release-tag@v2` |
+| `STP-017` | test | the table in the standard is compared with the data |
+| `STP-018` to `STP-021` | inspection | review of the verification standard, and of the entry point of this repository |
+| `STP-023` | test | measured once with 20,000 files, result in the development note |
