@@ -1,0 +1,8 @@
+feat(orders): let customers download their orders (#48)
+
+Orders can be saved as a CSV file.
+
+Skill: s-architecture
+Skill: s-security missed: description
+Finding: LNG-PY-005 check
+Finding: SEC-012 review

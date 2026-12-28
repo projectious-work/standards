@@ -1,0 +1,87 @@
+[[node]]
+id = "work"
+name = "Work on a change"
+column = 0
+row = 0
+type = "agent"
+text = "with skills and checks"
+source = "STS-025"
+
+[[node]]
+id = "merge"
+name = "Merge"
+column = 1
+row = 0
+type = "after an approval"
+text = "the message names skills and rules"
+source = "STS-056"
+new = true
+
+[[node]]
+id = "count"
+name = "Count"
+column = 2
+row = 0
+type = "tool"
+text = "over many changes"
+source = "STS-056"
+new = true
+
+[[node]]
+id = "learn"
+name = "Look for causes"
+column = 2
+row = 1
+type = "learning run"
+text = "what comes back and did harm"
+source = "STS-056"
+
+[[node]]
+id = "decide"
+name = "Decide"
+column = 1
+row = 1
+role = "person"
+text = "on each proposal"
+source = "STS-030"
+
+[[node]]
+id = "release"
+name = "Release"
+column = 0
+row = 1
+type = "maintainers"
+text = "better rules and skills"
+source = "STS-029"
+
+[[link]]
+from = "work"
+to = "merge"
+text = "done"
+
+[[link]]
+from = "merge"
+to = "count"
+text = "lines"
+new = true
+
+[[link]]
+from = "count"
+to = "learn"
+text = "report"
+new = true
+
+[[link]]
+from = "learn"
+to = "decide"
+text = "proposals"
+
+[[link]]
+from = "decide"
+to = "release"
+text = "accepted"
+
+[[link]]
+from = "release"
+to = "work"
+text = "is installed"

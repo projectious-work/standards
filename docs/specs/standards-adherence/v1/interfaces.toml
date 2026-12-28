@@ -1,0 +1,104 @@
+# Interface catalog of standards-adherence@v1: setting, request to agents, records, command, output, and messages.
+
+[[format]]
+id = "settings"
+path = "[adherence] in standards.toml; optional"
+keys = ["record: true or false, default false"]
+example = """
+[adherence]
+record = true
+"""
+requirements = ["STH-001"]
+
+[[format]]
+id = "request"
+path = "standards/adherence.toml in the bundle; optional"
+keys = ["schema: 1", "text: one line, 1 to 60 words, without control characters and without '<!--' or '-->'"]
+place = "last paragraph of the AGENTS.md block, before its end marker; {prefix} becomes the path of the standards"
+company_text = "This repository records how the standards are used. Before a merge, add these lines to the pull request and to the message of the merge, as `AUS-043` and `AUS-044` in `{prefix}agent-use.md` say: `Skill: <name>` for each skill that you loaded, and lines for missed skills and broken rules. They become as public as the history."
+requirements = ["STH-002"]
+
+[[format]]
+id = "record"
+place = "the pull request, and the message of the merge commit; each on a line of its own, best at the end"
+lines = [
+  "Skill: <skill>",
+  "Skill: <skill> missed: <cause>",
+  "Finding: <rule> <place>",
+]
+rules = [
+  "fields are separated by one space, and nothing follows the last one",
+  "a skill is 1 to 64 characters: lowercase letters, digits, and hyphens; skills of the project itself count too",
+  "a rule matches [A-Z]{2,4}(-[A-Z]{1,4})?-[0-9]{3}, such as SEC-012 or LNG-PY-005",
+]
+requirements = ["STH-003", "STH-004", "STH-010", "STH-011"]
+
+[[format]]
+id = "skipped"
+place = "the message of the merge commit; a line of the proof that standards-check-matrix@v1 defines"
+line = "Check: <check> skipped by <name>: <reason>"
+rules = [
+  "fields are separated by one space",
+  "a check is 1 to 64 characters: lowercase letters, digits, and hyphens",
+  "name and reason are 1 to 200 printable characters without a space at either end; a name holds no colon",
+]
+requirements = ["STH-009", "STH-011"]
+
+[[format]]
+id = "cause"
+order = "the first one that is true applies"
+values = [
+  "not-offered: the agent program did not list the skill",
+  "left-out: the agent saw that it fits and decided against it",
+  "direct: the agent opened the standard without the skill",
+  "description: the description did not show that the skill fits",
+  "overlooked: none of the others",
+]
+requirements = ["STH-005"]
+
+[[format]]
+id = "place"
+values = [
+  "check: a program found it, at any run before the merge",
+  "review: an agent or a person found it in the review before the merge",
+  "later: it was found after an earlier merge, and this change repairs it",
+]
+requirements = ["STH-003"]
+
+[[command]]
+id = "adherence"
+usage = "standards.py adherence [--since <ref>]"
+example = "standards.py adherence --since v1.4.0"
+options = ["--since <ref>: only changes that are not reachable from this tag, branch, or commit"]
+exit_codes = { success = 0, finding = 1, usage_error = 2 }
+requirements = ["STH-008", "STH-009", "STH-012", "STH-013"]
+
+[[output]]
+id = "report"
+example = "design/report.txt"
+parts = [
+  "adherence: <n> changes[ since <ref>], <n> with records",
+  "older changes were left out: only the newest 5,000 are read (only then)",
+  "this clone is shallow: older changes are missing (only then)",
+  "skill, used, missed, why missed; then '<n> skills are named in no change:' and their names, five on a line, separated by a comma and a space, indented by two spaces, with a comma at the end of each line but the last",
+  "rule, check, review, later",
+  "check, skipped",
+  "exception, until",
+  "<n> lines are not readable: <commit, 12 digits> line <n>, ... (only then; line 1 is the title)",
+  "<n> changes have no records. A skill or rule that is not listed may still have been used or broken.",
+]
+form = "parts with a table have a heading and columns aligned with spaces; one empty line between the parts"
+numbers = "the number 1 stands with the singular: 1 change, 1 skill is named, 1 day left, 1 line is not readable, 1 change has no records"
+requirements = ["STH-008", "STH-009", "STH-010", "STH-011", "STH-015"]
+
+# Messages: 'error: <text>' on standard output, exit 1.
+[[message]]
+id = "adherence.commit"
+text = "adherence: <ref> names no commit here; fix: fetch it or correct the name"
+note = "without --since, <ref> is HEAD"
+requirements = ["STH-012"]
+
+[[message]]
+id = "lint.adherence"
+text = "standards/adherence.toml: <cause>; fix: <action>"
+requirements = ["STH-002"]
