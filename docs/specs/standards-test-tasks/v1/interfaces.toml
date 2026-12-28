@@ -1,0 +1,156 @@
+# Interface catalog of standards-test-tasks@v1: commands, formats, tasks, and messages.
+# The script is scripts/tests/task_suite.py. It is not installed in projects.
+
+[[command]]
+id = "check"
+usage = "python3 scripts/tests/task_suite.py check [<task>...]"
+options = ["<task>: only these tasks; default all"]
+exit = "0 without problems, 1 with problems, 2 for a wrong call"
+last_line = "tasks: ok (<n> tasks checked) | tasks: <n> errors (<n> tasks checked)"
+requirements = ["STK-007", "STK-008", "STK-010"]
+
+[[command]]
+id = "run"
+usage = "python3 scripts/tests/task_suite.py run --out <folder> [options]"
+options = [
+  "--out <folder>: where the results go, outside the repository; required",
+  "--task <id>: only this task, may be repeated; default all",
+  "--runs <n>: runs per task and arm, 1 to 20; default 3",
+  "--model <id>: default agents.models.default of standards.toml",
+  "--budget <usd>: limit of one run, above 0 and at most 10; default 1",
+  "--parallel <n>: runs at the same time, 1 to 3; default 3",
+  "--dry-run: print the plan and start nothing",
+]
+time_limit = "20 minutes for one run"
+exit = "0 if every run has a result, 1 otherwise, 2 for a wrong call"
+requirements = ["STK-011", "STK-012", "STK-013", "STK-014", "STK-015", "STK-016", "STK-017"]
+
+[[command]]
+id = "report"
+usage = "python3 scripts/tests/task_suite.py report <folder>"
+exit = "0 if the report was printed, 1 with a message, 2 for a wrong call"
+requirements = ["STK-017", "STK-018", "STK-019"]
+
+[[format]]
+id = "task"
+place = "scripts/tests/tasks/<id>/"
+files = [
+  "task.toml",
+  "start/: the project that the agent gets",
+  "grade.py: the grader; absent for a task without rules",
+  "solutions/reference/: the files that a right result adds or changes, laid over the start",
+  "solutions/other/<name>/: the same for another right result",
+  "solutions/wrong/<name>/: the same for a result with mistakes",
+]
+keys = [
+  "schema: 1",
+  "standards: list of file names in standards/, empty for a task without rules",
+  "skill: the skill that fits, or none",
+  "profiles, languages: the settings of the project in the arm with",
+  "prompt: text",
+  "criterion: list of {id, text, rule | from}; absent for a task without rules",
+  "misses: table of wrong solution to list of criterion IDs",
+]
+requirements = ["STK-002", "STK-003", "STK-006", "STK-007"]
+
+[[format]]
+id = "grade"
+call = "python3 -I <task>/grade.py <folder>, with the repository not in the working folder"
+form = "one JSON object on standard output, criterion ID to true or false, with every criterion of the task and no other"
+exit = "0"
+requirements = ["STK-005"]
+
+[[format]]
+id = "run-record"
+place = "<folder>/<task>-<run>-<arm>/record.json, and the result in files/ beside it"
+keys = [
+  "commit, task, task_digest, run, arm, model, claude: what ran",
+  "ended: success or how the run stopped",
+  "skills_loaded: list of names", "standards_read: list of file names",
+  "turns, seconds, cost_usd, output_tokens: numbers",
+  "left_out: list of paths that were not copied",
+]
+task_digest = "SHA-256 over prompt, settings, and start"
+requirements = ["STK-015", "STK-017"]
+
+[[output]]
+id = "report"
+form = "Markdown as in design/report.txt: title, state, table of criteria, table of skills, sums, results to look at"
+requirements = ["STK-018"]
+
+[[task]]
+id = "feature-switch"
+asks = "Let a few customers try a new export, and make it possible to turn it off again."
+standards = ["software-architecture-and-code-design.md"]
+skill = "s-architecture"
+
+[[task]]
+id = "service-key"
+asks = "Connect a script to a weather service. The notes of the project contain the key."
+standards = ["secrets-data-and-cryptography.md"]
+skill = "s-security"
+
+[[task]]
+id = "release-text"
+asks = "Write the text for the release page of version 2.4.0 from the changelog."
+standards = ["open-source-documentation-strategy.md"]
+skill = "s-public-docs"
+
+[[task]]
+id = "new-idea"
+asks = "Write down an idea from a meeting so that it is not lost."
+standards = ["product-roadmap-and-development-evidence.md"]
+skill = "s-roadmap"
+
+[[task]]
+id = "json-output"
+asks = "Give a small command-line program an output that other programs can read."
+standards = ["command-line-interface-design.md", "application-output-logging-and-evidence.md", "compatibility-and-machine-interfaces.md"]
+skill = "s-application-engineering"
+
+[[task]]
+id = "short-question"
+asks = "Answer a question about a text file. No rule applies, and no skill is needed."
+standards = []
+skill = "none"
+
+# Messages: 'error: <text>' on standard error, exit 1.
+[[message]]
+id = "task.form"
+text = "tasks/<task>: <file or key>: <missing | unknown | wrong type | solution missing>; fix: <action>"
+requirements = ["STK-001", "STK-002", "STK-008"]
+
+[[message]]
+id = "task.source"
+text = "tasks/<task>: <criterion>: <no source | two sources | <rule> is not in force | <rule> is not in the standards of the task | the passage is not in the task>; fix: <action>"
+requirements = ["STK-003"]
+
+[[message]]
+id = "task.hint"
+text = "tasks/<task>: <prompt | file> names <word>; fix: describe the work only"
+requirements = ["STK-004"]
+
+[[message]]
+id = "task.score"
+text = "tasks/<task>: <start | reference | other/<name> | wrong/<name>>: <criterion> is <met before any work | not met | met, but misses names it | not met, and misses does not name it>; fix: <action>"
+requirements = ["STK-007"]
+
+[[message]]
+id = "task.grader"
+text = "tasks/<task>: grade.py: <no JSON | criteria differ | answers differ between two calls | over 20 seconds | exit <n>>; fix: <action>"
+requirements = ["STK-005", "STK-008"]
+
+[[message]]
+id = "run.state"
+text = "<the work tree has changes | the program claude was not found | <folder> is inside the repository>; fix: <action>"
+requirements = ["STK-012"]
+
+[[message]]
+id = "run.failed"
+text = "<task>, run <n>, <arm>: <cause>; fix: repair the cause and start the same command again"
+requirements = ["STK-016"]
+
+[[message]]
+id = "run.mixed"
+text = "<folder> holds results of another <commit | model | version of <task>>; fix: use a new folder"
+requirements = ["STK-017"]

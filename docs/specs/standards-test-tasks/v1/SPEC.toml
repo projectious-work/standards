@@ -1,0 +1,52 @@
+slug = "standards-test-tasks"
+kind = "feature"
+version = 1
+status = "draft"
+basis = ["standards-architecture@v14"]
+roadmap = ["RM-72"]
+decisions = []
+
+[answers]
+figures = true
+options = false
+plan = false
+concept = false
+incident = false
+running = false
+architecture = "Script and tasks belong to the tests of the standards repository, which the architecture already has. No project receives them."
+module = "The tool that projects receive does not change."
+network = "The script opens no connection. The agent program that it starts uses the one it always has."
+data = "Results lie only in a folder that the caller names, and the caller deletes it."
+process = true
+messages = "Only the script and the agent program take part."
+code = false
+breaking = "Nothing that exists today changes."
+costs = true
+
+[[view]]
+kind = "screen"
+title = "The report"
+file = "design/report.txt"
+caption = "What you read after a run, here with invented numbers"
+alt = "The commit and the model, then a table with one line per rule: how many of three runs kept it with and without the standards. Below it, in how many runs the agent loaded the right skill, the cost, and the results that a person should look at."
+
+[[view]]
+kind = "screen"
+title = "Before a run"
+file = "design/dry-run.txt"
+caption = "The number of runs and the highest possible cost are known before anything starts"
+alt = "The command with the option for a trial, then the number of runs, the model, the limit for each run, and the highest possible sum."
+
+[[view]]
+kind = "screen"
+title = "A task that is not fair"
+file = "design/check-fails.txt"
+caption = "The check of the tasks costs nothing and names what to repair"
+alt = "Three error lines. A criterion is already met before any work, another right solution fails, and a task gives the skill away. Each line names the repair."
+
+[[view]]
+kind = "flow"
+title = "From the task to the report"
+file = "diagrams/flow.toml"
+caption = "No task is used before its own check has passed."
+alt = "An author writes a task with its criteria and the program that checks them, then the example solutions. The script checks whether the untouched project fails everywhere and every right solution passes. If not, the author repairs the task. If so, an agent works on it with and without the standards, and the script checks the results and prints the report."
