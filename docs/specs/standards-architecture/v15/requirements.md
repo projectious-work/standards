@@ -12,7 +12,7 @@ defines the rest.
 ## Context and constraints
 
 - **STA-001** The shipped tool SHALL be one file, `scripts/standards.py`, using the Python 3.11
-  standard library and the `git` executable only.
+  standard library and the `git` executable only. If PyYAML is installed, it reads `roadmap.yaml` with it.
 - **STA-002** The tool SHALL open no network connection; every command SHALL work offline. 
 - **STA-003** The tool SHALL select consumer mode when `lock.json` is beside the script, else source
   mode. `install`, `new-standard`, and `new-bundle` SHALL exist only in source mode; `check` only in
@@ -97,7 +97,7 @@ defines the rest.
   `standards/theme.toml`; `standards/README.md` with conventions pointers; `standard-design.md`
   copied byte-identically; skeleton standards `specification-chain.md` (`SPC`), `git-and-releases.md`
   (`GIT`), `verification.md` (`VER`) from `templates/bundle/`; the schemas; `scripts/standards.py`;
-  `templates/`; `LICENSE-CODE`; `ATTRIBUTION.md`; `CHANGELOG.md`; and an `AGENTS.md` with the
+  `templates/`; `LICENSE-CODE`; `ATTRIBUTION.md`; `CHANGELOG.md`; `standards.toml`; and an `AGENTS.md` with the
   generated always-on block. The licence of the new bundle's own text SHALL be a placeholder in
   `standards/README.md` (`{{decide: licence for this bundle's text}}`); `ATTRIBUTION.md` SHALL state the
   licence and source of `standard-design.md` and the code licence of `standards.py`.
@@ -260,8 +260,8 @@ defines the rest.
   and its `templates/`. Untrusted: all content of a consumer repository and of a bundle under check.
   Boundaries: arguments and repository files to the parser; the tool to git; the tool to the target
   filesystem.
-- **STRIDE threat model.** The state says how far the mitigation exists today (`SEC-037`): `met`, `partly met`, `planned`, or
-  `out of scope`. Evidence `test_...` is a unit test in `scripts/tests/`. No protection is only planned.
+- **STRIDE threat model.** The state says how far the mitigation exists today (`SEC-037`): `met`, `partly met`,
+  `planned`, or `out of scope`. Evidence `test_...` is a unit test in `scripts/tests/`. No protection is only planned.
 
 | Threat | Scenario | Mitigation | State | Evidence | Residual |
 |---|---|---|---|---|---|
@@ -273,14 +273,14 @@ defines the rest.
 | Tampering | A release that differs from the approved commit gets a tag | `STA-072` compares the trees | met | `test_tree_must_equal_the_approved_commit` | A clone that was not updated: the push of an existing tag is refused by the git host |
 | Elevation of privilege | A hook of the repository runs when the tag is set | `STA-073` | met | `test_no_hook_runs_and_failures_of_git_are_reported` | None known |
 | Spoofing | A review record claims that files were read, but nobody read them | The check finds files that are left out (`STA-076`) | partly met | `test_gaps_in_one_run` for files that are left out | Accepted: the tool cannot see whether somebody read a file |
-| Information disclosure | The tool reads or leaks files outside the repository | `STA-051`, `STA-002` | met | `test_settings` and `test_roadmap` of `OutsideFilesTest`, `test_links_are_not_followed`, `test_sau_002_imports_stdlib_only_and_no_dynamic_code` | None |
-| Denial of service | A huge file, deep glob, or hung git stalls the check | `STA-052` | partly met | `test_sau_002_subprocess_only_in_git_with_timeout`, `test_sau_055_scan_scope`. Only the placeholder scan has a size limit | A large repository is slow, not unsafe |
+| Information disclosure | The tool reads or leaks files outside the repository | `STA-051`, `STA-002` | partly met | `test_settings` and `test_roadmap` of `OutsideFilesTest`, `test_links_are_not_followed`, `test_sau_002_imports_stdlib_only_and_no_dynamic_code`. A data file of the bundle that is a symlink, such as `bundle.toml`, is followed and read | A finding can show a line of such a file; nothing leaves the computer |
+| Denial of service | A huge file, deep glob, or hung git stalls the check | `STA-052` | partly met | `test_sau_002_subprocess_only_in_git_with_timeout`, `test_sau_055_scan_scope`. Some readers have a size limit (placeholder and TODO scans, themes, views, prototypes, review records), the others have none | A large repository is slow, not unsafe |
 | Elevation of privilege | Repository content runs as code, or an argument becomes an option | `STA-053` | met | `test_sau_002_imports_stdlib_only_and_no_dynamic_code`, `test_c42`, `test_sau_035_title_is_escaped_not_evaluated` | None known |
 | Elevation of privilege | Text, a drawing, or an image of a specification runs as code in the browser that opens the page | `STA-068` | met | `test_untrusted_text`, `test_unseen_characters_in_a_drawing` | None known |
 | Elevation of privilege | The program of a prototype reads or changes the page, or contacts someone | `STA-075`, `STA-068`: a sandboxed frame with its own origin and policy, tested with hostile programs | partly met | `test_policy_of_the_page`; in Chromium `scripts/tests/browser/operated_page.js` | It can mislead inside its frame or stop the page with an endless loop. In Firefox and Safari it can make the browser contact an address and hide in it what the reader has set. A reviewer reads it first |
 | Elevation of privilege | On a page service, a script gets into the page although the text was escaped | Escaping (`STA-068`), the policy of the service | partly met | `test_hostile_text`, `test_hosted` | With `--hosted` the page has no list of scripts of its own |
 | Tampering | A theme hides or changes content of the page, or loads something | `STA-068`, `STA-071`: a theme holds only values of a fixed form | met | `test_refused_themes` | A prepared typeface or logo can mislead; the page names the digest of the theme, and changes of it are reviewed |
-| Elevation of privilege | The history page runs a `standards.py` that the shown repository contains | `STA-074`: only the file beside the script, which an install replaces together with it | met | `test_other_tool_and_missing_theme` for a file that does not fit. The path beside the script is fixed in `git-graph.py` | Whoever can change that directory can change `git-graph.py` as well |
+| Elevation of privilege | The history page runs a `standards.py` that the shown repository contains | `STA-074`: only the file beside the script, which an install replaces together with it | partly met | `test_other_tool_and_missing_theme` for a file that does not fit. The path is fixed in `git-graph.py`, but no test shows a repository with its own `standards.py` | Whoever can change that directory can change `git-graph.py` as well |
 | Spoofing | Someone gets a page that does not match the repository | The page names a digest of its content that anyone can compute again | met | `test_fingerprint_equals_the_later_freeze_file` | The reader has to compare it |
 
 - **STA-050** The tool SHALL resolve every write target and refuse it, with a `fix:` line, when it is a

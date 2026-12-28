@@ -86,11 +86,13 @@ requirements = ["SAU-053"]
 
 [[format]]
 id = "finding"
-syntax = "error: <file>[:<line>]: <cause>; fix: <action>"
+syntax = "error: <file>[:<line>]: <cause>; fix: <action>; a finding about an option or the whole bundle names that instead of a file"
+applies_to = "the findings of checks and the [[case]] rows with exit 1"
 regex = '^error: [^\n]+; fix: [^\n]+$'
 stream = "stdout"
-file = "relative to the repository root, never absolute"
-exit = "1 for a finding or an operational error, 2 for a usage error"
+file = "relative to the repository root; the directory of new-bundle as it was given"
+exit = "1"
+operational_error = "error: <cause> on stderr, exit 1; it can name an absolute path"
 requirements = ["STA-040"]
 
 [[format]]
@@ -246,6 +248,14 @@ usage = "standards.py install <consumer-repo> [--allow-unreleased]"
 mode = "source"
 vendors = ["standards/ files including bundle.toml and schemas/", "scripts/standards.py", "scripts/git-graph.py", "LICENSE-CODE"]
 never_vendors = ["templates/"]
+errors = [
+  "target is not a directory",
+  "target is the standards repository itself",
+  "checkout is not clean",
+  "HEAD has no release tag and --allow-unreleased is absent",
+  "a file of standards/ is a symlink or not a regular file",
+  ".standards/ is a symlink, or its lock.json names another source",
+]
 requirements = ["SAU-013", "SAU-024", "SAU-066"]
 
 # ---------------------------------------------------------------- placements (golden diffs of the manifest)

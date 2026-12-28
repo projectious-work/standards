@@ -57,7 +57,7 @@ requirements = ["STA-052", "STA-053"]
 [[module]]
 id = "commands"
 owns = "Arguments and flow of install, sync, check; composition of the modules below"
-api = ["main(argv)", "source_main(root, cmd, rest)", "consumer_main(cmd, rest)"]
+api = ["consumer_context()", "source_main(root, cmd, rest)", "consumer_main(cmd, rest)"]
 uses = ["scaffold", "impact", "releases", "changes", "review", "lint", "views", "repository", "models", "specs", "theme", "bundle", "foundation"]
 requirements = ["STA-003", "STA-040", "STA-041", "STA-042"]
 
@@ -85,7 +85,7 @@ requirements = ["STA-065"]
 [[module]]
 id = "review"
 owns = "The HTML page for the approval of specification versions, with its script"
-api = ["cmd_spec_page(root, rest)"]
+api = ["cmd_spec_page(root, bundle, rest)"]
 uses = ["specs", "repository", "theme", "drawing", "formats", "foundation"]
 requirements = ["STA-066", "STA-068", "STA-069", "STA-075"]
 
@@ -99,7 +99,7 @@ requirements = ["STA-071"]
 [[module]]
 id = "drawing"
 owns = "Diagrams from data: format, check of the arrangement, and SVG"
-api = ["load_drawing(path, kind, errors)", "draw_svg(drawing, name)"]
+api = ["load_drawing(path, kind, errors)", "draw_svg(drawing, name, title)"]
 uses = ["formats", "foundation"]
 requirements = ["STA-070"]
 
@@ -141,7 +141,7 @@ requirements = ["STA-059", "STA-060", "STA-061"]
 [[module]]
 id = "specs"
 owns = "The check-specs command, and the content and digest of a version"
-api = ["cmd_check_specs(root, base)", "load_reviewed(root, bundle, slug, n, errors)", "load_rulebook(bundle, errors)", "freeze_digest(vdir)"]
+api = ["cmd_check_specs(root, bundle, base)", "load_reviewed(root, rulebook, slug, n, errors)", "load_rulebook(bundle, errors)", "freeze_digest(vdir)"]
 uses = ["drawing", "formats", "foundation"]
 requirements = ["STA-045", "STA-067", "STA-069"]
 

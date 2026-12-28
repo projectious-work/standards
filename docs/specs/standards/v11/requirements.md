@@ -208,7 +208,7 @@ Normative, *EARS* style. IDs `STS-NNN` are unique in this slug, never reused.
 - **Authentication and authorization:** none in the product; git-host write access and the owner's
   merge approval (`GIT-050`, `GIT-074`) are the only control. No tenants.
 - **Cryptography:** SHA-256 only, for `lock.json` and `FREEZE.sha256` (`SDC-018`, hashing row); no
-  encryption, signatures, or keys.
+  encryption. Only git signs a release tag, with the owner's key (`release-tag --sign`); the tool handles no key.
 - **Rule IDs that do not apply** (`PRF-036`): `SDC-017` (no network); `SDC-020`, `SDC-021` (no
   confidential data or keys at rest); `SEC-` rules on sessions, CORS, headers (no served surface);
   `OPS-` rules (no deployed instance).

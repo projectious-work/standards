@@ -23,7 +23,7 @@ attacks the contract says whether it exists. The tool itself does not change.
 
 | Point | What it means |
 |---|---|
-| Six protections are only partly met | They are: the origin of a release, the proof of who changed something, the claim that a file was read, very large files, a malicious prototype, and pages on a service with its own scripts. What remains of each risk stood in the contract before. |
+| Eight protections are only partly met | They are: the origin of a release, the proof of who changed something, the claim that a file was read, very large files, a malicious prototype, pages on a service with its own scripts, data files of the rulebook that are links to other files, and a history page of a repository with its own tool. The last two are new in the list of gaps: the review found them. Nothing leaves the computer because of them. |
 | The parts of each kind of standard are confirmed | They are in use since release v3.1.0. The question goes off the list. |
 | Two open questions stay | Whether the 25 decisions in this contract get records of their own, by the next major release. And which licence a new set of rules gets, before the first one outside the company. |
 
@@ -31,7 +31,7 @@ attacks the contract says whether it exists. The tool itself does not change.
 
 | Promise | Kept by |
 |---|---|
-| The tool still works without a network and without further programs. | `STA-001`, `STA-002` |
+| The tool still works without a network and without further programs than git. | `STA-001`, `STA-002` |
 | It writes nothing outside the place it was asked to work on. | `STA-050` |
 | It never runs content of a repository. | `STA-053` |
 
@@ -45,11 +45,11 @@ delivered as one file, so that a repository only has to copy it. A second script
 The tool never opens a connection, never runs content of a repository, and never writes outside the place it was
 asked to work on. Each error says where it is, what causes it, and how to repair it.
 
-This contract names every part of the product and says who may use what. How a single ability works in detail stands in a
-contract of its own, for example the one for the approval page or the one for releases. For the commands that help
-to write standards this was not so: their details stood here as well. Two texts about one thing drift apart sooner or later.
-So this version keeps the name and the purpose and points to the other contract for the rest.
+This contract names every part of the product and says who may use what. How a single ability works in detail stands
+in a contract of its own, for example the one for the approval page or the one for releases. For the commands that
+help to write standards this was not so: their details stood here as well. Two texts about one thing drift apart
+sooner or later. So this version keeps the name and the purpose and points to the other contract for the rest.
 
-The list of possible attacks now has two more columns. One says whether a protection is met, partly met, planned,
-or out of scope. The other names the test that proves it. Eleven of 17 protections are met, six are partly met, and none is
-only planned.
+The list of possible attacks now has two more columns. One says whether a protection is met, partly met, planned, or
+out of scope. The other names the test that proves it. Nine of 17 protections are met, eight are partly met, and none
+is only planned.

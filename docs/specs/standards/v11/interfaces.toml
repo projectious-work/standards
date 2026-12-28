@@ -77,7 +77,7 @@ check = "lock.json names the tag version; sync --check in the consumer exits 0"
 
 [[surface.command]]
 name = "sync"
-usage = "standards.py sync [--check]"
+usage = "standards.py sync [--check [--release] [--base <ref>]]"
 effect = "regenerates skills and AGENTS.md block; --check writes nothing, exit 1 when stale"
 check = "second sync produces no diff"
 

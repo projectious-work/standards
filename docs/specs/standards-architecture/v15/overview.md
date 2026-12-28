@@ -1,9 +1,9 @@
 # standards-architecture: overview (architecture, v15)
 
-Non-normative. Structure follows *arc42 Architecture Documentation*; sections that carry no
-information are left out (arc42 §12 glossary is in `requirements.md`; §10 and §11 share section 10). Requirements: `STA-NNN`
-in `requirements.md`; catalog ids in `interfaces.toml`. This version documents the product as it is
-and adds nothing to it.
+Non-normative. Structure follows *arc42 Architecture Documentation*; sections that carry no information are left out
+(arc42 §12 glossary is in `requirements.md`; quality is section 10, risks are section 11). Requirements: `STA-NNN` in
+`requirements.md`; catalog ids in `interfaces.toml`. This version documents the product as it is and adds nothing to
+it.
 
 ## Changes from v14
 
@@ -89,8 +89,8 @@ lists them, and the build compares it with the imports. The catalog holds the pu
    the README row and the manifest edit in memory; validate the resulting bundle; write all files;
    print the manual steps.
 7. **new-bundle**: validate `<dir>`, name, owner; build every file text in memory (manifest from name and
-   owner, templates, STD copy, schemas, script, licence files); write; then run the equivalent of
-   `sync` and `sync --check` in `<dir>` and fail if the check does not exit 0.
+   owner, templates, STD copy, schemas, script, licence files); validate the new
+   manifest and compute the generated views from it; write all files, or none if a write fails.
 8. **release-tag**: find the release commit on `main` or an `lts/*` line, compare it with the approved commit,
    run the other checks, print each result, and let git write the tag.
 9. **change-review**: find the common commit of HEAD and the target branch, let git list the files that differ, and print
@@ -124,7 +124,7 @@ tool's own validator for `standards.toml`, `roadmap.yaml`, and the manifest.
 
 ## 9. Decisions and alternatives
 
-Local ids `D-NN`; none is an ADR yet (see open questions).
+Local ids `D-NN`; none is an ADR yet (see "Open points").
 
 | Id | Decision | Rationale and rejected options |
 |---|---|---|
@@ -176,8 +176,8 @@ Technical debt is included.
 | A change of the generator changes generated output unnoticed | low | Golden test `STA-049`; marker kept (`STA-011`) |
 | The own drawing code has errors in rare arrangements | medium | Few forms, fixed limits, and an error instead of a bad picture (`STA-070`) |
 | The built file grows with every module | low | The limits for the size of a module apply to the source; the built file has none |
-| A prototype finds a way out of its frame through a defect of the browser | low | The page holds nothing secret beyond the specification; hostile programs are tested in three browser engines |
-| A prototype gives away what the reader has set by contacting an address, which Firefox and Safari allow | low | It never sees the page; a reviewer reads its program first (`standards-contract-review@v3`) |
+| A prototype finds a way out of its frame through a defect of the browser | low | The page holds nothing secret beyond the specification; hostile programs are tested in Chromium and were tried once in Firefox and WebKitGTK |
+| A prototype gives away what the reader has set by contacting an address, which Firefox and Safari allow | low | It never sees the page; a reviewer reads its program first (`standards-contract-review@v4`) |
 | The script of the page has errors that the Python tests do not see | medium | The feature tests it in a browser; without the script the page shows the whole proposal |
 | Someone copied `git-graph.py` alone into another place, and it stops working | low | The message says that both files belong together; an install always brings both |
 | Unsigned releases | medium | Accepted (`standards@v11`); install diff reviewed in the consumer's pull request |
@@ -201,16 +201,16 @@ They come from earlier versions and change no requirement of this one. The secti
 
 ## Release and rollback
 
-Nobody has to do anything for this version, because the product does not change. In general, a consumer runs `install` with the new release. To go back, it runs
-`install` with the previous one: the files of `.standards/` and the generated views are replaced as a whole
-(`STA-041`, `STA-043`).
+Nobody has to do anything for this version, because the product does not change. In general, a consumer runs `install`
+with the new release. To go back, it runs `install` with the previous one: the files of `.standards/` and the
+generated views are replaced as a whole (`STA-041`, `STA-043`).
 
 ## Trace: concept requirements to architecture elements
 
 | STS | Elements |
 |---|---|
 | 001, 002 | `container.*`; `STA-005`, `STA-022` |
-| 003, 024 | `STA-001`, `STA-005`, `STA-006`, `STA-054` to `STA-056` |
+| 003, 024 | `STA-001`, `STA-005`, `STA-006`, `STA-041`, `STA-054` to `STA-056`, `STA-074`; `container.history-script` |
 | 004, 016, 018 | `STA-041`, `STA-043`; `command.install` |
 | 005, 010 | `STA-001`, `STA-002`, `STA-028`, `STA-049` |
 | 006 | this specification |

@@ -31,7 +31,8 @@ these parts share the manifest and the lints. It owns their details; the archite
 
 ## Success criteria
 
-- A new standard and a new bundle pass `sync --check` directly after the command that creates them (`SAU-034`, `SAU-048`).
+- A new standard and a new bundle pass `sync --check` directly after the command that creates them (`SAU-034`,
+  `SAU-048`).
 - `check-specs` names no requirement of this specification that repeats another one.
 
 ## Assumptions and dependencies
@@ -80,9 +81,9 @@ standard the procedure maps it to the five steps of `SAU-018`.
 
 ## Decisions and alternatives
 
-- **Requirements that repeat the architecture are retired, not reworded.** One requirement has one owner (`SPL-048`), and
-  the architecture was there first. Retiring them in the architecture instead: rejected, it would have to
-  give up promises that hold for every command.
+- **Requirements that repeat the architecture are retired, not reworded.** One requirement has one owner (`SPL-048`),
+  and the architecture was there first. Retiring them in the architecture instead: rejected, it would have to give up
+  promises that hold for every command.
 - **The architecture gives up the details of the catalog, not this specification.** The tests of this feature
   compare with this catalog. The other way round would split messages from their cases.
 - **The number of skills is not fixed.** It was wrong after every new skill. A test compares with release v3.0.0
@@ -177,7 +178,7 @@ Not observable or covered by review:
 | 048 | 013, 048 |
 | 049 | 076 |
 | 050 | 036, 050 |
-| 051 | 002, 036 (review: see section 5) |
+| 051 | 002, 036 (review: see "Test strategy") |
 | 052 | 002, 055, 060 |
 | 053 | 002, 035, 060 |
 

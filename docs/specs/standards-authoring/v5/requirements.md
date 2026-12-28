@@ -5,7 +5,8 @@ Normative, *EARS* style. IDs `SAU-NNN` are unique in this slug, never reused. Ba
 Terms of the basis apply (source mode, consumer mode, manifest, placeholder, kind). Additional
 terms: **repo** = a source-mode standards repository, or a copy of one made for a test; **bundle
 root** = `<repo>/standards/`; **finding** = one line `error: <file>[:<line>]: <cause>; fix: <action>`
-on stdout, as `STA-040` requires; **open item** = one line `warning: open item: <file>:<line>: <question>` on stderr;
+on stdout (`STA-040`, `crosscutting.error-format`); **operational error** = one line `error: <cause>` on
+stderr, exit 1; **open item** = one line `warning: open item: <file>:<line>: <question>` on stderr;
 **usage error** = exit 2, a line `error: <cause>` last on stderr; **cause phrase** = the fixed text in
 `interfaces.toml` (`[[message]]`) that a finding contains. Check ids (`lint.*`) name findings in this
 specification; the printed line carries the cause phrase, not the id. `interfaces.toml` holds every
@@ -18,7 +19,8 @@ Exit codes of every command: 0 success, 1 failed check or operational error, 2 u
 ## Context
 
 - **SAU-002** `scripts/standards.py` SHALL remain one file that imports only Python 3.11 standard
-  library modules, opens no network connection, and starts no process other than `git`. Accept: an
+  library modules, opens no network connection, and starts no process other than `git`; it loads PyYAML by name for
+  `roadmap.yaml` if it is installed (`STA-001`). Accept: an
   AST scan of the file finds no import outside `sys.stdlib_module_names` and none of `socket`,
   `urllib`, `http`, `ftplib`, `smtplib`, `ssl`; no call to `eval`, `exec`, or `pickle`; every
   `subprocess` call passes an argument list, no `shell=True`, and `timeout=300`, and sits in `git()`;
@@ -62,25 +64,24 @@ Exit codes of every command: 0 success, 1 failed check or operational error, 2 u
   phrase of the rule. Accept: each row of `interfaces.toml` `[[manifest_case]]` (invalid manifest
   and expected key path) fails as listed, and the valid company manifest passes. Unknown keys
   SHALL be rejected.
-- **SAU-009** The commands `sync`, `sync --check`, `new-standard`, `new-bundle`, `install`, `impact`, and
-  `check` SHALL read the manifest; `check-specs`, `--help`, and `--version` SHALL NOT. If
-  `standards/bundle.toml` is missing, the commands that read it SHALL exit 1 with the cause phrase `file not found`. Accept: with the
-  manifest deleted, `check-specs` exits 0 on a valid tree and `sync --check` exits 1.
-- **SAU-010** Check `lint.manifest` SHALL fail with exit 1, one finding per cause, when: a skill or
-  procedure name is duplicated; a name lacks the prefix `s-`; a listed file does not exist in the
-  bundle root; an `on_demand` glob or an entry glob matches no file; a file is in two skill groups or
-  in two on-demand lists; an on-demand list names no skill group (a file MAY appear in a skill group and in one on-demand list, and in a procedure as its
-  `file`). Accept: each cause of `interfaces.toml` `[[check]] id = "lint.manifest"` `causes`
-  produces its cause phrase and no other finding.
-- **SAU-011** The company manifest SHALL define: `bundle.name = "projectious-work"`,
-  `bundle.title = "Company standards"`, `bundle.owner = "projectious.work"`, `bundle.source =
-  "https://github.com/projectious-work/standards"`, `bundle.marker = "COMPANY_STANDARDS"`,
-  `bundle.generator = "projectious-work/standards"`, the `anchors.catalog` of the standards
-  `README.md` link today, the limits of `interfaces.toml` `[[format]] id = "bundle-manifest"`
-  `company_limits`, the three always-on entries, and at least the skill groups, the procedures, and the on-demand lists of
-  release v3.0.0, in their order, plus the procedure `s-standard-design` (`SAU-018`). It MAY define more,
-  MAY reword a description, and leaves out a file that the standards no longer have. Accept: a test compares
-  the manifest with `scripts/tests/golden/v3.0.0/bundle.toml`, which holds the constants of release v3.0.0.
+- **SAU-009** The commands `sync`, `sync --check`, `new-standard`, `new-bundle`, `install`, `impact`, and `check`
+  SHALL read the manifest; `check-specs`, `--help`, and `--version` SHALL NOT. If `standards/bundle.toml` is missing,
+  the commands that read it SHALL exit 1 with the cause phrase `file not found`. Accept: with the manifest deleted,
+  `check-specs` exits 0 on a valid tree and `sync --check` exits 1.
+- **SAU-010** Check `lint.manifest` SHALL fail with exit 1, one finding per cause, when: a skill or procedure name is
+  duplicated; a name lacks the prefix `s-`; a listed file does not exist in the bundle root; an `on_demand` glob or an
+  entry glob matches no file; a file is in two skill groups or in two on-demand lists; an on-demand list names no
+  skill group (a file MAY appear in a skill group and in one on-demand list, and in a procedure as its `file`).
+  Accept: each cause of `interfaces.toml` `[[check]] id = "lint.manifest"` `causes` produces its cause phrase and no
+  other finding.
+- **SAU-011** The company manifest SHALL define: `bundle.name = "projectious-work"`, `bundle.title = "Company
+  standards"`, `bundle.owner = "projectious.work"`, `bundle.source = "https://github.com/projectious-work/standards"`,
+  `bundle.marker = "COMPANY_STANDARDS"`, `bundle.generator = "projectious-work/standards"`, the `anchors.catalog` of
+  the standards `README.md` link today, the limits of `interfaces.toml` `[[format]] id = "bundle-manifest"`
+  `company_limits`, the three always-on entries, and at least the skill groups, the procedures, and the on-demand
+  lists of release v3.0.0, in their order, plus the procedure `s-standard-design` (`SAU-018`). It MAY define more, MAY
+  reword a description, and leaves out a file that the standards no longer have. Accept: a test compares the manifest
+  with `scripts/tests/golden/v3.0.0/bundle.toml`, which holds the constants of release v3.0.0.
 - **SAU-012** The limits `description_words`, `briefing_words`, `long_briefing_words`,
   `long_briefing`, and `always_on_words` SHALL come from the manifest. Words SHALL be counted as
   whitespace-separated tokens, with `>` replaced by a space in briefings. Check
@@ -256,11 +257,11 @@ Exit codes of every command: 0 success, 1 failed check or operational error, 2 u
   `# A "B" \{\{decide: x\}\}` and which yields no open item; the manifest `heading`, for an
   `always-on` kind, is written `"A \"B\" \u007b\u007bdecide: x}}"` and parses to the title;
   `new-bundle --owner 'Acme {{decide: x}}'` creates no open item with the question `x`.
-- **SAU-036** `new-standard` SHALL open no file outside the repository root, and `new-bundle` none outside
-  `<dir>` and the release checkout (`STA-028` excludes programs). They SHALL refuse, with the cause phrase `symlink` and exit 1, a write target that is a symlink or that
-  resolves outside the root. Accept: with `standards/languages` as a symlink to a directory
-  outside the repository, `new-standard --kind language` exits 1, and the outside directory is
-  unchanged; with `standards/README.md` a symlink, exit 1.
+- **SAU-036** `new-standard` SHALL open no file outside the repository root, and `new-bundle` none outside `<dir>` and
+  the release checkout (`STA-028` excludes programs). They SHALL refuse, with the cause phrase `symlink` and exit 1, a
+  write target that is a symlink or that resolves outside the root. Accept: with `standards/languages` as a symlink to
+  a directory outside the repository, `new-standard --kind language` exits 1, and the outside directory is unchanged;
+  with `standards/README.md` a symlink, exit 1.
 - **SAU-037** Running the same `new-standard` command a second time SHALL exit 1 with the cause
   phrase `file exists` and change nothing.
 
@@ -356,8 +357,9 @@ Exit codes of every command: 0 success, 1 failed check or operational error, 2 u
 ## Placeholders
 
 - **SAU-053** The open items of `STA-030` SHALL stand on stderr, sorted by file path, then line. `<file>` SHALL be
-  relative to the parent of the bundle root (`standards/<name>` in source mode, `.standards/<name>` in consumer
-  mode; `<name>` is `bundle.toml` for the manifest), and `<question>` the text after `decide: `. Accept: exit 0 with 3 open items in stderr and none in stdout.
+  relative to the parent of the bundle root (`standards/<name>` in source mode, `.standards/<name>` in consumer mode;
+  `<name>` is `bundle.toml` for the manifest), and `<question>` the text after `decide: `. Accept: exit 0 with 3 open
+  items in stderr and none in stdout.
 - **SAU-054** When `sync --check --release` finds a placeholder, it SHALL print one finding
   `error: <file>:<line>: placeholder remains: <question>; fix: decide and replace it` per
   placeholder on stdout and exit 1; the open item warnings SHALL NOT be printed in that mode.
@@ -420,7 +422,9 @@ Exit codes of every command: 0 success, 1 failed check or operational error, 2 u
 
 - **SAU-066** `install <repo>` SHALL behave as `STA-041` and `STA-042` state, vendoring
   `standards/bundle.toml` and `standards/schemas/` with the other bundle files; it SHALL copy
-  `standards.py`, `git-graph.py`, and `LICENSE-CODE`, and no `templates/`. Accept: in a temporary
+  `standards.py`, `git-graph.py`, and `LICENSE-CODE`, and no `templates/`. It SHALL also refuse the
+  standards repository itself as the target and a file of `standards/` that is a symlink or not a regular
+  file. Accept: in a temporary
   clone at tag `v3.1.0-test` (a tag made by the test), `install` exits 0; untagged HEAD, a dirty
   tree, and a `source` mismatch exit 1 with the repository unchanged.
 - **SAU-067** `sync` SHALL write only the generated skills and links and the text between the
@@ -489,8 +493,8 @@ Exit codes of every command: 0 success, 1 failed check or operational error, 2 u
 | Tampering | `--title` or `--owner` injects TOML keys, Markdown, or a placeholder | `SAU-035`, `SAU-038` | met | `test_sau_035_title_is_escaped_not_evaluated`, `test_sau_040_marker_and_owner_escaping` | None known |
 | Tampering | A manifest path with `..` reads or lists files outside the bundle | `SAU-008` | met | `test_m10`, `test_m12` | None known |
 | Spoofing | A bundle made by `new-bundle` is mistaken for the company bundle | `SAU-040`, `STA-025`, `SAU-043` (name, marker, source placeholder, attribution) | met | `test_sau_040_manifest_of_the_new_bundle`, `test_sau_044_no_company_name_outside_the_allowed_files` | Accepted: the owner sets `bundle.source` |
-| Information disclosure | The placeholder scan or a lint reads a file outside the bundle | `SAU-055` | met | `test_sau_055_scan_scope` | None |
-| Denial of service | A huge file or a hung git stalls `sync --check` | `SAU-055`, `SAU-060` | partly met | `test_sau_055_scan_scope`, `test_sau_002_subprocess_only_in_git_with_timeout`. Only the placeholder scan has a size limit | A large repository is slow, not unsafe |
+| Information disclosure | The placeholder scan or a lint reads a file outside the bundle | `SAU-055` | partly met | `test_sau_055_scan_scope` for the folders. A data file of the bundle that is a symlink, such as `bundle.toml`, is followed and read | A finding can show a line of such a file; nothing leaves the computer |
+| Denial of service | A huge file or a hung git stalls `sync --check` | `SAU-055`, `SAU-060` | partly met | `test_sau_055_scan_scope`, `test_sau_002_subprocess_only_in_git_with_timeout`. Some readers have a size limit (placeholder and TODO scans, themes, views, prototypes, review records), the others have none | A large repository is slow, not unsafe |
 | Elevation of privilege | `--base --upload-pack=x` becomes a git option; repository text is run | `SAU-060`, `SAU-002` | met | `test_c42`, `test_sau_002_imports_stdlib_only_and_no_dynamic_code` | None known |
 | Repudiation | A scaffold changes the manifest without a trace | Git history, `SAU-062` | partly met | `test_lint_changelog`. The git host protects the history, not the tool | Owner approval is a git-host control |
 

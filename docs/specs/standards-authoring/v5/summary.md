@@ -45,8 +45,8 @@ error: standards/bundle.toml: file eu-obligations.md is in more than one on-dema
 ## The contract in prose
 
 A standard is a text with a fixed form: numbered rules, a short version for agents, and certain sections, depending on
-its kind. There are seven kinds, from engineering practice to language guide. Whoever writes one starts with an idea, and
-a guide leads through five steps from there to the finished text.
+its kind. There are seven kinds, from engineering practice to language guide. Whoever writes one starts with an idea,
+and a guide leads through five steps from there to the finished text.
 
 One command creates the file from a template, registers it where the tool looks for it, and refreshes the guides for
 agents. Decisions that are still open stand in the text as marked questions. The checks list them, and before a release
