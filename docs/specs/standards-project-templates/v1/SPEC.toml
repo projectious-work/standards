@@ -1,0 +1,59 @@
+slug = "standards-project-templates"
+kind = "feature"
+version = 1
+status = "frozen"
+basis = ["standards-architecture@v17"]
+roadmap = ["RM-69"]
+decisions = []
+
+[answers]
+figures = false
+options = true
+plan = false
+concept = false
+incident = false
+running = false
+architecture = "The templates and the command stand in standards-architecture, which is approved together with this version."
+module = "No module is added or removed. The one for commands calls two that exist."
+network = "The tool opens no connection. The package managers that the user starts afterwards do."
+data = "Nothing is stored except the files of the new project."
+process = true
+messages = "Only the user and the tool take part."
+code = false
+breaking = "Every command and every standards.toml works as before."
+costs = false
+
+[[view]]
+kind = "screen"
+title = "A new project"
+file = "design/new-project.txt"
+caption = "What you see after one command"
+alt = "The command with the folder and the language. Below are the created files, the installed standards, and five next steps: go to the folder, set up git, install the packages, run the checks, and choose a licence and replace the example."
+
+[[view]]
+kind = "screen"
+title = "A name that does not work"
+file = "design/refused.txt"
+caption = "Nothing is written, and each line names the repair"
+alt = "Two error lines. The folder is not empty, and the name is a reserved word of the language. Each line names the repair."
+
+[[view]]
+kind = "screen"
+title = "The choice of libraries"
+file = "design/libraries.txt"
+caption = "Two lines in the settings of a project replace two recommendations"
+alt = "A part of the settings file. For Python, the project uses aiohttp as HTTP client and whenever for dates. All other topics follow the guide."
+
+[[view]]
+kind = "screen"
+title = "The trial before a release"
+file = "design/trial.txt"
+caption = "One language no longer fits together, one could not be tried"
+alt = "Eight languages, one line each. Six passed. TypeScript failed at its checks, and the folder is named. Zig was not checked, because the compiler is missing. The last line counts six of eight."
+
+[[view]]
+kind = "flow"
+title = "From the command to the first change"
+file = "diagrams/flow.toml"
+caption = "One command, two steps by the user, then the project is ready for its own code."
+alt = "The user starts the command. The tool copies the template, puts in the name, and installs the standards. The user installs the packages and runs the checks. If something is wrong with folder or name, the tool writes nothing and names the repair. The checks pass, and the user replaces the example with the first own feature."

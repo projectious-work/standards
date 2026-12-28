@@ -1,0 +1,9 @@
+# standards.toml of a project
+
+[repository]
+profiles = ["cli"]
+languages = ["python"]
+
+[libraries.python]
+http-client = "aiohttp"     # the guide recommends another one
+dates = "whenever"
