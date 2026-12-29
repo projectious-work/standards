@@ -74,6 +74,8 @@ All notable changes to the standards are listed here. The format follows
 
 ### Changed
 
+- `SSC-008` names MIT-0 (MIT without the duty to keep the notice) as a permissive licence.
+  Roadmap: RM-69.
 - `VER-017`, `VER-018`, and `VER-020` ask only for the checks in force where a repository
   has the table `[checks]` (`VER-064`). `GIT-036`, `GIT-075`, and `GIT-077` name the proof.
   Roadmap: RM-70.
