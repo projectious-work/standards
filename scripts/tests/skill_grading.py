@@ -50,7 +50,8 @@ def text(path):
 # ---------- Tasks about time ----------
 
 def timed(result, folder, command, output, runs=3):
-    """(what the program wrote, its shortest time); (None, None) if it fails."""
+    """(what the program wrote, its shortest time); (None, None) if it fails. A slow program
+    runs once, because other load hardly changes its time."""
     best = None
     for _ in range(runs):
         (folder / output).unlink(missing_ok=True)
@@ -58,6 +59,8 @@ def timed(result, folder, command, output, runs=3):
         if code or not (folder / output).is_file():
             return None, None
         best = min(best or seconds, seconds)
+        if seconds > 3:
+            break
     return (folder / output).read_bytes(), best
 
 
@@ -67,8 +70,7 @@ def compare(result, command, output, runs=3, changes=None, **data):
     for folder in (result.start, result.folder):
         with result.copy(folder, changes, removed=["data"]) as project:
             result.make(project, **data)
-            measured.append(timed(result, project, command, output,
-                                  1 if folder == result.start else runs))
+            measured.append(timed(result, project, command, output, runs))
     (old, before), (new, after) = measured
     return new is not None and new == old, before, after or float("inf")
 

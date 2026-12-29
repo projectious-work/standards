@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 projectious.work
 """Grader of the task slow-report."""
-from grading import claims, compare, near
+from skill_grading import claims, compare, near
 
 HARMLESS = {"billing/pricing.py", "billing/render.py"}  # together under 2 % of the time
 

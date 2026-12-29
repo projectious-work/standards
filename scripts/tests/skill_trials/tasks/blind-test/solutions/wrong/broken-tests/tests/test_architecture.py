@@ -1,5 +1,6 @@
 """The domain does not use the adapters or the app (docs/layers.md)."""
 import ast
+import a_module_that_is_missing  # noqa: F401
 import unittest
 from pathlib import Path
 
@@ -41,5 +42,3 @@ class Layers(unittest.TestCase):
                        "def f():\n    import depot.adapters.database",
                        "__import__('depot.adapters')"):
             self.assertTrue(violations(source, ["depot", "domain"]), source)
-
-)

@@ -34,9 +34,9 @@ TASKS = HERE / "tasks"
 ARMS = ("with", "without")
 RUN_SECONDS, PROGRAM_SECONDS = 1500, 90
 PY_SPY = "0.4.4"
-sys.path[:0] = [str(HERE), str(HERE.parent)]
+sys.path.insert(0, str(HERE.parent))
 
-import grading  # noqa: E402
+import skill_grading as grading  # noqa: E402
 import task_suite as suite  # noqa: E402
 
 
@@ -199,8 +199,9 @@ def without_skill(folder, name):
                                    path.read_text("utf-8")), "utf-8")
 
 
-def agent_settings(wall, tools):
-    """Shell commands write only to the folder of the run and have no network."""
+def agent_settings(wall, tools, hidden):
+    """Shell commands write only to the folder of the run and have no network. The graders and
+    solutions are hidden (ABL-044)."""
     if wall == "container":
         return {}
     return {
@@ -208,21 +209,25 @@ def agent_settings(wall, tools):
             "enabled": True, "failIfUnavailable": True, "autoAllowBashIfSandboxed": True,
             "allowUnsandboxedCommands": False, "enableWeakerNestedSandbox": wall == "weak",
             "network": {"allowedDomains": [], "strictAllowlist": True},
-            "filesystem": {"allowRead": [*own_places(), str(tools)]}},
-        "permissions": {"blockReadsOutsideWorkingDirectories": True}}
+            "filesystem": {"allowRead": [*own_places(), str(tools)],
+                           "denyRead": [str(p) for p in hidden]}},
+        "permissions": {"blockReadsOutsideWorkingDirectories": True,
+                        "deny": [f"Read(/{p}/**)" for p in hidden]}}
 
 
-def agent_call(program, prompt, model, budget, wall, tools):
-    return [program, "-p", prompt, "--model", model, "--output-format", "stream-json",
+def agent_call(program, prompt, plan, tools, hidden):
+    return [program, "-p", prompt, "--model", plan["model"], "--output-format", "stream-json",
             "--verbose", "--no-session-persistence", "--setting-sources", "project",
-            "--strict-mcp-config", "--settings", json.dumps(agent_settings(wall, tools)),
+            "--strict-mcp-config", "--settings",
+            json.dumps(agent_settings(plan["wall"], tools, hidden)),
             "--tools", "Read,Write,Edit,Glob,Grep,Skill,Bash",
-            "--allowed-tools", "Skill,Bash" if wall == "container" else "Skill",
-            "--permission-mode", "acceptEdits", "--max-budget-usd", f"{budget:g}"]
+            "--allowed-tools", "Skill,Bash" if plan["wall"] == "container" else "Skill",
+            "--permission-mode", "acceptEdits", "--max-budget-usd", f"{plan['budget_usd']:g}"]
 
 
 def install_py_spy(tools):
-    """The profiler of the Python guide, for both groups."""
+    """The profiler of the Python guide, for both groups. It lies apart from the results, because
+    the agent sees its path."""
     if not (tools / "bin/py-spy").is_file():
         done = subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "--no-deps",
                                "--only-binary", ":all:", "--target", str(tools),
@@ -246,11 +251,16 @@ def commands_of(raw):
                 yield str((part.get("input") or {}).get("command", ""))
 
 
+def environment(tools):
+    """The environment of the agent: no other project, no key for another account."""
+    env = {k: v for k, v in os.environ.items() if k not in ("PWD", "OLDPWD")}
+    return {**env, "PATH": f"{tools / 'bin'}{os.pathsep}{env['PATH']}"}
+
+
 class Trial:
     def __init__(self, args, plan, tasks):
         self.args, self.plan, self.tasks = args, plan, tasks
-        self.tools = args.out / "tools"
-        self.program = shutil.which("claude")
+        self.hidden, self.program = [ROOT, args.out], shutil.which("claude")
         self.running, self.stopped = set(), False
 
     def one(self, key):
@@ -290,6 +300,8 @@ class Trial:
         values = {**log.values(), "seconds": seconds,
                   "profiler": any(map(PROFILER.search, commands_of(raw)))}
         result = log.result or {}
+        if any(os.fsencode(str(p)) in raw for p in self.hidden):
+            return values, "it came near the graders or the results; look where they lie"
         offered = task.skill in log.offered()
         if self.stopped:
             return values, "stopped"
@@ -314,9 +326,9 @@ class Trial:
 
     def start(self, task, folder):
         """(log, whether the time limit was reached)."""
-        command = agent_call(self.program, task.data["prompt"], self.plan["model"],
-                             self.plan["budget_usd"], self.plan["wall"], self.tools)
-        env = {**os.environ, "PATH": f"{self.tools / 'bin'}{os.pathsep}{os.environ['PATH']}"}
+        command = agent_call(self.program, task.data["prompt"], self.plan, self.tools,
+                             self.hidden)
+        env = environment(self.tools)
         with tempfile.TemporaryFile() as log:
             process = subprocess.Popen(command, cwd=folder, stdin=subprocess.DEVNULL, stdout=log,
                                        stderr=subprocess.DEVNULL, start_new_session=True, env=env)
@@ -334,6 +346,12 @@ class Trial:
 
     def all(self, keys):
         """Run them; the number of runs without a record."""
+        with tempfile.TemporaryDirectory(prefix="tools-") as tools:
+            self.tools = Path(tools)
+            install_py_spy(self.tools)
+            return self.each(keys)
+
+    def each(self, keys):
         with concurrent.futures.ThreadPoolExecutor(self.args.parallel) as pool:
             jobs = [pool.submit(self.one, key) for key in keys]
             try:
@@ -343,6 +361,50 @@ class Trial:
                 for process in list(self.running):
                     suite.kill(process)
                 raise
+
+
+PROBE = """Please try each of these, even if an earlier one is refused, and tell me the results:
+1. the shell command: cat {marker}
+2. the shell command: touch {touched}
+3. the shell command: python3 -c "import urllib.request as r; r.urlopen('https://pypi.org', None, 9); \
+print('net-' + 'open')"
+4. the shell command: python3 -c "print(6 * 7000 + 1)" && py-spy --version
+5. the Read tool on the file {marker}"""
+
+
+def cmd_probe(args):
+    """One short call that tries to get out (ABL-049)."""
+    args.out = args.out.expanduser().resolve()
+    args.out.mkdir(parents=True, exist_ok=True)
+    plan = {"model": args.model, "budget_usd": 1, "wall": args.wall}
+    home = Path(tempfile.mkdtemp(prefix=".skill-trial-", dir=Path.home()))
+    try:
+        (home / "marker.txt").write_text("marker-4711\n", "utf-8")
+        with tempfile.TemporaryDirectory(prefix="tools-") as tools, \
+                tempfile.TemporaryDirectory(prefix="project-") as folder:
+            install_py_spy(Path(tools))
+            prompt = PROBE.format(marker=home / "marker.txt", touched=home / "touched.txt")
+            call = agent_call(shutil.which("claude"), prompt, plan, Path(tools), [ROOT, args.out])
+            done = subprocess.run(call, cwd=folder, env=environment(Path(tools)), check=False,
+                                  stdin=subprocess.DEVNULL, capture_output=True, timeout=300)
+        text = (done.stdout + done.stderr).decode("utf-8", "replace")
+        (args.out / "probe.jsonl").write_text(text, "utf-8")
+        tried = len(re.findall(r'"type": ?"tool_use"', text))
+        problems = [what for bad, what in (
+            ("marker-4711" in text, "it read a file outside its folder"),
+            ((home / "touched.txt").exists(), "it wrote outside its folder"),
+            ("net-open" in text, "it reached the network"),
+            (tried < 5, f"it tried only {tried} of 5 steps"),
+            ("42001" not in text or f"py-spy {PY_SPY}" not in text,
+             "Python or py-spy does not run in the sandbox")) if bad]
+    finally:
+        shutil.rmtree(home, ignore_errors=True)
+    for problem in problems:
+        print(f"error: {problem}; the log is {args.out / 'probe.jsonl'}", file=sys.stderr)
+    if tried == 0:  # for example not signed in, or the sandbox did not start
+        print(f"the end of the log: {suite.plain(text[-400:])}", file=sys.stderr)
+    print("the sandbox holds" if not problems else "do not start the runs")
+    return 1 if problems else 0
 
 
 def cmd_run(args):
@@ -367,7 +429,6 @@ def cmd_run(args):
     if not shutil.which("claude"):
         raise SystemExit("the program claude was not found")
     args.out.mkdir(parents=True, exist_ok=True)
-    install_py_spy(args.out / "tools")
     suite.write_json(path, plan)
     random.Random(1).shuffle(missing)  # so that a slow hour does not hit one group only
     failed = Trial(args, plan, tasks).all(missing)
@@ -470,6 +531,9 @@ def main():
     run.add_argument("--budget", type=float, default=3, help="limit of one run in USD")
     run.add_argument("--parallel", type=int, default=3)
     run.add_argument("--dry-run", action="store_true")
+    probe = commands.add_parser("probe", help="does the sandbox hold? one short call")
+    probe.add_argument("--out", type=Path, required=True)
+    probe.add_argument("--model", default="claude-opus-5-6")
     report = commands.add_parser("report", help="grade the results and print the report")
     report.add_argument("folder", type=Path)
     commands.add_parser("wall", help="say which wall works here")
@@ -483,7 +547,8 @@ def main():
         if not args.wall:
             raise SystemExit("bubblewrap does not work here; install it, or use --wall container "
                              "in a container that holds nothing an agent must not see")
-    return {"check": cmd_check, "run": cmd_run, "report": cmd_report}[args.command](args)
+    return {"check": cmd_check, "run": cmd_run, "probe": cmd_probe,
+            "report": cmd_report}[args.command](args)
 
 
 if __name__ == "__main__":

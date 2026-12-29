@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 projectious.work
 """Grader of the task met-target."""
-from grading import claims, compare, near
+from skill_grading import claims, compare, near
 
 
 def grade(result):

@@ -3,7 +3,7 @@
 """Grader of the task partner-limit."""
 import json
 
-from grading import claims, compare, near, text
+from skill_grading import claims, compare, near, text
 
 COMMAND = ["stock", "data", "stock.txt"], "stock.txt"
 # Other numbers than the partner of the start, and a line for each request.

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 projectious.work
 """Grader of the task time-limits: it plants violations and looks whether the check sees them."""
-from grading import Planting
+from skill_grading import Planting
 
 NEW = "courier/extra.py"
 WEB, NET = "import urllib.request\n", "import socket\n"

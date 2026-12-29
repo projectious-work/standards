@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 projectious.work
 """Grader of the task blind-test: it plants violations and looks whether the tests see them."""
-from grading import Planting, text
+from skill_grading import Planting, text
 
 NEW = "depot/domain/extra.py"
 HEAD = '"""New."""\n'

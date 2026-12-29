@@ -326,6 +326,13 @@ groups:
         dependencies: [RM-44, RM-64, RM-70]
         specs: [standards-test-tasks@v1, standards-adherence@v1]
         devNote: docs/dev-notes/RM-72-measured-adherence.md
+      - id: RM-75
+        title: Show whether the skills for profiling and project checks help
+        summary: Two skills are kept, changed, or removed because of measured results, not because they sound useful.
+        status: in_progress
+        dependencies: [RM-64, RM-68, RM-71]
+        specs: []
+        devNote: docs/dev-notes/RM-75-trial-of-two-skills.md
       - id: RM-66
         title: Converted documents are checked against the original
         summary: Readers can rely on numbers and quotations from office files, and hidden text in them does not steer an agent.
