@@ -10,18 +10,20 @@ from ..bundle import (
 from ..foundation import (
     LOCK, SETTINGS, VENDOR_DIR, fail, qualify, read, report, usage_error,
 )
+from ..adherence import cmd_adherence
 from ..changes import cmd_change_review
 from ..checks import cmd_check_plan
 from ..impact import cmd_impact
 from ..lint import report_placeholders
 from ..models import cmd_model_charts
 from ..releases import cmd_release_tag
-from ..repository import check_repository, cmd_config, setting_notes
+from ..repository import check_repository, cmd_config
 from ..review import cmd_spec_page
 from ..specs import cmd_check_specs
 from ..views import apply
 from .arguments import parse_base, parse_charts
 from .gates import gate_manifest, lint_and_settings
+from .notes import view_notes
 
 
 def consumer_context():
@@ -52,7 +54,7 @@ def consumer_main(cmd, rest):
                 report(qualify(missing, prefix))
                 failed.append("manifest invalid")
             elif not apply(target, bundle, prefix, m, lock["version"], True,
-                           check=True, notes=setting_notes(target, bundle)):
+                           check=True, notes=view_notes(target, bundle, prefix)):
                 failed.append("generated views stale")
             lint_ok, settings_ok, counts = lint_and_settings(
                 target, bundle, m, prefix, settings=True)
@@ -75,7 +77,7 @@ def consumer_main(cmd, rest):
         m = require_manifest(bundle, prefix)
         gate_manifest(bundle, m, prefix)
         apply(target, bundle, prefix, m, lock["version"], True, check=False,
-              notes=setting_notes(target, bundle))
+              notes=view_notes(target, bundle, prefix))
         lint_ok, settings_ok, _ = lint_and_settings(target, bundle, m, prefix,
                                                     settings=False)
         sys.exit(0 if lint_ok and settings_ok else 1)
@@ -83,6 +85,8 @@ def consumer_main(cmd, rest):
         return cmd_config(target, bundle, rest)
     if cmd == "spec-page":
         return cmd_spec_page(target, bundle, rest)
+    if cmd == "adherence":
+        return cmd_adherence(target, bundle, rest)
     if cmd == "change-review":
         return cmd_change_review(target, rest)
     if cmd == "impact":

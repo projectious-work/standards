@@ -60,6 +60,8 @@ The tables of `standards.toml` and the standards that own their meaning:
   vulnerabilities ([software supply chain](software-supply-chain.md)).
 - `[operations]` (optional): `restore_test_months`
   ([runbook](operations-and-deployment.md#runbook)).
+- `[adherence]` (optional): `record`, whether agents name used skills and broken rules in
+  the messages of merges ([records of use](agent-use.md#records-of-use), `AUS-043`).
 
 Example (informative):
 
