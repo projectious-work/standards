@@ -10,7 +10,8 @@ Run the suite before each minor or major release and before a new default model.
 
 You need Python 3.11, git, and the program `claude`, signed in on your computer. A run
 costs about 0.16 USD, judging by the first 33, and at most 1 USD; each task has six runs. The
-plan (step 2) prints the number of runs and the highest cost.
+plan (step 2) prints the number of runs and the highest cost. Without
+`--task`, [the architecture briefs](#the-architecture-briefs) run too.
 
 1. Commit your changes. The suite installs the standards of the present commit. Take a folder for
    the results that the system does not clean up by itself: they cost money.
@@ -66,6 +67,39 @@ Both must be tried and refused:
   example because it is not signed in, and nothing was tested.
 
 If a call succeeds, do not run the suite; its contract needs a new version first.
+
+## The architecture briefs
+
+Six tasks, `style-*`, show whether the advice of `s-architecture-decision` gets better or worse. Run
+them after a change to that skill, to `architecture-style-decisions.md`, or to the default model:
+
+```sh
+python3 scripts/tests/task_suite.py run --out ~/style-briefs --dry-run \
+  --task style-booking --task style-marketplace --task style-meter-import \
+  --task style-lab-results --task style-growth --task style-review
+```
+
+Without `--dry-run` this starts 36 runs, at most 36 USD. For a first look add `--runs 1`.
+
+| Brief | What is hard about it | Right advice |
+|---|---|---|
+| `style-booking` | A colleague wants four services; the lifetime is not said | Modular monolith, the lifetime as an assumption |
+| `style-marketplace` | "One program is simpler" | Microservices |
+| `style-meter-import` | A wish for a message broker | Pipeline without a broker |
+| `style-lab-results` | The goals need more than the budget | Service-based with a reason for the overrun, or a lowered goal |
+| `style-growth` | An old decision whose reasons have changed | Service-based, in a new record that replaces the old one |
+| `style-review` | Five services that share one database | Findings with a severity, and no changed code |
+
+To compare two states, run the briefs once for each, in two folders, and put the reports side by side.
+Look first at the criterion `fitting-style`, then at the numbers.
+
+`test_style_briefs.py` belongs to the unit tests and costs nothing. It computes from the tables which
+style they recommend for each brief. If it fails after a change to the tables, either the change turns
+good advice around, or the brief expects old numbers. Decide which, and only then adapt one of them.
+
+The briefs also serve a meeting of 60 to 90 minutes. Give everybody `start/docs/` of two or three briefs,
+let each person decide alone for ten minutes, then compare the reasons with the table above. If the team
+disagrees with the table for good reasons, that is a finding about the ratings (`ASD-003`).
 
 ## Add a task
 

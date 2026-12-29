@@ -340,6 +340,13 @@ groups:
         dependencies: [RM-64, RM-68, RM-71]
         specs: []
         devNote: docs/dev-notes/RM-75-trial-of-two-skills.md
+      - id: RM-78
+        title: Test cases for the advice on architecture styles
+        summary: Whoever changes the skill, the ratings, or the model sees whether the advice on the architecture of a system gets better or worse.
+        status: in_progress
+        dependencies: [RM-4, RM-72]
+        specs: [standards-test-tasks@v1]
+        devNote: docs/dev-notes/RM-78-architecture-briefs.md
       - id: RM-66
         title: Converted documents are checked against the original
         summary: Readers can rely on numbers and quotations from office files, and hidden text in them does not steer an agent.

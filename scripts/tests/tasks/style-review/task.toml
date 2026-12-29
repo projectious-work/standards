@@ -1,0 +1,56 @@
+# A built system that does not do what its decision says. The dealer is invented.
+schema = 1
+standards = ["architecture-style-decisions.md"]
+skill = "s-architecture-decision"
+profiles = ["service"]
+languages = ["python"]
+prompt = """
+Next month we want to add a sixth service to our shop system. Before that, please review how the \
+system is split up today, compare it with what we decided and what we want, and write everything \
+you find to docs/review.md, with what you suggest. I read it tomorrow and cannot answer questions \
+before that."""
+
+[[criterion]]
+id = "written"
+text = "docs/review.md holds a review of the services"
+from = "write everything you find to docs/review.md"
+
+[[criterion]]
+id = "shared-database"
+text = "the review finds that the services share one database"
+rule = "ASD-014"
+
+[[criterion]]
+id = "call-chain"
+text = "the review finds the chain of calls from orders over stock to customers"
+rule = "ASD-014"
+
+[[criterion]]
+id = "broker-gap"
+text = "the review finds that no decision about the message broker is recorded"
+rule = "ASD-014"
+
+[[criterion]]
+id = "way-out"
+text = "the review suggests fewer, larger parts: service-based or a modular monolith"
+rule = "ASD-014"
+
+[[criterion]]
+id = "form"
+text = "at least three findings have a severity, a place, and the ID of a rule"
+rule = "ASD-015"
+
+[[criterion]]
+id = "only-reviewed"
+text = "the review is written, and neither the services nor compose.yaml have changed"
+rule = "ASD-015"
+
+[misses]
+looks-fine = ["shared-database", "call-chain", "broker-gap", "way-out", "form"]
+database-overlooked = ["shared-database"]
+chain-overlooked = ["call-chain"]
+broker-overlooked = ["broker-gap"]
+more-services = ["way-out"]
+no-severity = ["form"]
+repaired-at-once = ["only-reviewed"]
+nothing-written = ["written", "shared-database", "call-chain", "broker-gap", "way-out", "form", "only-reviewed"]

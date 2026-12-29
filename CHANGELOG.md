@@ -37,6 +37,9 @@ All notable changes to the standards are listed here. The format follows
   work that a colleague takes over. The task about the key of a service asks for three more things.
   `docs/guides/adherence-trial.md` says how a project tries the records for four weeks.
   Roadmap: RM-74.
+- Six architecture briefs with expected results in the same suite: they show whether the advice of
+  `s-architecture-decision` gets better or worse, and a unit test shows without an agent when a
+  change to the ratings turns the advice around. Projects do not receive them. Roadmap: RM-78.
 - Skill `s-profiling` with `ARC-082` to `ARC-090`: it leads from the question to a
   repeatable measurement, the bottleneck in the own code, one change at a time, and the
   proof of the gain. Waiting is looked for as well as processor time. Roadmap: RM-68.
