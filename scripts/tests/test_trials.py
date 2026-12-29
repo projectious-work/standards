@@ -98,7 +98,16 @@ class TrialsTest(unittest.TestCase):
         return done.stdout + done.stderr
 
     def zips(self):
-        return sorted((self.repo / "trial-results").glob("*.zip"))
+        return sorted((self.repo / "tmp/trials").glob("*.zip"))
+
+    def test_everything_is_written_to_tmp_of_the_clone(self):
+        text = self.trials("briefs")
+        self.assertNotIn("older results", text)
+        self.assertEqual(git(self.repo, "status", "--porcelain").stdout, "")
+        self.assertEqual([p.name for p in (self.repo / "tmp").iterdir()], ["trials"])
+        (self.repo / "trial-results").mkdir()
+        self.assertIn("older results are in trial-results/", self.trials("briefs"))
+        self.assertEqual(list((self.repo / "trial-results").iterdir()), [])
 
     def test_one_command_runs_all_and_packs_one_file(self):
         (self.repo / "mine.txt").write_text("not committed")
