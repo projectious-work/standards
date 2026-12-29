@@ -5,6 +5,7 @@ import sys
 from functools import partial
 from pathlib import Path
 
+from ..adherence import cmd_adherence
 from ..bundle import require_inside, require_manifest
 from ..foundation import SOURCE_PREFIX, TEMPLATES, finding_exit, report, shown, usage_error
 from ..changes import cmd_change_review
@@ -16,7 +17,7 @@ from ..lint import (
 )
 from ..models import cmd_model_charts
 from ..releases import cmd_release_tag
-from ..repository import check_repository, cmd_config, setting_notes
+from ..repository import check_repository, cmd_config
 from ..review import cmd_spec_page
 from ..scaffold import cmd_new_bundle, cmd_new_standard, create_project
 from ..specs import cmd_check_specs
@@ -24,6 +25,7 @@ from ..views import apply
 from .arguments import parse_base, parse_charts, parse_sync, split_operands
 from .gates import gate_manifest, lint_and_settings
 from .install import checkout_problem, cmd_install, install_quietly
+from .notes import view_notes
 
 
 # What the commands read or copy besides the repository's own files.
@@ -41,7 +43,7 @@ def cmd_sync(root, check, release, base):
             finding_exit([f"--base {shown(base)}: ref does not resolve; fix: "
                           "use an existing branch, tag, or commit"])
     ok = apply(root, bundle, SOURCE_PREFIX, m, "", False, check=check,
-               notes=setting_notes(root, bundle))
+               notes=view_notes(root, bundle, SOURCE_PREFIX))
     lint_ok, settings_ok, counts = lint_and_settings(root, bundle, m, SOURCE_PREFIX,
                                                      settings=check)
     ok = ok and lint_ok and settings_ok
@@ -73,6 +75,8 @@ def source_main(root, cmd, rest):
         return cmd_check_specs(root, root / "standards", parse_base(rest))
     if cmd == "spec-page":
         return cmd_spec_page(root, root / "standards", rest)
+    if cmd == "adherence":
+        return cmd_adherence(root, root / "standards", rest)
     if cmd == "change-review":
         return cmd_change_review(root, rest)
     if cmd == "impact":

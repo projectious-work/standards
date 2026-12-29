@@ -7,8 +7,8 @@ from pathlib import Path
 from ..bundle import lock_data, require_manifest
 from ..foundation import LOCK, SOURCE_PREFIX, VENDOR_DIR, fail, git, read_inside, write
 from ..releases import release_tag
-from ..repository import setting_notes
 from ..views import apply, require_view_roots
+from .notes import view_notes
 from .release import bundle_sources
 
 
@@ -113,5 +113,5 @@ def install(source_root, target, allow_unreleased):
     write(dest / LOCK, json.dumps(lock_data(dest, version, commit, m.source),
                                   indent=2) + "\n")
     apply(target, dest, f"{VENDOR_DIR}/", m, version, True, check=False,
-          notes=setting_notes(target, dest))
+          notes=view_notes(target, dest, f"{VENDOR_DIR}/"))
     return f"{m.title.lower()} {version} ({commit[:12]})"

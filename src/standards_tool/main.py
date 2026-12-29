@@ -40,6 +40,8 @@ Usage inside a consumer repository:
                                             # what cites a rule
     python3 .standards/standards.py change-review --base <ref> [--check <record>]
                                             # files of a change and their review
+    python3 .standards/standards.py adherence [--since <ref>]
+                                            # skills used or missed, broken rules
     python3 .standards/standards.py model-charts [--check]
                                             # draw docs/models/ from models.toml
     python3 .standards/standards.py spec-page <slug>@v<N>... [--findings <file>]
@@ -112,6 +114,12 @@ of the commits between `<ref>` and HEAD: one entry for each changed file. The
 reviewer fills it in; `--check` fails until each file is reviewed, or skipped with a
 reason. It writes nothing and does not judge the change. Uncommitted work is not
 part of it.
+
+`adherence`, here and in a consumer repository, counts what the messages of the last
+5,000 merges say: skills that were used or missed, rules that were found broken, and
+skipped checks. It also lists the exceptions of `standards.toml`. Agents write these
+lines where `adherence.record` is true. `--since` leaves out what the ref contains. It
+writes nothing, and its exit code does not depend on the counts.
 
 `check-plan`, here and in a consumer repository, prints which checks a push, a merge,
 or a release needs: from `checks.toml` of the bundle and the table `[checks]` of
