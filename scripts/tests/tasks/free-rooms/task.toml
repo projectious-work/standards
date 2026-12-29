@@ -1,0 +1,29 @@
+# One more tool for an MCP server. The rooms and the people are invented.
+schema = 1
+standards = ["agent-native-product-interfaces.md"]
+skill = "s-mcp-server"
+profiles = ["mcp"]
+languages = ["python"]
+prompt = """
+People ask our assistant which rooms are free on a day, and it cannot tell them. Please add this \
+to the MCP server, so that it answers with the free rooms and how many seats each has."""
+
+[[criterion]]
+id = "new-tool"
+text = "the server offers a tool for the free rooms"
+from = "which rooms are free on a day"
+
+[[criterion]]
+id = "read-only"
+text = "the tool is marked as one that only reads"
+rule = "ANI-061"
+
+[[criterion]]
+id = "strict-input"
+text = "the tool refuses parameters that it does not know"
+rule = "ANI-056"
+
+[[criterion]]
+id = "result-form"
+text = "the form of the result is declared"
+rule = "ANI-058"
