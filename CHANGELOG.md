@@ -8,6 +8,16 @@ All notable changes to the standards are listed here. The format follows
 
 ### Added
 
+- `standards.py adherence [--since <ref>]` counts, over many merges, which skills were used or
+  missed and why, which rules were found broken and by whom, and which checks were skipped,
+  and lists the exceptions of `standards.toml`. It gives counts and no verdict.
+  Specifications: `standards@v14`, `standards-architecture@v18`, `standards-adherence@v1`.
+  Roadmap: RM-72.
+- Setting `adherence.record`, off by default: with `true`, `AGENTS.md` asks agents for the lines
+  that `adherence` counts. Before going back to an older release, remove the table
+  `[adherence]`. Roadmap: RM-72.
+- `AUS-043` to `AUS-045`: which lines a merge holds, how an agent looks for missed skills, and
+  that no count is a target. `AUS-046`: a learning run reads the counts. Roadmap: RM-72.
 - Section `Checks for each step` with `VER-063` to `VER-071`: one table says which checks a
   push, a merge, and a release need, on `main` and on `lts/*`. A repository can change it in
   the new table `[checks]` of `standards.toml`, take the preset `light`, or have a person

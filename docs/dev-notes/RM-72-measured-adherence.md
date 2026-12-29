@@ -39,3 +39,22 @@
   owner's computer with the first run.
 - **Not tried yet:** a run with a real agent, because the program `claude` is not signed in where this
   was built. The first one starts with the check of the isolation in the guide (`STK-014`).
+
+## 2026-12-28 Records and their report (second part)
+
+- **Contract:** `standards-adherence@v1`, with `standards@v14` and `standards-architecture@v18`. The
+  idea wanted a command in each skill that adds to a file. The review of the contract showed that this
+  never reaches an agent that loads no skill, so one paragraph in `AGENTS.md` asks instead.
+- **Acceptance tests:** an agent that knew only the contract wrote the 43 tests in
+  `scripts/tests/test_adherence.py`. All passed in the first run against the program.
+- **Readings of the contract:** a record in the title of a commit counts. With more than three lines
+  that are not readable, the report shows three places and no mark for the rest; their number stands in
+  front. `(only then)` lines are parts of their own, with an empty line before them.
+- **Review:** a second agent found no wrong count and no way to inject output, but ten smaller faults,
+  such as a negated ref, a `standards.toml` that cannot be read, and a cause that the standard worded
+  more loosely than the contract. All are corrected; the tests are in
+  `scripts/tests/test_adherence_robust.py`.
+- **Time (`STH-014`):** 0.3 seconds for a history of 5,200 commits with four lines each, of which the
+  command reads 5,000. The limit is 3 seconds.
+- **Open:** whether agents write the lines often enough. One project tries it for four weeks after the
+  release; the owner names it.

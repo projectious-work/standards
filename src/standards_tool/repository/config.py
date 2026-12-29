@@ -26,6 +26,8 @@ def parse_config(rest):
 def settings_data(repo, bundle):
     """The repository's standards.toml; exit 1 when it is not valid."""
     path = repo / SETTINGS
+    if path.is_symlink() and not path.exists() or path.is_dir():
+        finding_exit([f"{SETTINGS}: is not a regular file; fix: replace it with one"])
     if not path.is_file():
         print(f"warning: {SETTINGS}: missing, the defaults apply; fix: create it "
               "(PRF-001)", file=sys.stderr)
@@ -34,6 +36,9 @@ def settings_data(repo, bundle):
         finding_exit([f"{SETTINGS}: {OUTSIDE}"])
     try:
         data = load_toml(read(path))
+    except OSError as e:
+        finding_exit([f"{SETTINGS}: cannot be read ({e.strerror}); fix: correct its "
+                      "access rights"])
     except ValueError as e:
         finding_exit([f"{SETTINGS}: not valid TOML ({e}); fix: correct the syntax"])
     errors = settings_schema_errors(bundle, data)

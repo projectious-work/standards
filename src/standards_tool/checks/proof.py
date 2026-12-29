@@ -48,14 +48,14 @@ def parse_entry(line, checks):
 def skipped_checks(text):
     """The checks that a commit message calls skipped, each once, in the order of the
     text: whatever the rest of the proof says, and also checks this bundle does not know."""
-    found = []
+    found = {}   # a dict, because a message can hold very many
     for _, line in proof_lines(text):
         check = line.removeprefix(ENTRY_START).partition(" ")[0]
         entry = (parse_entry(line, {check})[0]
                  if line.startswith(ENTRY_START) and CHECK_ID.fullmatch(check) else None)
-        if entry and entry["result"] == "skipped" and check not in found:
-            found.append(check)
-    return found
+        if entry and entry["result"] == "skipped":
+            found[check] = None
+    return list(found)
 
 
 def proof_lines(text):

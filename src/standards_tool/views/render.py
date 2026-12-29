@@ -10,6 +10,9 @@ from ..foundation import fail, read
 LEGACY_BLOCK = re.compile(r"<!-- BEGIN ALWAYS_ON\b.*?<!-- END ALWAYS_ON -->\n?", re.S)
 
 
+BLOCK_END = "end of the AGENTS.md block"   # key of `notes` in expected_outputs
+
+
 def skill_text(src, prefix, m, skill, desc, files, notes=()):
     parts = [f"---\nname: {skill}\ndescription: {desc}\n---\n",
              f"# {skill}\n", m.generated + "\n",
@@ -54,6 +57,8 @@ def block_text(src, prefix, m, version, consumer, notes):
         lines += [f"### Always on: {heading}", "",
                   briefing(src, f).strip(), *([notes[f]] if f in notes else []),
                   f"Details: `{prefix}{f}`.", ""]
+    if BLOCK_END in notes:
+        lines += [notes[BLOCK_END], ""]
     lines.append(m.end)
     return "\n".join(lines) + "\n"
 
@@ -118,7 +123,7 @@ def procedure_text(src, prefix, m, skill, desc, f, section, sub):
 
 def expected_outputs(target, src, prefix, m, version, consumer, notes=None):
     """{path: text} of the views. `notes` maps a standard to a sentence that
-    follows its briefing."""
+    follows its briefing, and BLOCK_END to the last paragraph of the block."""
     out, notes = {}, notes or {}
     for skill, desc, files in m.skills:
         out[target / ".agents/skills" / skill / "SKILL.md"] = \

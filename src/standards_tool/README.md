@@ -12,6 +12,7 @@ row, open that directory's `__init__.py`, then only the file you need.
 | `lint/` | Checks of the bundle's text: rule IDs, briefings, links, skills, placeholders, changes against a ref. |
 | `impact/` | `impact`: every place that cites a rule. |
 | `changes/` | `change-review`: the files of a change and the check of its review record. |
+| `adherence/` | `adherence`: records of skills and broken rules in the messages of merges, and the text that asks for them. |
 | `checks/` | `check-plan`: the matrix of checks, the table `[checks]`, and the check of a proof. |
 | `releases/` | `release-tag`: checks of a merged release and its tag; form and order of release tags. |
 | `review/` | `spec-page`: the HTML page for the approval of specification versions. |

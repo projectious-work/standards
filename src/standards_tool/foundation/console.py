@@ -13,6 +13,7 @@ usage (standards repository):
   standards.py config [<key>] [--explain] [--json]
   standards.py impact <rule ID> [--json]
   standards.py change-review --base <ref> [--check <record>]
+  standards.py adherence [--since <ref>]
   standards.py spec-page <slug>@v<N>... [--findings <file>]
                          [--translation <slug>@v<N>:<language>=<file>]... [--hosted]
   standards.py model-charts [--check]
@@ -33,6 +34,7 @@ usage (consumer repository, as .standards/standards.py):
                config [<key>] [--explain] [--json] |
                impact <rule ID> [--json] | model-charts [--check] |
                change-review --base <ref> [--check <record>] |
+               adherence [--since <ref>] |
                spec-page <slug>@v<N>... [--findings <file>]
                          [--translation <slug>@v<N>:<language>=<file>]... [--hosted] |
                check-plan [<occasion> [--proof <file> | --commit <ref>]] |

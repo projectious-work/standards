@@ -114,6 +114,17 @@
         }
       }
     },
+    "adherence": {
+      "description": "Records of used skills and broken rules in the messages of merges (agent-use.md, AUS-043). Off without this table.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "record": {
+          "description": "Whether AGENTS.md asks agents for the records. They become as public as the history.",
+          "type": "boolean"
+        }
+      }
+    },
     "libraries": {
       "description": "Libraries that the project uses instead of the recommendation of the guide, by topic (LNG-015).",
       "type": "object",

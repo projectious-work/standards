@@ -323,8 +323,8 @@ groups:
         title: Projects see whether the standards are followed
         summary: Whoever runs a project sees which skills are used or missing, which rules are broken or switched off, and whether agents follow the standards without being told.
         status: in_progress
-        dependencies: [RM-44, RM-64]
-        specs: [standards-test-tasks@v1]
+        dependencies: [RM-44, RM-64, RM-70]
+        specs: [standards-test-tasks@v1, standards-adherence@v1]
         devNote: docs/dev-notes/RM-72-measured-adherence.md
       - id: RM-66
         title: Converted documents are checked against the original
