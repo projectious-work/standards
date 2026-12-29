@@ -25,3 +25,19 @@
   Python is set to ASCII output; other commands have the same limit. The corrections were not
   reviewed again.
 - **Not tested:** macOS, partial clones, and signed tags.
+
+## 2026-12-29 The project templates follow the matrix
+
+- **Origin:** the overview of `standards-project-templates@v1` leaves this to the later one of
+  RM-69 and RM-70. The contract stays: `scripts/check.sh` without an argument is the same gate.
+- **Scope:** one `scripts/check`, equal in all eight templates, the table `[checks]` with the
+  preset `light`, `.githooks/pre-push`, and `check.sh` with the parts `lint` and `tests`.
+- **Left to the project:** `dependencies` and `build` at a release. Which programs fit depends
+  on what the project ships. Until they are added, `scripts/check release` fails; the README
+  of each template says so.
+- **What it does not see:** a password in a sentence, and credentials below `.standards/`.
+- **Tests:** `EntryPointTest` in `scripts/tests/test_new_project.py`, with a replaced
+  `check.sh`.
+- **Trial on 2026-12-29** (Linux): `check-templates.py` passed for all eight languages, and a
+  project of each got an accepted proof for a merge with real numbers. The trial script does
+  not run `scripts/check` itself, because the contract fixes its steps (`SPT-015`).

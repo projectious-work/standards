@@ -6,4 +6,5 @@ Command line program in C. `README.md` says how to run it.
   `main.c` wires both and prints.
 - Public names have the prefix `app_`. A new source file goes into `CMakeLists.txt`.
 - Every source file includes `banned.h` last.
-- `sh scripts/check.sh` passes before every merge.
+- While you work: `sh scripts/check.sh`. Before a merge, commit and run `scripts/check merge > ../proof.txt`; the
+  proof goes into the pull request and the squash message (`VER-068`).

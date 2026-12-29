@@ -50,6 +50,10 @@ All notable changes to the standards are listed here. The format follows
 - `[libraries.<language>]` in `standards.toml`: a project names its own library for a
   topic, without a reason or an approval (`LNG-016`). Go back to an older release only
   after removing this table and the languages `cpp` and `web`. Roadmap: RM-69.
+- The project templates follow the table of checks: `scripts/check <occasion>` prints the
+  proof, with the preset `light`, and a hook searches each push for credentials.
+  `scripts/check.sh` stays the command for daily work. A new project adds its checks of
+  dependencies and artifacts before its first release. Roadmap: RM-70.
 - `LNG-017` and `LNG-018`: the templates are updated and tried before each release of the
   standards. `LNG-TS-023`: how TypeScript 7 works together with typescript-eslint.
   Roadmap: RM-69.
