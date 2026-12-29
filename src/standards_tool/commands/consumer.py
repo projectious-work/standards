@@ -4,7 +4,9 @@
 import json, sys
 from pathlib import Path
 
-from ..bundle import lint_manifest, load_manifest, require_manifest, verify_lock
+from ..bundle import (
+    lint_manifest, load_manifest, require_inside, require_manifest, verify_lock,
+)
 from ..foundation import (
     LOCK, SETTINGS, VENDOR_DIR, fail, qualify, read, report, usage_error,
 )
@@ -26,6 +28,7 @@ def consumer_context():
     lock_path = bundle / LOCK
     if not lock_path.is_file():
         fail(f"{lock_path} not found; install the standards first")
+    require_inside(bundle.parent, bundle.name)
     return bundle.parent, bundle, json.loads(read(lock_path))
 
 

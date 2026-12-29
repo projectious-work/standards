@@ -5,7 +5,7 @@ import hashlib
 from pathlib import PurePosixPath
 
 from ..formats import load_toml
-from ..foundation import SETTINGS, read_inside
+from ..foundation import SETTINGS, inside, read_inside
 from .values import contrast_problems, value_problems
 
 THEME = "theme.toml"
@@ -87,6 +87,9 @@ def theme_at(base, path, place, errors):
 def neutral_theme(bundle, errors):
     """The theme of the bundle, or None; without the file no error."""
     if not (bundle / THEME).is_file():
+        return None
+    if bundle.is_symlink() and not inside(bundle.parent, bundle):   # git-graph.py
+        errors.append("resolves outside the repository")
         return None
     return theme_at(bundle, THEME, "the bundle", errors)
 

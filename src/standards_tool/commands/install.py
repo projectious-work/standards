@@ -5,7 +5,7 @@ import contextlib, io, json, shutil
 from pathlib import Path
 
 from ..bundle import lock_data, require_manifest
-from ..foundation import LOCK, SOURCE_PREFIX, VENDOR_DIR, fail, git, read, write
+from ..foundation import LOCK, SOURCE_PREFIX, VENDOR_DIR, fail, git, read_inside, write
 from ..releases import release_tag
 from ..repository import setting_notes
 from ..views import apply, require_view_roots
@@ -94,7 +94,7 @@ def install(source_root, target, allow_unreleased):
     if dest.exists():
         lock = dest / LOCK
         try:
-            ours = json.loads(read(lock)).get("source") == m.source
+            ours = json.loads(read_inside(target, lock)).get("source") == m.source
         except (OSError, ValueError):
             ours = False
         if not ours:

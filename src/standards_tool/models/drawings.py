@@ -3,7 +3,7 @@
 """The generated files in docs/models/: the page and the two SVG files."""
 import datetime
 
-from ..foundation import read
+from ..foundation import read_inside
 from ..theme import logo_html, style_hash, theme_css
 from .svg import (
     PLAN_NOTE, PRICE_NOTE, chart_title, covered_text, esc, is_own, label, matrix_models,
@@ -271,7 +271,7 @@ def draw_all(choice, theme):
 def drawn(repo, name):
     """The present text of a generated file, or None."""
     try:
-        return read(repo / name)
+        return read_inside(repo, repo / name)
     except (OSError, ValueError):
         return None
 

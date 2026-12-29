@@ -73,6 +73,13 @@ All notable changes to the standards are listed here. The format follows
   the skill `s-html-pages` showed pages twice as long, partly with empty sections.
   Roadmap: RM-64.
 
+### Fixed
+
+- The tool no longer follows a symlink that leads out of the repository, in the standards,
+  the templates, a specification, `AGENTS.md`, or the files it searches. If the standards contain such a link,
+  each command names it and stops. Before, text of the target could get into a message, a
+  generated skill, or a new set of rules. Roadmap: RM-48.
+
 ## [5.2.0] - 2026-12-27
 
 Minor release: the page of each GitHub release says itself what changed. There is

@@ -3,7 +3,7 @@
 """The files of a bundle, on disk or in memory."""
 import re
 
-from ..foundation import read
+from ..foundation import OUTSIDE, finding_exit, links_outside, read
 
 
 def glob_regex(pattern):
@@ -75,6 +75,15 @@ def standard_files(bundle):
     return sorted(p for p in bundle.rglob("*.md")
                   if p.is_file() and not p.is_symlink()
                   and not {"sources", "schemas"} & set(p.relative_to(bundle).parts))
+
+
+def require_inside(repo, *names):
+    """Refuse a link that leads out of `repo` in the named files and directories
+    of the bundle, before anything of them is read (STA-051)."""
+    outside = [p.relative_to(repo).as_posix()
+               for n in names for p in links_outside(repo, repo / n)]
+    if outside:
+        finding_exit([f"{n}: {OUTSIDE}" for n in outside])
 
 
 def rel(bundle, path):
