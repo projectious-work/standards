@@ -1,0 +1,30 @@
+# Manifest of this template (standards-project-templates); it is not copied into projects.
+schema = 1
+language = "cpp"
+needs = ["c++", "cmake", "clang-format", "clang-tidy", "doxygen"]
+setup = []
+gate = ["sh", "scripts/check.sh"]
+# Names that a project cannot have: words of the language, packages of the lockfile, and targets of the build.
+reserved = [
+  "alignas", "alignof", "all", "and", "and-eq", "app", "app-core", "app-tests", "app-warnings", "asm", "auto",
+  "bitand", "bitor", "bool", "break", "case", "catch", "char", "char16-t", "char32-t", "char8-t", "class", "clean",
+  "cli", "co-await", "co-return", "co-yield", "compl", "concept", "const", "const-cast", "consteval", "constexpr",
+  "constinit", "continue", "decltype", "default", "delete", "depend", "do", "docs", "double", "dynamic-cast",
+  "edit-cache", "else", "enum", "explicit", "export", "extern", "false", "float", "for", "friend", "gmock",
+  "gmock-main", "googletest", "goto", "gtest", "gtest-main", "help", "if", "inline", "install", "int",
+  "list-install-components", "long", "mutable", "namespace", "new", "noexcept", "not", "not-eq", "nullptr",
+  "operator", "or", "or-eq", "package", "package-source", "preinstall", "private", "protected", "public",
+  "rebuild-cache", "register", "reinterpret-cast", "requires", "restrict", "return", "short", "signed", "sizeof",
+  "static", "static-assert", "static-cast", "std", "struct", "switch", "tasks", "template", "test", "test-tasks",
+  "this", "thread-local", "throw", "true", "try", "typedef", "typeid", "typename", "union", "unsigned", "using",
+  "virtual", "void", "volatile", "wchar-t", "while", "xor", "xor-eq",
+]
+
+[fault]
+file = "src/fault.cpp"
+content = """
+int app_fault(int *value);
+
+int app_fault(int *value) { return *reinterpret_cast<char *>(value); }
+"""
+reports = "reinterpret-cast"

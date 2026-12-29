@@ -1,0 +1,40 @@
+# Manifest of this template (standards-project-templates); it is not copied into projects.
+schema = 1
+language = "web"
+needs = ["node", "pnpm"]
+setup = [["pnpm", "install", "--frozen-lockfile"], ["sh", "scripts/install-browser.sh"]]
+gate = ["sh", "scripts/check.sh"]
+# Names that a project cannot have: words of the language, packages of the lockfile, and targets of the build.
+reserved = [
+  "@axe-core/playwright", "@csstools/css-calc", "@csstools/css-parser-algorithms",
+  "@csstools/css-syntax-patches-for-csstree", "@csstools/css-tokenizer", "@csstools/media-query-list-parser",
+  "@csstools/selector-resolve-nested", "@csstools/selector-specificity", "@html-validate/stylish",
+  "@playwright/test", "@sidvind/better-ajv-errors", "ajv", "argparse", "assert", "async-hooks", "axe-core",
+  "buffer", "child-process", "cluster", "colord", "console", "constants", "cosmiconfig", "crypto", "css-tree",
+  "dgram", "diagnostics-channel", "dns", "domain", "env-paths", "events", "fast-deep-equal", "fast-uri", "favicon",
+  "fdir", "fs", "html-validate", "http", "http2", "https", "ignore", "import-meta-resolve", "inspector", "js-yaml",
+  "json-schema-traverse", "kleur", "mdn-data", "module", "nanoid", "net", "node", "npm", "os", "path", "perf-hooks",
+  "picocolors", "picomatch", "playwright", "playwright-core", "pnpm", "postcss", "postcss-safe-parser",
+  "postcss-selector-parser", "postcss-value-parser", "prettier", "process", "prompts", "punycode", "querystring",
+  "readline", "repl", "require-from-string", "semver", "signal-exit", "sisteransi", "source-map-js", "stream",
+  "string-decoder", "stylelint", "stylelint-config-recommended", "stylelint-config-standard", "sys", "timers",
+  "tinyglobby", "tls", "trace-events", "tty", "url", "util", "util-deprecate", "v8", "vm", "wasi", "worker-threads",
+  "write-file-atomic", "zlib",
+]
+
+[fault]
+file = "site/fault.html"
+content = """
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>A planted fault</title>
+  </head>
+  <body>
+    <h1>A planted fault</h1>
+    <img src="planted.png" />
+  </body>
+</html>
+"""
+reports = "wcag/h37"

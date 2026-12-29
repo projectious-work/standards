@@ -19,9 +19,9 @@ uses = ["bundle", "changes", "foundation", "impact", "lint", "models", "releases
 [[module]]
 id = "scaffold"
 path = "src/standards_tool/scaffold"
-owns = "How a new standard or a new bundle is created"
+owns = "How a new standard, a new bundle, or a new project is created"
 api = ["src/standards_tool/scaffold/__init__.py"]
-uses = ["bundle", "foundation", "lint", "views"]
+uses = ["bundle", "formats", "foundation", "lint", "views"]
 
 [[module]]
 id = "lint"

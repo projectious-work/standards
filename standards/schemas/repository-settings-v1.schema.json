@@ -70,6 +70,8 @@
               "rust",
               "zig",
               "c",
+              "cpp",
+              "web",
               "shell",
               "sql",
               "dockerfile",
@@ -109,6 +111,34 @@
               }
             }
           }
+        }
+      }
+    },
+    "libraries": {
+      "description": "Libraries that the project uses instead of the recommendation of the guide, by topic (LNG-015).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "python": {
+          "$ref": "#/$defs/libraries"
+        },
+        "typescript": {
+          "$ref": "#/$defs/libraries"
+        },
+        "go": {
+          "$ref": "#/$defs/libraries"
+        },
+        "rust": {
+          "$ref": "#/$defs/libraries"
+        },
+        "zig": {
+          "$ref": "#/$defs/libraries"
+        },
+        "c": {
+          "$ref": "#/$defs/libraries"
+        },
+        "cpp": {
+          "$ref": "#/$defs/libraries"
         }
       }
     },
@@ -589,6 +619,62 @@
           }
         }
       }
+    },
+    "libraries": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "command-line": {
+          "$ref": "#/$defs/library"
+        },
+        "configuration": {
+          "$ref": "#/$defs/library"
+        },
+        "validation": {
+          "$ref": "#/$defs/library"
+        },
+        "http-client": {
+          "$ref": "#/$defs/library"
+        },
+        "web-service": {
+          "$ref": "#/$defs/library"
+        },
+        "database": {
+          "$ref": "#/$defs/library"
+        },
+        "migrations": {
+          "$ref": "#/$defs/library"
+        },
+        "logging": {
+          "$ref": "#/$defs/library"
+        },
+        "dates": {
+          "$ref": "#/$defs/library"
+        },
+        "data-tables": {
+          "$ref": "#/$defs/library"
+        },
+        "optimization": {
+          "$ref": "#/$defs/library"
+        },
+        "ui": {
+          "$ref": "#/$defs/library"
+        },
+        "mcp-server": {
+          "$ref": "#/$defs/library"
+        },
+        "tests": {
+          "$ref": "#/$defs/library"
+        },
+        "property-tests": {
+          "$ref": "#/$defs/library"
+        }
+      }
+    },
+    "library": {
+      "description": "Name of a library in its registry.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9@][A-Za-z0-9@/._:+-]{0,99}$"
     }
   }
 }

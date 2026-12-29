@@ -1,0 +1,30 @@
+# Manifest of this template (standards-project-templates); it is not copied into projects.
+schema = 1
+language = "rust"
+needs = ["cargo"]
+setup = [["cargo", "fetch", "--locked"]]
+gate = ["sh", "scripts/check.sh"]
+# Names that a project cannot have: words of the language, packages of the lockfile, and targets of the build.
+reserved = [
+  "abstract", "alloc", "anstream", "anstyle", "anstyle-parse", "anstyle-query", "anstyle-wincon", "anyhow", "as",
+  "async", "await", "become", "box", "break", "build", "cargo", "clap", "clap_builder", "clap_derive", "clap_lex",
+  "colorchoice", "const", "continue", "core", "crate", "debug", "deps", "do", "doc", "dyn", "else", "enum",
+  "examples", "extern", "false", "final", "fn", "for", "gen", "heck", "if", "impl", "in", "incremental",
+  "is_terminal_polyfill", "itoa", "jiff", "jiff-core", "jiff-static", "jiff-tzdb", "jiff-tzdb-platform", "let",
+  "log", "loop", "macro", "match", "memchr", "mod", "move", "mut", "once_cell_polyfill", "override",
+  "portable-atomic", "portable-atomic-util", "priv", "proc-macro", "proc-macro2", "pub", "quote", "ref", "release",
+  "return", "self", "serde", "serde_core", "serde_derive", "serde_json", "static", "std", "strsim", "struct",
+  "super", "syn", "test", "trait", "true", "try", "type", "typeof", "unicode-ident", "union", "unsafe", "unsized",
+  "use", "utf8parse", "virtual", "where", "while", "windows-link", "windows-sys", "yield", "zmij",
+]
+
+[fault]
+file = "src/bin/fault.rs"
+content = """
+//! A planted fault.
+
+fn main() {
+    println!("{}", "planted".parse::<u32>().unwrap());
+}
+"""
+reports = "unwrap_used"

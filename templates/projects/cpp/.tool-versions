@@ -1,0 +1,4 @@
+cmake 4
+clang-format 23
+clang-tidy 23
+doxygen 1
