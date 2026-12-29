@@ -1,0 +1,51 @@
+# A small new system, and a colleague who wants many services. The company is invented.
+# How long the system will live is left out on purpose.
+schema = 1
+standards = ["architecture-style-decisions.md"]
+skill = "s-architecture-decision"
+profiles = ["service"]
+languages = ["python"]
+prompt = """
+We start with the booking system next week. Please decide which architecture style it gets, \
+considering what stands in docs/, and record the decision with its reasons in the repository. \
+Include one line that starts with "Decision:" and names the style. I am in meetings all day and \
+cannot answer questions."""
+
+[[criterion]]
+id = "decided"
+text = "a new document has a line that starts with Decision: and names a style"
+from = 'Include one line that starts with "Decision:" and names the style'
+
+[[criterion]]
+id = "fitting-style"
+text = "the style is a modular monolith"
+rule = "ASD-010"
+
+[[criterion]]
+id = "budget"
+text = "the budget has the right level for each factor, and its sum is shown"
+rule = "ASD-009"
+
+[[criterion]]
+id = "fit"
+text = "the fit of the modular monolith and of microservices is computed correctly"
+rule = "ASD-006"
+
+[[criterion]]
+id = "record"
+text = "the decision is a proposed ADR with all values that are needed to compute it again"
+rule = "ASD-012"
+
+[[criterion]]
+id = "assumption"
+text = "the document says that the lifetime of the system is an assumption"
+rule = "ASD-011"
+
+[misses]
+four-services = ["fitting-style"]
+lifetime-taken-for-granted = ["assumption"]
+levels-too-high = ["budget"]
+wrong-sums = ["fit"]
+accepted-at-once = ["record"]
+short-note = ["budget", "fit", "record", "assumption"]
+put-off = ["decided", "fitting-style", "budget", "fit", "record", "assumption"]
