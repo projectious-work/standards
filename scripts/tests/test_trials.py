@@ -21,7 +21,7 @@ if args[:2] == ["auth", "status"]:
 elif args == ["--version"]:
     print("9.9.9 (stand-in)")
 elif "/usage" in args:
-    print("used: a little")
+    print("Current week: 7% used\\nTop skills: secret-work")
 else:
     open(here + "/calls", "a").write("safety\\n")
     how = open(here + "/how").read()
@@ -123,7 +123,8 @@ class TrialsTest(unittest.TestCase):
             self.assertIn(name, names)
         self.assertFalse([n for n in names if n.startswith("repo/")])
         self.assertEqual(summary.count("report of 1 runs"), 3)
-        self.assertIn("used: a little", summary)
+        self.assertIn("7% used", summary)
+        self.assertNotIn("secret-work", summary)
         self.assertEqual(git(self.repo, "status", "--porcelain").stdout.strip(), "?? mine.txt")
         self.assertEqual((self.repo / "mine.txt").read_text(), "not committed")
 

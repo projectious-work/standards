@@ -285,9 +285,11 @@ def shell_holds(trial, place):
 # ---------- The results ----------
 
 def usage():
-    """What the program says about the plan; may be empty, costs nothing."""
+    """How much of the plan is used; may be empty, costs nothing. The rest of the answer is
+    about other work on this machine and stays out."""
     with tempfile.TemporaryDirectory() as tmp:
-        return output("claude", "-p", "/usage", "--no-session-persistence", cwd=tmp, seconds=60)
+        text = output("claude", "-p", "/usage", "--no-session-persistence", cwd=tmp, seconds=60)
+    return "\n".join(line for line in text.splitlines() if "% used" in line)
 
 
 def pack(place, commit, trials, before):

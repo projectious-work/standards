@@ -47,4 +47,25 @@
 - **Graders stay hidden (`ABL-044`):** the copy lies inside the checkout, which holds the same graders.
   `trial.py` therefore got `--hide`, and `scripts/trials` names the checkout with it.
 - **Tried:** a complete run of all three with a stand-in for the agent program, stopped halfway and started
-  again. Not tried yet: the sandbox of the skill trials with the real program.
+  again. The owner then ran the briefs and the skill trials with it in a container, all 24 runs with a
+  result. Not tried yet: the sandbox of the skill trials, because that container has no bubblewrap.
+
+## 2026-12-29 First run of the new tasks
+
+- **Run:** by the owner, `claude` 2.1.355 and claude-opus-5-6, standards at 0dcd325. The four new tasks and
+  `service-key`, one run each with and without the standards, 2.30 USD.
+- **Result:** the work was done in all ten runs. Of the 16 criteria that come from a rule, 16 were kept with
+  the standards and 7 without. The expected skill was loaded in all five runs.
+
+  | Task | Rules kept with | Without | Missed without |
+  |---|---|---|---|
+  | free-rooms | 3 of 3 | 0 of 3 | `ANI-056`, `ANI-058`, `ANI-061` |
+  | hand-over | 4 of 4 | 1 of 4 | `AUS-021`, `AUS-023` (two criteria) |
+  | rename-column | 2 of 2 | 0 of 2 | `OPS-022` (two criteria) |
+  | service-key | 4 of 4 | 4 of 4 | none |
+  | sign-up-form | 3 of 3 | 2 of 3 | `UID-049` |
+
+- **Decided:** `service-key` gets no harder. This model protects a key by itself; the task stays, because
+  another model may not.
+- **Open:** three runs each, a look at the files behind the misses without the standards, and a run of
+  `release-text` with its new prompt.
