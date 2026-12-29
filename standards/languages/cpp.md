@@ -18,6 +18,7 @@ GCC, Clang, and MSVC implement nearly all of it; support for C++23 still differs
 | **LNG-CPP-006** | Linter | clang-tidy with a committed `.clang-tidy`; starting checks `bugprone-*`, `cert-*`, `clang-analyzer-*`, `concurrency-*`, `cppcoreguidelines-*`, `misc-*`, `modernize-*`, `performance-*`, `readability-function-size`, `readability-function-cognitive-complexity` |
 | **LNG-CPP-007** | Test runner | GoogleTest, started by CTest; test builds run under AddressSanitizer and UndefinedBehaviorSanitizer, code with threads also under ThreadSanitizer |
 | **LNG-CPP-008** | Function length | clang-tidy `readability-function-size`, starting at `LineThreshold: 100` |
+| **LNG-CPP-024** | Nesting and branches | clang-tidy `readability-function-cognitive-complexity`, starting at `Threshold: 25` with `IgnoreMacros: true` |
 
 ## Verification commands
 
@@ -80,7 +81,8 @@ The tools are those of the [C guide](c.md#profiling) (`LNG-C-020` to `LNG-C-022`
   at the adapter. `reinterpret_cast` and C casts do not stand in for validation.
 - **LNG-CPP-019** A thread SHOULD be a `std::jthread` or belong to a pool that joins it. A
   lock is a `std::scoped_lock` or `std::unique_lock`, never a call of `lock()`.
-- **LNG-CPP-020** The unsafe functions of `LNG-C-015` SHOULD NOT be used.
+- **LNG-CPP-020** The unsafe functions of `LNG-C-015` SHOULD NOT be used. clang-tidy
+  reports them with the same setting `bugprone-unsafe-functions.CustomFunctions`.
 
 ## Assembly
 

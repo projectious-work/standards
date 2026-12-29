@@ -16,6 +16,7 @@ general rules are in the [language guides standard](../language-guides.md).
 | **LNG-RS-005** | Linter | Clippy with warnings denied; restriction and pedantic lints this guide names are enabled in `[lints.clippy]` of `Cargo.toml` |
 | **LNG-RS-006** | Test runner | `cargo test`; cargo-nextest allowed as the runner |
 | **LNG-RS-007** | Function length | Clippy `too_many_lines` (pedantic), enabled as `too_many_lines = "deny"` in `[lints.clippy]`, starting at `too-many-lines-threshold = 100` in `clippy.toml` |
+| **LNG-RS-021** | Nesting | Clippy `excessive_nesting`, starting at `excessive-nesting-threshold = 6` in `clippy.toml`; the blocks of `impl` and `fn` count too. Not `cognitive_complexity`, which by its own documentation does not measure how hard code is to read |
 
 ## Verification commands
 
@@ -30,7 +31,7 @@ cargo test --all-features
 
 ## Profiling
 
-The procedure is in [Finding bottlenecks](../software-architecture-and-code-design.md#finding-bottlenecks).
+The rules are in [Finding bottlenecks](../software-architecture-and-code-design.md#finding-bottlenecks).
 
 | ID | Measurement | Choice |
 |---|---|---|
@@ -82,7 +83,21 @@ The procedure is in [Finding bottlenecks](../software-architecture-and-code-desi
 - **LNG-RS-015** Library code does not panic on input it can reject; it
   returns an error.
 - **LNG-RS-016** Lint suppressions use `#[expect(..., reason = "...")]`
-  rather than `#[allow]`, so a stale suppression fails the build.
+  rather than `#[allow]`, so a stale suppression fails the build. Clippy
+  `allow_attributes` and `allow_attributes_without_reason` are denied.
+- **LNG-RS-022** A library that this guide or the project avoids altogether SHOULD be
+  banned in `clippy.toml`, so that Clippy reports its use. `allow-invalid` keeps the entry
+  valid while no crate brings the library in:
+
+  ```toml
+  disallowed-macros = [
+    { path = "lazy_static::lazy_static", reason = "LNG-RS-011: use LazyLock", allow-invalid = true },
+  ]
+  disallowed-types = [
+    { path = "once_cell::sync::Lazy", reason = "LNG-RS-011: use LazyLock", allow-invalid = true },
+    { path = "once_cell::sync::OnceCell", reason = "LNG-RS-011: use OnceLock", allow-invalid = true },
+  ]
+  ```
 
 ## Agent briefing
 
@@ -90,4 +105,5 @@ The procedure is in [Finding bottlenecks](../software-architecture-and-code-desi
 > `rust-toolchain.toml`; rustfmt, Clippy `-D warnings`, `cargo test`. No
 > `unwrap`/`expect` outside tests and proven invariants; `?` with context;
 > thiserror in libraries, anyhow in applications. `unsafe` only with a
-> `// SAFETY:` comment, otherwise `#![forbid(unsafe_code)]`.
+> `// SAFETY:` comment, otherwise `#![forbid(unsafe_code)]`. Suppress with
+> `#[expect]` and a reason; ban avoided libraries in `clippy.toml`.

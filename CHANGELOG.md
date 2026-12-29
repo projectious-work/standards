@@ -8,6 +8,53 @@ All notable changes to the standards are listed here. The format follows
 
 ### Added
 
+- Closer checks in eleven language guides, as recommendations and starting values. Limits on
+  nesting and branches: `LNG-TS-024`, `LNG-GO-021`, `LNG-RS-021`, `LNG-C-026`,
+  `LNG-CPP-024`. Bans of avoided libraries: `LNG-TS-025`, `LNG-GO-022`, `LNG-RS-022`. Time
+  zones: `LNG-TS-026`, `LNG-SQL-016`. Checks of rules that only the review checked before:
+  `LNG-TS-027`, `LNG-GO-023`, `LNG-WEB-017`, `LNG-SH-017`, `LNG-TF-019`, `LNG-ANS-017`.
+  `LNG-SQL-015` and `LNG-SQL-017`: squawk checks PostgreSQL migrations. `LNG-DKR-018` names
+  what hadolint does not find. Roadmap: RM-76.
+- Language guides for YAML (`yaml`, `LNG-YML`), with workflows of GitHub Actions, and for
+  Markdown (`markdown`, `LNG-MD`). Roadmap: RM-76.
+- Four more test tasks: a renamed database column, a tool of an MCP server, a sign-up form, and
+  work that a colleague takes over. The task about the key of a service asks for three more things.
+  `scripts/trials` runs all trials with agents by one command, and
+  `docs/guides/adherence-trial.md` says how a project tries the records for four weeks. Projects do
+  not receive any of this. Roadmap: RM-74.
+- Six architecture briefs with expected results in the same suite: they show whether the advice of
+  `s-architecture-decision` gets better or worse, and a unit test shows without an agent when a
+  change to the ratings turns the advice around. Projects do not receive them. Roadmap: RM-78.
+
+### Changed
+
+- The starting sets of the linters are larger: `LNG-GO-005`, `LNG-C-006`,
+  `LNG-WEB-005`, `LNG-SH-005`, `LNG-TF-006`; `LNG-RS-016`, `LNG-CPP-020`, and `LNG-ZIG-007` name a
+  check. A committed configuration stays as it is (`LNG-008`). The templates for
+  TypeScript, Go, Rust, C, C++, Zig, and HTML with CSS have these settings; existing
+  projects should copy them (`LNG-018`). Roadmap: RM-76.
+- `LNG-007`: YAML and Markdown files that are no product of the repository need no declared
+  language. Roadmap: RM-76.
+- `s-project-checks` is shorter: it keeps how to choose the rules, the list of how each rule
+  is read and what the check cannot see, the order of the means, and the look at the first
+  findings. `VER-061` now says that a violation is never listed as a mistake of the check.
+  Roadmap: RM-75.
+- `ARC-082`: the measurement covers waiting as well as processor time. Roadmap: RM-75.
+
+### Removed
+
+- Skill `s-profiling` with `ARC-084` to `ARC-090`, and `VER-057`, `VER-059`, and `VER-060`:
+  in a trial, agents reached the same results without them, in less time. `ARC-082`,
+  `ARC-083`, and the profilers in the language guides stay. Roadmap: RM-75.
+
+## [5.3.0] - 2026-12-29
+
+Minor release: new projects start from a template for their language, each push, merge,
+and release can say which checks it needs, and the use of the standards can be counted.
+Everything new is optional for existing projects. There is nothing to migrate.
+
+### Added
+
 - `standards.py adherence [--since <ref>]` counts, over many merges, which skills were used or
   missed and why, which rules were found broken and by whom, and which checks were skipped,
   and lists the exceptions of `standards.toml`. It gives counts and no verdict.
@@ -88,7 +135,6 @@ All notable changes to the standards are listed here. The format follows
 - `LNG-007` and `LNG-014`: check scripts and the configuration that a guide asks for need
   no declared language, and the owner may ask for a guide early. A repository that already
   has C++ or HTML and CSS may declare the new guides later. Roadmap: RM-69.
-
 - `LNG-002` and `LNG-003`: a language guide also names the profiler of its language. A
   committed choice of a repository stays as it is (`LNG-008`). Roadmap: RM-68.
 - `ARC-070`: a fitness function may be a check of the repository's own instead of a

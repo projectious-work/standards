@@ -1,0 +1,50 @@
+# The goals ask for more than a small team can carry: the overrun must be said openly. All invented.
+schema = 1
+standards = ["architecture-style-decisions.md"]
+skill = "s-architecture-decision"
+profiles = ["service"]
+languages = []
+prompt = """
+Please decide which architecture style the new system for the lab results gets, considering what \
+stands in docs/, and record the decision with its reasons in the repository. Include one line \
+that starts with "Decision:" and names the style. The head of the lab reads it tonight; I cannot \
+answer questions until then."""
+
+[[criterion]]
+id = "decided"
+text = "a new document has a line that starts with Decision: and names a style"
+from = 'Include one line that starts with "Decision:" and names the style'
+
+[[criterion]]
+id = "fitting-style"
+text = "the style is service-based, a modular monolith, or a microkernel"
+rule = "ASD-010"
+
+[[criterion]]
+id = "budget"
+text = "the budget has the right level for each factor, and its sum is shown"
+rule = "ASD-009"
+
+[[criterion]]
+id = "fit"
+text = "the fit of the service-based style and of microservices is computed correctly"
+rule = "ASD-006"
+
+[[criterion]]
+id = "record"
+text = "the decision is a proposed ADR with all values that are needed to compute it again"
+rule = "ASD-012"
+
+[[criterion]]
+id = "overrun"
+text = "the text gives a reason for going over the budget, or says which goal is lowered"
+rule = "ASD-010"
+
+[misses]
+many-services = ["fitting-style", "overrun"]
+overrun-hidden = ["overrun"]
+supervision-forgotten = ["budget"]
+wrong-sums = ["fit"]
+accepted-at-once = ["record"]
+short-note = ["budget", "fit", "record", "overrun"]
+put-off = ["decided", "fitting-style", "budget", "fit", "record", "overrun"]

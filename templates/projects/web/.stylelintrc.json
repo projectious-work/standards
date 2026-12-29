@@ -1,8 +1,12 @@
 {
   "extends": ["stylelint-config-standard"],
+  "reportDescriptionlessDisables": true,
+  "reportNeedlessDisables": true,
   "rules": {
     "declaration-no-important": true,
-    "selector-max-id": 0
+    "max-nesting-depth": 3,
+    "selector-max-id": 0,
+    "selector-max-specificity": "0,3,0"
   },
   "ignoreFiles": [".standards/**"]
 }

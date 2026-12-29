@@ -16,7 +16,7 @@ the [language guides standard](../language-guides.md).
 | **LNG-WEB-002** | Comments | A comment says why a value or a workaround is needed (`ARC-031`); a shared custom property gets one line on its purpose |
 | **LNG-WEB-003** | Versions and packages | Node.js version in `.nvmrc` or `engines`; pnpm, recorded in `packageManager`; `pnpm-lock.yaml` committed |
 | **LNG-WEB-004** | Formatter | Prettier |
-| **LNG-WEB-005** | Linter | html-validate with `html-validate:recommended`; Stylelint with `stylelint-config-standard` |
+| **LNG-WEB-005** | Linter | html-validate with `html-validate:recommended`; Stylelint with `stylelint-config-standard` and the rules of `LNG-WEB-017` |
 | **LNG-WEB-006** | Test runner | Playwright with `@axe-core/playwright`, at 320 and 1280 CSS pixels, in light and dark |
 
 ## Verification commands
@@ -32,7 +32,7 @@ pnpm exec playwright test
 
 ## Profiling
 
-The procedure is in [Finding bottlenecks](../software-architecture-and-code-design.md#finding-bottlenecks).
+The rules are in [Finding bottlenecks](../software-architecture-and-code-design.md#finding-bottlenecks).
 
 | ID | Measurement | Choice |
 |---|---|---|
@@ -60,6 +60,10 @@ follows the [software supply-chain standard](../software-supply-chain.md).
   is Baseline "widely available"; otherwise the page works without it.
 - **LNG-WEB-016** Scripts, styles, and fonts SHOULD come from the own host. A file from
   another host carries `integrity`.
+- **LNG-WEB-017** Stylelint SHOULD check `LNG-WEB-013`: `declaration-no-important`,
+  `selector-max-id: 0`, `selector-max-specificity: "0,3,0"`, and `max-nesting-depth: 3` as
+  starting values. `reportNeedlessDisables` and `reportDescriptionlessDisables` check the
+  suppressions (`LNG-012`).
 
 ## Agent briefing
 

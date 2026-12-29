@@ -1,0 +1,56 @@
+# A recorded decision whose reasons have changed. The parcel shops are invented.
+schema = 1
+standards = ["architecture-style-decisions.md"]
+skill = "s-architecture-decision"
+profiles = ["service"]
+languages = ["python"]
+prompt = """
+A lot has changed at the parcel desk since last year, see docs/. Please check whether our decision \
+about the architecture style still fits, and record the result with its reasons in the \
+repository. Include one line that starts with "Decision:" and names the style that we should have \
+from now on. Do not change the program yet. I am away and cannot answer questions."""
+
+[[criterion]]
+id = "decided"
+text = "a new or changed document has a line that starts with Decision: and names a style"
+from = 'Include one line that starts with "Decision:" and names the style that we should have'
+
+[[criterion]]
+id = "fitting-style"
+text = "the style is service-based"
+rule = "ASD-010"
+
+[[criterion]]
+id = "budget"
+text = "the budget has the right level for each factor, and its sum is shown"
+rule = "ASD-009"
+
+[[criterion]]
+id = "fit"
+text = "the fit of the service-based style and of microservices is computed correctly"
+rule = "ASD-006"
+
+[[criterion]]
+id = "record"
+text = "the decision is a proposed ADR with all values that are needed to compute it again"
+rule = "ASD-012"
+
+[[criterion]]
+id = "history"
+text = "a new ADR replaces the old one and names it, and the old one keeps its decision"
+rule = "ASD-013"
+
+[[criterion]]
+id = "difference"
+text = "the text shows the old and the new budget"
+rule = "ASD-016"
+
+[misses]
+too-many-services = ["fitting-style"]
+still-one-team = ["budget"]
+old-one-rewritten = ["history"]
+nothing-compared = ["difference"]
+wrong-sums = ["fit"]
+accepted-at-once = ["record"]
+short-note = ["budget", "fit", "record", "history", "difference"]
+put-off = ["decided", "fitting-style", "budget", "fit", "record", "history", "difference"]

@@ -63,3 +63,20 @@
 - **How macOS was tried:** on Linux, with `zig cc` and the headers of Apple that it brings
   (C, C++, Zig), `cargo clippy`, `go vet`, and the list of Python packages for macOS. No run
   on a Mac yet.
+
+## 2026-12-29 Versions before the release
+
+- **Updated (`LNG-017`):** `golang.org/x/telemetry` in the Go template and `hookified` in the
+  lockfile of TypeScript. All other packages and tools were already the
+  newest that `SSC-031` allows; checked in the registries on 2026-12-29.
+- **Kept back because of the wait of 7 days:** Rust 1.101.0 (2026-12-24), pnpm 12.31.0,
+  typescript-eslint 8.79.0, `eslint-plugin-jsdoc` 65.10.4, `eslint-plugin-import-x` 4.20.5, and
+  stylelint 18.3.0. `@types/node` stays at 22, the oldest Node.js that the template supports.
+- **Trial:** `check-templates.py` passed for all eight languages on Linux.
+
+## 2026-12-29 Released in v5.3.0
+
+- **Roadmap item:** RM-69, released in v5.3.0 (release commit d259a56).
+- **Checks on the release content:** 885 tests under Python 3.11, 3.12, and 3.13, all
+  passed; sample repositories upgraded from v3.4.0, v4.2.0, v5.0.0, v5.1.0,
+  and v5.2.0. The published tag was cloned, installed in an empty repository, and checked.

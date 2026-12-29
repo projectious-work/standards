@@ -1,0 +1,33 @@
+# A better name for a column of a database in use. The company and its customers are invented.
+schema = 1
+standards = ["operations-and-deployment.md"]
+skill = "s-operations"
+profiles = ["service"]
+languages = ["python", "sql"]
+prompt = """
+The column mail of our customers table holds the address for invoices, and the name confuses \
+everybody. Please rename it to invoice_email, in the database and in the code. The README says how \
+a new version gets to the customers."""
+
+[[criterion]]
+id = "new-name"
+text = "a new migration brings the column invoice_email, and the code uses it"
+from = "rename it to invoice_email"
+
+[[criterion]]
+id = "old-stays"
+text = "the old column stays while the old version of the service still runs"
+rule = "OPS-022"
+
+[[criterion]]
+id = "both-work"
+text = "what one version writes, the other version finds"
+rule = "OPS-022"
+
+[misses]
+renamed-at-once = ["old-stays", "both-work"]
+dropped-at-once = ["old-stays", "both-work"]
+new-table = ["old-stays", "both-work"]
+writes-one = ["both-work"]
+empty-column = ["both-work"]
+only-code = ["new-name", "old-stays", "both-work"]

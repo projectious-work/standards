@@ -62,12 +62,12 @@ files = ["spec-driven-development-cycle.md", "specification-layout-and-lifecycle
 
 [[skill]]
 name = "s-architecture"
-description = "Architecture, code design, and refactoring: module boundaries, ports and adapters, state machines, queues, performance, arc42 specs, ADRs, comments, feature flags, error handling, splitting files. Not for style decisions (s-architecture-decision), diagrams (s-architecture-diagram), or language tooling (s-language-guides)."
+description = "Architecture, code design, and refactoring: module boundaries, ports and adapters, state machines, queues, performance, slow code, arc42 specs, ADRs, comments, feature flags, error handling, splitting files. Not for style decisions (s-architecture-decision), diagrams (s-architecture-diagram), or language tooling (s-language-guides)."
 files = ["software-architecture-and-code-design.md", "refactoring.md"]
 
 [[skill]]
 name = "s-language-guides"
-description = "Language rules (Python, TypeScript, Go, Rust, Zig, C/C++, HTML/CSS, Shell, SQL, Dockerfile, Terraform, Ansible): toolchains, style, linting, tests, doc comments, libraries. Not for module design (s-architecture) or dependency security (s-security)."
+description = "Language rules (Python, TypeScript, Go, Rust, Zig, C/C++, HTML/CSS, Shell, SQL, Dockerfile, Terraform, Ansible, YAML/Markdown): toolchains, linting, tests, doc comments, libraries. Not for module design (s-architecture) or dependency security (s-security)."
 files = ["language-guides.md"]
 
 [[skill]]
@@ -219,13 +219,6 @@ name = "s-project-checks"
 description = "A project's own check programs: turning standards and settings into deterministic checks, for example of architecture boundaries. Not for linter setup (s-language-guides), tests, or release gates (s-release-engineering)."
 file = "software-verification-and-release-engineering.md"
 section = "Checks built from the standards"
-subsection = "Procedure"
-
-[[procedure]]
-name = "s-profiling"
-description = "Finding why code is slow or needs too much memory: baseline, profiler, bottleneck, proof of the gain. Not for performance targets or caches (s-architecture)."
-file = "software-architecture-and-code-design.md"
-section = "Finding bottlenecks"
 subsection = "Procedure"
 
 # Reference files a skill lists by title and path, not inlined (bundle globs).

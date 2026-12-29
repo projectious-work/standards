@@ -1,6 +1,6 @@
 ---
 name: s-architecture
-description: Architecture, code design, and refactoring: module boundaries, ports and adapters, state machines, queues, performance, arc42 specs, ADRs, comments, feature flags, error handling, splitting files. Not for style decisions (s-architecture-decision), diagrams (s-architecture-diagram), or language tooling (s-language-guides).
+description: Architecture, code design, and refactoring: module boundaries, ports and adapters, state machines, queues, performance, slow code, arc42 specs, ADRs, comments, feature flags, error handling, splitting files. Not for style decisions (s-architecture-decision), diagrams (s-architecture-diagram), or language tooling (s-language-guides).
 ---
 
 # s-architecture

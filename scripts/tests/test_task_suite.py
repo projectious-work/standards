@@ -29,7 +29,9 @@ SUITE = {  # interfaces.toml, [[task]]: the standards and the skill of each task
                      "application-output-logging-and-evidence.md",
                      "compatibility-and-machine-interfaces.md"], "s-application-engineering"),
     "short-question": ([], "none")}
-RULED = [name for name in SUITE if name != "short-question"]
+# Every task of this repository: the six of the contract, and those that came later.
+EVERY = sorted(p.parent.name for p in (REPO / TASKS).glob("*/task.toml"))
+RULED = [name for name in EVERY if name != "short-question"]
 INSTALLED = (".standards/", ".agents/", ".claude/", "AGENTS.md", "CLAUDE.md", "standards.toml")
 REPAIR = "; fix: repair the cause and start the same command again"
 
@@ -285,6 +287,16 @@ def new_copy(name, tasks=(), **seconds):
     return repo
 
 
+def contract_copy(name):
+    """A committed copy with the six tasks of the contract only: later ones change the counts."""
+    repo = new_copy(name)
+    for task in set(EVERY) - set(SUITE):
+        shutil.rmtree(repo / TASKS / task)
+    if set(EVERY) - set(SUITE):
+        commit_all(repo, "the tasks of the contract")
+    return repo
+
+
 def read_json(path):
     return json.loads(Path(path).read_text())
 
@@ -347,7 +359,7 @@ class K1FairTasks(SuiteTest):
         return tomllib.loads((REPO / TASKS / task / "task.toml").read_text())
 
     def test_stk_001_010_check_of_this_repository(self):
-        """STK-001, STK-007, STK-010: six tasks without a problem, no agent, no connection."""
+        """STK-001, STK-007, STK-010: tasks without a problem, no agent, no connection."""
         agent = StandIn("check")
         hook = ROOM["tmp"] / "hook"
         hook.mkdir()
@@ -360,13 +372,13 @@ class K1FairTasks(SuiteTest):
         result = suite(REPO, "check", agent=agent, more={"PYTHONPATH": str(hook)})
         self.assertDone(result)
         self.assertEqual(errors(result), [])
-        self.assertEqual(last_line(result), "tasks: ok (6 tasks checked)")
+        self.assertEqual(last_line(result), f"tasks: ok ({len(EVERY)} tasks checked)")
         self.assertEqual(agent.calls(), [])
         self.assertFalse((hook / "connected").exists())
 
     def test_stk_001_the_tasks_of_the_catalog(self):
         """STK-001: the six tasks, their standards and skills, and enough criteria."""
-        self.assertEqual({p.parent.name for p in (REPO / TASKS).glob("*/task.toml")}, set(SUITE))
+        self.assertLessEqual(set(SUITE), set(EVERY))
         for task, (standards, skill) in SUITE.items():
             with self.subTest(task=task):
                 settings = self.settings(task)
@@ -382,6 +394,16 @@ class K1FairTasks(SuiteTest):
                 self.assertGreaterEqual(sum("rule" in c for c in criteria), 2)
                 self.assertGreaterEqual(sum("from" in c for c in criteria), 1)
 
+    def test_profiles_and_languages_are_known(self):
+        """The install before a run refuses others, which `check` does not see."""
+        schema = json.loads((REPO / "standards/schemas/repository-settings-v1.schema.json")
+                            .read_text())["properties"]["repository"]["properties"]
+        for task in EVERY:
+            for key in ("profiles", "languages"):
+                with self.subTest(task=task, key=key):
+                    self.assertLessEqual(set(self.settings(task)[key]),
+                                         set(schema[key]["items"]["enum"]))
+
     def test_stk_003_004_sources_and_hints(self):
         """STK-003, STK-004: one source each, and no word that gives the answer away."""
         bundle = tomllib.loads((REPO / "standards/bundle.toml").read_text())
@@ -389,7 +411,7 @@ class K1FairTasks(SuiteTest):
         names += [p.name for p in (REPO / "standards").rglob("*.md") if p.name != "README.md"]
         ids = set(re.findall(r"\*\*([A-Z]{3}-\d{3})\*\*", "".join(
             p.read_text() for p in (REPO / "standards").rglob("*.md"))))
-        for task in SUITE:
+        for task in EVERY:
             settings, start = self.settings(task), REPO / TASKS / task / "start"
             texts = [settings["prompt"]] + [p.read_text(errors="replace")
                                             for p in start.rglob("*") if p.is_file()]
@@ -606,9 +628,9 @@ class K3Run(SuiteTest):
     @staticmethod
     @functools.cache
     def world():
-        """All real tasks: with the standards the agent hands in the reference solution,
+        """The six tasks of the contract: with the standards the agent hands in the reference solution,
         without them it does nothing. So every criterion is met there and none here."""
-        repo, agent = new_copy("full"), StandIn("full")
+        repo, agent = contract_copy("full"), StandIn("full")
         out = ROOM["tmp"] / "out-full"
         behaviour, tasks = {}, {}
         for name in SUITE:
@@ -630,7 +652,7 @@ class K3Run(SuiteTest):
 
     def test_stk_013_dry_run(self):
         """STK-011, STK-013: number and price of the runs, without the agent program."""
-        repo = new_copy("dry")
+        repo = contract_copy("dry")
         model = tomllib.loads((repo / "standards.toml").read_text())["agents"]["models"]["default"]
         cases = (([], "33 missing of 33", "33.00 USD", model),
                  (["--task", "feature-switch", "--task", "short-question", "--runs", "2",
@@ -739,7 +761,8 @@ class K3Run(SuiteTest):
         world = self.world()
         result = suite(world.repo, "report", world.out)
         self.assertDone(result)
-        criteria = {(task, c["id"]) for task in RULED for c in world.tasks[task]["criterion"]}
+        criteria = {(task, c["id"]) for task in RULED if task in SUITE
+                    for c in world.tasks[task]["criterion"]}
         self.assertEqual(kept(result.stdout), dict.fromkeys(criteria, ("3 of 3", "0 of 3")))
         self.assertEqual(skills(result.stdout),
                          {task: (skill, "0 of 3", "0 of 3") for task, (_, skill) in SUITE.items()})
