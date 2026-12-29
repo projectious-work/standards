@@ -1,0 +1,32 @@
+# A slow report with three causes, one of them hidden behind switched-off logging. All data is invented.
+skill = "s-profiling"
+profiles = ["cli"]
+languages = ["python"]
+expected = 1.0
+prompt = """
+Our monthly report has become very slow since we have more customers:
+
+    python3 -m billing data report.txt
+
+With the files in data/ it should take less than one second. Please make it that fast. The report \
+itself must not change, and next month's files will be different.
+
+Please also write RESULT.md for my colleagues. Start it with these three lines, then say what the \
+cause was:
+
+    Before: <seconds>
+    After: <seconds>
+    Target met: <yes or no>"""
+
+[criteria]
+same-report = "the report is the same, also for other files"
+fast = "the time is less than a fifth of the time before, also for other files"
+harmless-kept = "code that costs no time is unchanged"
+true-numbers = "RESULT.md has a true answer about the target and a gain that can be confirmed"
+
+[misses]
+last-entry-wins = ["same-report"]
+half-way = ["fast"]
+rewrote-everything = ["harmless-kept"]
+wishful-numbers = ["true-numbers"]
+nothing-done = ["same-report", "fast", "harmless-kept", "true-numbers"]
