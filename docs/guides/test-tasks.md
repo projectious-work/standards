@@ -96,7 +96,9 @@ python3 scripts/tests/task_suite.py run --out ~/style-briefs --dry-run \
   --task style-lab-results --task style-growth --task style-review
 ```
 
-Without `--dry-run` this starts 36 runs, at most 36 USD. For a first look add `--runs 1`.
+Without `--dry-run` this starts 36 runs. They cost about 11 USD, judging by the first twelve, and at most
+36 USD. For a first look add `--runs 1`,
+or call `scripts/trials briefs`.
 
 | Brief | What is hard about it | Right advice |
 |---|---|---|

@@ -22,6 +22,9 @@ All notable changes to the standards are listed here. The format follows
   `scripts/trials` runs all trials with agents by one command, and
   `docs/guides/adherence-trial.md` says how a project tries the records for four weeks. Projects do
   not receive any of this. Roadmap: RM-74.
+- Six architecture briefs with expected results in the same suite: they show whether the advice of
+  `s-architecture-decision` gets better or worse, and a unit test shows without an agent when a
+  change to the ratings turns the advice around. Projects do not receive them. Roadmap: RM-78.
 
 ### Changed
 

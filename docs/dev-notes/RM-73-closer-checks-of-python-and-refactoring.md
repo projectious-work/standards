@@ -19,3 +19,10 @@
   that could be comprehensions, which is a matter of style. No measurement shows its
   effect yet.
 - **The standards tool itself** has no Ruff configuration and is not changed here.
+
+## 2026-12-29 Released in v5.3.0
+
+- **Roadmap item:** RM-73, released in v5.3.0 (release commit d259a56).
+- **Checks on the release content:** 885 tests under Python 3.11, 3.12, and 3.13, all
+  passed; sample repositories upgraded from v3.4.0, v4.2.0, v5.0.0, v5.1.0,
+  and v5.2.0. The published tag was cloned, installed in an empty repository, and checked.

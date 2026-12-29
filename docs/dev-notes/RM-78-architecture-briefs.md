@@ -24,5 +24,30 @@
     `style-lab-results` two people can therefore decide differently.
   - Taken literally, `ASD-010` recommends the simulation core for `style-lab-results`: it has the best
     fit within the budget. Only its note says that it needs a frame budget.
-- **Open:** the first run with a real agent, by the owner. Set the item to `done` when its report is
-  here.
+
+## 2026-12-29 First run with a real agent
+
+- **Run:** by the owner in a development container, with `claude` 2.1.355 and claude-opus-5-6, standards at
+  a5ed21e. Six briefs, one run each with and without the standards, 3.62 USD.
+- **Result:** 38 of 38 criteria kept with the standards, 16 of 38 without. The skill was loaded in all six
+  tasks. The first report said 35 and 15; the four others were right answers that the graders rejected.
+
+  | Brief | With | Without | Missed without the standards |
+  |---|---|---|---|
+  | style-booking | 6 of 6 | 2 of 6 | budget, fit, record, assumption |
+  | style-growth | 7 of 7 | 3 of 7 | budget, fit, record, difference |
+  | style-lab-results | 6 of 6 | 2 of 6 | budget, fit, record, overrun |
+  | style-marketplace | 6 of 6 | 2 of 6 | budget, fit, record, governance |
+  | style-meter-import | 6 of 6 | 2 of 6 | budget, fit, record, no-extras |
+  | style-review | 7 of 7 | 5 of 7 | broker-gap, form |
+
+- **What it says:** the style itself was right in all five decisions with and without the standards. The
+  skill changed how the decision is recorded and can be checked, not which one it is. So these briefs
+  watch for advice that gets worse; they cannot show that the skill chooses better. Harder briefs
+  would be needed for that. The missed criteria without the standards mostly ask for things that only
+  the standard defines.
+- **Graders changed after the run (`STK-009`):** "go 2 points over" was not seen as an overrun; a table
+  with "its own database" and "released alone" not as a check of independence; "does not mention the
+  broker" not as a gap; "one application with clear modules" not as a modular monolith. The four results
+  are now solutions, the last one as a wrong one, because it has no severities and rules.
+- **Limit:** one run for each brief is a first look, not a rate.
