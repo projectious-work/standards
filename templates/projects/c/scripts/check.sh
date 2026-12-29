@@ -1,5 +1,6 @@
 #!/bin/sh
 # The local gate. Every change passes it before a merge.
+# With `lint` or `tests`, only this part runs and ends with the number of what it checked; scripts/check calls it so.
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -16,9 +17,25 @@ files() { # <pattern>...: files that git tracks or could track
 }
 test -n "$(files '*.c' | tr -d '\0')" || { echo "error: no C file to check" >&2 && exit 1; }
 
-files '*.c' '*.h' | xargs -0 clang-format --dry-run --Werror
-cmake --preset asan-ubsan
-cmake --build --preset asan-ubsan
-files '*.c' | xargs -0 clang-tidy -p build/asan-ubsan --quiet
-ctest --preset asan-ubsan
-doxygen Doxyfile
+part=${1:-all}
+case $part in
+  all | lint | tests) ;;
+  *) echo "error: expected lint, tests, or nothing" >&2 && exit 2 ;;
+esac
+build() {
+  cmake --preset asan-ubsan
+  cmake --build --preset asan-ubsan
+}
+if [ "$part" != tests ]; then
+  files '*.c' '*.h' | xargs -0 clang-format --dry-run --Werror
+  build
+  files '*.c' | xargs -0 clang-tidy -p build/asan-ubsan --quiet
+  doxygen Doxyfile
+  echo "checked: $(files '*.c' '*.h' | tr -dc '\0' | wc -c)"
+fi
+if [ "$part" != lint ]; then
+  build
+  out=$(ctest --preset asan-ubsan 2>&1) || { printf '%s\n' "$out" && exit 1; }
+  printf '%s\n' "$out"
+  echo "checked: $(printf '%s\n' "$out" | sed -n 's/^.*tests passed.* out of \([0-9]*\)$/\1/p')"
+fi

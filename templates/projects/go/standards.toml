@@ -4,3 +4,7 @@ schema = 1
 [repository]
 profiles = ["cli"]
 languages = ["go"]
+
+[checks]
+runner = "scripts/check"
+preset = "light" # what a merge and a release need; "standard" asks for more

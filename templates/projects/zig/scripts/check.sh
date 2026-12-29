@@ -1,5 +1,6 @@
 #!/bin/sh
 # The local gate. Every change passes it before a merge.
+# With `lint` or `tests`, only this part runs and ends with the number of what it checked; scripts/check calls it so.
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -16,7 +17,20 @@ files() {
 }
 test -n "$(files | tr -d '\0')" || { echo "error: no Zig file to check" >&2 && exit 1; }
 
-files | xargs -0 zig fmt --check
-zig build
-zig build test
-sh tests/cli.sh zig-out/bin/starter-app
+part=${1:-all}
+case $part in
+  all | lint | tests) ;;
+  *) echo "error: expected lint, tests, or nothing" >&2 && exit 2 ;;
+esac
+if [ "$part" != tests ]; then
+  files | xargs -0 zig fmt --check
+  zig build
+  echo "checked: $(files | tr -dc '\0' | wc -c)"
+fi
+if [ "$part" != lint ]; then
+  zig build
+  out=$(zig build test --summary all 2>&1) || { printf '%s\n' "$out" && exit 1; }
+  printf '%s\n' "$out"
+  sh tests/cli.sh zig-out/bin/starter-app
+  echo "checked: $(printf '%s\n' "$out" | sed -n 's|^.*[^0-9]\([0-9][0-9]*\)/[0-9]* tests passed.*|\1|p' | tail -n 1)"
+fi

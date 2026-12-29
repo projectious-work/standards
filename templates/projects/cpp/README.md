@@ -15,8 +15,16 @@ and a title:
 2026-01-05T09:00:00Z Send the report
 ```
 
-Checks before a merge: `sh scripts/check.sh`. They need the programs in `.tool-versions`. The first run downloads GoogleTest, pinned by its
+Checks while you work: `sh scripts/check.sh`. They need the programs in `.tool-versions`. The first run downloads GoogleTest, pinned by its
 hash.
+
+Before a merge, commit and run the checks that `standards.toml` asks for; their proof goes into the pull request:
+
+```sh
+scripts/check merge > ../proof.txt
+```
+
+`git config core.hooksPath .githooks` lets each push of this clone search for credentials.
 
 ## Replace the example
 
@@ -27,4 +35,6 @@ This project started from a template. It is a small working program; put your ow
 3. Replace the rules in `src/tasks.cpp` and `include/app/tasks.hpp` first, together with `tests/tasks_test.cpp`.
 4. Then replace the adapter in `files.cpp` and the command line in `main.cpp`, with `tests/files_test.cpp` and `tests/cli.sh`.
 5. Keep the namespace `app`, or change it in all files at once.
-6. Delete this section.
+6. Before the first release, add to `scripts/check` how to run `dependencies` (known vulnerabilities and licences)
+   and `build`. Until then, `scripts/check release` fails.
+7. Delete this section.
