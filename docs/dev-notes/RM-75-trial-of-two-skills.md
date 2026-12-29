@@ -26,3 +26,40 @@
   `claude`. No real agent has run yet, because `claude` is not signed in where this was built.
 - **Known limit:** times are measured, so a computer under heavy load can miss a criterion of the
   profiling tasks. The report grades one result after the other for this reason.
+
+## 2026-12-29 First run with a real agent: no benefit shown
+
+- **Setup:** by the owner in a development container, claude-opus-5-6, `claude` 2.1.355, tasks at a5ed21e,
+  one run for each task and group. The container was the wall, so the sandbox of Claude Code
+  is still untried.
+- **Result:** both groups met every criterion.
+
+  | Skill | Group | Criteria | Cost | Seconds for each task |
+  |---|---|---|---|---|
+  | `s-profiling` | with | 11 of 11 | 0.77 USD | 134 |
+  | `s-profiling` | without | 11 of 11 | 0.75 USD | 76 |
+  | `s-project-checks` | with | 28 of 28 | 1.71 USD | 127 |
+  | `s-project-checks` | without | 28 of 28 | 1.20 USD | 78 |
+
+- **Loading:** the agent loaded the expected skill in 6 of 6 runs of the group with it.
+- **More violations, tried afterwards:** 26 rarer forms, chosen after the results were known, such
+  as an import function under another name or a time limit in `**kwargs`. The checks written with the
+  skill found 25, those without 23. That is no proof of a benefit.
+- **Visible difference:** with `s-project-checks` the agent wrote down in 3 of 3 tasks how it reads
+  the rule and what the check does not see (`VER-056`); without it in none. No criterion asked for it.
+- **What it means:** where every run succeeds anyway, the measurement shows only the cost
+  (`ABL-056`). The tasks are too easy for this model.
+- **Not measured:** more runs, smaller models, large projects, and languages other than Python.
+
+## 2026-12-29 Both skills shortened
+
+- **Decision:** the owner chose to shorten both, as `ABL-057` recommends.
+- **`s-profiling` is removed** with `ARC-084` to `ARC-090`. `ARC-082` stays and now names waiting,
+  `ARC-083` stays because it protects a computer and production from an agent. The profilers in the
+  language guides stay, because which tool a project uses is a choice that no agent can guess.
+- **`s-project-checks` loses** `VER-057` (look for existing checks), `VER-059` (form of the program),
+  and `VER-060` (tests with planted violations): the agents without the skill did all three.
+- **It keeps** what the agents did not do by themselves (`VER-056`), what the trial did not
+  measure (`VER-055`, `VER-061`, `VER-062`), and choices of the owner (`VER-054`, `VER-058`).
+- **Effect not measured:** the shorter skill has not been tried again.
+- **Trial program:** `run` leaves out tasks whose skill is no longer in the bundle.

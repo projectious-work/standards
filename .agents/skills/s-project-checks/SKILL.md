@@ -34,10 +34,6 @@ these rules.
   Write the line before the check. Where the rule leaves its strictness open, the check
   takes the mildest reading that still serves the rule, and the line says so. A stricter
   reading is a decision of a person.
-- **VER-057** Look for checks that the repository already has: tests of the architecture,
-  linter settings, scripts. Plant a violation of each chosen rule in a temporary copy and
-  see whether they find it. Repair or extend an existing check instead of writing a
-  second one.
 - **VER-058** For each rule that is still open, take the first of these that decides it:
   1. a check that `standards.py` already has;
   2. the compiler, the type checker, or the linter of the language guide, with a setting;
@@ -47,22 +43,9 @@ these rules.
   A further tool SHOULD be added only where the program would have to rebuild a compiler,
   a browser, a secret scanner, or vulnerability data. It then follows `SSC-001` and
   `SSC-032`.
-- **VER-059** The program reads and changes nothing. It needs no network and does not run
-  or import the code it checks. The names that belong to the repository, such as its
-  layers and composition roots, stand in one place.
-  - Each finding shows the file, the line, the rule ID, and what is wrong.
-  - The exit code tells three results apart: no finding, findings, and an error, which
-    includes a run that selected nothing (`VER-045`).
-  - A place where the check is wrong can be listed with a reason, and an entry that no
-    longer matches is a finding. A place that breaks the rule is not listed there: it is
-    repaired, or it needs an exception (`PRF-005`).
-- **VER-060** Prove each check with permanent tests: at least one example that breaks the
-  rule and one that keeps it, and an empty selection that fails. Then plant violations in
-  a temporary copy of the real code, in each form the language allows. For a forbidden
-  import these are the absolute, the relative, the local, and the dynamic one. A form the
-  check misses is repaired, or goes into the list of `VER-056`.
 - **VER-061** Go through every finding of the first run in the real code. A wrong one
-  repairs the check, and a right one becomes a repair or a ticket. The report keeps
+  repairs the check. A right one becomes a repair or a ticket, or it needs an exception
+  (`PRF-005`); it is never listed as a place where the check is wrong. The report keeps
   violations of a rule apart from proven defects.
 - **VER-062** Only then does the check join the local fast gate (`VER-017`) and may block
   a merge. The command stands in `AGENTS.md`. From then on `GIT-076` protects the check

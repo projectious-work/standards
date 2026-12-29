@@ -277,8 +277,8 @@ expect = "none"
 
 [[case]]
 task = "Der Import von 50.000 Zeilen dauert vier Minuten. Woran liegt das?"
-expect = "s-profiling"
+expect = "s-architecture"
 
 [[case]]
 task = "The service needs 6 GB after a day and then gets killed. Find out what fills it up."
-expect = "s-profiling"
+expect = "s-architecture"
