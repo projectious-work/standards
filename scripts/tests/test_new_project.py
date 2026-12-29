@@ -3,7 +3,7 @@
 """Tests of new-project, the templates, and the choice of libraries (feature
 specification standards-project-templates@v1). They need no network and no tool of a
 language; scripts/check-templates.py runs the checks of the templates themselves."""
-import builtins, importlib.util, json, os, re, shutil, sys, tempfile, tomllib, unittest
+import builtins, importlib.util, json, os, re, shutil, subprocess, sys, tempfile, tomllib, unittest
 from pathlib import Path
 from unittest import mock
 
@@ -500,6 +500,80 @@ class TemplateTest(unittest.TestCase):
                     new = standards.renamed(path + "\n" + text, "billing-api",
                                             "example.com/billing-api")
                     self.assertNotIn("starter", new.lower(), f"{language}/{path}")
+
+
+class EntryPointTest(ProjectCase):
+    """scripts/check of the templates (VER-067). check.sh is replaced, so that no tool of
+    the language is needed; its real numbers are seen when the templates are tried."""
+
+    STUB = "#!/bin/sh\necho \"the $1\"\necho 'checked: 3'\n"
+
+    def setUp(self):
+        super().setUp()
+        self.project = self.out / "billing-api"
+        self.create(self.project, "--language", "python")
+        init_repo(self.project)
+        self.commit("scripts/check.sh", self.STUB)
+
+    def commit(self, path, text):
+        (self.project / path).write_text(text, encoding="utf-8")
+        commit_all(self.project)
+
+    def check(self, *args):
+        return subprocess.run(["scripts/check", *args], cwd=self.project, text=True,
+                              capture_output=True, stdin=subprocess.DEVNULL)
+
+    def fails(self, *args, says):
+        r = self.check(*args)
+        self.assertEqual((r.returncode, r.stdout), (1, ""), r.stderr)
+        self.assertIn(says, r.stderr)
+
+    def test_a_proof_for_a_merge(self):
+        r = self.check("merge")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        tree = git(self.project, "rev-parse", "HEAD^{tree}").stdout.strip()
+        self.assertRegex(r.stdout, f"^Checks: merge {tree}\nCheck: secrets passed [1-9][0-9]*\n"
+                                   "Check: lint passed 3\nCheck: tests passed 3\n$")
+        r = self.check("push")
+        self.assertEqual((r.returncode, r.stdout), (0, ""), r.stderr)
+        self.assertNotIn("the lint", r.stderr)
+
+    def test_a_check_that_a_person_skips(self):
+        r = self.check("merge", "--skip", "lint", "Dana", "a \\n in it")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("\nCheck: lint skipped by Dana: a \\n in it\n", r.stdout)
+        self.fails("merge", "--skip", "secrets", "Dana", "x", says="cannot be skipped")
+        self.fails("merge", "--skip", "docs", "Dana", "x", says="not due")
+        self.fails("merge", "--skip", "lint", says="expected --skip")
+
+    def test_no_proof(self):
+        self.fails("release", says="dependencies is due, and scripts/check does not know")
+        self.assertNotEqual(self.check("deploy").returncode, 0)
+        self.commit("scripts/check.sh", "#!/bin/sh\necho 'checked: 0'\n")
+        self.fails("merge", says="nothing was checked")
+        self.commit("scripts/check.sh", "#!/bin/sh\necho broken\nexit 1\n")
+        self.fails("merge", says="broken")
+        self.commit("scripts/check.sh", self.STUB + "touch left-over\n")
+        self.fails("merge", says="changed while the checks ran")
+        self.fails("merge", says="commit first")
+
+    def test_a_credential_in_a_file_and_in_the_history(self):
+        self.commit("key.txt", "ghp_" + "a" * 36 + "\n")
+        self.fails("push", says="key.txt:1:")
+        self.commit("key.txt", "gone\n")
+        self.fails("push", says="a commit added")
+
+    def test_the_same_in_every_template(self):
+        same = (PROJECTS / "python/scripts/check").read_bytes()
+        for language in LANGUAGES:
+            with self.subTest(language=language):
+                folder = PROJECTS / language
+                self.assertEqual((folder / "scripts/check").read_bytes(), same)
+                self.assertTrue(os.access(folder / "scripts/check", os.X_OK))
+                self.assertTrue(os.access(folder / ".githooks/pre-push", os.X_OK))
+                settings = tomllib.loads((folder / "standards.toml").read_text())
+                self.assertEqual(settings["checks"], {"runner": "scripts/check", "preset": "light"})
+                self.assertEqual((folder / "scripts/check.sh").read_text().count("checked: $("), 2)
 
 
 class LibraryChoiceTest(ProjectCase):

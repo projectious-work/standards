@@ -1,0 +1,66 @@
+#!/bin/sh
+# Runs the checks that one occasion needs and prints their proof (VER-067):
+#   scripts/check <push|merge|merge-lts|release|release-lts> [--skip <check> <name> <reason>]... > ../proof.txt
+# Only a person decides about --skip (VER-069). While you work, sh scripts/check.sh is enough.
+# `secrets` finds keys with a known form, not a password in a sentence.
+set -eu
+cd "$(dirname "$0")/.."
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+exec 3>&1 1>&2 # only the proof goes to standard output
+
+fail() {
+  echo "error: $*"
+  exit 1
+}
+due() { python3 .standards/standards.py check-plan "$@"; }
+
+secrets() {
+  form='-----BEGIN ([A-Z]+ )*PRIVATE KEY-----|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{50}|sk-(ant|proj)-[A-Za-z0-9_-]{20}|AIza[0-9A-Za-z_-]{35}|xox[abprs]-[0-9A-Za-z-]{10}|glpat-[0-9A-Za-z_-]{20}'
+  git grep -nIE -e "$form" -- . ':!.standards' && fail "this looks like a credential (SDC-001)"
+  # Also what a commit added and a later one removed: it stays in the history.
+  git log -p -m --text --no-color --no-ext-diff --no-textconv --format='commit %h' -- . ':!.standards' >"$tmp/log"
+  grep -E -e "^\+.*($form)" "$tmp/log" && fail "a commit added what looks like a credential (SDC-001)"
+  count=$(git ls-files | wc -l)
+}
+
+part() { # <part of check.sh>: its last line is the number of what it checked
+  sh scripts/check.sh "$1" >"$tmp/out" 2>&1 || { cat "$tmp/out" && fail "$1"; }
+  cat "$tmp/out"
+  count=$(sed -n 's/^checked: //p' "$tmp/out" | tail -n 1)
+}
+
+occasion=${1:-}
+due "$occasion" >"$tmp/plan" || { cat "$tmp/plan" && exit 1; }
+shift
+while [ $# -gt 0 ]; do
+  [ "$1" = --skip ] && [ $# -ge 4 ] || fail "expected --skip <check> <name> <reason>"
+  grep -q "^$2 " "$tmp/plan" || fail "--skip $2: this check is not due"
+  printf 'skipped by %s: %s\n' "$3" "$4" >"$tmp/skip-$2"
+  shift 4
+done
+clean() { [ "$occasion" = push ] || [ -z "$(git status --porcelain --untracked-files=normal)" ]; }
+clean || fail "commit first: a proof names a commit"
+tree=$(git rev-parse 'HEAD^{tree}')
+
+echo "Checks: $occasion $tree" >"$tmp/proof"
+while read -r check _; do
+  if [ -f "$tmp/skip-$check" ]; then
+    printf 'Check: %s %s\n' "$check" "$(cat "$tmp/skip-$check")" >>"$tmp/proof"
+    continue
+  fi
+  count=
+  echo "$check ..."
+  case $check in
+    secrets) secrets ;;
+    lint | tests) part "$check" </dev/null ;;
+    *) fail "$check is due, and scripts/check does not know how to run it here; add it" ;;
+  esac
+  [ "${count:-0}" -gt 0 ] || fail "$check: nothing was checked (VER-045)"
+  echo "Check: $check passed $((count))" >>"$tmp/proof"
+done <"$tmp/plan"
+
+[ "$occasion" != push ] || exit 0
+clean && [ "$(git rev-parse 'HEAD^{tree}')" = "$tree" ] || fail "the files changed while the checks ran"
+due "$occasion" --proof "$tmp/proof"
+cat "$tmp/proof" >&3
