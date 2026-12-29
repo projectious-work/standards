@@ -4,6 +4,12 @@
 set -eu
 cd "$(dirname "$0")/.."
 
+# On macOS, only Apple's compiler finds the system headers by itself; clang-tidy needs their place.
+if [ -z "${SDKROOT:-}" ] && [ "$(uname)" = Darwin ]; then
+  SDKROOT=$(xcrun --show-sdk-path)
+  export SDKROOT
+fi
+
 while read -r program version; do
   have=$("$program" --version 2>/dev/null | grep -Eo '[0-9]+(\.[0-9]+)+' | head -n 1 || true)
   case "$have." in

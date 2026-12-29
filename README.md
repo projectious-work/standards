@@ -20,6 +20,8 @@ them to AI coding agents (Claude Code, Codex, and any harness that reads
 | `scripts/tests/` | Tests for the scripts (`python3 -m unittest discover -s scripts/tests`). |
 | `templates/projects/` | One small working project per language, for `new-project` (0BSD; free to use without a notice). |
 | `scripts/check-templates.py` | Creates projects from the templates and runs their checks; needs the tools of the languages. |
+| `scripts/check-packages.py` | Checks licences and known vulnerabilities of the packages that the templates lock; needs a network. |
+| `scripts/macos-test.sh` | Tries the templates and the checks of this repository on a Mac; needs one command and installs nothing there. |
 | `standards.toml` | This repository's own settings (see below). |
 
 The standards cover agent communication, execution budget, working

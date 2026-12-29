@@ -227,6 +227,13 @@ groups:
         release: v5.1.0
         specs: []
         devNote: docs/dev-notes/RM-65-exploited-vulnerabilities-first.md
+      - id: RM-77
+        title: The project templates are safe to start from
+        summary: Whoever starts a project from a template gets packages without known vulnerabilities and with checked licences, and the project works on macOS too.
+        status: in_progress
+        dependencies: [RM-69, RM-70]
+        specs: []
+        devNote: docs/dev-notes/RM-77-safe-project-templates.md
   - id: assurance
     title: Evidence for tests and legal duties
     items:
