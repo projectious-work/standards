@@ -5,12 +5,12 @@
 Public API: the names imported below. Everything else is private.
 """
 from .console import (
-    EXAMPLES_CONSUMER, EXAMPLES_SOURCE, bundle_of, fail, finding_exit, printed, qualify,
+    EXAMPLES_CONSUMER, EXAMPLES_SOURCE, bundle_of, fail, finding_exit, plain, printed, qualify,
     report, set_consumer_mode, shown, usage_error, usage_text,
 )
 from .files import (
     NOT_UTF8, OUTSIDE, SYMLINK_CAUSE, SYMLINK_FIX, digest, inside, read,
-    read_bytes, read_inside, symlink_finding, unsafe_target, write,
+    links_outside, read_bytes, read_inside, symlink_finding, unsafe_target, write,
 )
 from .git import commit_message, git, git_exact
 from .markdown import (

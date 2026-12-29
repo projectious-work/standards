@@ -23,7 +23,8 @@ def require_view_roots(target):
 
 def is_generated_skill_dir(d, m):
     skill = d / "SKILL.md"
-    return (d.is_dir() and not d.is_symlink() and skill.is_file()
+    return (d.is_dir() and not d.is_symlink()
+            and skill.is_file() and not skill.is_symlink()
             and [p.name for p in d.iterdir()] == ["SKILL.md"]
             and m.generated in read(skill))
 
@@ -36,6 +37,9 @@ def plan_views(target, src, prefix, m, version, consumer, notes=None):
     """Actions that bring the generated views of `target` up to date:
     [(kind, path, argument)]; kind is write, link, rmdir, or unlink."""
     require_view_roots(target)
+    agents = target / "AGENTS.md"
+    if agents.is_symlink():     # expected_outputs reads it
+        fail(f"{agents} is not a regular file; remove it and rerun")
     outputs = expected_outputs(target, src, prefix, m, version, consumer, notes)
     known = set(m.skill_names())
     actions = []

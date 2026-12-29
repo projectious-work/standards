@@ -16,7 +16,8 @@ checked out is not checked.
 What the checks do not see (VER-056): `secrets` finds keys with a known form, not a
 password in a sentence. `lint` checks syntax, warnings of the compiler, and the module
 boundaries, not style. `risk` drives the approval page in a browser; attacks on the
-command line are part of the unit tests.
+command line are part of the unit tests. `dependencies` does not look at the packages that
+the templates in templates/projects/ lock, and nothing here runs scripts/check-templates.py.
 """
 import argparse, ast, os, re, shutil, subprocess, sys, tempfile, warnings
 from concurrent.futures import ThreadPoolExecutor
@@ -31,7 +32,8 @@ SECRET = re.compile(
     rb"|\bgithub_pat_[A-Za-z0-9_]{50}|\bsk-(?:ant|proj)-[A-Za-z0-9_-]{20}|\bAIza[0-9A-Za-z_-]{35}"
     rb"|\bxox[abprs]-[0-9A-Za-z-]{10}|\bglpat-[0-9A-Za-z_-]{20}|\bnpm_[A-Za-z0-9]{36}"
     rb"|\bpypi-[A-Za-z0-9_-]{50}")
-SAMPLES = "scripts/tests/tasks/"   # small projects that agents work on in a trial; never shipped
+# Small projects for trials with agents, and the templates for new projects: not part of the tool.
+SAMPLES = ("scripts/tests/tasks/", "templates/projects/")
 SLOW = ("tests", "platforms")   # they run last, so that a quick finding comes first
 OPTIONAL_IMPORTS = {"yaml"}   # used when it is installed, never required
 MANIFESTS = {"pyproject.toml", "requirements.txt", "package.json", "Cargo.toml", "go.mod"}
@@ -190,7 +192,8 @@ def dependencies(base):
     if found:
         raise Failed("a dependency without a check of its licence and vulnerabilities; extend "
                      "scripts/check:\n" + "\n".join(found))
-    return 0, "the tool uses only the Python standard library"
+    return 0, ("the tool uses only the Python standard library; the packages of the "
+               "project templates are not checked here")
 
 
 def platforms(base):

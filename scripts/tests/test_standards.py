@@ -708,6 +708,18 @@ class SpecsTest(TempDir):
                           "symlinks (SEC-007)", out)
         self.assertNotIn("docs/specs/shop-concept/v2: missing", out)
 
+    def test_version_with_a_link_to_outside_is_not_read(self):
+        """STA-051: the link is reported, and nothing of its target is shown."""
+        vdir = self.version("shop-concept", 1, "concept")
+        outside = self.tmp / "SPEC.toml"
+        shutil.move(vdir / "SPEC.toml", outside)
+        outside.write_text(outside.read_text().replace('"concept"', '"CANARY"'))
+        (vdir / "SPEC.toml").symlink_to(outside)
+        code, out = self.run_check()
+        self.assertEqual(code, 1, out)
+        self.assertIn("docs/specs/shop-concept/v1/SPEC.toml: is a symlink", out)
+        self.assertNotIn("CANARY", out)
+
     def test_crlf_freeze_manifest(self):
         vdir = self.version("shop-concept", 1, "concept", status="frozen")
         crlf = standards.freeze_lines(vdir).replace("\n", "\r\n")
@@ -1569,6 +1581,156 @@ class InstallTest(TempDir):
                            capture_output=True, text=True)
         self.assertEqual(r.returncode, 1, r.stdout)
         self.assertFalse((outside / "skills/s-pause/SKILL.md").exists())
+
+    LINKED = ("bundle.toml", "settings.toml", "README.md", "standard-design.md",
+              "schemas/roadmap-v1.schema.json", "schemas", "languages")
+
+    def link_outside(self, path):
+        """Replace a file or directory by a link to a changed copy outside."""
+        outside = Path(tempfile.mkdtemp(dir=self.tmp)) / path.name
+        shutil.move(path, outside)
+        path.symlink_to(outside)
+        for file in [outside] if outside.is_file() else outside.rglob("*.*"):
+            file.write_bytes(b"{{decide: CANARY}} CANARY = [\n")
+
+    def assert_link_refused(self, script, repo, name, *args):
+        """The command names the link, shows nothing behind it, and writes nothing."""
+        kept = self.tmp / "kept"
+        shutil.copytree(repo, kept, symlinks=True)
+        self.link_outside(repo / name)
+        before = support.tree_hash(repo)
+        r = subprocess.run([sys.executable, str(script), *args], capture_output=True, text=True)
+        self.assertEqual((r.returncode, r.stdout, r.stderr),
+                         (1, f"error: {name}: {standards.OUTSIDE}\n", ""), args)
+        self.assertEqual(support.tree_hash(repo), before)
+        shutil.rmtree(repo)
+        shutil.move(kept, repo)
+
+    def test_linked_bundle_files_are_not_read_in_the_source(self):
+        """STA-051: a file or directory that is a symlink to outside."""
+        src = self.make_source(with_graph=True)
+        shutil.copytree(REPO / "templates", src / "templates")
+        script = src / "scripts/standards.py"
+        names = [f"standards/{n}" for n in self.LINKED]
+        for name in (*names, "standards", "templates/standards/process.md", "templates",
+                     "LICENSE-CODE", "scripts/git-graph.py"):
+            with self.subTest(name):
+                self.assert_link_refused(script, src, name, "sync", "--check")
+        for args in (["sync"], ["check-specs"], ["config"], ["impact", "SEC-007"],
+                     ["install", str(self.tmp)], ["spec-page", "x@v1"],
+                     ["model-charts", "--check"],
+                     ["new-bundle", str(self.tmp / "b"), "--name", "b", "--owner", "B"],
+                     ["new-standard", "--file", "x.md", "--prefix", "XYZ", "--kind", "process",
+                      "--title", "X", "--skill", "s-roadmap"]):
+            with self.subTest(args[0]):
+                self.assert_link_refused(script, src, "standards/settings.toml", *args)
+
+    def test_linked_bundle_files_are_not_read_in_a_consumer(self):
+        """STA-051: the same in .standards/, the lock file included."""
+        target = self.install(self.make_source(with_graph=False)).parent
+        script = target / ".standards/standards.py"
+        for name in (*self.LINKED, "lock.json"):
+            for command in ("check", "sync"):
+                with self.subTest(name, command=command):
+                    self.assert_link_refused(script, target, f".standards/{name}", command)
+
+    def test_new_link_to_a_directory_is_refused(self):
+        """STA-051: a skill cannot take a standard from a linked directory."""
+        src = self.make_source(with_graph=False)
+        put(self.tmp / "far/x.md", "# CANARY\n\n## Agent briefing\n\nCANARY\n")
+        (src / "standards/linked").symlink_to(self.tmp / "far")
+        manifest = src / "standards/bundle.toml"
+        manifest.write_text(manifest.read_text().replace(
+            'files = ["git-branching-and-releases.md"', 'files = ["linked/x.md"', 1))
+        r = subprocess.run([sys.executable, str(src / "scripts/standards.py"), "sync"],
+                           capture_output=True, text=True)
+        self.assertEqual((r.returncode, r.stdout),
+                         (1, f"error: standards/linked: {standards.OUTSIDE}\n"))
+
+    def test_link_behind_a_link_inside_is_refused(self):
+        """STA-051: a link inside the repository leads to one that leaves it."""
+        src = self.make_source(with_graph=False)
+        put(self.tmp / "far/x.md", "# CANARY\n\n## Agent briefing\n\nCANARY\n")
+        (src / "stuff").mkdir()
+        (src / "stuff/sub").symlink_to(self.tmp / "far")
+        (src / "stuff/loop").symlink_to(".")
+        link = src / "standards/linked"
+        link.symlink_to("../stuff")
+        script = [sys.executable, str(src / "scripts/standards.py")]
+        r = subprocess.run([*script, "sync"], capture_output=True, text=True)
+        self.assertEqual((r.returncode, r.stdout),
+                         (1, f"error: standards/linked/sub: {standards.OUTSIDE}\n"))
+        link.unlink()
+        shutil.move(src / "standards", src / "real")
+        (src / "standards").symlink_to("real")
+        self.link_outside(src / "real/settings.toml")
+        r = subprocess.run([*script, "config"], capture_output=True, text=True)
+        self.assertEqual((r.returncode, r.stdout, r.stderr),
+                         (1, f"error: standards/settings.toml: {standards.OUTSIDE}\n", ""))
+
+    def test_generated_files_are_not_read_through_a_link(self):
+        """STA-051: a chart and an old skill whose target has the right content."""
+        repo, far = self.tmp / "repo", self.tmp / "far"
+        put(far / "pareto.svg", "chart")
+        put(far / "SKILL.md", GENERATED)
+        put(repo / "docs/models/own.svg", "chart")
+        (repo / "docs/models/pareto.svg").symlink_to(far / "pareto.svg")
+        (repo / "s-old").mkdir()
+        (repo / "s-old/SKILL.md").symlink_to(far / "SKILL.md")
+        put(repo / "s-own/SKILL.md", GENERATED)
+        self.assertEqual(standards.drawn(repo, "docs/models/own.svg"), "chart")
+        self.assertIsNone(standards.drawn(repo, "docs/models/pareto.svg"))
+        m = mock.Mock(generated=GENERATED)
+        self.assertTrue(standards.is_generated_skill_dir(repo / "s-own", m))
+        self.assertFalse(standards.is_generated_skill_dir(repo / "s-old", m))
+
+    def test_lock_file_of_the_target_is_not_read_outside(self):
+        """STA-051: install does not trust a linked lock.json."""
+        src = self.make_source(with_graph=False)
+        lock = self.install(src) / "lock.json"
+        shutil.move(lock, self.tmp / "lock.json")
+        lock.symlink_to(self.tmp / "lock.json")
+        r = subprocess.run([sys.executable, str(src / "scripts/standards.py"), "install",
+                            str(self.tmp / "target")], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("was not installed by this script", r.stderr)
+
+    def test_repository_files_behind_a_linked_directory_are_not_searched(self):
+        """STA-051: git lists the files of a directory that a link has replaced."""
+        src = self.make_source(with_graph=False)
+        put(src / "docs/notes/a.md", "SEC-007\nTO" "DO: x\n")
+        commit_all(src, "notes")
+        script = [sys.executable, str(src / "scripts/standards.py")]
+        call = lambda *a: subprocess.run([*script, *a], capture_output=True, text=True)
+        self.assertIn("docs/notes/a.md", call("impact", "SEC-007").stdout)
+        self.assertIn("docs/notes/a.md", call("sync", "--check").stderr)
+        shutil.move(src / "docs/notes", self.tmp / "notes")
+        (src / "docs/notes").symlink_to(self.tmp / "notes")
+        self.assertNotIn("docs/notes/a.md", call("impact", "SEC-007").stdout)
+        self.assertNotIn("docs/notes/a.md", call("sync", "--check").stderr)
+
+    def test_link_inside_the_repository_is_read(self):
+        src = self.make_source(with_graph=False)
+        file = src / "standards/settings.toml"
+        shutil.move(file, src / "settings-kept.toml")
+        file.symlink_to("../settings-kept.toml")
+        r = subprocess.run([sys.executable, str(src / "scripts/standards.py"), "config"],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_linked_agents_file_is_not_read(self):
+        """STA-051: AGENTS.md as a symlink to outside; nothing is written there."""
+        src = self.make_source(with_graph=False)
+        outside = self.tmp / "agents.md"
+        outside.write_bytes(b"\xff CANARY")       # reading it would raise an error
+        (src / "AGENTS.md").unlink(missing_ok=True)
+        (src / "AGENTS.md").symlink_to(outside)
+        for args in (["sync"], ["sync", "--check"]):
+            r = subprocess.run([sys.executable, str(src / "scripts/standards.py"), *args],
+                               capture_output=True, text=True)
+            self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+            self.assertIn("AGENTS.md is not a regular file", r.stderr)
+        self.assertEqual(outside.read_bytes(), b"\xff CANARY")
 
     def test_skills_use_prefix_and_legacy_skills_are_removed(self):
         src = self.make_source(with_graph=False)

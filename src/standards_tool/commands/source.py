@@ -2,10 +2,11 @@
 # Copyright (c) 2026 projectious.work
 """Commands in the standards repository."""
 import sys
+from functools import partial
 from pathlib import Path
 
-from ..bundle import require_manifest
-from ..foundation import SOURCE_PREFIX, finding_exit, report, shown, usage_error
+from ..bundle import require_inside, require_manifest
+from ..foundation import SOURCE_PREFIX, TEMPLATES, finding_exit, report, shown, usage_error
 from ..changes import cmd_change_review
 from ..checks import cmd_check_plan
 from ..impact import cmd_impact
@@ -17,12 +18,16 @@ from ..models import cmd_model_charts
 from ..releases import cmd_release_tag
 from ..repository import check_repository, cmd_config, setting_notes
 from ..review import cmd_spec_page
-from ..scaffold import cmd_new_bundle, cmd_new_standard
+from ..scaffold import cmd_new_bundle, cmd_new_standard, create_project
 from ..specs import cmd_check_specs
 from ..views import apply
 from .arguments import parse_base, parse_charts, parse_sync, split_operands
 from .gates import gate_manifest, lint_and_settings
-from .install import cmd_install
+from .install import checkout_problem, cmd_install, install_quietly
+
+
+# What the commands read or copy besides the repository's own files.
+SOURCES = ("standards", TEMPLATES, "LICENSE-CODE", "scripts/git-graph.py")
 
 
 def cmd_sync(root, check, release, base):
@@ -55,6 +60,8 @@ def cmd_sync(root, check, release, base):
 
 
 def source_main(root, cmd, rest):
+    if cmd != "new-standard":   # it names a symlinked write target first
+        require_inside(root, *SOURCES)
     if cmd == "install":
         opts, operands = split_operands(rest)
         if len(operands) != 1 or not set(opts) <= {"--allow-unreleased"}:
@@ -84,4 +91,7 @@ def source_main(root, cmd, rest):
         return cmd_new_standard(root, rest)
     if cmd == "new-bundle":
         return cmd_new_bundle(root, rest)
+    if cmd == "new-project":
+        return create_project(root, rest, partial(checkout_problem, root),
+                              partial(install_quietly, root))
     usage_error(f"unknown command or arguments: {' '.join([cmd, *rest]).strip()}")

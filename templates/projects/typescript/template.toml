@@ -1,0 +1,82 @@
+# Manifest of this template (standards-project-templates); it is not copied into projects.
+schema = 1
+language = "typescript"
+needs = ["node", "pnpm"]
+setup = [["pnpm", "install", "--frozen-lockfile"]]
+gate = ["sh", "scripts/check.sh"]
+# Names that a project cannot have: words of the language, packages of the lockfile, and targets of the build.
+reserved = [
+  "@cacheable/memory", "@cacheable/utils", "@es-joy/escodegen", "@es-joy/estraverse", "@es-joy/esutils",
+  "@es-joy/jsdoccomment", "@es-joy/resolve.exports", "@eslint-community/eslint-utils", "@eslint-community/regexpp",
+  "@eslint/config-array", "@eslint/config-helpers", "@eslint/core", "@eslint/object-schema", "@eslint/plugin-kit",
+  "@humanfs/core", "@humanfs/node", "@humanfs/types", "@humanwhocodes/module-importer", "@humanwhocodes/retry",
+  "@isaacs/nonrecursive-glob-match", "@jridgewell/resolve-uri", "@jridgewell/sourcemap-codec",
+  "@jridgewell/trace-mapping", "@keyv/bigmap", "@keyv/serialize", "@oxc-project/types",
+  "@rolldown/binding-android-arm-eabi", "@rolldown/binding-android-arm64", "@rolldown/binding-darwin-arm64",
+  "@rolldown/binding-darwin-x64", "@rolldown/binding-freebsd-x64", "@rolldown/binding-linux-arm-gnueabihf",
+  "@rolldown/binding-linux-arm64-gnu", "@rolldown/binding-linux-arm64-musl", "@rolldown/binding-linux-ppc64-gnu",
+  "@rolldown/binding-linux-s390x-gnu", "@rolldown/binding-linux-x64-gnu", "@rolldown/binding-linux-x64-musl",
+  "@rolldown/binding-openharmony-arm64", "@rolldown/binding-wasm32-wasi", "@rolldown/binding-win32-arm64-msvc",
+  "@rolldown/binding-win32-x64-msvc", "@rolldown/pluginutils", "@sindresorhus/base62", "@types/chai",
+  "@types/deep-eql", "@types/estree", "@types/json-schema", "@types/node", "@typescript-eslint/eslint-plugin",
+  "@typescript-eslint/parser", "@typescript-eslint/project-service", "@typescript-eslint/scope-manager",
+  "@typescript-eslint/tsconfig-utils", "@typescript-eslint/type-utils", "@typescript-eslint/types",
+  "@typescript-eslint/typescript-estree", "@typescript-eslint/utils", "@typescript-eslint/visitor-keys",
+  "@typescript/typescript-aix-ppc64", "@typescript/typescript-android-arm64", "@typescript/typescript-darwin-arm64",
+  "@typescript/typescript-darwin-x64", "@typescript/typescript-freebsd-arm64", "@typescript/typescript-freebsd-x64",
+  "@typescript/typescript-linux-arm", "@typescript/typescript-linux-arm64", "@typescript/typescript-linux-loong64",
+  "@typescript/typescript-linux-mips64el", "@typescript/typescript-linux-ppc64",
+  "@typescript/typescript-linux-riscv64", "@typescript/typescript-linux-s390x", "@typescript/typescript-linux-x64",
+  "@typescript/typescript-netbsd-arm64", "@typescript/typescript-netbsd-x64",
+  "@typescript/typescript-openbsd-arm64", "@typescript/typescript-openbsd-x64", "@typescript/typescript-sunos-x64",
+  "@typescript/typescript-win32-arm64", "@typescript/typescript-win32-x64", "@typescript/typescript6",
+  "@unrs/resolver-binding-android-arm-eabi", "@unrs/resolver-binding-android-arm64",
+  "@unrs/resolver-binding-darwin-arm64", "@unrs/resolver-binding-darwin-x64", "@unrs/resolver-binding-freebsd-x64",
+  "@unrs/resolver-binding-linux-arm-gnueabihf", "@unrs/resolver-binding-linux-arm-musleabihf",
+  "@unrs/resolver-binding-linux-arm64-gnu", "@unrs/resolver-binding-linux-arm64-musl",
+  "@unrs/resolver-binding-linux-loong64-gnu", "@unrs/resolver-binding-linux-loong64-musl",
+  "@unrs/resolver-binding-linux-ppc64-gnu", "@unrs/resolver-binding-linux-riscv64-gnu",
+  "@unrs/resolver-binding-linux-riscv64-musl", "@unrs/resolver-binding-linux-s390x-gnu",
+  "@unrs/resolver-binding-linux-x64-gnu", "@unrs/resolver-binding-linux-x64-musl",
+  "@unrs/resolver-binding-openharmony-arm64", "@unrs/resolver-binding-win32-arm64-msvc",
+  "@unrs/resolver-binding-win32-ia32-msvc", "@unrs/resolver-binding-win32-x64-msvc", "@vitest/mocker",
+  "@vitest/spy", "acorn", "acorn-jsx", "ajv", "any", "are-docs-informative", "as", "assert", "assertion-error",
+  "async", "async-hooks", "await", "balanced-match", "brace-expansion", "break", "buffer", "cacheable", "case",
+  "catch", "chai", "child-process", "cjs-module-lexer", "class", "cluster", "comment-parser", "console", "const",
+  "constants", "continue", "cross-spawn", "crypto", "debug", "debugger", "deep-is", "default", "delete",
+  "detect-libc", "dgram", "diagnostics-channel", "dns", "do", "domain", "else", "enum", "es-module-lexer",
+  "escape-string-regexp", "eslint", "eslint-import-context", "eslint-plugin-import-x", "eslint-plugin-jsdoc",
+  "eslint-scope", "eslint-visitor-keys", "espree", "esprima", "esquery", "estraverse", "estree-walker", "esutils",
+  "events", "expect-type", "export", "extends", "false", "fast-deep-equal", "fast-json-stable-stringify",
+  "fast-levenshtein", "favicon", "fdir", "file-entry-cache", "finally", "find-up", "flat-cache", "flatted", "for",
+  "fs", "fsevents", "function", "get-tsconfig", "glob-parent", "hashery", "hookified", "html-entities", "http",
+  "http2", "https", "if", "ignore", "implements", "import", "imurmurhash", "in", "inspector", "instanceof",
+  "interface", "is-extglob", "is-glob", "isexe", "jsdoc-type-pratt-parser", "json-schema-traverse",
+  "json-stable-stringify-without-jsonify", "keyv", "let", "levn", "lightningcss", "lightningcss-android-arm64",
+  "lightningcss-darwin-arm64", "lightningcss-darwin-x64", "lightningcss-freebsd-x64",
+  "lightningcss-linux-arm-gnueabihf", "lightningcss-linux-arm64-gnu", "lightningcss-linux-arm64-musl",
+  "lightningcss-linux-x64-gnu", "lightningcss-linux-x64-musl", "lightningcss-win32-arm64-msvc",
+  "lightningcss-win32-x64-msvc", "locate-path", "magic-string", "minimatch", "module", "ms", "nanoid",
+  "napi-postinstall", "napi-windows-process-start-time", "natural-compare", "net", "never", "new", "node",
+  "node-modules", "npm", "null", "object-deep-merge", "obug", "of", "optionator", "os", "p-limit", "p-locate",
+  "package", "parse-imports-exports", "parse-statements", "path", "path-exists", "path-key", "perf-hooks",
+  "picocolors", "picomatch", "pnpm", "postcss", "prelude-ls", "prettier", "private", "process", "protected",
+  "public", "punycode", "qified", "querystring", "readline", "repl", "reserved-identifiers", "resolve-pkg-maps",
+  "return", "rolldown", "semver", "shebang-command", "shebang-regex", "source-map", "source-map-js",
+  "spdx-exceptions", "spdx-expression-parse", "spdx-license-ids", "stable-hash-x", "static", "std-env", "stream",
+  "string-decoder", "super", "switch", "sys", "this", "throw", "timers", "tinybench", "tinyexec", "tinyglobby",
+  "tls", "to-valid-identifier", "trace-events", "true", "try", "ts-api-utils", "tty", "type-check", "typeof",
+  "typescript", "typescript-eslint", "undici-types", "unknown", "unrs-resolver", "uri-js", "url", "util", "v8",
+  "var", "vite", "vitest", "vm", "void", "wasi", "which", "while", "why-is-node-running", "with", "word-wrap",
+  "worker-threads", "yield", "yocto-queue", "zlib", "zod",
+]
+
+[fault]
+file = "src/fault.ts"
+content = """
+/** A planted fault. */
+export enum Fault {
+  Planted = "planted",
+}
+"""
+reports = "LNG-TS-017"

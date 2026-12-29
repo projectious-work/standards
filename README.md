@@ -18,6 +18,8 @@ them to AI coding agents (Claude Code, Codex, and any harness that reads
 | `scripts/git-graph.py` | Writes a self-contained HTML history view: commits, the branches behind squash merges, releases, specifications. |
 | `scripts/check` | Runs the checks that a push, a merge, or a release of this repository needs. |
 | `scripts/tests/` | Tests for the scripts (`python3 -m unittest discover -s scripts/tests`). |
+| `templates/projects/` | One small working project per language, for `new-project` (0BSD; free to use without a notice). |
+| `scripts/check-templates.py` | Creates projects from the templates and runs their checks; needs the tools of the languages. |
 | `standards.toml` | This repository's own settings (see below). |
 
 The standards cover agent communication, execution budget, working
@@ -74,6 +76,25 @@ python3 .standards/git-graph.py --output git-graph.html   # history view
 `check` also validates rule IDs, briefings, links, and `standards.toml`.
 
 To upgrade, rerun `install` from a newer tag.
+
+## Start a project
+
+From the same checkout, `new-project` creates a repository with a small working program,
+the tools of the language guide, tests, and the installed standards:
+
+```sh
+python3 /tmp/standards/scripts/standards.py new-project ../billing-api --language python
+```
+
+The languages are `python`, `typescript`, `go`, `rust`, `zig`, `c`, `cpp`, and `web`
+(HTML and CSS). The command downloads nothing; it ends with the commands that install the
+libraries and run the checks. The guides recommend a library for each topic, and a project
+names another one in `standards.toml`:
+
+```toml
+[libraries.python]
+http-client = "aiohttp"
+```
 
 ## Changing a standard
 

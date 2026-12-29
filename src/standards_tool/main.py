@@ -25,6 +25,8 @@ Usage (from a checkout of the standards repository at a release tag):
                                                 # fails on open placeholders;
                                                 # --base adds checks against a ref
     python3 scripts/standards.py check-specs [--base <ref>]
+    python3 scripts/standards.py new-project <dir> --language <key> [--name <name>]
+        [--module <path>] [--allow-unreleased]  # start a project from a template
 
 Usage inside a consumer repository:
 
@@ -118,6 +120,11 @@ prints only the checks that are due. `--proof` compares a proof, the lines that 
 entry point of the repository printed, with them and with the files of HEAD;
 `--commit` does the same with the message of a commit. It runs no check, writes
 nothing, and cannot see whether a check really ran.
+
+`new-project` copies the template `templates/projects/<language>/` into a new or empty
+folder, puts in the name of the project, and installs the standards there. It starts no
+package manager; the output names the next steps. If it fails, it removes what it
+created. `--module` is the module path of a Go project.
 
 `release-tag`, here and in a consumer repository, finds the merged commit
 `chore(release): <version>` on `main` or an `lts/*` line, checks it, and sets the

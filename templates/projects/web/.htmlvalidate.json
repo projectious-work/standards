@@ -1,0 +1,18 @@
+{
+  "root": true,
+  "extends": ["html-validate:recommended", "html-validate:document", "html-validate:prettier"],
+  "rules": {
+    "doctype-style": [
+      "error",
+      {
+        "style": "lowercase"
+      }
+    ],
+    "require-sri": [
+      "error",
+      {
+        "target": "crossorigin"
+      }
+    ]
+  }
+}

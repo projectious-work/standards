@@ -28,6 +28,8 @@ Usage (from a checkout of the standards repository at a release tag):
                                                 # fails on open placeholders;
                                                 # --base adds checks against a ref
     python3 scripts/standards.py check-specs [--base <ref>]
+    python3 scripts/standards.py new-project <dir> --language <key> [--name <name>]
+        [--module <path>] [--allow-unreleased]  # start a project from a template
 
 Usage inside a consumer repository:
 
@@ -122,6 +124,11 @@ entry point of the repository printed, with them and with the files of HEAD;
 `--commit` does the same with the message of a commit. It runs no check, writes
 nothing, and cannot see whether a check really ran.
 
+`new-project` copies the template `templates/projects/<language>/` into a new or empty
+folder, puts in the name of the project, and installs the standards there. It starts no
+package manager; the output names the next steps. If it fails, it removes what it
+created. `--module` is the module path of a Go project.
+
 `release-tag`, here and in a consumer repository, finds the merged commit
 `chore(release): <version>` on `main` or an `lts/*` line, checks it, and sets the
 annotated tag in this clone. `--approved` is the commit the person approved, that
@@ -137,10 +144,11 @@ after.
 Never edit `.standards/` or the generated views by hand: change the standard
 upstream, release it, and install the new version.
 """
-import base64, contextlib, datetime, difflib, graphlib, hashlib, html, importlib, io, json, math, os, re, shutil, subprocess, sys, unicodedata
+import base64, contextlib, datetime, difflib, graphlib, hashlib, html, importlib, io, json, math, os, re, shlex, shutil, subprocess, sys, unicodedata, zlib
 from collections import Counter
 from decimal import Decimal
 from fractions import Fraction
+from functools import partial
 from html.parser import HTMLParser
 from itertools import groupby
 from itertools import zip_longest
@@ -186,6 +194,24 @@ def read_bytes(name, limit):
         return path.read_bytes()
     except (OSError, ValueError):
         return None
+
+
+def links_outside(repo, start):
+    """`start` and the paths below it that a symlink leads out of `repo`, in
+    order; directories behind a link inside `repo` count as below. A link to
+    nothing and a directory without access cannot be read and are left out."""
+    found, seen, todo = [], set(), [start]
+    while todo:
+        path = todo.pop()
+        if path.is_symlink() and os.path.exists(path) and not inside(repo, path):
+            found.append(path)
+        elif os.path.isdir(path) and os.path.realpath(path) not in seen:
+            seen.add(os.path.realpath(path))
+            try:
+                todo += [path / name for name in os.listdir(path)]
+            except OSError:
+                continue
+    return sorted(found)
 
 
 def digest(path):
@@ -259,6 +285,8 @@ usage (standards repository):
   standards.py new-standard --file <name> --prefix <PFX> --kind <kind> --title <text>
                             [--skill <name> | --on-demand <skill>]
   standards.py new-bundle <dir> --name <slug> --owner <text>
+  standards.py new-project <dir> --language <key> [--name <name>] [--module <path>]
+                           [--allow-unreleased]
 options: -h, --help   show this help; --version   print the bundle version"""
 
 USAGE_CONSUMER = """\
@@ -525,6 +553,15 @@ def standard_files(bundle):
     return sorted(p for p in bundle.rglob("*.md")
                   if p.is_file() and not p.is_symlink()
                   and not {"sources", "schemas"} & set(p.relative_to(bundle).parts))
+
+
+def require_inside(repo, *names):
+    """Refuse a link that leads out of `repo` in the named files and directories
+    of the bundle, before anything of them is read (STA-051)."""
+    outside = [p.relative_to(repo).as_posix()
+               for n in names for p in links_outside(repo, repo / n)]
+    if outside:
+        finding_exit([f"{n}: {OUTSIDE}" for n in outside])
 
 
 def rel(bundle, path):
@@ -3056,6 +3093,9 @@ def neutral_theme(bundle, errors):
     """The theme of the bundle, or None; without the file no error."""
     if not (bundle / THEME).is_file():
         return None
+    if bundle.is_symlink() and not inside(bundle.parent, bundle):   # git-graph.py
+        errors.append("resolves outside the repository")
+        return None
     return theme_at(bundle, THEME, "the bundle", errors)
 
 
@@ -3247,7 +3287,7 @@ def repository_texts(repo, prefix, m):
     for path in sorted(set(listed.split("\0")) - {""}):
         if path.startswith((prefix, *(f"{v}/" for v in views))) or path in views:
             continue
-        text = text_of(repo / path)
+        text = text_of(repo / path) if inside(repo, repo / path) else None
         if text is None:
             continue
         if path == "AGENTS.md" and m.begin in text and m.end in text:
@@ -4229,7 +4269,7 @@ def draw_all(choice, theme):
 def drawn(repo, name):
     """The present text of a generated file, or None."""
     try:
-        return read(repo / name)
+        return read_inside(repo, repo / name)
     except (OSError, ValueError):
         return None
 
@@ -5793,7 +5833,8 @@ def tracked_text_files(repo, exclude):
         return []
     return sorted(f for f in set(out.split("\0")) if f
                   and not any(f == e or f.startswith(e + "/") for e in exclude)
-                  and (repo / f).is_file() and not (repo / f).is_symlink())
+                  and (repo / f).is_file() and not (repo / f).is_symlink()
+                  and inside(repo, repo / f))
 
 
 def check_todos(repo, exclude, warnings):
@@ -6959,7 +7000,8 @@ SPEC_SYMLINK_FIX = ("fix: replace it with a regular file or directory; "
 
 def scan_specs(root, errors):
     """Return {slug: [N, ...]} of well-formed slug and version directories.
-    Symlinked slug or version directories are reported and skipped."""
+    Symlinked slug or version directories are reported and skipped, and so are
+    versions with a link that leads out of the repository."""
     spec_root, slugs = root / SPEC_ROOT, {}
     parts = Path(SPEC_ROOT).parts
     for i in range(1, len(parts) + 1):
@@ -7007,7 +7049,8 @@ def scan_specs(root, errors):
                 errors.append(f"{where}/v{n}/{name!r}: file name contains a "
                               "control character; fix: rename it (file names "
                               "in specifications are printable)")
-        slugs[sdir.name] = [n for n in versions if n not in bad]
+        slugs[sdir.name] = [n for n in versions if n not in bad
+                            and not links_outside(root, sdir / f"v{n}")]
     return slugs
 
 
@@ -10167,7 +10210,7 @@ def load_reviewed(root, book, slug, n, errors):
     places = (where, f"{SPEC_ROOT}/{slug}/v{n - 1}")
     problems = [f for f in found if f.startswith(tuple(p + c for p in places for c in "/:"))
                 or f.startswith(f"{SPEC_ROOT}/{slug}: is a symlink")]
-    if not exists:
+    if not exists or links_outside(root, root / places[1]):     # reported by scan_specs
         errors.extend(problems)
         return None
     vdir = root / where
@@ -10783,7 +10826,8 @@ def require_view_roots(target):
 
 def is_generated_skill_dir(d, m):
     skill = d / "SKILL.md"
-    return (d.is_dir() and not d.is_symlink() and skill.is_file()
+    return (d.is_dir() and not d.is_symlink()
+            and skill.is_file() and not skill.is_symlink()
             and [p.name for p in d.iterdir()] == ["SKILL.md"]
             and m.generated in read(skill))
 
@@ -10796,6 +10840,9 @@ def plan_views(target, src, prefix, m, version, consumer, notes=None):
     """Actions that bring the generated views of `target` up to date:
     [(kind, path, argument)]; kind is write, link, rmdir, or unlink."""
     require_view_roots(target)
+    agents = target / "AGENTS.md"
+    if agents.is_symlink():     # expected_outputs reads it
+        fail(f"{agents} is not a regular file; remove it and rerun")
     outputs = expected_outputs(target, src, prefix, m, version, consumer, notes)
     known = set(m.skill_names())
     actions = []
@@ -10867,6 +10914,7 @@ def consumer_context():
     lock_path = bundle / LOCK
     if not lock_path.is_file():
         fail(f"{lock_path} not found; install the standards first")
+    require_inside(bundle.parent, bundle.name)
     return bundle.parent, bundle, json.loads(read(lock_path))
 
 
@@ -10959,23 +11007,80 @@ def bundle_sources(source_root):
 
 # ---------- commands/install: The install command ----------
 
+class NotInstallable(Exception):
+    """Why this checkout cannot be installed; `short` is the text without its path."""
+
+    def __init__(self, text, short):
+        super().__init__(text)
+        self.short = short
+
+
+def release_state(source_root, allow_unreleased):
+    """(version, commit) of the checkout; NotInstallable when it is not clean, or
+    no release and that is not allowed."""
+    status = git(source_root, "status", "--porcelain")
+    if status != "":
+        raise NotInstallable(
+            f"{source_root}: not a clean git checkout; commit or discard "
+            "changes and rerun",
+            "git cannot read the standards repository; fix: run from a complete checkout"
+            if status is None else
+            "the standards repository is not a clean checkout; fix: commit or discard "
+            "its changes")
+    commit = git(source_root, "rev-parse", "HEAD")
+    version = release_tag(source_root)
+    if not version:
+        if not allow_unreleased:
+            raise NotInstallable(
+                "HEAD is not a release tag (vMAJOR.MINOR.PATCH); check out a "
+                "tag or pass --allow-unreleased",
+                "HEAD is no release; fix: check out a release tag, or pass "
+                "--allow-unreleased")
+        version = f"unreleased-{commit[:12]}"
+    return version, commit
+
+
+def checkout_problem(source_root, allow_unreleased):
+    """The first reason why this checkout cannot be installed, or None."""
+    try:
+        release_state(source_root, allow_unreleased)
+    except NotInstallable as e:
+        return e.short
+    said = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(said):
+            require_manifest(source_root / "standards", SOURCE_PREFIX)
+            bundle_sources(source_root)
+    except SystemExit as e:
+        text = e.code if isinstance(e.code, str) else said.getvalue()
+        cause = text.strip().split("\n")[0].removeprefix("error: ").split("; ")[0]
+        return f"{cause}; fix: run from a complete checkout"
+    return None
+
+
+def install_quietly(source_root, target, allow_unreleased):
+    """Install without the lines for each view; return what was installed."""
+    with contextlib.redirect_stdout(io.StringIO()):
+        return install(source_root, target, allow_unreleased)
+
+
 def cmd_install(source_root, target, allow_unreleased):
+    installed = install(source_root, target, allow_unreleased)
+    print(f"installed {installed} into {target / VENDOR_DIR}")
+
+
+def install(source_root, target, allow_unreleased):
+    """Install the bundle into `target`; return its title, version, and commit."""
     m = require_manifest(source_root / "standards", SOURCE_PREFIX)
     if not target.is_dir():
         fail(f"target {target} is not a directory; pass a repository path")
     if target == source_root:
         fail("install into a consumer repository, not into the standards "
              "repository itself (use 'sync' here)")
-    if git(source_root, "status", "--porcelain") != "":
-        fail(f"{source_root}: not a clean git checkout; commit or discard "
-             "changes and rerun")
-    commit = git(source_root, "rev-parse", "HEAD")
-    version = release_tag(source_root)
-    if not version:
-        if not allow_unreleased:
-            fail("HEAD is not a release tag (vMAJOR.MINOR.PATCH); check out a "
-                 "tag or pass --allow-unreleased")
-        version = f"unreleased-{commit[:12]}"
+    try:
+        version, commit = release_state(source_root, allow_unreleased)
+    except NotInstallable as e:
+        fail(e)
     files = bundle_sources(source_root)
     require_view_roots(target)
     dest = target / VENDOR_DIR
@@ -10984,7 +11089,7 @@ def cmd_install(source_root, target, allow_unreleased):
     if dest.exists():
         lock = dest / LOCK
         try:
-            ours = json.loads(read(lock)).get("source") == m.source
+            ours = json.loads(read_inside(target, lock)).get("source") == m.source
         except (OSError, ValueError):
             ours = False
         if not ours:
@@ -11004,8 +11109,7 @@ def cmd_install(source_root, target, allow_unreleased):
                                   indent=2) + "\n")
     apply(target, dest, f"{VENDOR_DIR}/", m, version, True, check=False,
           notes=setting_notes(target, dest))
-    print(f"installed {m.title.lower()} {version} ({commit[:12]}) "
-          f"into {target / VENDOR_DIR}")
+    return f"{m.title.lower()} {version} ({commit[:12]})"
 
 
 # ---------- lint/duplicates: Rules that repeat another rule ----------
@@ -11338,6 +11442,318 @@ def cmd_new_bundle(root, rest):
     sys.exit(0)
 
 
+# ---------- scaffold/new_project: The files of a new project: a template of one language with another name ----------
+
+PROJECTS = f"{TEMPLATES}/projects"
+TEMPLATE_MANIFEST = "template.toml"
+PROJECT_NAME = re.compile(r"[a-z][a-z0-9]*(-[a-z0-9]+)*")   # fullmatch
+PROJECT_NAME_FORM = "[a-z][a-z0-9]*(-[a-z0-9]+)*"
+NAME_MIN, NAME_MAX, MODULE_MAX = 2, 30, 200
+MODULE_LABEL = r"[a-z0-9]([a-z0-9-]*[a-z0-9])?"
+MODULE_PATH = re.compile(   # fullmatch
+    rf"{MODULE_LABEL}(\.{MODULE_LABEL})+(/[A-Za-z0-9_]([A-Za-z0-9._-]*[A-Za-z0-9_-])?)*")
+MODULE_REFUSED = re.compile(r"(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?", re.I)   # by Go
+KEPT = {".git", "LICENSE"}   # what an existing folder may hold
+REPLACED = re.compile(r"example\.com/starter-app|starter-app|starter_app|STARTER_APP")
+FINGERPRINT = re.compile(r"(\.fingerprint = )0x[0-9a-f]+")
+PROJECT_FAILURES = (OSError, SystemExit, KeyboardInterrupt)
+INSTALLED = (VENDOR_DIR, ".agents", ".claude")   # what the installation adds
+
+
+class ProjectOptions:
+    """The arguments of new-project; a usage error ends the command."""
+
+    def __init__(self, rest):
+        opts, operands = parse_options("new-project", rest,
+                                       {"--language", "--name", "--module"},
+                                       {"--allow-unreleased"})
+        if not operands or not operands[0]:
+            usage_error("new-project: <dir> is required")
+        if len(operands) > 1:
+            usage_error(f"new-project: unexpected operand {shown(operands[1])}")
+        if "--language" not in opts:
+            usage_error("new-project: --language is required")
+        self.shown_dir, self.language = operands[0], opts["--language"]
+        if "--module" in opts and self.language != "go":
+            usage_error("new-project: --module is only for the language go")
+        self.dir = Path(os.path.abspath(operands[0]))
+        self.name = opts.get("--name", self.dir.name)
+        self.module = opts.get("--module")
+        self.allow_unreleased = "--allow-unreleased" in opts
+
+
+def template_languages(root):
+    """The languages with a tracked manifest, sorted; None if git cannot read HEAD."""
+    found = git(root, "ls-tree", "-r", "-z", "--name-only", "HEAD", "--",
+                f"{PROJECTS}/", strip=False)
+    if found is None:
+        return None
+    parts = [p.split("/") for p in found.split("\0")]
+    return sorted(p[2] for p in parts if len(p) == 4 and p[3] == TEMPLATE_MANIFEST)
+
+
+def template_files(root, language):
+    """({path in the template: (text, executable)} as git holds them at HEAD, what is
+    wrong with the first path that is no file, or None). The text can hold undecodable
+    bytes."""
+    prefix, files, problem = f"{PROJECTS}/{language}/", {}, None
+    listed = git(root, "ls-tree", "-r", "-z", "HEAD", "--", prefix, strip=False) or ""
+    for entry in filter(None, listed.split("\0")):
+        head, path = entry.split("\t", 1)
+        mode, _, blob = head.split()
+        if mode not in ("100644", "100755"):
+            problem = problem or f"{shown(path)} is a symlink"
+            continue
+        text, _ = git_exact(root, "cat-file", "blob", blob)
+        if text is None:
+            problem = problem or f"{shown(path)} is missing in git"
+            continue
+        files[path[len(prefix):]] = text, mode == "100755"
+    return files, problem
+
+
+def is_words(value):
+    """True for a list of texts that are not empty."""
+    return isinstance(value, list) and all(isinstance(v, str) and v for v in value)
+
+
+def template_manifest(text, language):
+    """The manifest of a template; ValueError names the first key that is wrong."""
+    try:
+        data = load_toml(text)
+    except ValueError:
+        raise ValueError(f"{TEMPLATE_MANIFEST} is not valid: no TOML") from None
+    fault = data.get("fault")
+    right = {
+        "schema": type(data.get("schema")) is int and data["schema"] == 1,
+        "language": data.get("language") == language,
+        "needs": is_words(data.get("needs")),
+        "setup": isinstance(data.get("setup"), list)
+        and all(c and is_words(c) for c in data["setup"]),
+        "gate": bool(data.get("gate")) and is_words(data["gate"]),
+        "reserved": is_words(data.get("reserved")),
+        "fault": isinstance(fault, dict) and set(fault) == {"file", "content", "reports"}
+        and is_words(list(fault.values())),
+    }
+    wrong = [k for k in data if k not in right] + [k for k, ok in right.items() if not ok]
+    if wrong:
+        raise ValueError(f"{TEMPLATE_MANIFEST} is not valid: {shown(wrong[0])}")
+    return data
+
+
+def folder_problem(root, target):
+    """Why the folder cannot become a project, or None. OSError if it cannot be read."""
+    if target.is_symlink():
+        return "is a symlink"
+    if not target.parent.is_dir():
+        return "has no parent folder"
+    real, here = target.parent.resolve() / target.name, root.resolve()
+    if real == here or here in real.parents or real in here.parents:
+        return "is inside or contains the standards repository"
+    if target.exists():
+        if not target.is_dir():
+            return "is not a folder"
+        if not {p.name for p in target.iterdir()} <= KEPT:
+            return "is not empty"
+    return None
+
+
+def name_problem(name, language, reserved):
+    if not (PROJECT_NAME.fullmatch(name) and NAME_MIN <= len(name) <= NAME_MAX):
+        return f"does not match {PROJECT_NAME_FORM} with {NAME_MIN} to {NAME_MAX} characters"
+    if {name, name.replace("-", "_")} & set(reserved):
+        return f"is a reserved word of {language}"
+    return None
+
+
+def module_ok(module):
+    return (len(module) <= MODULE_MAX and MODULE_PATH.fullmatch(module) is not None
+            and not any(MODULE_REFUSED.fullmatch(p) for p in module.split("/")))
+
+
+def zig_fingerprint(identifier):
+    """The compiler requires the CRC-32 of the name in the upper half and refuses
+    0 and 0xffffffff in the lower half."""
+    raw = identifier.encode("ascii")
+    low = int.from_bytes(hashlib.sha256(raw).digest()[:4], "big")
+    return zlib.crc32(raw) << 32 | (1 if low in (0, 0xffffffff) else low)
+
+
+def renamed(text, name, module):
+    """The text with the name of the project, in one pass."""
+    identifier = name.replace("-", "_")
+    new = {"example.com/starter-app": module, "starter-app": name,
+           "starter_app": identifier, "STARTER_APP": identifier.upper()}
+    return REPLACED.sub(lambda m: new[m.group()], text)
+
+
+def project_files(files, options):
+    """{path: (bytes, executable)} of the new project."""
+    name = options.name
+    module = options.module or f"example.com/{name}"
+    out = {}
+    for path, (text, executable) in files.items():
+        if path == TEMPLATE_MANIFEST:
+            continue
+        text = renamed(text, name, module)
+        if options.language == "zig" and path == "build.zig.zon":
+            value = zig_fingerprint(name.replace("-", "_"))
+            text = FINGERPRINT.sub(rf"\g<1>0x{value:x}", text)
+        out[renamed(path, name, module)] = (text.encode("utf-8", "surrogateescape"),
+                                            executable)
+    return dict(sorted(out.items()))
+
+
+class Creation:
+    """What the command creates in a folder, so that a failure removes that and nothing
+    else. Whatever exists already belongs to somebody else."""
+
+    def __init__(self, target):
+        self.target = target
+        self.paths = []   # in the order of their creation
+
+    def folder(self, path):
+        if path != self.target.parent and not path.is_dir():
+            self.folder(path.parent)
+            path.mkdir()
+            self.paths.append(path)
+
+    def file(self, path, data, executable):
+        self.folder(path.parent)
+        with open(path, "xb") as f:   # never through a link, never over a file
+            self.paths.append(path)
+            f.write(data)
+        if executable:
+            path.chmod(path.stat().st_mode | 0o111)
+
+    def write(self, files):
+        for path, (data, executable) in files.items():
+            self.file(self.target / path, data, executable)
+
+    def install(self, install, allow_unreleased):
+        """Run the installation; its new folders belong to the command."""
+        added = [p for name in INSTALLED
+                 if not os.path.lexists(p := self.target / name)]
+        try:
+            return install(self.target, allow_unreleased)
+        finally:
+            for top in added:
+                if top.is_dir() and not top.is_symlink():
+                    self.paths.append(top)
+                    for folder, folders, names in os.walk(top):
+                        self.paths += [Path(folder, n) for n in folders + names]
+
+    def undo(self):
+        """Remove what was created; return what could not be removed."""
+        left = []
+        for path in reversed(self.paths):
+            try:
+                if path.is_dir() and not path.is_symlink():
+                    path.rmdir()
+                elif os.path.lexists(path):
+                    path.unlink()
+            except OSError:
+                if not any(path in p.parents for p in left):
+                    left.append(path)
+        return sorted(left)
+
+
+def shell_word(text):
+    """The text as one word of a POSIX shell, on one line."""
+    if text.startswith("-"):
+        text = f"./{text}"
+    if text.isprintable():
+        return shlex.quote(text)
+    raw = os.fsencode(text)
+    return "$'" + "".join(chr(b) if 32 <= b < 127 and b not in b"'\\" else f"\\{b:03o}"
+                          for b in raw) + "'"
+
+
+def next_steps(shown_dir, manifest):
+    steps = [f"cd {shell_word(shown_dir)}", "git init, unless the folder is a clone"]
+    if manifest["setup"]:
+        steps.append(" && ".join(shlex.join(c) for c in manifest["setup"]))
+    steps += [shlex.join(manifest["gate"]),
+              "choose a licence, then replace the example; README.md says where"]
+    return "\n".join(["next steps:", *(f"  {i}. {s}" for i, s in enumerate(steps, 1))])
+
+
+def write_problem(options, cause, left):
+    kept = ("nothing was kept" if not left else
+            "could not be removed: " + ", ".join(shown(str(p)) for p in left))
+    return (f"{shown(options.shown_dir)}: cannot be written ({plain(cause)}); fix: check "
+            f"the folder; {kept}")
+
+
+def plan_project(root, options, checkout_problem):
+    """(manifest, files), or exit 1 with every finding of the arguments."""
+    languages = template_languages(root)
+    if languages is None:
+        finding_exit([f"new-project: {checkout_problem(options.allow_unreleased)}"])
+    if not languages:
+        finding_exit(["new-project: this repository has no project templates; fix: use "
+                      "a checkout of the company standards"])
+    findings, manifest, files = [], None, {}
+    if options.language not in languages:
+        findings.append(f"--language {shown(options.language)} has no template; fix: "
+                        f"use one of {', '.join(languages)}")
+    else:
+        files, problem = template_files(root, options.language)
+        try:
+            manifest = template_manifest(files.get(TEMPLATE_MANIFEST, ("[",))[0],
+                                         options.language)
+        except ValueError as e:
+            problem = e
+        if problem:
+            findings.append(f"{PROJECTS}/{options.language}: {problem}; fix: run from a "
+                            "complete checkout of the standards repository")
+    try:
+        problem = folder_problem(root, options.dir)
+        if problem:
+            findings.append(f"{shown(options.shown_dir)} {problem}; fix: name a new or "
+                            "empty folder")
+    except OSError as e:
+        findings.append(write_problem(options, e.strerror or str(e), []))
+    problem = name_problem(options.name, options.language,
+                           manifest["reserved"] if manifest else [])
+    if problem:
+        findings.append(f"--name {shown(options.name)} {problem}; fix: choose another name")
+    if options.module is not None and not module_ok(options.module):
+        findings.append(f"--module {shown(options.module)} is not a module path; fix: use "
+                        "the address of the repository, such as example.com/team/billing")
+    problem = checkout_problem(options.allow_unreleased)
+    if problem:
+        findings.append(problem)
+    if findings:
+        finding_exit([f"new-project: {f}" for f in findings])
+    return manifest, project_files(files, options)
+
+
+def create_project(root, rest, checkout_problem, install):
+    """The command new-project. `checkout_problem(allow_unreleased)` says why the
+    standards cannot be installed, or None; `install(folder, allow_unreleased)`
+    installs them and returns what was installed."""
+    options = ProjectOptions(rest)
+    manifest, files = plan_project(root, options, checkout_problem)
+    creation = Creation(options.dir.parent.resolve() / options.dir.name)
+    try:
+        creation.write(files)
+        installed = creation.install(install, options.allow_unreleased)
+    except BaseException as e:
+        left = creation.undo()
+        if not isinstance(e, PROJECT_FAILURES):
+            raise
+        cause = str(e).removeprefix("error: ") or type(e).__name__
+        finding_exit([f"new-project: {write_problem(options, cause, left)}"])
+    sys.stdout.reconfigure(errors="backslashreplace")   # the project exists: say so
+    for path in files:
+        print(f"created: {path}")
+    folder = options.shown_dir.rstrip("/") or "/"
+    print(f"installed {installed} into {printed(folder)}/{VENDOR_DIR}")
+    print(next_steps(options.shown_dir, manifest))
+    sys.exit(0)
+
+
 # ---------- scaffold/edits: Edits of README.md and bundle.toml ----------
 
 def prefix_owner(bundle, prefix):
@@ -11487,6 +11903,13 @@ def cmd_new_standard(root, rest):
         usage_error(f"new-standard: --skill or --on-demand is required for kind {kind}")
     file_, prefix, title_ = opts["--file"], opts["--prefix"], opts["--title"]
     bundle = root / "standards"
+    linked = [symlink_finding(p.relative_to(root).as_posix())
+              for p in (bundle / "README.md", bundle / MANIFEST,
+                        *([bundle / "languages"] if kind == "language" else []))
+              if unsafe_target(root, p)]
+    if linked:
+        finding_exit(linked)
+    require_inside(root, "standards", TEMPLATES)
     m = require_manifest(bundle, SOURCE_PREFIX)
     lang = kind == "language"
     file_rx, prefix_rx = ((LANG_FILE_RE, LANG_PREFIX_RE) if lang
@@ -11589,6 +12012,10 @@ def cmd_new_standard(root, rest):
 
 # ---------- commands/source: Commands in the standards repository ----------
 
+# What the commands read or copy besides the repository's own files.
+SOURCES = ("standards", TEMPLATES, "LICENSE-CODE", "scripts/git-graph.py")
+
+
 def cmd_sync(root, check, release, base):
     bundle = root / "standards"
     m = require_manifest(bundle, SOURCE_PREFIX)
@@ -11619,6 +12046,8 @@ def cmd_sync(root, check, release, base):
 
 
 def source_main(root, cmd, rest):
+    if cmd != "new-standard":   # it names a symlinked write target first
+        require_inside(root, *SOURCES)
     if cmd == "install":
         opts, operands = split_operands(rest)
         if len(operands) != 1 or not set(opts) <= {"--allow-unreleased"}:
@@ -11648,6 +12077,9 @@ def source_main(root, cmd, rest):
         return cmd_new_standard(root, rest)
     if cmd == "new-bundle":
         return cmd_new_bundle(root, rest)
+    if cmd == "new-project":
+        return create_project(root, rest, partial(checkout_problem, root),
+                              partial(install_quietly, root))
     usage_error(f"unknown command or arguments: {' '.join([cmd, *rest]).strip()}")
 
 

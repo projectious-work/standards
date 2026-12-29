@@ -1,0 +1,61 @@
+[project]
+name = "starter-app"
+version = "0.1.0"
+description = "Lists the tasks of a JSON file that are due."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+  "pydantic>=2.14,<3", # validates the task file at the trust boundary
+]
+
+[project.scripts]
+starter-app = "starter_app.cli:main"
+
+[dependency-groups]
+dev = [
+  "mypy>=2.4,<3",     # type checker; brings pathspec (MPL-2.0, SSC-009): unmodified, never shipped
+  "pytest>=9.2,<10",  # test runner
+  "ruff>=0.17,<0.18", # formatter and linter
+]
+
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[tool.uv]
+exclude-newer = "7 days" # SSC-031: new versions wait a week
+
+[tool.ruff]
+line-length = 100
+extend-exclude = [".standards", ".agents", ".claude"] # vendored company standards
+
+[tool.ruff.lint]
+select = [
+  "E", "W", "F", "I", "B", "C901", "UP", "SIM", "D", "ANN", "BLE", "S", "ASYNC", "DTZ", "PL",
+  "TID251", "RUF",
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.pylint]
+max-statements = 60
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "PLR2004"] # tests assert and compare with literal values
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"requests".msg = "LNG-PY-012: use the HTTP client of the guide"
+"pickle".msg = "LNG-PY-012: not for data from outside the process"
+"shelve".msg = "LNG-PY-012: not for data from outside the process"
+
+[tool.mypy]
+strict = true
+exclude = ['^\.standards/', '^\.agents/', '^\.claude/', '^\.venv/']
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

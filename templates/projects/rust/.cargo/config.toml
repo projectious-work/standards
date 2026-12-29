@@ -1,0 +1,3 @@
+# SSC-031: new versions wait a week.
+[registry]
+global-min-publish-age = "7 days"

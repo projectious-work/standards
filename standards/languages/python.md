@@ -47,11 +47,29 @@ agent can add up.
 
 ## Libraries
 
-| ID | Class | Libraries |
+`LNG-004` explains the table. A project replaces a default in `[libraries.python]` of
+`standards.toml` (`LNG-016`).
+
+| Topic | Default (**LNG-PY-010**) | Allowed (**LNG-PY-011**) |
 |---|---|---|
-| **LNG-PY-010** | Use | Pydantic (validation at trust boundaries), HTTPX (HTTP clients), pytest, the standard `logging` module (logging), the official MCP SDK `mcp` (MCP servers) |
-| **LNG-PY-011** | Allowed | Typer or Click (CLIs), Hypothesis (property tests), SQLAlchemy (database access), psycopg (PostgreSQL driver), structlog (structured logging), OR-Tools (scheduling, assignment, routing, and packing problems) |
-| **LNG-PY-012** | Avoid | `pickle` or `shelve` for data from outside the process; `requests` in new async-capable code (HTTPX covers both) |
+| `command-line` | `argparse` | Typer, Click |
+| `configuration` | pydantic-settings | – |
+| `validation` | Pydantic | – |
+| `http-client` | HTTPX2, the successor of HTTPX | HTTPX |
+| `web-service` | FastAPI | Litestar |
+| `database` | SQLAlchemy | psycopg (PostgreSQL driver) |
+| `migrations` | Alembic | – |
+| `logging` | `logging` | structlog |
+| `dates` | `datetime` with `zoneinfo` | whenever |
+| `data-tables` | Polars | pandas, DuckDB |
+| `optimization` | OR-Tools (scheduling, assignment, routing, and packing problems) | – |
+| `mcp-server` | the official MCP SDK `mcp` | – |
+| `tests` | pytest | – |
+| `property-tests` | Hypothesis | – |
+
+| ID | Avoid |
+|---|---|
+| **LNG-PY-012** | `pickle` or `shelve` for data from outside the process; `requests` in new async-capable code (HTTPX2 covers both) |
 
 ## Rules
 
@@ -81,7 +99,7 @@ agent can add up.
 
   ```toml
   [tool.ruff.lint.flake8-tidy-imports.banned-api]
-  "requests".msg = "LNG-PY-012: use HTTPX"
+  "requests".msg = "LNG-PY-012: use HTTPX2"
   ```
 
 - **LNG-PY-022** A point in time SHOULD carry its time zone, for example

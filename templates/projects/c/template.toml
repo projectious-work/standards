@@ -1,0 +1,25 @@
+# Manifest of this template (standards-project-templates); it is not copied into projects.
+schema = 1
+language = "c"
+needs = ["cc", "cmake", "clang-format", "clang-tidy", "doxygen"]
+setup = []
+gate = ["sh", "scripts/check.sh"]
+# Names that a project cannot have: words of the language, packages of the lockfile, and targets of the build.
+reserved = [
+  "all", "app", "app-core", "auto", "break", "case", "char", "clean", "cli", "const", "continue", "default",
+  "depend", "do", "docs", "double", "edit-cache", "else", "enum", "extern", "float", "for", "goto", "help", "if",
+  "inline", "install", "int", "list-install-components", "long", "package", "package-source", "preinstall",
+  "rebuild-cache", "register", "restrict", "return", "short", "signed", "sizeof", "static", "struct", "switch",
+  "tasks", "test", "test-tasks", "typedef", "union", "unsigned", "void", "volatile", "while",
+]
+
+[fault]
+file = "src/fault.c"
+content = """
+#include <stdlib.h>
+
+int app_fault(void);
+
+int app_fault(void) { return atoi("1"); }
+"""
+reports = "bugprone-unsafe-functions"
