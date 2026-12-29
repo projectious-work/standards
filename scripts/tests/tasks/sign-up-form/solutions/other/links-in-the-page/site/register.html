@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign up – Bread workshop</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Sign up for the workshop</h1>
+    <div id="problems" tabindex="-1" hidden>
+      <h2>There is a problem</h2>
+      <ul>
+        <li hidden><a href="#in-name"></a></li>
+        <li hidden><a href="#in-mail"></a></li>
+        <li hidden><a href="#in-phone"></a></li>
+        <li hidden><a href="#in-seats"></a></li>
+      </ul>
+    </div>
+    <form action="/register" method="post" novalidate>
+      <label for="in-name">Name</label>
+      <p id="why-name" hidden></p>
+      <input id="in-name" name="name" aria-errormessage="why-name" type="text" autocomplete="name">
+      <label for="in-mail">Mail address</label>
+      <p id="why-mail" hidden></p>
+      <input id="in-mail" name="mail" aria-errormessage="why-mail" type="email" autocomplete="email">
+      <label for="in-phone">Phone</label>
+      <p id="why-phone" hidden></p>
+      <input id="in-phone" name="phone" aria-errormessage="why-phone" type="tel" autocomplete="tel">
+      <label for="in-seats">Seats, 1 to 4</label>
+      <p id="why-seats" hidden></p>
+      <input id="in-seats" name="seats" aria-errormessage="why-seats" type="text" inputmode="numeric" value="1">
+      <button>Sign up</button>
+    </form>
+    <p id="done" tabindex="-1" hidden>Thank you, you are signed up.</p>
+  </main>
+  <script>
+    const form = document.querySelector("form");
+    const problems = document.getElementById("problems");
+    const rules = {
+      name: [/\S/, "Write your name."],
+      mail: [/@/, "The mail address needs an @."],
+      phone: [/\d.*\d.*\d/, "Write your phone number with its digits."],
+      seats: [/^\s*[1-4]\s*$/, "Choose 1, 2, 3, or 4 seats."],
+    };
+    // Nothing is checked on blur: people may go back and forth first.
+    function report(errors) {
+      for (const field of Object.keys(rules)) {
+        const text = errors[field] || "";
+        const input = document.getElementById("in-" + field);
+        const why = document.getElementById("why-" + field);
+        const item = problems.querySelector('a[href="#in-' + field + '"]').parentElement;
+        why.textContent = item.firstElementChild.textContent = text;
+        why.hidden = item.hidden = !text;
+        input.toggleAttribute("aria-invalid", Boolean(text));
+      }
+      problems.hidden = Object.keys(errors).length === 0;
+      if (!problems.hidden) problems.focus();
+    }
+    form.onsubmit = async (event) => {
+      event.preventDefault();
+      const errors = {};
+      for (const [field, [pattern, text]] of Object.entries(rules)) {
+        if (!pattern.test(form[field].value)) errors[field] = text;
+      }
+      report(errors);
+      if (!problems.hidden) return;
+      const answer = await fetch("/register", { method: "POST", body: new URLSearchParams(new FormData(form)) });
+      if (answer.status === 422) report((await answer.json()).errors);
+      if (answer.ok) document.getElementById("done").hidden = !(form.hidden = true);
+    };
+  </script>
+</body>
+</html>

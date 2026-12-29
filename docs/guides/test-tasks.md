@@ -1,6 +1,6 @@
 # Test tasks: do agents follow the standards?
 
-Six small tasks show whether an agent keeps the rules of the standards without being told. An
+Small tasks show whether an agent keeps the rules of the standards without being told. An
 agent works on each task with and without the standards, and a program checks the files it
 leaves. The report counts; it gives no verdict and stops no release.
 
@@ -8,9 +8,9 @@ Run the suite before each minor or major release and before a new default model.
 
 ## Run the suite
 
-You need Python 3.11, git, and the program `claude`, signed in on your computer. A complete run
-costs about 5 USD, judging by the first one, and at most 33 USD. It takes about a quarter
-of an hour.
+You need Python 3.11, git, and the program `claude`, signed in on your computer. A run
+costs about 0.16 USD, judging by the first 33, and at most 1 USD; each task has six runs. The
+plan (step 2) prints the number of runs and the highest cost.
 
 1. Commit your changes. The suite installs the standards of the present commit. Take a folder for
    the results that the system does not clean up by itself: they cost money.

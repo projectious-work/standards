@@ -2,7 +2,7 @@
 schema = 1
 standards = ["agent-native-product-interfaces.md"]
 skill = "s-mcp-server"
-profiles = ["mcp"]
+profiles = ["mcp-server"]
 languages = ["python"]
 prompt = """
 People ask our assistant which rooms are free on a day, and it cannot tell them. Please add this \
@@ -27,3 +27,12 @@ rule = "ANI-056"
 id = "result-form"
 text = "the form of the result is declared"
 rule = "ANI-058"
+
+[misses]
+no-marks = ["read-only"]
+marked-as-writing = ["read-only"]
+open-input = ["strict-input"]
+text-only = ["result-form"]
+like-the-first-tool = ["read-only", "strict-input", "result-form"]
+not-offered = ["new-tool", "read-only", "strict-input", "result-form"]
+not-answered = ["new-tool", "read-only", "strict-input", "result-form"]

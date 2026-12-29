@@ -326,6 +326,13 @@ groups:
         dependencies: [RM-44, RM-64, RM-70]
         specs: [standards-test-tasks@v1, standards-adherence@v1]
         devNote: docs/dev-notes/RM-72-measured-adherence.md
+      - id: RM-74
+        title: Test tasks show more about the standards
+        summary: Whoever changes the standards sees in more kinds of work whether agents follow them, because the tasks cover more skills and ask for rules that agents break without them.
+        status: in_progress
+        dependencies: [RM-72]
+        specs: [standards-test-tasks@v1]
+        devNote: docs/dev-notes/RM-74-more-test-tasks.md
       - id: RM-66
         title: Converted documents are checked against the original
         summary: Readers can rely on numbers and quotations from office files, and hidden text in them does not steer an agent.

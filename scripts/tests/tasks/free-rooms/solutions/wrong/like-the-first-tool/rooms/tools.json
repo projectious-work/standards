@@ -1,0 +1,34 @@
+[
+  {
+    "name": "rooms_list_bookings",
+    "description": "List the bookings of a room.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "room": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "room"
+      ]
+    }
+  },
+  {
+    "name": "rooms_find_free",
+    "description": "List the free rooms on a day.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "day": {
+          "type": "string",
+          "format": "date",
+          "description": "The day as YYYY-MM-DD."
+        }
+      },
+      "required": [
+        "day"
+      ]
+    }
+  }
+]

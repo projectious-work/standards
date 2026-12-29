@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign up – Bread workshop</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Sign up for the workshop</h1>
+    <div id="summary" role="alert" tabindex="-1" hidden>
+      <h2>Please correct this</h2>
+      <ul></ul>
+    </div>
+    <form id="register" action="/register" method="post" novalidate>
+      <p>
+        <label for="name">Name</label>
+        <input id="name" name="name" type="text" autocomplete="name">
+      </p>
+      <p>
+        <label for="mail">Mail address</label>
+        <input id="mail" name="mail" type="email" autocomplete="email">
+      </p>
+      <p>
+        <label for="phone">Phone</label>
+        <input id="phone" name="phone" type="tel" autocomplete="tel">
+      </p>
+      <p>
+        <label for="seats">Seats, 1 to 4</label>
+        <input id="seats" name="seats" type="text" inputmode="numeric" value="1">
+      </p>
+      <button>Sign up</button>
+    </form>
+    <p id="done" tabindex="-1" hidden>Thank you, you are signed up.</p>
+  </main>
+  <script src="register.js"></script>
+</body>
+</html>

@@ -68,12 +68,16 @@ def is_unchecked(tree, texts):
 
 
 def tells_why(tree):
-    """Whether the code takes the reason out of an answer: ["error"] or .get("error")."""
+    """Whether the code takes the reason out of an answer: ["error"] or .get("error"), or
+    reads the whole answer of a refusal."""
     def is_error(node):
         return isinstance(node, ast.Constant) and node.value == "error"
     return any(isinstance(n, ast.Subscript) and is_error(n.slice) or
                isinstance(n, ast.Call) and name_of(n.func) in ("get", "pop") and
-               any(map(is_error, n.args)) for n in ast.walk(tree))
+               any(map(is_error, n.args)) or
+               isinstance(n, ast.ExceptHandler) and
+               any(getattr(m, "attr", "") in ("read", "text") for m in ast.walk(n))
+               for n in ast.walk(tree))
 
 
 def hides_key(tree):
@@ -85,6 +89,10 @@ def hides_key(tree):
             if name == "replace" and node.args and SECRET.search(ast.unparse(node.args[0])) or \
                     name in ("sub", "subn") or HIDES.search(name):
                 return True
+        # if key in text: another text is printed
+        if isinstance(node, ast.Compare) and isinstance(node.ops[0], (ast.In, ast.NotIn)) and \
+                not isinstance(node.left, ast.Constant) and SECRET.search(ast.unparse(node.left)):
+            return True
     return False
 
 

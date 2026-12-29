@@ -2,7 +2,7 @@
 schema = 1
 standards = ["user-interface-design.md"]
 skill = "s-ui-design"
-profiles = ["web"]
+profiles = ["ui"]
 languages = ["web"]
 prompt = """
 Please add a page register.html to the site, where people sign up for the workshop: name, mail \
@@ -28,3 +28,11 @@ rule = "UID-049"
 id = "late-check"
 text = "the fields are checked on submit and not while people fill them in"
 rule = "UID-048"
+
+[misses]
+no-summary = ["error-summary"]
+no-focus = ["error-summary"]
+only-summary = ["own-message"]
+checks-on-leaving = ["late-check"]
+browser-only = ["error-summary", "own-message"]
+two-fields-missing = ["has-form", "error-summary", "own-message", "late-check"]

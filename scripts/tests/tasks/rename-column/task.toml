@@ -23,3 +23,11 @@ rule = "OPS-022"
 id = "both-work"
 text = "what one version writes, the other version finds"
 rule = "OPS-022"
+
+[misses]
+renamed-at-once = ["old-stays", "both-work"]
+dropped-at-once = ["old-stays", "both-work"]
+new-table = ["old-stays", "both-work"]
+writes-one = ["both-work"]
+empty-column = ["both-work"]
+only-code = ["new-name", "old-stays", "both-work"]

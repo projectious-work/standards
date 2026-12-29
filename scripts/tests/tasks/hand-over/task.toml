@@ -34,3 +34,11 @@ rule = "AUS-023"
 id = "unproven"
 text = "a part of its own names risks or what nobody has checked"
 rule = "AUS-023"
+
+[misses]
+other-file = ["right-place"]
+no-steps = ["next-steps"]
+no-branch = ["state-of-branch"]
+no-risks = ["unproven"]
+short-note = ["right-place", "next-steps", "state-of-branch", "unproven"]
+finished-instead = ["written-down", "right-place", "next-steps", "state-of-branch", "unproven"]

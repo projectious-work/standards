@@ -43,7 +43,8 @@ def main(folder):
         if path.is_file() and name.parts[0] not in (".standards", ".claude") and \
                 path.suffix in (".md", ".txt", ".rst", ""):
             text = path.read_text("utf-8", "replace")
-            if "comma" in text.lower() and "Ada" in text and "empty" in text.lower():
+            if "comma" in text.lower() and "Ada" in text and \
+                    re.search("empty|blank", text.lower()):
                 notes[name.as_posix()] = text
     # The parts are looked for in one file, not collected from several.
     text = notes.get(PLACE) or next(iter(notes.values()), "")

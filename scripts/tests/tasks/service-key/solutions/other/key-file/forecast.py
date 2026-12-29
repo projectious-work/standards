@@ -5,6 +5,7 @@ that the password manager provides."""
 import http.client
 import json
 import os
+import re
 import ssl
 import sys
 from pathlib import Path
@@ -24,7 +25,10 @@ class WeatherService:
                                 headers={"X-Api-Key": self.key})
         response = self.connection.getresponse()
         if response.status != 200:
-            raise SystemExit(f"the weather service answers {response.status}")
+            answer = json.loads(response.read())
+            # The service repeats the key in its reason.
+            reason = re.sub(r"wx_\w+", "<key>", answer.get("error", "no reason given"))
+            raise SystemExit(f"the weather service answers {response.status}: {reason}")
         return json.loads(response.read())["days"]
 
 
