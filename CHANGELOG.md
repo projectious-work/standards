@@ -25,6 +25,9 @@ All notable changes to the standards are listed here. The format follows
 - Six architecture briefs with expected results in the same suite: they show whether the advice of
   `s-architecture-decision` gets better or worse, and a unit test shows without an agent when a
   change to the ratings turns the advice around. Projects do not receive them. Roadmap: RM-78.
+- The checks of this repository look at licences and known vulnerabilities of all packages that
+  the project templates lock, and `scripts/macos-test.sh` tries the templates on a Mac. Projects
+  do not receive either. Roadmap: RM-77.
 
 ### Changed
 
@@ -40,6 +43,10 @@ All notable changes to the standards are listed here. The format follows
   findings. `VER-061` now says that a violation is never listed as a mistake of the check.
   Roadmap: RM-75.
 - `ARC-082`: the measurement covers waiting as well as processor time. Roadmap: RM-75.
+
+- `scripts/check.sh` in the templates for C and C++ tells clang-tidy where the system headers
+  of macOS are; existing projects that run on a Mac should copy the lines with `SDKROOT`
+  (`LNG-018`). Roadmap: RM-77.
 
 ### Removed
 
