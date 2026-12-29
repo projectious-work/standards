@@ -8,7 +8,7 @@
 # It tests the commit that is checked out. It needs a Mac with Apple silicon, macOS 13 or
 # newer, Apple's command line tools, about 8 GB of free disk space, and a network. Nothing
 # is installed on the Mac: all programs, caches, and test projects go into the folder
-# standards-runs/macos beside the checkout. No administrator rights, no account, no tokens.
+# trial-results/macos of the checkout, which git ignores. No administrator rights, no account, no tokens.
 # The result is report.md there. It names no user and no folder of yours.
 # Stopped with Ctrl-C? Start it again; what is downloaded stays.
 #
@@ -18,7 +18,8 @@ set -euo pipefail
 MAMBA=https://github.com/mamba-org/micromamba-releases/releases/download/2.10.0-1
 SOURCE=$(cd "$(dirname "$0")/.." && pwd)
 LOCKS=$SOURCE/scripts/macos-tools
-WORK=$(dirname "$SOURCE")/standards-runs/macos
+RESULTS=$SOURCE/trial-results # the same folder as that of scripts/trials
+WORK=$RESULTS/macos
 RUN=$WORK/run-$(date +%Y%m%d-%H%M%S)
 
 stop() { printf '\nSTOP: %s\n' "$*" >&2; exit 1; }
@@ -45,6 +46,7 @@ case "$WORK" in *[[:space:]]*) stop "the path of the checkout must not contain a
 [ -z "$(git -C "$SOURCE" status --porcelain)" ] || stop "the checkout has changes; commit or remove them"
 COMMIT=$(git -C "$SOURCE" rev-parse HEAD)
 mkdir -p "$WORK/bin" "$WORK/home" "$RUN/logs"
+[ -f "$RESULTS/.gitignore" ] || echo "*" >"$RESULTS/.gitignore"
 # Everything below runs with an environment of its own, so that no setting, key, or token of
 # yours is read, and caches stay in the folder. Only settings for a proxy are passed on.
 CLEAN=(env -i "HOME=$WORK/home" "PATH=$WORK/bin:$WORK/tools/bin:$WORK/python-tools/bin:/usr/bin:/bin:/usr/sbin:/sbin"
