@@ -43,4 +43,19 @@
   tests now pass with git 2.43 and with git 2.55.
 - **Wish of the owner:** scripts that they run work in their clone, also with uncommitted changes,
   and write to `tmp/` there.
-- **Second run on a Mac:** open.
+
+## 2026-12-29 Second run on a Mac
+
+- **Run:** commit `d83a773`, only TypeScript, web, and the checks of this repository. The four
+  checks of the two templates passed, so every template has passed on a Mac.
+- **`standards-merge`, one test:** `test_odd_names` wrote a file whose name is not UTF-8. macOS refuses
+  such a name. The test now puts it only into the index of git; the tool reads names from there.
+- **One run shows everything:** `scripts/check` stopped at the first class that failed, so the two
+  runs said nothing certain about the classes after it. It now runs all classes and names every
+  one that fails.
+- **Looked for more of the kind:** on Linux with names refused as on macOS, a temporary folder
+  behind a symbolic link, git 2.55, and no administrator rights, only this one of 916 tests failed.
+  No two files of a test differ only in upper and lower case.
+- **Not tried on a Mac:** the browser checks of the approval page (`risk`), and the checks of a
+  release (`platforms`, `build`). Tests that need PyYAML are skipped there; they run on Linux.
+- **Third run on a Mac:** open.

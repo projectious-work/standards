@@ -129,7 +129,8 @@ def test_names(python):
 
 
 def run_tests(python):
-    """Every test under one Python, the classes side by side; the number of tests."""
+    """Every test under one Python, the classes side by side; the number of tests. A class
+    that fails does not stop the others: one run shows everything that fails."""
     classes, expected = test_names(python)
     env = {**os.environ, "PYTHONPATH": str(ROOT / TESTS)}
 
@@ -137,14 +138,19 @@ def run_tests(python):
         r = subprocess.run([python, "-m", "unittest", name], cwd=ROOT, env=env, text=True,
                            capture_output=True, stdin=subprocess.DEVNULL)
         if r.returncode:
-            raise Failed(f"{name} under {python}\n{(r.stdout + r.stderr)[-6000:]}")
+            return name, (r.stdout + r.stderr)[-6000:], 0, 0
         skips = re.search(r"skipped=(\d+)", r.stderr)
         if skips:
             say(f"  {name}: {skips.group(1)} tests skipped, a tool is missing")
-        return (number(r"Ran (\d+) tests?", r.stderr), int(skips.group(1)) if skips else 0)
+        return name, "", number(r"Ran (\d+) tests?", r.stderr), int(skips.group(1)) if skips else 0
 
     with ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as pool:
-        ran, skipped = map(sum, zip(*pool.map(one, classes)))
+        results = list(pool.map(one, classes))
+    failed = {name: output for name, output, _, _ in results if output}
+    if failed:
+        raise Failed(f"{len(failed)} of {len(classes)} test classes failed under {python}: "
+                     f"{', '.join(failed)}\n" + "\n".join(failed.values()))
+    ran, skipped = sum(r[2] for r in results), sum(r[3] for r in results)
     if ran != expected:
         raise Failed(f"{ran} of {expected} tests ran under {python}")
     return ran - skipped

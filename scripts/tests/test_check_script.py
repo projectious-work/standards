@@ -3,10 +3,12 @@
 """Tests of scripts/check, the entry point of this repository (VER-067), in a clone whose
 slow checks are replaced."""
 import subprocess, sys, tempfile, unittest
+from importlib.machinery import SourceFileLoader
+from importlib.util import module_from_spec, spec_from_loader
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from support import commit_all, copy_repo, git, run
+from support import SCRIPTS, commit_all, copy_repo, git, run
 
 SLOW = "\nif __name__ == \"__main__\":"
 KEY = "AKIA" + "ABCDEFGHIJKLMNOP"
@@ -99,6 +101,22 @@ class CheckScriptTest(unittest.TestCase):
         path = self.repo / "standards.toml"
         self.change("standards.toml", path.read_text() + '\n[checks.merge]\nlint = "changed"\n')
         self.proves("Check: lint passed ")
+
+    def test_one_run_shows_every_class_that_fails(self):
+        tests = self.tmp / "tests"
+        tests.mkdir()
+        case = "import unittest\nclass T(unittest.TestCase):\n    def test(self): self.assertTrue(%s)\n"
+        for n, good in enumerate((0, 1, 1, 1, 1, 1, 1, 0)):
+            (tests / f"test_{n}.py").write_text(case % good)
+        loader = SourceFileLoader("check_script", str(SCRIPTS / "check"))
+        check = module_from_spec(spec_from_loader("check_script", loader))
+        loader.exec_module(check)
+        check.TESTS = str(tests)
+        with self.assertRaisesRegex(check.Failed, "^2 of 8 test classes failed .*: test_0.T, test_7.T\n"):
+            check.run_tests(sys.executable)
+        for n in (0, 7):
+            (tests / f"test_{n}.py").write_text(case % True)
+        self.assertEqual(check.run_tests(sys.executable), 8)
 
     def test_the_hook_runs_the_checks_of_a_push(self):
         remote = self.tmp / "remote.git"

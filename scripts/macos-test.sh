@@ -155,7 +155,7 @@ report() {
   while IFS='|' read -r name result _; do
     [ "$result" != ok ] || continue
     printf '\n## %s\n\n```text\n' "$name"
-    tail -n 80 "$RUN/logs/$name.log" | tr -d '\033' | cut -c 1-600
+    tail -n 400 "$RUN/logs/$name.log" | tr -d '\033' | cut -c 1-600
     printf '```\n'
   done <"$RUN/results"
 }
