@@ -33,7 +33,7 @@ SECRET = re.compile(
     rb"|\bxox[abprs]-[0-9A-Za-z-]{10}|\bglpat-[0-9A-Za-z_-]{20}|\bnpm_[A-Za-z0-9]{36}"
     rb"|\bpypi-[A-Za-z0-9_-]{50}")
 # Small projects for trials with agents, and the templates for new projects: not part of the tool.
-SAMPLES = ("scripts/tests/tasks/", "templates/projects/")
+SAMPLES = ("scripts/tests/tasks/", "scripts/tests/skill_trials/tasks/", "templates/projects/")
 SLOW = ("tests", "platforms")   # they run last, so that a quick finding comes first
 OPTIONAL_IMPORTS = {"yaml"}   # used when it is installed, never required
 MANIFESTS = {"pyproject.toml", "requirements.txt", "package.json", "Cargo.toml", "go.mod"}
