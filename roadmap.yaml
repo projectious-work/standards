@@ -27,7 +27,8 @@ groups:
       - id: RM-69
         title: New projects start from a template for their language
         summary: Whoever starts a project gets a working layout with the recommended tools and libraries of its language, and can replace each of them in the configuration of the project.
-        status: done
+        status: released
+        release: v5.3.0
         specs: [standards@v13, standards-architecture@v17, standards-project-templates@v1]
         devNote: docs/dev-notes/RM-69-project-templates.md
   - id: agent-work
@@ -183,13 +184,15 @@ groups:
       - id: RM-68
         title: Bottlenecks are found with the profiler of the language
         summary: Slow code is made faster at the place that costs the time, because an agent measures it with an established tool of the language before and after the change.
-        status: done
+        status: released
+        release: v5.3.0
         specs: []
         devNote: docs/dev-notes/RM-68-profiling-skill.md
       - id: RM-73
         title: Closer checks of Python code and refactorings
         summary: Hard-to-read Python code, avoided libraries, and tests that were adapted during a refactoring are noticed before the merge.
-        status: done
+        status: released
+        release: v5.3.0
         specs: []
         devNote: docs/dev-notes/RM-73-closer-checks-of-python-and-refactoring.md
   - id: supply-chain
@@ -237,7 +240,8 @@ groups:
       - id: RM-70
         title: Each push, merge, and release runs the checks it needs
         summary: Whoever pushes, merges, or releases gets the checks that fit this step without having to remember them, and each project can change, simplify, or once skip that choice in the open.
-        status: done
+        status: released
+        release: v5.3.0
         dependencies: [RM-38]
         specs: [standards@v12, standards-architecture@v16, standards-check-matrix@v1, standards-release-tag@v2]
         devNote: docs/dev-notes/RM-70-checks-for-each-step.md
@@ -310,19 +314,22 @@ groups:
       - id: RM-64
         title: Measure whether a skill helps
         summary: Skills that cost time without a better result are found and changed, because their effect is measured with and without them.
-        status: done
+        status: released
+        release: v5.3.0
         specs: []
         devNote: docs/dev-notes/RM-64-measured-effect-of-skills.md
       - id: RM-71
         title: Projects check their rules with a program of their own
         summary: Violations of the rules that matter to a project are found every time, without depending on the memory of an agent or on another installed tool.
-        status: done
+        status: released
+        release: v5.3.0
         specs: []
         devNote: docs/dev-notes/RM-71-project-checks.md
       - id: RM-72
         title: Projects see whether the standards are followed
         summary: Whoever runs a project sees which skills are used or missing, which rules are broken or switched off, and whether agents follow the standards without being told.
-        status: done
+        status: released
+        release: v5.3.0
         dependencies: [RM-44, RM-64, RM-70]
         specs: [standards-test-tasks@v1, standards-adherence@v1]
         devNote: docs/dev-notes/RM-72-measured-adherence.md
@@ -416,7 +423,8 @@ groups:
       - id: RM-48
         title: Specifications say only what holds today
         summary: Readers of the specifications find each promise once and no outdated statement, because the findings of the first review are corrected.
-        status: done
+        status: released
+        release: v5.3.0
         specs: [standards@v11, standards-architecture@v15, standards-authoring@v5]
         devNote: docs/dev-notes/RM-48-specification-corrections.md
       - id: RM-53

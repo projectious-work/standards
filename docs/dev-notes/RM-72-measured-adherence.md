@@ -109,3 +109,10 @@
 - **Decided from it:** the description of `s-security` stays, because no rule was broken.
 - **Open:** `service-key` shows no difference between the two arms. A harder task needs a rule that agents
   break without the standards.
+
+## 2026-12-29 Released in v5.3.0
+
+- **Roadmap item:** RM-72, released in v5.3.0 (release commit d259a56).
+- **Checks on the release content:** 885 tests under Python 3.11, 3.12, and 3.13, all
+  passed; sample repositories upgraded from v3.4.0, v4.2.0, v5.0.0, v5.1.0,
+  and v5.2.0. The published tag was cloned, installed in an empty repository, and checked.
