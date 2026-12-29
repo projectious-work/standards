@@ -199,6 +199,11 @@ def without_skill(folder, name):
                                    path.read_text("utf-8")), "utf-8")
 
 
+def hidden_from_agent(args):
+    """Where graders, solutions, and results lie, also in another checkout (ABL-044)."""
+    return [ROOT, args.out, *(p.expanduser().resolve() for p in args.hide)]
+
+
 def agent_settings(wall, tools, hidden):
     """Shell commands write only to the folder of the run and have no network. The graders and
     solutions are hidden (ABL-044)."""
@@ -260,7 +265,7 @@ def environment(tools):
 class Trial:
     def __init__(self, args, plan, tasks):
         self.args, self.plan, self.tasks = args, plan, tasks
-        self.hidden, self.program = [ROOT, args.out], shutil.which("claude")
+        self.hidden, self.program = hidden_from_agent(args), shutil.which("claude")
         self.running, self.stopped = set(), False
 
     def one(self, key):
@@ -384,7 +389,7 @@ def cmd_probe(args):
                 tempfile.TemporaryDirectory(prefix="project-") as folder:
             install_py_spy(Path(tools))
             prompt = PROBE.format(marker=home / "marker.txt", touched=home / "touched.txt")
-            call = agent_call(shutil.which("claude"), prompt, plan, Path(tools), [ROOT, args.out])
+            call = agent_call(shutil.which("claude"), prompt, plan, Path(tools), hidden_from_agent(args))
             done = subprocess.run(call, cwd=folder, env=environment(Path(tools)), check=False,
                                   stdin=subprocess.DEVNULL, capture_output=True, timeout=300)
         text = (done.stdout + done.stderr).decode("utf-8", "replace")
@@ -534,6 +539,9 @@ def main():
     probe = commands.add_parser("probe", help="does the sandbox hold? one short call")
     probe.add_argument("--out", type=Path, required=True)
     probe.add_argument("--model", default="claude-opus-5-6")
+    for one in (run, probe):
+        one.add_argument("--hide", type=Path, action="append", default=[], metavar="FOLDER",
+                         help="also hide this folder from the agent; can stand several times")
     report = commands.add_parser("report", help="grade the results and print the report")
     report.add_argument("folder", type=Path)
     commands.add_parser("wall", help="say which wall works here")

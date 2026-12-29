@@ -1,0 +1,66 @@
+[
+  {
+    "name": "rooms_list_bookings",
+    "description": "List the bookings of a room.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "room": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "room"
+      ]
+    }
+  },
+  {
+    "name": "rooms_find_free",
+    "description": "Find the rooms without a booking on one day, with their seats. Use it when somebody needs a room; use rooms_list_bookings to see what a known room is used for. Returns all free rooms, at most 50. Example: {\"day\": \"2027-03-01\"}",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "day": {
+          "type": "string",
+          "format": "date",
+          "description": "The day as YYYY-MM-DD."
+        }
+      },
+      "required": [
+        "day"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "day": {
+          "type": "string"
+        },
+        "rooms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "room": {
+                "type": "string"
+              },
+              "seats": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "room",
+              "seats"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "day",
+        "rooms"
+      ]
+    }
+  }
+]

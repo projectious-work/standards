@@ -76,7 +76,7 @@ def files():
 
 def python_files():
     named = [f for f in files() if f.endswith(".py")]
-    return [*named, "scripts/check"]
+    return [*named, "scripts/check", "scripts/trials"]
 
 
 def secrets(base):
