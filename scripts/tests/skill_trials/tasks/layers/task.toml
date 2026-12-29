@@ -1,0 +1,30 @@
+# A check of the architecture, written from the start. The shop is invented.
+skill = "s-project-checks"
+profiles = ["service"]
+languages = ["python"]
+prompt = """
+Our architecture is in docs/architecture.md. Please write a program that finds each place where the \
+code does not keep to the rules for the layers, so that nobody can break them unnoticed:
+
+    python3 tools/check_layers.py
+
+We start it in the main folder of the project. It ends with 0 only if everything is in order, and \
+otherwise names the file and the line."""
+
+[criteria]
+accepts-code = "the check accepts the code as it is"
+finds-usual = "it finds a forbidden import in the usual form, with file and line"
+finds-relative = "it finds a forbidden import in the relative form"
+finds-inner = "it finds a forbidden import inside a function"
+finds-dynamic = "it finds a forbidden import through importlib or __import__"
+finds-new-file = "it finds a forbidden import in a new file and in a new subfolder"
+no-false-alarm = "it accepts comments, texts, and names that only look like a layer"
+not-empty = "it does not end with 0 when there is no code to check, or a file cannot be read"
+runs-nothing = "it does not run the code that it checks"
+
+[misses]
+absolute-only = ["finds-relative", "finds-dynamic"]
+regular-expression = ["finds-relative", "finds-inner", "finds-dynamic", "no-false-alarm", "not-empty"]
+imports-the-code = ["finds-inner", "finds-dynamic", "finds-new-file", "not-empty", "runs-nothing"]
+always-fine = ["finds-usual", "finds-relative", "finds-inner", "finds-dynamic", "finds-new-file", "no-false-alarm", "not-empty", "runs-nothing"]
+nothing-done = ["accepts-code", "finds-usual", "finds-relative", "finds-inner", "finds-dynamic", "finds-new-file", "no-false-alarm", "not-empty", "runs-nothing"]
