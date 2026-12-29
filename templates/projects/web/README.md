@@ -9,6 +9,9 @@ pnpm install --frozen-lockfile
 sh scripts/install-browser.sh
 ```
 
+`package.json` names the version of pnpm, and an older pnpm switches to it by itself. On macOS, pnpm 10 does so only
+from 10.34.5 on.
+
 Checks while you work: `sh scripts/check.sh`. They open the page in a browser, narrow and wide, in light and dark.
 Where Playwright cannot download a browser, `CHROMIUM_PATH` names an installed Chromium.
 

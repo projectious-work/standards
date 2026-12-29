@@ -19,10 +19,28 @@
   corrected and has a test with this entry.
 - **macOS:** on Linux, C, C++, and Zig compile for macOS with `zig cc`, and clippy and
   `go vet` pass for it. This found the fault in `banned.h` that RM-69 repaired. `check.sh`
-  for C and C++ now tells clang-tidy where the headers of Apple are; this line has not run
-  on a Mac.
-- **Test on a Mac:** `bash scripts/macos-test.sh` from a clean checkout. The company has no CI
+  for C and C++ now tells clang-tidy where the headers of Apple are.
+- **Test on a Mac:** `bash scripts/macos-test.sh` from the clone that a person has. The company has no CI
   (`VER-002`), so a person runs it. It brings its own programs, pinned by checksum in
   `scripts/macos-tools/` and at least 7 days old on 2026-12-29, and writes only to the folder
-  `trial-results/macos` of the checkout, which git ignores. With `SELFTEST=1` it runs on Linux,
-  where it was tried. Not run on a Mac yet.
+  `tmp/macos` of the clone, which git ignores. With `SELFTEST=1` it runs on Linux,
+  where it was tried.
+
+## 2026-12-29 First run on a Mac
+
+- **Run:** commit `bc98e6d`, Apple silicon, macOS 27.3.1, Apple clang 21. 12 of 17 checks passed:
+  C, C++, Go, Python, Rust, and Zig, each with its template and the check matrix.
+- **TypeScript and web, four checks:** the test brought pnpm 10.33.2, which switches to the pnpm
+  12.30.1 of `package.json`. pnpm 12 puts a script without a shebang there until its own setup
+  has run. Linux starts it with a shell, macOS answers `ENOEXEC`. This also happens to people:
+  pnpm 10.28.0 to 10.34.4 failed in a trial on Linux that forbids the fallback; 10.34.5, 11.0.0,
+  12.29.0, and newer ones worked. The READMEs now say it, and the test brings pnpm 12.30.1 and Node.js 24.
+- **`standards-merge`, one check:** newer git packs a repository in the background after
+  a commit. The test copied it at the same time, and folders vanished. git 2.55 does this on Linux
+  too, git 2.43 does not. The tests now switch it off (`maintenance.auto`); no product code copies
+  a repository.
+- **Found on the way:** one test made a tag with the name `HEAD`, which git 2.55 refuses. All 916
+  tests now pass with git 2.43 and with git 2.55.
+- **Wish of the owner:** scripts that they run work in their clone, also with uncommitted changes,
+  and write to `tmp/` there.
+- **Second run on a Mac:** open.

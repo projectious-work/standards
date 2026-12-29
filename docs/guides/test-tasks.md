@@ -14,7 +14,7 @@ scripts/trials             # one run each of the new test tasks, the briefs, and
 ```
 
 It asks before it starts and then needs nobody. After a stop, the same command goes on. It works on
-a copy of the commit that is checked out, writes only to the ignored folder `trial-results/`, and
+a copy of the commit that is checked out, writes only to the ignored folder `tmp/trials/`, and
 packs the reports and results into one ZIP file there. `--runs 3` makes three runs of each,
 and a name such as `briefs` or `all-tasks` picks a trial. `--help` explains the rest.
 

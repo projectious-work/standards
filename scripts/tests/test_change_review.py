@@ -287,7 +287,7 @@ class ChangeReviewTest(unittest.TestCase):
     def test_commits_that_do_not_fit(self):
         """STC-002, STC-003: the message goes to standard error."""
         git(self.repo, "config", "core.warnAmbiguousRefs", "false")
-        git(self.repo, "tag", "HEAD", "main")
+        git(self.repo, "update-ref", "refs/tags/HEAD", "main")   # newer git refuses this name
         self.assertEqual(len(self.files()), 3)
         git(self.repo, "tag", "-d", "HEAD")
         self.fails(self.call(base="^main"), "names no commit")

@@ -16,9 +16,10 @@ The trials:
     all-tasks   every test task but the briefs; only when you name it
 
 It asks first and then needs nobody. Stop it with Ctrl-C and start it again: it repeats only what
-is missing, as long as the same commit is checked out. Everything is written to the folder
-trial-results/, which git ignores. The agents work on a copy of the present commit, so that you
-can go on in this folder; changes without a commit are not part of a trial.
+is missing, as long as the same commit is checked out. The results are written to tmp/trials/ of
+this clone, which git ignores. The agents work on a copy of the present commit, in the temporary
+folder of the system, because they must not see the solutions. You can go on in this clone;
+changes without a commit are not part of a trial.
 
 The runs count against the plan with which `claude` is signed in, never an API key.
 """
@@ -44,7 +45,8 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-WORK = ROOT / "trial-results"
+WORK = ROOT / "tmp" / "trials"
+OLD_WORK = ROOT / "trial-results"   # until December 2026
 SUITE, SKILLS = "scripts/tests/task_suite.py", "scripts/tests/skill_trials/trial.py"
 # The tasks whose results are missing or belong to an older prompt. Change this list when a
 # complete run is recorded.
@@ -374,7 +376,11 @@ def main():
             raise Stop("claude is missing; in aibox, add the harness claude to aibox.toml, "
                        "then: aibox apply")
         sign_in()
-    WORK.mkdir(exist_ok=True)
+    if OLD_WORK.is_dir():
+        say(f"Note: older results are in {OLD_WORK.name}/ and do not count here. A trial that "
+            "was stopped there starts again and costs again. Delete the folder when you do not "
+            "need it any more.")
+    WORK.mkdir(parents=True, exist_ok=True)
     (WORK / ".gitignore").write_text("*\n", "utf-8")
     if Path(tempfile.gettempdir()).resolve().is_relative_to(ROOT):
         raise Stop("TMPDIR lies in the repository; name a folder outside of it")

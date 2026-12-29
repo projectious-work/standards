@@ -7,6 +7,9 @@ pnpm install --frozen-lockfile
 node src/cli.ts tasks.json
 ```
 
+`package.json` names the version of pnpm, and an older pnpm switches to it by itself. On macOS, pnpm 10 does so only
+from 10.34.5 on.
+
 Without a file, the environment variable `STARTER_APP_FILE` names it. A task has a `title` and a time `due` with a
 time zone:
 

@@ -1,5 +1,6 @@
 @EXPLICIT
 https://conda.anaconda.org/conda-forge/osx-arm64/golangci-lint-2.16.0-h2ef8fd1_1.conda#sha256:420efe9181ccaa2efc7e7fc7be5e2f8db51b48558e8ef46c753ec429a1191279
+https://conda.anaconda.org/conda-forge/osx-arm64/c-ares-1.34.9-h74c22ad_0.conda#sha256:74b52d784b3576643da3aea1240a4120c1f25ee057f14ae5a89e8a7b3fb2e69f
 https://conda.anaconda.org/conda-forge/osx-arm64/libpython-3.13.18-h356d4a8_101_cp313.conda#sha256:7b93f71d205f97a2fc9e701b9a35a12791cd69060d650f92171ddcc6cba271ea
 https://conda.anaconda.org/conda-forge/osx-arm64/libexpat-2.11.0-h367fcd6_0.conda#sha256:d65a925b2a1c9356d37ee9417ff6e03bf31b91dfb0c3dc519ca5948488b17305
 https://conda.anaconda.org/conda-forge/osx-arm64/libcxx-23.1.7-hc645fd0_0.conda#sha256:16f8f5fff8f2c67b46309dff79388bcb0967790dca51204cf4e862bad80e0964
@@ -11,6 +12,7 @@ https://conda.anaconda.org/conda-forge/osx-arm64/libmpdec-4.0.0-h84a0fba_2.conda
 https://conda.anaconda.org/conda-forge/osx-arm64/libffi-3.7.0-h47dc5ef_1.conda#sha256:2783389a7b9dda04c62cc54c6bbeb03dd3cef24b3fc642715d02a3fa19464a9a
 https://conda.anaconda.org/conda-forge/osx-arm64/bzip2-1.0.8-h4e30115_10.conda#sha256:8ec22f0ba25cbfc2e64d70cf29459eccd7ffdf6436f6a6ff15bbfef799f7d4f6
 https://conda.anaconda.org/conda-forge/osx-arm64/libuv-1.52.1-h1a92334_1.conda#sha256:4f47de9de1990efd998edbbd6793f89c8f02ffde987ae8120b1c006acefd2a04
+https://conda.anaconda.org/conda-forge/osx-arm64/libev-4.33-h1a92334_3.conda#sha256:c0100064506ae8abb432c5a506d474f10af2cf48c33d62bc221fb28b6d6ff6ac
 https://conda.anaconda.org/conda-forge/osx-arm64/llvm-openmp-23.1.7-ha11b98b_0.conda#sha256:dab8d391ac3e5f1fcc4ed03fa6a15a44063a578a0fc8f6c8b914a506e987239b
 https://conda.anaconda.org/conda-forge/osx-arm64/icu-79.1-py311h7f96da7_0.conda#sha256:45c4961b3bdf4e95b9f37f69fe9531449789a3737dc4006b8e582747c6c2dc09
 https://conda.anaconda.org/conda-forge/osx-arm64/tk-8.6.13-hbeba79b_4.conda#sha256:857d89087ae7f2c328cf256728affcb7343031a148b4af847334d248a9cf564c
@@ -32,8 +34,9 @@ https://conda.anaconda.org/conda-forge/noarch/tzdata-2026e-h5d301ff_0.conda#sha2
 https://conda.anaconda.org/conda-forge/noarch/python_abi-3.13-9_cp313.conda#sha256:9dc0cb6a20ebc7e9bcd8c6868f2bec083c114b0ba20b7118405c036533d5c522
 https://conda.anaconda.org/conda-forge/osx-arm64/rust-1.100.1-hdba5ebf_1.conda#sha256:d31e14b7a6624778a1a56ba2ecc3409c10c8d50cc86a16892843b2295f90880f
 https://conda.anaconda.org/conda-forge/osx-arm64/openssl-3.6.5-h55eecbc_0.conda#sha256:44fbc526456571a9fb8fa18157f6f269d4d4bd40eef20183a93b9c9296f94497
+https://conda.anaconda.org/conda-forge/osx-arm64/libnghttp2-1.72.0-hf8569fa_0.conda#sha256:a504ec62612a24b7120f69406b62586950a567d6fafd920f60c199d0de39b179
 https://conda.anaconda.org/conda-forge/osx-arm64/python-3.13.18-h7ab1b9b_101_cp313.conda#sha256:132c882d488b6db48d3e4221b82561c562e11be355bba4225000df6e2d0585ec
-https://conda.anaconda.org/conda-forge/osx-arm64/nodejs-22.24.0-hcc97e10_0.conda#sha256:6ccd0629440f51d12ca072a447adc31ea759a9bfedaa67822e968c3f152aecae
 https://conda.anaconda.org/conda-forge/osx-arm64/krb5-1.22.3-hb6bde72_1.conda#sha256:189c8f0f0c9fe1a5de178de044e8215353db64dfb4acdfa18b2fe14378677604
-https://conda.anaconda.org/conda-forge/osx-arm64/pnpm-10.33.2-h803e193_0.conda#sha256:a507145a7a322429e399c07ca87f1dab90643138136683465d80364b8a24ed19
+https://conda.anaconda.org/conda-forge/osx-arm64/nodejs-24.24.0-hc3aac99_0.conda#sha256:ba3c3df3e162a161613eb89825b1c6316182ccaa287598899564423e15b066b2
+https://conda.anaconda.org/conda-forge/osx-arm64/pnpm-12.30.1-he1c3c57_0.conda#sha256:061b51e593685c2acbf8ca0e03b605d307991701b5804fb82a8371bcb3891440
 https://conda.anaconda.org/conda-forge/noarch/pip-26.3.1-pyh145f28c_0.conda#sha256:6af74714374c2e31cbcf04343fd131e8dcef517a3c0a68fb3592020633234b8b

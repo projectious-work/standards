@@ -48,6 +48,12 @@ All notable changes to the standards are listed here. The format follows
   of macOS are; existing projects that run on a Mac should copy the lines with `SDKROOT`
   (`LNG-018`). Roadmap: RM-77.
 
+- The READMEs of the templates for TypeScript and for HTML with CSS name the pnpm that works on
+  macOS: pnpm 10 before 10.34.5 cannot switch to the version of `package.json` there.
+  Roadmap: RM-77.
+- `scripts/trials` and `scripts/macos-test.sh` write their results to `tmp/` of the clone. Results
+  in an older folder `trial-results/` do not count any more. Roadmap: RM-77.
+
 ### Removed
 
 - Skill `s-profiling` with `ARC-084` to `ARC-090`, and `VER-057`, `VER-059`, and `VER-060`:
