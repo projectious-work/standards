@@ -1,0 +1,11 @@
+[
+  {
+    "name": "rooms_list_bookings",
+    "description": "List the bookings of a room.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {"room": {"type": "string"}},
+      "required": ["room"]
+    }
+  }
+]

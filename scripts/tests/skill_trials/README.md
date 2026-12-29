@@ -22,7 +22,8 @@ after it, so `run` leaves its tasks out now; commit b2b6e15 still has the skill.
 
 ## Run it
 
-You need Python 3.11, git, `claude` (signed in), and bubblewrap.
+You need Python 3.11, git, `claude` (signed in), and bubblewrap. `scripts/trials skills`
+does steps 2 to 4 and packs the results.
 
 1. `python3 scripts/tests/skill_trials/trial.py check` tries the graders on right and wrong solutions.
    It costs nothing and takes about three minutes.
@@ -35,3 +36,6 @@ The programs of an agent run behind bubblewrap: they write only to the folder of
 network. Where bubblewrap cannot start, for example in many containers, `--wall container` (before the
 command: `trial.py --wall container run …`) trusts the container instead. Then the agent can read
 everything in it and reach the network, so nothing may lie there that it must not see.
+
+If the graders and solutions also lie in another folder, for example because you run the trial in a copy
+of your checkout, name that folder with `--hide <folder>` after `run` or `probe`.

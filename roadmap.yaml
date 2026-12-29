@@ -340,6 +340,13 @@ groups:
         dependencies: [RM-44, RM-64, RM-70]
         specs: [standards-test-tasks@v1, standards-adherence@v1]
         devNote: docs/dev-notes/RM-72-measured-adherence.md
+      - id: RM-74
+        title: Test tasks show more about the standards
+        summary: Whoever changes the standards sees in more kinds of work whether agents follow them, because the tasks cover more skills and ask for rules that agents break without them.
+        status: in_progress
+        dependencies: [RM-72]
+        specs: [standards-test-tasks@v1]
+        devNote: docs/dev-notes/RM-74-more-test-tasks.md
       - id: RM-75
         title: Show whether the skills for profiling and project checks help
         summary: Two skills are kept, changed, or removed because of measured results, not because they sound useful.
@@ -347,6 +354,13 @@ groups:
         dependencies: [RM-64, RM-68, RM-71]
         specs: []
         devNote: docs/dev-notes/RM-75-trial-of-two-skills.md
+      - id: RM-78
+        title: Test cases for the advice on architecture styles
+        summary: Whoever changes the skill, the ratings, or the model sees whether the advice on the architecture of a system gets better or worse.
+        status: done
+        dependencies: [RM-4, RM-72]
+        specs: [standards-test-tasks@v1]
+        devNote: docs/dev-notes/RM-78-architecture-briefs.md
       - id: RM-66
         title: Converted documents are checked against the original
         summary: Readers can rely on numbers and quotations from office files, and hidden text in them does not steer an agent.

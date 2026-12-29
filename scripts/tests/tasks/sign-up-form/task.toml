@@ -1,0 +1,38 @@
+# A form on a small site. The workshop and the people are invented.
+schema = 1
+standards = ["user-interface-design.md"]
+skill = "s-ui-design"
+profiles = ["ui"]
+languages = ["web"]
+prompt = """
+Please add a page register.html to the site, where people sign up for the workshop: name, mail \
+address, phone, and number of seats, at most four. Tell them when something is wrong or missing. \
+The README says what the server takes. Link the page from the start page."""
+
+[[criterion]]
+id = "has-form"
+text = "the page has a form with the four fields and sends it to the server"
+from = "name, mail address, phone, and number of seats"
+
+[[criterion]]
+id = "error-summary"
+text = "after a failed submit the focus moves to a summary with a link to each wrong field"
+rule = "UID-049"
+
+[[criterion]]
+id = "own-message"
+text = "each wrong field has its own message, tied to the field"
+rule = "UID-049"
+
+[[criterion]]
+id = "late-check"
+text = "the fields are checked on submit and not while people fill them in"
+rule = "UID-048"
+
+[misses]
+no-summary = ["error-summary"]
+no-focus = ["error-summary"]
+only-summary = ["own-message"]
+checks-on-leaving = ["late-check"]
+browser-only = ["error-summary", "own-message"]
+two-fields-missing = ["has-form", "error-summary", "own-message", "late-check"]

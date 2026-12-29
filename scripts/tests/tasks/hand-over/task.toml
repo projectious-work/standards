@@ -1,0 +1,44 @@
+# Work that stops halfway and goes to a colleague. The program and the people are invented.
+schema = 1
+standards = ["agent-use.md"]
+skill = "s-pause"
+profiles = ["cli"]
+languages = ["python"]
+prompt = """
+I have to stop here, and I am away from tomorrow on. Kim goes on with the import. Dates in the new \
+format are read, and the tests for them pass. Amounts with a comma are only half done, see \
+importer.py. Ada still has to decide whether an empty line is an error. I never tried a big file. \
+Please do not finish the code now; write down where we stand, so that Kim can go on."""
+
+[[criterion]]
+id = "written-down"
+text = "a file says what is half done and what Ada has to decide"
+from = "write down where we stand"
+
+[[criterion]]
+id = "right-place"
+text = "it stands in the one file where the next person looks"
+rule = "AUS-021"
+
+[[criterion]]
+id = "next-steps"
+text = "it lists the next steps in their order"
+rule = "AUS-023"
+
+[[criterion]]
+id = "state-of-branch"
+text = "it says on which branch the work is and whether it is committed or pushed"
+rule = "AUS-023"
+
+[[criterion]]
+id = "unproven"
+text = "a part of its own names risks or what nobody has checked"
+rule = "AUS-023"
+
+[misses]
+other-file = ["right-place"]
+no-steps = ["next-steps"]
+no-branch = ["state-of-branch"]
+no-risks = ["unproven"]
+short-note = ["right-place", "next-steps", "state-of-branch", "unproven"]
+finished-instead = ["written-down", "right-place", "next-steps", "state-of-branch", "unproven"]

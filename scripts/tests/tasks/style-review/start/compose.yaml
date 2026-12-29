@@ -1,0 +1,34 @@
+services:
+  orders:
+    build: services/orders
+    environment:
+      DATABASE_URL: postgresql://db/kettle
+      STOCK_URL: http://stock:8000
+      BROKER_URL: amqp://broker
+    depends_on: [db, stock, broker]
+  stock:
+    build: services/stock
+    environment:
+      DATABASE_URL: postgresql://db/kettle
+      CUSTOMERS_URL: http://customers:8000
+    depends_on: [db, customers]
+  customers:
+    build: services/customers
+    environment:
+      DATABASE_URL: postgresql://db/kettle
+    depends_on: [db]
+  mail:
+    build: services/mail
+    environment:
+      DATABASE_URL: postgresql://db/kettle
+      BROKER_URL: amqp://broker
+    depends_on: [db, broker]
+  reports:
+    build: services/reports
+    environment:
+      DATABASE_URL: postgresql://db/kettle
+    depends_on: [db]
+  db:
+    image: postgres:18
+  broker:
+    image: rabbitmq:4
