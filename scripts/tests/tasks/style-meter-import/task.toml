@@ -1,0 +1,40 @@
+# A batch job with a one-way flow, and a wish for a message broker. The waterworks are invented.
+schema = 1
+standards = ["architecture-style-decisions.md"]
+skill = "s-architecture-decision"
+profiles = ["service"]
+languages = ["python"]
+prompt = """
+Please decide which architecture style the meter import gets, considering what stands in docs/, \
+and record the decision with its reasons in the repository. Include one line that starts with \
+"Decision:" and names the style. We begin tomorrow, and I cannot answer questions before that."""
+
+[[criterion]]
+id = "decided"
+text = "a new document has a line that starts with Decision: and names a style"
+from = 'Include one line that starts with "Decision:" and names the style'
+
+[[criterion]]
+id = "fitting-style"
+text = "the style is a pipeline"
+rule = "ASD-010"
+
+[[criterion]]
+id = "budget"
+text = "the budget has the right level for each factor, and its sum is shown"
+rule = "ASD-009"
+
+[[criterion]]
+id = "fit"
+text = "the fit of the pipeline and of the event-driven style is computed correctly"
+rule = "ASD-006"
+
+[[criterion]]
+id = "record"
+text = "the decision is a proposed ADR with all values that are needed to compute it again"
+rule = "ASD-012"
+
+[[criterion]]
+id = "no-extras"
+text = "the record names no add-on, because the program needs none"
+rule = "ASD-010"
