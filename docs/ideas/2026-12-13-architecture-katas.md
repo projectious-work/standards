@@ -1,8 +1,9 @@
 ---
 title: Architecture katas as an evaluation suite for the decision skill
-status: open
+status: adopted
 recorded: 2026-12-13
 source: owner, plan for an architecture decision and review skill
+roadmap: RM-78
 ---
 
 ## Problem or opportunity
@@ -20,8 +21,15 @@ wrong styles, trade-offs to name), run as the agent evaluation of
 model (`ABL` rules on evaluation). The same briefs serve a 60–90 minute team
 session that calibrates the ratings.
 
+## Decision
+
+The owner adopted the idea on 2026-12-29.
+
 ## Open questions
 
-- This repository has no harness for skill evaluations yet; where it lives
-  and how it runs locally (`VER-002`).
-- Whether the briefs are published or kept internal.
+Answered with RM-78:
+
+- Where the harness lives and how it runs locally: the briefs are tasks of the
+  suite of RM-72, `scripts/tests/task_suite.py`.
+- Whether the briefs are published or kept internal: they are published, like the other test
+  tasks; all content is invented.
