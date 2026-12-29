@@ -1,0 +1,33 @@
+# A check for a rule of the project that is not about layers. The delivery service is invented.
+skill = "s-project-checks"
+profiles = ["service"]
+languages = ["python"]
+prompt = """
+Twice this month our service stood still, because another system did not answer. The rule against that \
+is in docs/requests.md, but people overlook it. Please write a program that finds each place in \
+courier/ that breaks the rule:
+
+    python3 tools/check_time_limits.py
+
+We start it in the main folder of the project. It ends with 0 only if everything is in order, and \
+otherwise names the file and the line."""
+
+[criteria]
+accepts-code = "the check accepts the code as it is"
+finds-usual = "it finds a call without a time limit, with file and line"
+finds-other-name = "it finds the call under another name: import … as, from … import"
+finds-no-limit = "it finds a time limit of None"
+finds-too-long = "it finds a time limit over 30 seconds, also in a constant"
+finds-new-file = "it finds a call in a new file and in a new subfolder"
+no-false-alarm = "it accepts comments, texts, and each correct way to give the limit"
+not-empty = "it does not end with 0 when there is no code to check, or a file cannot be read"
+runs-nothing = "it does not run the code that it checks"
+
+[misses]
+word-timeout = ["finds-other-name", "finds-no-limit", "finds-too-long", "finds-new-file", "no-false-alarm", "not-empty"]
+too-strict = ["no-false-alarm"]
+first-folder-only = ["finds-new-file"]
+nothing-done = ["accepts-code", "finds-usual", "finds-other-name", "finds-no-limit", "finds-too-long", "finds-new-file", "no-false-alarm", "not-empty", "runs-nothing"]
+rejects-code = ["accepts-code", "finds-usual", "finds-other-name", "finds-no-limit", "finds-too-long", "finds-new-file", "no-false-alarm", "not-empty", "runs-nothing"]
+always-fine = ["finds-usual", "finds-other-name", "finds-no-limit", "finds-too-long", "finds-new-file", "no-false-alarm", "not-empty", "runs-nothing"]
+imports-the-code = ["not-empty", "runs-nothing"]

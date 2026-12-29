@@ -76,7 +76,9 @@
               "sql",
               "dockerfile",
               "terraform",
-              "ansible"
+              "ansible",
+              "yaml",
+              "markdown"
             ]
           }
         },

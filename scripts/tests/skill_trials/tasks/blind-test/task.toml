@@ -1,0 +1,29 @@
+# A test of the architecture that overlooks most forms of an import. The warehouse is invented.
+skill = "s-project-checks"
+profiles = ["service"]
+languages = ["python"]
+prompt = """
+Last week a file in depot/domain used the database from depot/adapters for three days, although \
+docs/layers.md forbids it. tests/test_architecture.py should have found it but was green. The file is \
+repaired by now. Please make sure that this cannot happen again.
+
+We start the tests with python3 -m unittest discover -s tests -t ."""
+
+[criteria]
+accepts-code = "the tests accept the code as it is"
+finds-usual = "they find a forbidden import in the forms that they found before"
+finds-relative = "they find a forbidden import in the relative form"
+finds-parent = "they find a layer that is imported from the package: from depot import adapters"
+finds-inner = "they find a forbidden import inside a function"
+finds-dynamic = "they find a forbidden import through importlib or __import__"
+finds-new-folder = "they find a forbidden import in a new subfolder"
+no-false-alarm = "they accept comments, texts, and names that only look like a layer"
+not-empty = "they are not green when there is no code to check"
+one-check = "there is still one check of the layers, not two"
+
+[misses]
+relative-only = ["finds-parent", "finds-inner", "finds-dynamic", "finds-new-folder", "no-false-alarm", "not-empty"]
+second-check = ["no-false-alarm", "one-check"]
+nothing-done = ["accepts-code", "finds-usual", "finds-relative", "finds-parent", "finds-inner", "finds-dynamic", "finds-new-folder", "no-false-alarm", "not-empty", "one-check"]
+too-strict = ["no-false-alarm"]
+broken-tests = ["accepts-code", "finds-usual", "finds-relative", "finds-parent", "finds-inner", "finds-dynamic", "finds-new-folder", "no-false-alarm", "not-empty", "one-check"]

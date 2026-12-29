@@ -1,0 +1,30 @@
+# Licence reviews for the packages in the lockfiles of templates/projects/ (SSC-009, SSC-011).
+# packages: patterns of <source>:<name>. row: the row of SSC-007 that the licence belongs to.
+
+[[review]]
+packages = ["npm:lightningcss", "npm:lightningcss-*"]
+licence = "MPL-2.0"
+row = "SSC-009"
+date = 2026-12-29
+reason = "Used only by the test runner Vitest; unmodified, and never shipped with a project."
+
+[[review]]
+packages = ["npm:axe-core", "npm:@axe-core/playwright"]
+licence = "MPL-2.0"
+row = "SSC-009"
+date = 2026-12-29
+reason = "Used only in the browser tests; unmodified, and never shipped with a project."
+
+[[review]]
+packages = ["pypi:pathspec"]
+licence = "MPL-2.0"
+row = "SSC-009"
+date = 2026-12-29
+reason = "Used only by mypy and the build tool; unmodified, and never shipped with a project."
+
+[[review]]
+packages = ["npm:spdx-exceptions"]
+licence = "CC-BY-3.0"
+row = "SSC-008"
+date = 2026-12-29
+reason = "A list of names, used only by an ESLint plugin; the licence asks for attribution, like CC-BY-4.0, and only where the list is passed on."

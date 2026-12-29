@@ -24,6 +24,8 @@ the guides that apply in `standards.toml` under `repository.languages`; see
 | `dockerfile` | [Dockerfile](languages/dockerfile.md) | `LNG-DKR` |
 | `terraform` | [Terraform and HCL](languages/terraform.md) | `LNG-TF` |
 | `ansible` | [Ansible](languages/ansible.md) | `LNG-ANS` |
+| `yaml` | [YAML](languages/yaml.md) | `LNG-YML` |
+| `markdown` | [Markdown](languages/markdown.md) | `LNG-MD` |
 
 Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors/tree/b297e1b84b6d8f72db99700f8cde033fdb387d03); see
 [README](README.md#conventions).
@@ -54,9 +56,11 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
 
 - **LNG-007** A repository applies the guide of every language it declares in
   `repository.languages` and declares every language it contains beyond
-  one-off generated files. Two things need no declaration: a script that only
-  runs the checks of the declared languages and tests their preconditions, and
-  the configuration and tests that the guide of a declared language asks for.
+  one-off generated files. Three things need no declaration: a script that only
+  runs the checks of the declared languages and tests their preconditions, the
+  configuration and tests that the guide of a declared language asks for, and
+  YAML and Markdown files that are not a product of the repository, such as the
+  configuration of a tool or a README.
   A repository that used a language before its guide existed MAY declare it
   later.
 - **LNG-008** The repository's committed tool configuration (formatter,
