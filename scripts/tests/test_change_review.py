@@ -2,7 +2,7 @@
 # Copyright (c) 2026 projectious.work
 """Tests of the command change-review (feature specification
 standards-change-review@v1), in temporary repositories."""
-import os, shutil, sys, tempfile, tomllib, unittest
+import os, shutil, subprocess, sys, tempfile, tomllib, unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -232,15 +232,20 @@ class ChangeReviewTest(unittest.TestCase):
         git(self.repo, "commit", "-qm", "moved")
         self.assertEqual(self.files(base=now), {"sub": "modified"})
 
+    def index(self, entry):
+        """An entry for a name that is not UTF-8, only in the index: macOS refuses such a file."""
+        subprocess.run(["git", "-C", str(self.repo), "update-index", "--index-info"], check=True,
+                       input=entry + b"\tbad\xff.py\n")
+
     def test_odd_names(self):
         """STC-005, STC-014."""
         for name in ('a "b" \\c.py', "ü.py", "line\nbreak.py", "bytes:x.py", "del\x7f.py",
                      "line\rbreak.py", "line\r\nbreak.py", "line\\nbreak.py",
                      "c1\x9b\u202e.py"):
             self.write(name, "x\n")
-        with open(os.fsencode(self.repo) + b"/bad\xff.py", "w") as f:
-            f.write("x\n")
-        commit_all(self.repo, "names")
+        git(self.repo, "add", "-A")
+        self.index(b"100644 " + git(self.repo, "hash-object", "-w", "ü.py").stdout.strip().encode())
+        git(self.repo, "commit", "-qm", "names")
         names = set(self.files())
         self.assertLess({'a "b" \\c.py', "ü.py", "line\nbreak.py", "bytes:bytes%3Ax.py",
                          "bytes:bad%FF.py", "del\x7f.py", "line\rbreak.py",
@@ -254,7 +259,8 @@ class ChangeReviewTest(unittest.TestCase):
             'break.py"\nchange = "added"\nstate = "skipped"\nreason = "\\u001b[2J\\u202e"'))
         self.assertIn("  skipped: line\\nbreak.py: \\x1b[2J\\u202e\n", out)
         git(self.repo, "switch", "-q", "-c", "next")
-        os.rename(os.fsencode(self.repo) + b"/bad\xff.py", self.repo / "good.py")
+        self.index(b"0 " + b"0" * 40)
+        self.write("good.py", "x\n")
         commit_all(self.repo, "rename")
         self.assertEqual(self.files(base="work"),
                          {"bytes:bad%FF.py": "deleted", "good.py": "added"})
