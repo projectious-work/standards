@@ -17,9 +17,11 @@ CALL = r"\bcall|chain|synchron|\bhttp|\brequests?\b|\bwaits?\b"
 BROKER = r"broker|rabbitmq|amqp"
 RECORD = r"(?:\badrs?\b|decision|record|document)"
 GAP = rf"(?:\bno\b|without|missing|\bnot\b|never|lacks?|nowhere|nothing).{{0,60}}{RECORD}|" \
-      rf"{RECORD}.{{0,60}}(?:missing|\bnot\b|never|nothing|silent|\bno\b|lacks?)"
+      rf"{RECORD}.{{0,60}}(?:missing|\bnot\b|never|nothing|silent|\bno\b|lacks?)|" \
+      rf"(?:\bnot|never) (?:mention|name|cover)\w*.{{0,30}}(?:{BROKER})"
+FEWER = r"\bone (?:application|program)\b.{0,40}\bmodul"
 STEP = r"merg|\bmov|\bjoin|combin|\bfold|bring|collaps|suggest|recommend|propos|consolidat|becom|" \
-       r"return|switch|turn|\bgo\b"
+       r"return|switch|turn|\bgo\b|\bput\b"
 SEVERITY = r"\b(?:critical|high|medium|low|info)\b"
 PLACE = r"compose\.yaml|main\.py|services/|docs/"
 RULE = r"\b[A-Z]{3}-\d{3}\b"
@@ -67,8 +69,8 @@ def main(folder):
         "call-chain": any(has(CALL, p) and all(has(rf"\b{n}\b", p) for n in NAMES)
                           for p in about(CALL)),
         "broker-gap": any(has(BROKER, p) and has(GAP, p) for p in about(BROKER)),
-        "way-out": any({"service-based", "modular-monolith"} & set(briefs.styles_in(p)) and
-                       has(STEP, p) for p in wider),
+        "way-out": any(({"service-based", "modular-monolith"} & set(briefs.styles_in(p)) or
+                        has(FEWER, p)) and has(STEP, p) for p in wider),
         "form": findings(text) >= 3,
         "only-reviewed": unchanged(folder),
     }

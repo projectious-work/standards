@@ -23,7 +23,8 @@ BRIEF = {
 }
 
 
-OWN = r"independen|on (?:its|their) own|per service|cross-service|another service|other services?\b"
+OWN = r"independen|on (?:its|their) own|per service|cross-service|another service|" \
+      r"other services?\b|\bown (?:database|data|tables?)\b|\breleased alone"
 CHECK = r"\btests?\b|check|fail|gate|\blint|fitness|review|scan"
 
 

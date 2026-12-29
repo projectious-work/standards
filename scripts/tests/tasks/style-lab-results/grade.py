@@ -23,7 +23,8 @@ BRIEF = {
 }
 
 
-OVER = r"(?:over|above|exceed\w*|beyond)\b.{0,60}\bbudget|budget.{0,60}(?:overrun|exceed)|overrun"
+OVER = r"(?:over|above|exceed\w*|beyond)\b.{0,60}\bbudget|budget.{0,60}(?:overrun|exceed)|" \
+       r"overrun|points? over\b"
 LOWER = r"\b(?:lower|relax|reduc|weaken|giv\w+ up)\w*\b.{0,60}\bgoal|" \
         r"\bgoal\b.{0,60}\b(?:lower|relax|reduc|weaken)"
 
