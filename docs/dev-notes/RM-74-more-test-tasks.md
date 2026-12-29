@@ -28,7 +28,11 @@
   A form that checks a field on leaving it, but only after the first submit, is counted as a miss. A
   hand-over whose parts are plain numbered lines without bold names is only partly read. A
   person looks at each missed criterion (`STK-018`).
-- **Profiles:** the check of the tasks does not notice a wrong profile in `task.toml`; an install did.
+- **Changed tests:** the acceptance tests of `standards-test-tasks@v1` took the six tasks of the contract for
+  all tasks. They now check every task for sources, hints, and scores, and count the runs in a copy with
+  the six only. No expectation about the six changed.
+- **Profiles:** the check of the tasks does not notice a wrong profile in `task.toml`, only the install before
+  a run does. A unit test now finds it.
 - **Trial of the records:** `docs/guides/adherence-trial.md`. The owner names the project; it starts after
   the release.
 - **Open:** a run with a real agent. It shows whether the tasks tell the two arms apart.
