@@ -12,7 +12,7 @@ The trials:
 
     new-tasks   the test tasks that are new or changed since the last complete run
     briefs      does the advice on architecture styles hold? (style-*)
-    skills      do single skills help? The agent has a shell here
+    skills      does s-project-checks help? The agent has a shell here
     all-tasks   every test task but the briefs; only when you name it
 
 It asks first and then needs nobody. Stop it with Ctrl-C and start it again: it repeats only what
