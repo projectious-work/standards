@@ -58,4 +58,13 @@
   No two files of a test differ only in upper and lower case.
 - **Not tried on a Mac:** the browser checks of the approval page (`risk`), and the checks of a
   release (`platforms`, `build`). Tests that need PyYAML are skipped there; they run on Linux.
-- **Third run on a Mac:** open.
+
+## 2026-12-29 Third run on a Mac
+
+- **Run:** commit `ff511a8`, only the checks of this repository. 117 of 118 test classes passed;
+  three tests that need PyYAML were skipped.
+- **The one test that failed:** `test_request_that_is_no_file` linked to `/etc/hostname` as a file
+  outside the repository. A Mac has no such file, so the tool rightly reported a link to nothing.
+  The tool does the same on both systems; the test now makes the file itself. No other test reads a
+  file of the system.
+- **Not run on a Mac since:** this one test.
