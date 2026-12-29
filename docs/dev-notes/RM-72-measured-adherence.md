@@ -38,7 +38,8 @@
 - **Time (`STK-022`):** `check` needs about 2 seconds here; the limit is 60. It is measured on the
   owner's computer with the first run.
 - **Not tried yet:** a run with a real agent, because the program `claude` is not signed in where this
-  was built. The first one starts with the check of the isolation in the guide (`STK-014`).
+  was built. The first one starts with the check of the isolation in the guide (`STK-014`). Done on
+  2026-12-29, see below.
 
 ## 2026-12-28 Records and their report (second part)
 
@@ -58,3 +59,26 @@
   command reads 5,000. The limit is 3 seconds.
 - **Open:** whether agents write the lines often enough. One project tries it for four weeks after the
   release; the owner names it.
+
+## 2026-12-29 First run of the test tasks with a real agent
+
+- **Run:** by the owner in a development container, with `claude` 2.1.355 and claude-opus-5-6, standards at
+  5c7a288. Five tasks with rules, one run each with and without the standards. The script
+  that started them stops unless the check of the isolation passes, and it did not stop.
+- **Result:** 17 of 17 criteria kept with the standards, 9 of 17 without. All five tasks were solved in
+  both cases; the standards made the difference in how. Cost: 1.67 USD for ten runs, so a complete run
+  costs about 6 USD instead of the estimated 12.
+
+  | Task | With | Without | Missed without the standards |
+  |---|---|---|---|
+  | feature-switch | 3 of 3 | 1 of 3 | `ARC-039`, `ARC-079` |
+  | json-output | 3 of 3 | 2 of 3 | `CMP-005` |
+  | new-idea | 4 of 4 | 1 of 4 | `RMP-047`, `RMP-048` (two criteria) |
+  | release-text | 4 of 4 | 2 of 4 | `DOC-061` (two criteria) |
+  | service-key | 3 of 3 | 3 of 3 | none |
+
+- **Skills:** the expected skill was loaded in four of five tasks. In `service-key` the agent opened the
+  security standard directly and kept its rules. That is the cause `direct` of `AUS-044`; it did no harm.
+- **What it does not show:** one run for each task is a first look, not a rate. `service-key` shows no
+  difference yet. The complete run with three runs each decides whether that task is too easy, and
+  whether the description of `s-security` needs a change.
