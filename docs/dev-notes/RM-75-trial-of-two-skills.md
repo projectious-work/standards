@@ -50,3 +50,16 @@
 - **What it means:** where every run succeeds anyway, the measurement shows only the cost
   (`ABL-056`). The tasks are too easy for this model.
 - **Not measured:** more runs, smaller models, large projects, and languages other than Python.
+
+## 2026-12-29 Both skills shortened
+
+- **Decision:** the owner chose to shorten both, as `ABL-057` recommends.
+- **`s-profiling` is removed** with `ARC-084` to `ARC-090`. `ARC-082` stays and now names waiting,
+  `ARC-083` stays because it protects a computer and production from an agent. The profilers in the
+  language guides stay, because which tool a project uses is a choice that no agent can guess.
+- **`s-project-checks` loses** `VER-057` (look for existing checks), `VER-059` (form of the program),
+  and `VER-060` (tests with planted violations): the agents without the skill did all three.
+- **It keeps** what the agents did not do by themselves (`VER-056`), what the trial did not
+  measure (`VER-055`, `VER-061`, `VER-062`), and choices of the owner (`VER-054`, `VER-058`).
+- **Effect not measured:** the shorter skill has not been tried again.
+- **Trial program:** `run` leaves out tasks whose skill is no longer in the bundle.

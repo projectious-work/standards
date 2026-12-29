@@ -27,6 +27,17 @@ All notable changes to the standards are listed here. The format follows
   projects should copy them (`LNG-018`). Roadmap: RM-76.
 - `LNG-007`: YAML and Markdown files that are no product of the repository need no declared
   language. Roadmap: RM-76.
+- `s-project-checks` is shorter: it keeps how to choose the rules, the list of how each rule
+  is read and what the check cannot see, the order of the means, and the look at the first
+  findings. `VER-061` now says that a violation is never listed as a mistake of the check.
+  Roadmap: RM-75.
+- `ARC-082`: the measurement covers waiting as well as processor time. Roadmap: RM-75.
+
+### Removed
+
+- Skill `s-profiling` with `ARC-084` to `ARC-090`, and `VER-057`, `VER-059`, and `VER-060`:
+  in a trial, agents reached the same results without them, in less time. `ARC-082`,
+  `ARC-083`, and the profilers in the language guides stay. Roadmap: RM-75.
 
 ## [5.3.0] - 2026-12-29
 

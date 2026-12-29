@@ -193,10 +193,6 @@ def without_skill(folder, name):
     path.write_text("[[procedure]]".join(
         part for part in path.read_text("utf-8").split("[[procedure]]")
         if f'name = "{name}"' not in part), "utf-8")
-    if name == "s-profiling":
-        for path in (folder / ".standards/languages").glob("*.md"):
-            path.write_text(re.sub(r"(?m)^The procedure is in \[Finding bottlenecks\].*\n\n", "",
-                                   path.read_text("utf-8")), "utf-8")
 
 
 def agent_settings(wall, tools, hidden):
@@ -415,6 +411,10 @@ def cmd_run(args):
         raise SystemExit("the work tree has changes; commit them first")
     if suite.is_inside(args.out, ROOT):
         raise SystemExit("--out lies in the repository; name a folder outside of it")
+    gone = [n for n, task in tasks.items() if task.skill not in suite.bundle_skills()]
+    if gone:  # their graders stay as a record of the first trial
+        print(f"left out, because their skill is no longer in the bundle: {', '.join(gone)}")
+        tasks = {n: task for n, task in tasks.items() if n not in gone}
     plan = {"commit": commit, "model": args.model, "budget_usd": args.budget, "wall": args.wall}
     path = args.out / "plan.json"
     if path.is_file() and json.loads(path.read_text("utf-8")) != plan:

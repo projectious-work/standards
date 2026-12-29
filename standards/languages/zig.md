@@ -31,7 +31,7 @@ zig build test
 
 ## Profiling
 
-The procedure is in [Finding bottlenecks](../software-architecture-and-code-design.md#finding-bottlenecks).
+The rules are in [Finding bottlenecks](../software-architecture-and-code-design.md#finding-bottlenecks).
 
 | ID | Measurement | Choice |
 |---|---|---|

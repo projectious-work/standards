@@ -343,7 +343,7 @@ groups:
       - id: RM-75
         title: Show whether the skills for profiling and project checks help
         summary: Two skills are kept, changed, or removed because of measured results, not because they sound useful.
-        status: in_progress
+        status: done
         dependencies: [RM-64, RM-68, RM-71]
         specs: []
         devNote: docs/dev-notes/RM-75-trial-of-two-skills.md

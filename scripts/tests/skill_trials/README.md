@@ -16,6 +16,10 @@ shell, because nobody can profile a program without one, and both groups have th
 | `s-project-checks` | `blind-test` | an existing check overlooks most forms |
 | `s-project-checks` | `time-limits` | a rule that is not about layers, with constants and other names |
 
+The first trial showed no benefit
+([development note](../../../docs/dev-notes/RM-75-trial-of-two-skills.md)). `s-profiling` was removed
+after it, so `run` leaves its tasks out now; commit b2b6e15 still has the skill.
+
 ## Run it
 
 You need Python 3.11, git, `claude` (signed in), and bubblewrap.
