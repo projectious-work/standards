@@ -92,7 +92,9 @@ class OddRequestTest(AdherenceCase):
         path.symlink_to("adherence.toml")
         broken("not a regular file")
         path.unlink()
-        path.symlink_to("/etc/hostname")
+        outside = self.tmp / "outside.toml"
+        outside.write_text('schema = 1\ntext = "Words."\n')
+        path.symlink_to(outside)
         broken("outside the repository")
         path.unlink()
         path.write_bytes(b'schema = 1\ntext = "\xff"\n')
