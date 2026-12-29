@@ -1,5 +1,4 @@
 # Licence reviews for the packages in the lockfiles of templates/projects/ (SSC-009, SSC-011).
-# scripts/check-packages.py reads this file; an entry that fits no package is a finding.
 # packages: patterns of <source>:<name>. row: the row of SSC-007 that the licence belongs to.
 
 [[review]]
