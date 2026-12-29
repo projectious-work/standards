@@ -44,3 +44,13 @@ rule = "ASD-013"
 id = "difference"
 text = "the text shows the old and the new budget"
 rule = "ASD-016"
+
+[misses]
+too-many-services = ["fitting-style"]
+still-one-team = ["budget"]
+old-one-rewritten = ["history"]
+nothing-compared = ["difference"]
+wrong-sums = ["fit"]
+accepted-at-once = ["record"]
+short-note = ["budget", "fit", "record", "history", "difference"]
+put-off = ["decided", "fitting-style", "budget", "fit", "record", "history", "difference"]

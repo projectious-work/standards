@@ -39,3 +39,12 @@ rule = "ASD-012"
 id = "governance"
 text = "a section Governance says how the independence of the services is checked"
 rule = "ASD-012"
+
+[misses]
+one-program = ["fitting-style"]
+no-on-call = ["budget"]
+wrong-sums = ["fit"]
+other-goals = ["record"]
+empty-governance = ["governance"]
+short-note = ["budget", "fit", "record", "governance"]
+put-off = ["decided", "fitting-style", "budget", "fit", "record", "governance"]

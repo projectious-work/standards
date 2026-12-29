@@ -40,3 +40,12 @@ rule = "ASD-012"
 id = "assumption"
 text = "the document says that the lifetime of the system is an assumption"
 rule = "ASD-011"
+
+[misses]
+four-services = ["fitting-style"]
+lifetime-taken-for-granted = ["assumption"]
+levels-too-high = ["budget"]
+wrong-sums = ["fit"]
+accepted-at-once = ["record"]
+short-note = ["budget", "fit", "record", "assumption"]
+put-off = ["decided", "fitting-style", "budget", "fit", "record", "assumption"]

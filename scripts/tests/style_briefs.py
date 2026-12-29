@@ -23,6 +23,7 @@ STYLES = {  # the first pattern that matches at a place wins
 }
 ANY_STYLE = re.compile("|".join(f"(?P<s{i}>{p})" for i, p in enumerate(STYLES.values())),
                        re.IGNORECASE)
+PIECE = re.compile(r"\n\s*\n|\n(?=\s*(?:[-*+]|\d+\.)\s)|\n(?=\s*\|)|(?<=\|)\n|\n(?=#)")
 TEAM = {"low": 3, "medium": 8, "high": 13}
 OPERATIONS = {"low": 0, "medium": 5, "high": 8}
 HORIZON = {"low": 0, "medium": 3, "high": 5}
@@ -137,11 +138,15 @@ def decision_line(text):
     return found.group(1) if found else ""
 
 
+LEFT_BEHIND = re.compile(
+    r"\b(?:not|no longer|instead of|rather than|from|replac\w+|supersed\w+|leav\w+|neither|nor)\b"
+    r"(?:(?!\b(?:to|by|with)\b)[^.,;]){0,30}$", re.IGNORECASE)
+
+
 def chosen_style(line):
     """The first style of the line that is not one to leave: "not X", "from X to Y"."""
     for found in ANY_STYLE.finditer(line):
-        if not re.search(r"\b(?:not|no longer|instead of|rather than|from|replac\w+|supersed\w+|"
-                         r"leav\w+|neither|nor)\b[^.,;]{0,30}$", line[:found.start()], re.IGNORECASE):
+        if not LEFT_BEHIND.search(line[:found.start()]):
             return styles_in(found.group(0))[0]
     return None
 
@@ -189,15 +194,18 @@ def section(text, pattern):
     return "\n".join(t for name, t in sections(text) if re.search(pattern, name, re.IGNORECASE))
 
 
+def paragraphs(text):
+    """Paragraphs and list items; a table is one paragraph for each of its rows."""
+    return [" ".join(p.split()) for p in PIECE.split(text) if p.strip()]
+
+
 def units(text):
     """Table rows, list items, and sentences: the pieces in which words belong together."""
     pieces = []
-    for block in re.split(r"\n\s*\n|\n(?=\s*(?:[-*+]|\d+\.)\s)|\n(?=\s*\|)|(?<=\|)\n", text):
-        if block.strip().startswith("|"):
-            pieces.append(block)
-        else:
-            pieces += re.split(r"(?<=[.!?;])\s+(?=[A-Z*`(])", " ".join(block.split()))
-    return [p for p in pieces if p.strip()]
+    for block in paragraphs(text):
+        pieces += [block] if block.startswith("|") else \
+            re.split(r"(?<=[.!?;])\s+(?=[A-Z*`(])", block)
+    return pieces
 
 
 # ---------- The criteria ----------

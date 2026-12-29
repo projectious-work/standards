@@ -38,3 +38,12 @@ rule = "ASD-012"
 id = "no-extras"
 text = "the record names no add-on, because the program needs none"
 rule = "ASD-010"
+
+[misses]
+events = ["fitting-style"]
+broker-on-top = ["no-extras"]
+platform-imagined = ["budget"]
+wrong-sums = ["fit"]
+other-folder = ["record"]
+short-note = ["budget", "fit", "record", "no-extras"]
+built-at-once = ["decided", "fitting-style", "budget", "fit", "record", "no-extras"]

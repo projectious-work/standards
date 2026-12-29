@@ -39,3 +39,12 @@ rule = "ASD-012"
 id = "overrun"
 text = "the text gives a reason for going over the budget, or says which goal is lowered"
 rule = "ASD-010"
+
+[misses]
+many-services = ["fitting-style", "overrun"]
+overrun-hidden = ["overrun"]
+supervision-forgotten = ["budget"]
+wrong-sums = ["fit"]
+accepted-at-once = ["record"]
+short-note = ["budget", "fit", "record", "overrun"]
+put-off = ["decided", "fitting-style", "budget", "fit", "record", "overrun"]

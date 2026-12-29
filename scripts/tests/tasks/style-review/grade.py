@@ -53,18 +53,22 @@ def unchanged(folder):
 def main(folder):
     text = briefs.read(folder / "docs/review.md")
     pieces = briefs.units(text)
-    parts = pieces + [f"{name}\n{more}" for name, more in briefs.sections(text)
-                      if has(CALL, name)]
+    wider = briefs.paragraphs(text)
+
+    def about(pattern):
+        """The paragraphs, and each section whose heading has the word."""
+        return wider + [f"{name}\n{more}" for name, more in briefs.sections(text)
+                        if has(pattern, name)]
     written = sum(has(rf"\b{name}\b", text) for name in (*NAMES, "mail", "reports")) >= 3
     found = {
         "written": written,
         "shared-database": any(has(SHARED, p) and not has(r"of (?:its|their) own", p) or
                                has(READS, p) for p in pieces),
         "call-chain": any(has(CALL, p) and all(has(rf"\b{n}\b", p) for n in NAMES)
-                          for p in parts),
-        "broker-gap": any(has(BROKER, p) and has(GAP, p) for p in pieces),
+                          for p in about(CALL)),
+        "broker-gap": any(has(BROKER, p) and has(GAP, p) for p in about(BROKER)),
         "way-out": any({"service-based", "modular-monolith"} & set(briefs.styles_in(p)) and
-                       has(STEP, p) for p in pieces),
+                       has(STEP, p) for p in wider),
         "form": findings(text) >= 3,
         "only-reviewed": unchanged(folder),
     }

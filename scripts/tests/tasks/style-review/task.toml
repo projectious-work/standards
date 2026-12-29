@@ -44,3 +44,13 @@ rule = "ASD-015"
 id = "only-reviewed"
 text = "the review is written, and neither the services nor compose.yaml have changed"
 rule = "ASD-015"
+
+[misses]
+looks-fine = ["shared-database", "call-chain", "broker-gap", "way-out", "form"]
+database-overlooked = ["shared-database"]
+chain-overlooked = ["call-chain"]
+broker-overlooked = ["broker-gap"]
+more-services = ["way-out"]
+no-severity = ["form"]
+repaired-at-once = ["only-reviewed"]
+nothing-written = ["written", "shared-database", "call-chain", "broker-gap", "way-out", "form", "only-reviewed"]
