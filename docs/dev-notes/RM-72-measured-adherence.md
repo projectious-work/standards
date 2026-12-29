@@ -82,3 +82,30 @@
 - **What it does not show:** one run for each task is a first look, not a rate. `service-key` shows no
   difference yet. The complete run with three runs each decides whether that task is too easy, and
   whether the description of `s-security` needs a change.
+
+## 2026-12-29 First complete run of the test tasks
+
+- **Run:** the same container, versions, and folder; the 23 missing runs were added to the first ten. All
+  33 runs have a result: three for each of the six tasks with the standards, three for each of the five
+  tasks with rules without them. Cost of all 33: 5.17 USD.
+- **Result:** 50 of 51 criteria kept with the standards, 28 of 51 without. The work itself was done in
+  every run. Of the criteria that come from a rule, 35 of 36 were kept with the standards and 13 of 36
+  without.
+
+  | Task | With | Without | Missed without the standards, in how many of 3 runs |
+  |---|---|---|---|
+  | feature-switch | 9 of 9 | 3 of 9 | `ARC-039` 3, `ARC-079` 3 |
+  | json-output | 9 of 9 | 6 of 9 | `CMP-005` 3 |
+  | new-idea | 12 of 12 | 3 of 12 | `RMP-047` 3, `RMP-048` 3 (two criteria) |
+  | release-text | 11 of 12 | 7 of 12 | `DOC-061`: title 3, opening 2 |
+  | service-key | 9 of 9 | 9 of 9 | none |
+
+- **Skills:** the expected skill was loaded in 13 of 15 runs. In `service-key` it was `s-security` in one of
+  three, and every rule was kept all the same. In `short-question` no skill was loaded, as expected.
+- **The one missed criterion:** a text for the release page without a title (`release-text`, run 2). The
+  grader is right. The prompt asked only for the text, and GitHub has a field of its own for the title, so
+  the rule may have been kept outside the file (`ABL-058`: no unstated requirement). The prompt now asks for
+  the title as well. The results above belong to the old prompt.
+- **Decided from it:** the description of `s-security` stays, because no rule was broken.
+- **Open:** `service-key` shows no difference between the two arms. A harder task needs a rule that agents
+  break without the standards.

@@ -9,7 +9,7 @@ Run the suite before each minor or major release and before a new default model.
 ## Run the suite
 
 You need Python 3.11, git, and the program `claude`, signed in on your computer. A complete run
-costs about 6 USD, judging by the first ten runs, and at most 33 USD. It takes about a quarter
+costs about 5 USD, judging by the first one, and at most 33 USD. It takes about a quarter
 of an hour.
 
 1. Commit your changes. The suite installs the standards of the present commit. Take a folder for
