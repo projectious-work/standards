@@ -18,6 +18,7 @@ in `standards.toml`. The general rules are in the
 | **LNG-TS-006** | Type checker | `tsc --noEmit` of TypeScript 7 (`LNG-TS-023`) |
 | **LNG-TS-007** | Test runner | Vitest; Playwright for browser end-to-end tests |
 | **LNG-TS-008** | Function length | ESLint `max-lines-per-function`, starting at 100 lines without blank lines and comments |
+| **LNG-TS-024** | Branches | ESLint `complexity`, starting at 15; it also counts `&&`, `??`, and `?.` |
 
 ## Verification commands
 
@@ -97,6 +98,24 @@ merges small functions into their caller, so the line counts more than the funct
   "@typescript/native": "npm:typescript@^7.0.2",
   "typescript": "npm:@typescript/typescript6@^6.0.2"
   ```
+- **LNG-TS-025** A library that this guide or the project avoids altogether SHOULD be
+  banned with ESLint's `no-restricted-imports`, so that the linter reports the import. A
+  place that still needs it carries a suppression with a reason (`LNG-012`):
+
+  ```js
+  "no-restricted-imports": ["error", { paths: [
+    { name: "moment", message: "LNG-TS-012: use date-fns" },
+    { name: "request", message: "LNG-TS-012: use fetch" },
+  ] }],
+  ```
+
+- **LNG-TS-026** A point in time SHOULD NOT depend on the time zone of the machine:
+  `new Date(2026, 0, 5)` does, `new Date("2026-01-05T00:00:00Z")` and `Date.UTC` do not.
+  `no-restricted-syntax` on `NewExpression[callee.name='Date'][arguments.length>1]` reports
+  the first form. No rule finds a text without a zone, so the schema at the adapter asks
+  for one (`z.iso.datetime()`).
+- **LNG-TS-027** `linterOptions.reportUnusedDisableDirectives` SHOULD be `"error"`, so that a
+  suppression that is no longer needed fails the gate.
 
 ## Agent briefing
 
@@ -104,3 +123,4 @@ merges small functions into their caller, so the line counts more than the funct
 > pnpm, Prettier, ESLint, `tsc --noEmit`, Vitest. Strict compiler options; no
 > `any`, no floating promises, no `enum`, no default exports. Validate with
 > Zod at trust boundaries; `as` is not validation. New code is TypeScript.
+> Ban avoided libraries with `no-restricted-imports`; times carry a time zone.

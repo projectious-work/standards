@@ -1,13 +1,37 @@
 version: "2"
 linters:
-  enable: [errcheck, errorlint, funlen, gosec, govet, revive, staticcheck]
+  enable:
+    - containedctx
+    - cyclop
+    - depguard
+    - errcheck
+    - errorlint
+    - funlen
+    - gochecknoinits
+    - gosec
+    - govet
+    - noctx
+    - nolintlint
+    - revive
+    - staticcheck
   settings:
+    cyclop: { max-complexity: 10 }
+    depguard:
+      rules:
+        avoided:
+          deny:
+            - { pkg: github.com/pkg/errors, desc: "LNG-GO-011: use %w" }
+            - { pkg: github.com/sirupsen/logrus, desc: "LNG-GO-011: use log/slog" }
     funlen: { lines: 100, statements: 60 }
+    nolintlint: { require-explanation: true, require-specific: true }
     revive:
       rules:
         - name: exported
         - name: package-comments
         - name: context-as-argument
         - name: error-return
+  exclusions:
+    rules:
+      - { path: _test\.go, linters: [cyclop] }
 formatters:
   enable: [goimports]

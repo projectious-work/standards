@@ -1,6 +1,6 @@
 ---
 name: s-language-guides
-description: Language rules (Python, TypeScript, Go, Rust, Zig, C/C++, HTML/CSS, Shell, SQL, Dockerfile, Terraform, Ansible): toolchains, style, linting, tests, doc comments, libraries. Not for module design (s-architecture) or dependency security (s-security).
+description: Language rules (Python, TypeScript, Go, Rust, Zig, C/C++, HTML/CSS, Shell, SQL, Dockerfile, Terraform, Ansible, YAML/Markdown): toolchains, linting, tests, doc comments, libraries. Not for module design (s-architecture) or dependency security (s-security).
 ---
 
 # s-language-guides
@@ -34,6 +34,7 @@ Read only the file the task needs:
 - C++ language guide: `standards/languages/cpp.md`
 - Dockerfile language guide: `standards/languages/dockerfile.md`
 - Go language guide: `standards/languages/go.md`
+- Markdown language guide: `standards/languages/markdown.md`
 - Python language guide: `standards/languages/python.md`
 - Rust language guide: `standards/languages/rust.md`
 - Shell language guide: `standards/languages/shell.md`
@@ -41,4 +42,5 @@ Read only the file the task needs:
 - Terraform and HCL language guide: `standards/languages/terraform.md`
 - TypeScript and JavaScript language guide: `standards/languages/typescript.md`
 - HTML and CSS language guide: `standards/languages/web.md`
+- YAML language guide: `standards/languages/yaml.md`
 - Zig language guide: `standards/languages/zig.md`

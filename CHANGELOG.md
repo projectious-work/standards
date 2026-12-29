@@ -6,6 +6,28 @@ All notable changes to the standards are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Closer checks in eleven language guides, as recommendations and starting values. Limits on
+  nesting and branches: `LNG-TS-024`, `LNG-GO-021`, `LNG-RS-021`, `LNG-C-026`,
+  `LNG-CPP-024`. Bans of avoided libraries: `LNG-TS-025`, `LNG-GO-022`, `LNG-RS-022`. Time
+  zones: `LNG-TS-026`, `LNG-SQL-016`. Checks of rules that only the review checked before:
+  `LNG-TS-027`, `LNG-GO-023`, `LNG-WEB-017`, `LNG-SH-017`, `LNG-TF-019`, `LNG-ANS-017`.
+  `LNG-SQL-015` and `LNG-SQL-017`: squawk checks PostgreSQL migrations. `LNG-DKR-018` names
+  what hadolint does not find. Roadmap: RM-76.
+- Language guides for YAML (`yaml`, `LNG-YML`), with workflows of GitHub Actions, and for
+  Markdown (`markdown`, `LNG-MD`). Roadmap: RM-76.
+
+### Changed
+
+- The starting sets of the linters are larger: `LNG-GO-005`, `LNG-C-006`,
+  `LNG-WEB-005`, `LNG-SH-005`, `LNG-TF-006`; `LNG-RS-016`, `LNG-CPP-020`, and `LNG-ZIG-007` name a
+  check. A committed configuration stays as it is (`LNG-008`). The templates for
+  TypeScript, Go, Rust, C, C++, Zig, and HTML with CSS have these settings; existing
+  projects should copy them (`LNG-018`). Roadmap: RM-76.
+- `LNG-007`: YAML and Markdown files that are no product of the repository need no declared
+  language. Roadmap: RM-76.
+
 ## [5.3.0] - 2026-12-29
 
 Minor release: new projects start from a template for their language, each push, merge,

@@ -67,7 +67,7 @@ files = ["software-architecture-and-code-design.md", "refactoring.md"]
 
 [[skill]]
 name = "s-language-guides"
-description = "Language rules (Python, TypeScript, Go, Rust, Zig, C/C++, HTML/CSS, Shell, SQL, Dockerfile, Terraform, Ansible): toolchains, style, linting, tests, doc comments, libraries. Not for module design (s-architecture) or dependency security (s-security)."
+description = "Language rules (Python, TypeScript, Go, Rust, Zig, C/C++, HTML/CSS, Shell, SQL, Dockerfile, Terraform, Ansible, YAML/Markdown): toolchains, linting, tests, doc comments, libraries. Not for module design (s-architecture) or dependency security (s-security)."
 files = ["language-guides.md"]
 
 [[skill]]
