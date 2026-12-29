@@ -198,7 +198,8 @@ statuses change afterwards (`RMP-029`).
    push the branch and open its pull request (`GIT-073`). For a public repository,
    the pull request contains the title and description of the GitHub release in the
    structure of `DOC-061`; other repositories SHOULD do the same.
-3. After approval by a person, squash-merge the release branch.
+3. After approval by a person, squash-merge the release branch. In a repository with the
+   table `[checks]`, the message holds the proof of the checks (`VER-068`).
 4. Tag the squash commit on `main` (or `lts/*`) with `vX.Y.Z` (`GIT-077`), then
    publish the release with the approved description.
 5. Delete the release branch.
@@ -216,14 +217,15 @@ by a new version.
 **GIT-077** Release tags, prereleases included, SHOULD be set with
 `python3 .standards/standards.py release-tag` (in the standards repository:
 `python3 scripts/standards.py release-tag`). The command finds the squash commit,
-checks it against the approved commit and the rules of this section, records the
-approval in the annotated tag, and sets it in the clone. It replaces no approval
-(`GIT-074`).
+checks it against the approved commit and the rules of this section, in a repository
+with the table `[checks]` also the proof of the checks. It records both in the annotated
+tag and sets the tag in the clone. It replaces no approval (`GIT-074`).
 
 1. Fetch: `git fetch origin --tags`, and the approved head of the release branch, at
    GitHub `git fetch origin refs/pull/<number>/head`.
 2. `release-tag vX.Y.Z --approved FETCH_HEAD --approver <name> --channel <where>`.
-   `--check` only checks.
+   `--check` only checks. `--proof <file>` names the proof if the message lacks it.
+   A release of an older line is tagged from a checkout of that line.
 3. Push the tag with the command from the output. Where an agent may not push tags,
    a person runs steps 1 to 3 in their own clone.
 
@@ -304,7 +306,8 @@ assign with certainty to a pre-approved class is outside that class.
 **GIT-075** A failing required check is a repair job, not an approval request
 (`BUD-021`). An agent MUST NOT merge a change while a required check fails or
 is unexpectedly skipped (`VER-001`). Only a person MAY decide to merge it
-anyway, and that decision is recorded as an exception (`VER-042`).
+anyway, and that decision is recorded as an exception (`VER-042`). For a check of the
+matrix (`VER-064`), the line `skipped` in the proof is this record (`VER-069`).
 
 **GIT-076** Removing, skipping, or weakening a test or check is not a repair.
 A change that does so MUST be approved by a second model that did not write

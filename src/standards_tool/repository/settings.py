@@ -3,6 +3,7 @@
 """The repository's standards.toml."""
 import datetime, json, re
 
+from ..checks import check_table
 from ..formats import check_schema_keywords, load_toml, validate
 from ..foundation import OUTSIDE, SETTINGS, SETTINGS_SCHEMA, inside, read
 from .tunable import policy_findings
@@ -39,6 +40,7 @@ def check_settings(repo, bundle, defined, retired, today=None):
     today = today or datetime.date.today()
     if not errors:
         errors += policy_findings(bundle, data, today)
+        errors += check_table(repo, bundle, data, today)
     repository = data.get("repository")
     exceptions = (repository.get("exceptions", [])
                   if isinstance(repository, dict) else [])

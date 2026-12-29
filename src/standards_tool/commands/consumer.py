@@ -11,6 +11,7 @@ from ..foundation import (
     LOCK, SETTINGS, VENDOR_DIR, fail, qualify, read, report, usage_error,
 )
 from ..changes import cmd_change_review
+from ..checks import cmd_check_plan
 from ..impact import cmd_impact
 from ..lint import report_placeholders
 from ..models import cmd_model_charts
@@ -88,6 +89,8 @@ def consumer_main(cmd, rest):
         return cmd_impact(target, bundle, prefix, rest)
     if cmd == "model-charts":
         return cmd_model_charts(target, bundle, parse_charts(rest))
+    if cmd == "check-plan":
+        return cmd_check_plan(target, bundle, rest)
     if cmd == "release-tag":
         return cmd_release_tag(target, rest)
     if cmd == "check-specs":

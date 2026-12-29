@@ -8,6 +8,16 @@ All notable changes to the standards are listed here. The format follows
 
 ### Added
 
+- Section `Checks for each step` with `VER-063` to `VER-071`: one table says which checks a
+  push, a merge, and a release need, on `main` and on `lts/*`. A repository can change it in
+  the new table `[checks]` of `standards.toml`, take the preset `light`, or have a person
+  skip a check once. A small core stays: credentials, tests, and dependencies at a release.
+  Setting it up is recommended; without the table nothing changes. Roadmap: RM-70.
+- Command `check-plan`: it prints the checks that are due and compares a proof of them with
+  the table and the exact files. It runs no check. Roadmap: RM-70.
+- `release-tag` with the option `--proof`: in a repository with the table `[checks]`, a
+  release gets its tag only with a complete proof, which then stands in the tag.
+  Roadmap: RM-70.
 - `ABL-058`: four checks show whether a task for testing agents is fair, before its results
   count. Roadmap: RM-72.
 - Six test tasks for the standards themselves: `scripts/tests/task_suite.py` lets an agent
@@ -46,6 +56,9 @@ All notable changes to the standards are listed here. The format follows
 
 ### Changed
 
+- `VER-017`, `VER-018`, and `VER-020` ask only for the checks in force where a repository
+  has the table `[checks]` (`VER-064`). `GIT-036`, `GIT-075`, and `GIT-077` name the proof.
+  Roadmap: RM-70.
 - The guides for Python, TypeScript, Go, and Rust list their libraries by topic, with one
   default each (`LNG-004`). New defaults, among others: HTTPX2 in place of HTTPX, FastAPI,
   Fastify, axum, Alembic, Polars, and jiff. Existing choices stay as they are

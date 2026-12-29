@@ -1,0 +1,4 @@
+#!/bin/sh
+# Runs the checks that a push needs (VER-070). Activate it once in each clone:
+#   git config core.hooksPath .githooks
+exec "$(git rev-parse --show-toplevel)/scripts/check" push

@@ -237,9 +237,10 @@ groups:
       - id: RM-70
         title: Each push, merge, and release runs the checks it needs
         summary: Whoever pushes, merges, or releases gets the checks that fit this step without having to remember them, and each project can change, simplify, or once skip that choice in the open.
-        status: idea
+        status: in_progress
         dependencies: [RM-38]
-        specs: []
+        specs: [standards@v12, standards-architecture@v16, standards-check-matrix@v1, standards-release-tag@v2]
+        devNote: docs/dev-notes/RM-70-checks-for-each-step.md
   - id: agent-operation
     title: Safe and economical work with agents
     items:

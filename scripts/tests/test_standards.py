@@ -1591,7 +1591,8 @@ class InstallTest(TempDir):
         shutil.move(path, outside)
         path.symlink_to(outside)
         for file in [outside] if outside.is_file() else outside.rglob("*.*"):
-            file.write_bytes(b"{{decide: CANARY}} CANARY = [\n")
+            if file.is_file():   # a folder can have a dot in its name, such as .cargo
+                file.write_bytes(b"{{decide: CANARY}} CANARY = [\n")
 
     def assert_link_refused(self, script, repo, name, *args):
         """The command names the link, shows nothing behind it, and writes nothing."""

@@ -3,6 +3,8 @@
 """Usage texts, findings, and exit codes."""
 import re, sys
 
+from .names import SOURCE_PREFIX, VENDOR_DIR
+
 USAGE_SOURCE = """\
 usage (standards repository):
   standards.py install <consumer-repo> [--allow-unreleased]
@@ -14,8 +16,10 @@ usage (standards repository):
   standards.py spec-page <slug>@v<N>... [--findings <file>]
                          [--translation <slug>@v<N>:<language>=<file>]... [--hosted]
   standards.py model-charts [--check]
+  standards.py check-plan [<occasion> [--proof <file> | --commit <ref>]]
   standards.py release-tag <version> --approved <commit> --approver <name>
-                           --channel <text> [--metadata <file>]... [--sign] [--check]
+                           --channel <text> [--metadata <file>]... [--proof <file>]
+                           [--sign] [--check]
   standards.py new-standard --file <name> --prefix <PFX> --kind <kind> --title <text>
                             [--skill <name> | --on-demand <skill>]
   standards.py new-bundle <dir> --name <slug> --owner <text>
@@ -31,8 +35,10 @@ usage (consumer repository, as .standards/standards.py):
                change-review --base <ref> [--check <record>] |
                spec-page <slug>@v<N>... [--findings <file>]
                          [--translation <slug>@v<N>:<language>=<file>]... [--hosted] |
+               check-plan [<occasion> [--proof <file> | --commit <ref>]] |
                release-tag <version> --approved <commit> --approver <name>
-                           --channel <text> [--metadata <file>]... [--sign] [--check]
+                           --channel <text> [--metadata <file>]... [--proof <file>]
+                           [--sign] [--check]
 options: -h, --help   show this help; --version   print the bundle version"""
 
 EXAMPLES_SOURCE = """\
@@ -48,6 +54,7 @@ examples:
   python3 .standards/standards.py check                 # in a consumer repository
   python3 .standards/standards.py check-specs --base main
   python3 .standards/standards.py config agents.review_rounds
+  python3 .standards/standards.py check-plan merge --proof ../proof.txt
   python3 .standards/standards.py spec-page payments-api@v2 --findings review.md > review.html
 """
 
@@ -57,6 +64,11 @@ CONSUMER_MODE = False   # set by main(): lock.json beside the script
 def set_consumer_mode(consumer):
     global CONSUMER_MODE
     CONSUMER_MODE = consumer
+
+
+def bundle_of(repo):
+    """The bundle that this tool belongs to, in the repository it works on."""
+    return repo / (VENDOR_DIR if CONSUMER_MODE else SOURCE_PREFIX)
 
 
 def usage_text():

@@ -2,6 +2,7 @@
 # Copyright (c) 2026 projectious.work
 """Reading, writing, and confining file access to a root."""
 import hashlib, os
+from pathlib import Path
 
 
 def read(path):
@@ -28,6 +29,18 @@ def read_inside(repo, path):
 
 OUTSIDE = ("resolves outside the repository; fix: replace the symlink with a "
            "file inside the repository (SEC-007)")
+
+
+def read_bytes(name, limit):
+    """The bytes of a file that a caller names; None when it is missing, no regular
+    file, not readable, or larger than the limit."""
+    try:
+        path = Path(name)
+        if not path.is_file() or path.stat().st_size > limit:
+            return None
+        return path.read_bytes()
+    except (OSError, ValueError):
+        return None
 
 
 def links_outside(repo, start):
