@@ -45,3 +45,31 @@
   tried.
 - **Version:** a minor release is enough. Nothing binds an existing project (`LNG-007`,
   `LNG-016`).
+
+## 2026-12-29 Licences, known vulnerabilities, and macOS
+
+- **Vulnerabilities:** none known in the 352 locked packages, asked at npm, PyPI, and the
+  exports of OSV for crates.io and Go. No source lists GoogleTest.
+- **Licences:** all packages fit the table of `SSC-007`. Three packages of the web template
+  are under MIT-0, which `SSC-008` now names. The reviews of MPL-2.0 and of one package under
+  CC-BY-3.0 are in `scripts/package-reviews.toml`. None of these packages is shipped with a
+  project.
+- **C on macOS:** the headers of Apple define `strcpy` and three others as macros, and
+  `banned.h` failed on them. It now removes these macros first; the functions stay banned.
+- **TypeScript without an agent:** Vitest prints colours into a pipe, except when an agent
+  runs it. So `scripts/check` could not read the number of tests and refused every merge of
+  a person. All earlier trials were run by agents. It now runs without colours, tried with an
+  empty environment; the other templates pass there too.
+- **How macOS was tried:** on Linux, with `zig cc` and the headers of Apple that it brings
+  (C, C++, Zig), `cargo clippy`, `go vet`, and the list of Python packages for macOS. No run
+  on a Mac yet.
+
+## 2026-12-29 Versions before the release
+
+- **Updated (`LNG-017`):** `golang.org/x/telemetry` in the Go template and `hookified` in the
+  lockfile of TypeScript. All other packages and tools were already the
+  newest that `SSC-031` allows; checked in the registries on 2026-12-29.
+- **Kept back because of the wait of 7 days:** Rust 1.101.0 (2026-12-24), pnpm 12.31.0,
+  typescript-eslint 8.79.0, `eslint-plugin-jsdoc` 65.10.4, `eslint-plugin-import-x` 4.20.5, and
+  stylelint 18.3.0. `@types/node` stays at 22, the oldest Node.js that the template supports.
+- **Trial:** `check-templates.py` passed for all eight languages on Linux.

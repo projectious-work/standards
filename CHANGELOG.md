@@ -6,6 +6,12 @@ All notable changes to the standards are listed here. The format follows
 
 ## [Unreleased]
 
+## [5.3.0] - 2026-12-29
+
+Minor release: new projects start from a template for their language, each push, merge,
+and release can say which checks it needs, and the use of the standards can be counted.
+Everything new is optional for existing projects. There is nothing to migrate.
+
 ### Added
 
 - `standards.py adherence [--since <ref>]` counts, over many merges, which skills were used or
@@ -79,6 +85,8 @@ All notable changes to the standards are listed here. The format follows
 
 ### Changed
 
+- `SSC-008` names MIT-0 (MIT without the duty to keep the notice) as a permissive licence.
+  Roadmap: RM-69.
 - `VER-017`, `VER-018`, and `VER-020` ask only for the checks in force where a repository
   has the table `[checks]` (`VER-064`). `GIT-036`, `GIT-075`, and `GIT-077` name the proof.
   Roadmap: RM-70.
@@ -95,7 +103,6 @@ All notable changes to the standards are listed here. The format follows
 - `LNG-007` and `LNG-014`: check scripts and the configuration that a guide asks for need
   no declared language, and the owner may ask for a guide early. A repository that already
   has C++ or HTML and CSS may declare the new guides later. Roadmap: RM-69.
-
 - `LNG-002` and `LNG-003`: a language guide also names the profiler of its language. A
   committed choice of a repository stays as it is (`LNG-008`). Roadmap: RM-68.
 - `ARC-070`: a fitness function may be a check of the repository's own instead of a
