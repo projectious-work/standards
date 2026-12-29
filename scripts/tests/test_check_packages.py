@@ -141,6 +141,15 @@ class CheckTest(unittest.TestCase):
             gone = advisory(name, *old, withdrawn="2026-01-01")
             self.assertEqual(self.check(FakeWeb(osv={ecosystem: [gone]}))[0], 0)
 
+    def test_a_text_of_a_registry_cannot_change_what_a_terminal_shows(self):
+        lie = "MIT )\x1b[2J\u202e\npackages: 352 checked, 0 findings"
+        code, out = self.check(FakeWeb({"pytest": lie}, npm={"vitest": [
+            {"url": "https://a/\x1b[2J", "severity": "low", "vulnerable_versions": "<99"}]}))
+        self.assertEqual(code, 1)
+        self.assertIn(r"MIT )\x1b[2J\u202e\npackages: 352 checked", out)
+        self.assertTrue(all(c.isprintable() for c in out.replace("\n", "")), ascii(out))
+        self.assertEqual(out.count("\npackages: "), 1)
+
     def test_no_network_is_not_a_pass(self):
         web = FakeWeb()
         web.get = mock.Mock(side_effect=cp.NotChecked("https://proxy.golang.org/x: refused"))
@@ -164,6 +173,8 @@ class PartsTest(unittest.TestCase):
                 ("MIT Apache-2.0", "SSC-011", "MIT Apache-2.0")):
             with self.subTest(expression):
                 self.assertEqual(cp.classify(expression, rows), (row, licence))
+        deep = "(" * 50_000
+        self.assertEqual(cp.classify(deep, rows), ("SSC-011", deep))
 
     def test_versions(self):
         def means(version, *events):

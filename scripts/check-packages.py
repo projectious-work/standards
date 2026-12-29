@@ -49,6 +49,12 @@ class NotChecked(Exception):
     """The check could not be finished; that is no result about the packages."""
 
 
+def plain(text):
+    """The text on one line, with escapes for what is not printable: a registry or a lockfile
+    could otherwise change what a terminal shows."""
+    return "".join(c if c.isprintable() else ascii(c)[1:-1] for c in str(text))
+
+
 # ---- the lockfiles
 
 def read_pnpm(folder):
@@ -373,7 +379,7 @@ def classify(expression, rows):
         row, licence = either()
         if tokens:
             raise ValueError
-    except (ValueError, IndexError):
+    except (ValueError, IndexError, RecursionError):
         return UNKNOWN, expression or "none"
     return ROWS[row], licence
 
@@ -435,11 +441,11 @@ def check(web):
         if v.fixed and v.severity in BLOCKING:
             findings.append(f"{line}; fix: update the lockfile")
         else:
-            print(f"warning: {line}")
+            print(f"warning: {plain(line)}")
     for language, own in by_language.items():
         print(f"{language}: {len(own)} packages")
     for finding in findings:
-        print(f"error: {finding}")
+        print(f"error: {plain(finding)}")
     return len(packages), len(findings)
 
 
@@ -453,7 +459,7 @@ def main(arguments):
         count, findings = check(Web(raw))
     except (NotChecked, OSError, KeyError, TypeError, ValueError, tarfile.TarError,
             zipfile.BadZipFile) as error:
-        print(f"error: not checked: {type(error).__name__}: {error}")
+        print(f"error: not checked: {type(error).__name__}: {plain(error)}")
         return 2
     print(f"packages: {count} checked, {findings} findings")
     return 1 if findings else 0

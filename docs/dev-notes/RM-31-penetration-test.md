@@ -122,3 +122,30 @@
 
 - **Static analysis:** `bandit` reports only the calls of git, with an argument list.
 - **Not covered:** macOS and Windows, and browsers other than Chromium.
+
+## 2026-12-29 Fourth test, for the release after v5.3.0
+
+- **Scope (`SCT-022`):** what changed since v5.3.0. The code of `standards.py`, `git-graph.py`, and
+  `build-standards.py` did not change, so their surfaces are the same and were not attacked again;
+  the unit tests repeat the earlier cases. New are three scripts that only this repository uses.
+- **Target:** a local clone of `main` at `ff4973d` and made-up answers of registries. The tester, an
+  agent, wrote none of the tested code (`SCT-024`), but the repair of F20.
+- **Surfaces and results:**
+
+| Surface | Result |
+|---|---|
+| `check-packages.py` | hostile licences and advisories let no package pass; names of answers kept with `--raw` stay in the folder; F20 |
+| `trials` | links and pipes in the results of an agent do not get into the ZIP file; an empty or broken log of the safety check does not pass |
+| `macos-test.sh` | an unknown or hostile name of a check is refused and runs nothing |
+
+- **Finding,** `reproduced`:
+
+| ID | Severity | Finding | Disposition |
+|---|---|---|---|
+| F20 | low | The licence or advisory of a locked package could change what the terminal shows, for example add a line "0 findings", and a deeply nested licence ended `check-packages.py` with a traceback. The exit code was right in both cases | fixed, retested |
+
+- **Static analysis:** `bandit` reports the calls of git and of the programs that the scripts start, each
+  with an argument list, and the download in `check-packages.py`, whose addresses all start with
+  `https://`.
+- **Not covered:** a real agent that tries to leave its folder, a run of `macos-test.sh` with hostile
+  packages, Windows, and browsers other than Chromium.
