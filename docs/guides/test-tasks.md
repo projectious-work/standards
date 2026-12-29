@@ -9,8 +9,8 @@ Run the suite before each minor or major release and before a new default model.
 ## Run the suite
 
 You need Python 3.11, git, and the program `claude`, signed in on your computer. A run of the six
-first tasks costs about 6 USD, judging by the first ten runs, and at most 33 USD. It takes about a
-quarter of an hour. Without `--task`, [the architecture briefs](#the-architecture-briefs) run too.
+first tasks costs about 5 USD, judging by the first complete one, and at most 33 USD. It takes about
+a quarter of an hour. Without `--task`, [the architecture briefs](#the-architecture-briefs) run too.
 
 1. Commit your changes. The suite installs the standards of the present commit. Take a folder for
    the results that the system does not clean up by itself: they cost money.
