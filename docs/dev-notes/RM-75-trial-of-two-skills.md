@@ -26,3 +26,27 @@
   `claude`. No real agent has run yet, because `claude` is not signed in where this was built.
 - **Known limit:** times are measured, so a computer under heavy load can miss a criterion of the
   profiling tasks. The report grades one result after the other for this reason.
+
+## 2026-12-29 First run with a real agent: no benefit shown
+
+- **Setup:** by the owner in a development container, claude-opus-5-6, `claude` 2.1.355, tasks at a5ed21e,
+  one run for each task and group. The container was the wall, so the sandbox of Claude Code
+  is still untried.
+- **Result:** both groups met every criterion.
+
+  | Skill | Group | Criteria | Cost | Seconds for each task |
+  |---|---|---|---|---|
+  | `s-profiling` | with | 11 of 11 | 0.77 USD | 134 |
+  | `s-profiling` | without | 11 of 11 | 0.75 USD | 76 |
+  | `s-project-checks` | with | 28 of 28 | 1.71 USD | 127 |
+  | `s-project-checks` | without | 28 of 28 | 1.20 USD | 78 |
+
+- **Loading:** the agent loaded the expected skill in 6 of 6 runs of the group with it.
+- **More violations, tried afterwards:** 26 rarer forms, chosen after the results were known, such
+  as an import function under another name or a time limit in `**kwargs`. The checks written with the
+  skill found 25, those without 23. That is no proof of a benefit.
+- **Visible difference:** with `s-project-checks` the agent wrote down in 3 of 3 tasks how it reads
+  the rule and what the check does not see (`VER-056`); without it in none. No criterion asked for it.
+- **What it means:** where every run succeeds anyway, the measurement shows only the cost
+  (`ABL-056`). The tasks are too easy for this model.
+- **Not measured:** more runs, smaller models, large projects, and languages other than Python.
