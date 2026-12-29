@@ -16,8 +16,8 @@ checked out is not checked.
 What the checks do not see (VER-056): `secrets` finds keys with a known form, not a
 password in a sentence. `lint` checks syntax, warnings of the compiler, and the module
 boundaries, not style. `risk` drives the approval page in a browser; attacks on the
-command line are part of the unit tests. `dependencies` does not look at the packages that
-the templates in templates/projects/ lock, and nothing here runs scripts/check-templates.py.
+command line are part of the unit tests. `dependencies` needs a network; what it does not
+see stands in scripts/check-packages.py. Nothing here runs scripts/check-templates.py.
 """
 import argparse, ast, os, re, shutil, subprocess, sys, tempfile, warnings
 from concurrent.futures import ThreadPoolExecutor
@@ -192,8 +192,12 @@ def dependencies(base):
     if found:
         raise Failed("a dependency without a check of its licence and vulnerabilities; extend "
                      "scripts/check:\n" + "\n".join(found))
-    return 0, ("the tool uses only the Python standard library; the packages of the "
-               "project templates are not checked here")
+    # The tool itself has none. The rest are the packages that the project templates lock.
+    raw = Path(tempfile.mkdtemp(prefix="packages-")) / "raw"   # it stays, as evidence (SSC-018)
+    out = run(sys.executable, "scripts/check-packages.py", "--raw", raw)
+    say("".join(f"  {line}\n" for line in out.splitlines() if line.startswith("warning: "))
+        + f"  the answers of the registries: {raw}")
+    return number(r"packages: (\d+) checked, 0 findings", out)
 
 
 def platforms(base):
@@ -232,7 +236,8 @@ SUBJECTS = {
     "risk": (PAGES, "nothing changed that makes or shows the approval page"),
     "compatibility": (("standards/", "src/", "scripts/standards.py", "CHANGELOG.md"),
                       "no rule and no command changed"),
-    "dependencies": (("src/", "scripts/", *MANIFESTS), "no import and no manifest changed"),
+    "dependencies": (("src/", "scripts/", "templates/projects/", *MANIFESTS),
+                     "no import and no manifest changed"),
     "performance": ((), "this repository has no performance target"),
 }
 
