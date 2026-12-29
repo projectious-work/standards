@@ -1,3 +1,11 @@
 too-many-lines-threshold = 100
+excessive-nesting-threshold = 6
 allow-unwrap-in-tests = true
 allow-expect-in-tests = true
+disallowed-macros = [
+  { path = "lazy_static::lazy_static", reason = "LNG-RS-011: use LazyLock", allow-invalid = true },
+]
+disallowed-types = [
+  { path = "once_cell::sync::Lazy", reason = "LNG-RS-011: use LazyLock", allow-invalid = true },
+  { path = "once_cell::sync::OnceCell", reason = "LNG-RS-011: use OnceLock", allow-invalid = true },
+]

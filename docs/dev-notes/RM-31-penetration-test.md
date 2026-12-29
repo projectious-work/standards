@@ -94,3 +94,31 @@
 - **Static analysis:** `bandit` reports only the calls of git, as in the first test; a search
   for secrets in the files git tracks found none.
 - **Not covered:** browsers other than Chromium; RM-55 tried Firefox and WebKitGTK.
+
+## 2026-12-29 Third test, for the release after v5.2.0
+
+- **Scope (`SCT-022`):** the surfaces changed since v5.2.0, and the reproduced cases of the
+  earlier tests again.
+- **Target:** local clones of `main` at `0f35071` with the updated templates, and disposable
+  repositories. The tester, an agent, wrote none of the tested code (`SCT-024`).
+- **Surfaces and results:**
+
+| Surface | Result |
+|---|---|
+| `check-plan` | 30 unusual or hostile proofs, nine files such as `/dev/zero` and a pipe, and eleven names of commits: no wrong proof passed, no option reached git; a replaced commit hides nothing; a `standards.toml` that links to a file outside is refused and not shown; F18 |
+| `release-tag --proof` | without a proof, with a skipped core check, or with the proof of a merge there is no tag; a reason of a skip cannot add a line such as `Approved-by` |
+| `adherence` | hostile lines in messages are counted as not readable or left out, and only their commit and line are shown; 100,000 commits take 1 second; F19 |
+| `new-project` | hostile languages, names, and module paths are refused; hostile folder names are quoted in the printed `cd` command; links, the standards repository, and folders that are not empty are refused; an existing `LICENSE` and `.git` stay |
+| Commands in the git configuration and hooks | none ran in `check-plan`, `adherence`, `check`, and `change-review` |
+| Cases of the second test | repeated with its scripts for `change-review`, `release-tag`, `git-graph.py`, `model-charts`, and the operated parts of the approval page: no change. The 414 versions with wrong types were not repeated |
+| Cases F1 to F15 | by their unit tests: still fixed |
+
+- **Findings,** both `reproduced`:
+
+| ID | Severity | Finding | Disposition |
+|---|---|---|---|
+| F18 | info | The name and the reason of a skipped check may consist of letters that look blank, such as U+3164, so that nobody sees who skipped it. It does not work for the core at a release | accepted; for the next version of `standards-check-matrix` |
+| F19 | info | 300 messages with 20,000 names each keep `adherence` busy for 23 seconds. The time grows evenly with the size of the history | accepted |
+
+- **Static analysis:** `bandit` reports only the calls of git, with an argument list.
+- **Not covered:** macOS and Windows, and browsers other than Chromium.

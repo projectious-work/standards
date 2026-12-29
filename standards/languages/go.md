@@ -16,9 +16,10 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
 | **LNG-GO-002** | Doc comments | Go doc comments (go.dev/doc/comment), presence checked by the `revive` `exported` rule, with golangci-lint's default comment exclusions disabled in `.golangci.yml` |
 | **LNG-GO-003** | Versions and packages | Go modules; `go` and `toolchain` lines in `go.mod`; `go.sum` committed |
 | **LNG-GO-004** | Formatter | `goimports` (a superset of `gofmt`), pinned by a `tool` line in `go.mod` |
-| **LNG-GO-005** | Linter | `go vet` and golangci-lint with a committed `.golangci.yml`; starting linters include `errcheck`, `staticcheck`, `revive`, `errorlint`, `gosec`, `funlen` |
+| **LNG-GO-005** | Linter | `go vet` and golangci-lint with a committed `.golangci.yml`; starting linters include `errcheck`, `staticcheck`, `revive`, `errorlint`, `gosec`, `funlen`, `cyclop`, `depguard`, `containedctx`, `noctx`, `gochecknoinits`, `nolintlint` |
 | **LNG-GO-006** | Test runner | `go test` with the race detector |
 | **LNG-GO-007** | Function length | golangci-lint `funlen`, starting at 100 lines and 60 statements |
+| **LNG-GO-021** | Branches | golangci-lint `cyclop`, starting at `max-complexity: 10`, without test files |
 
 ## Verification commands
 
@@ -81,6 +82,24 @@ The procedure is in [Finding bottlenecks](../software-architecture-and-code-desi
   ports), not next to their implementations.
 - **LNG-GO-017** `init` functions and package-level mutable state are not
   used outside the composition root.
+- **LNG-GO-022** A library that this guide or the project avoids altogether SHOULD be
+  banned with `depguard`, so that the linter reports the import. A place that still needs
+  it carries a suppression with a reason (`LNG-012`):
+
+  ```yaml
+  depguard:
+    rules:
+      avoided:
+        deny:
+          - { pkg: github.com/pkg/errors, desc: "LNG-GO-011: use %w" }
+          - { pkg: github.com/sirupsen/logrus, desc: "LNG-GO-011: use log/slog" }
+  ```
+
+- **LNG-GO-023** Linters SHOULD check what they can of the rules above: `containedctx` and
+  `noctx` a context in a struct and a call without one (`LNG-GO-013`), `gochecknoinits`
+  the `init` functions (`LNG-GO-017`), and `nolintlint` with `require-explanation` and
+  `require-specific` the suppressions (`LNG-012`). Package-level state stays with the
+  review, because `gochecknoglobals` also reports tables and flags that nobody changes.
 
 ## Agent briefing
 
@@ -88,4 +107,4 @@ The procedure is in [Finding bottlenecks](../software-architecture-and-code-desi
 > `go vet`, golangci-lint, `go test -race`. Check every error; wrap with
 > `%w` and context; compare with `errors.Is`/`As`. `context.Context` first on
 > every blocking call; every goroutine has an owner and a stop path; no
-> `panic` for expected failures.
+> `panic` for expected failures. Ban avoided libraries with `depguard`.

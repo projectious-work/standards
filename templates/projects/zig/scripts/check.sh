@@ -24,6 +24,9 @@ case $part in
 esac
 if [ "$part" != tests ]; then
   files | xargs -0 zig fmt --check
+  if files | xargs -0 grep -nE 'catch (\|_\| )?\{\}'; then
+    echo "error: LNG-ZIG-014: handle the error or return it with try" >&2 && exit 1
+  fi
   zig build
   echo "checked: $(files | tr -dc '\0' | wc -c)"
 fi

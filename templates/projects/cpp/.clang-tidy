@@ -7,4 +7,7 @@ WarningsAsErrors: '*'
 HeaderFilterRegex: '(src|include)/.*'
 CheckOptions:
   readability-function-size.LineThreshold: 100
+  readability-function-cognitive-complexity.Threshold: 25
   readability-function-cognitive-complexity.IgnoreMacros: true
+  bugprone-unsafe-functions.CustomFunctions: >
+    ^::(gets|strcpy|strcat|sprintf|vsprintf|strtok|atoi|atol)$,a bounded function,is not bounded

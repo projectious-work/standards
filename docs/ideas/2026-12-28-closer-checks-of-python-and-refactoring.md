@@ -28,5 +28,5 @@ The owner adopted the idea on 2026-12-28.
 
 ## Open questions
 
-- Which counterparts do the guides for TypeScript, Go, and Rust need?
+- Which counterparts do the guides for TypeScript, Go, and Rust need? Answered by RM-76.
 - Does the list of smells lead to better reviews? `ABL-056` says how to measure it.
