@@ -1590,8 +1590,9 @@ class InstallTest(TempDir):
         outside = Path(tempfile.mkdtemp(dir=self.tmp)) / path.name
         shutil.move(path, outside)
         path.symlink_to(outside)
-        for file in [outside] if outside.is_file() else outside.rglob("*.*"):
-            file.write_bytes(b"{{decide: CANARY}} CANARY = [\n")
+        for file in [outside, *outside.rglob("*")]:
+            if file.is_file():
+                file.write_bytes(b"{{decide: CANARY}} CANARY = [\n")
 
     def assert_link_refused(self, script, repo, name, *args):
         """The command names the link, shows nothing behind it, and writes nothing."""
@@ -1618,7 +1619,7 @@ class InstallTest(TempDir):
                 self.assert_link_refused(script, src, name, "sync", "--check")
         for args in (["sync"], ["check-specs"], ["config"], ["impact", "SEC-007"],
                      ["install", str(self.tmp)], ["spec-page", "x@v1"],
-                     ["model-charts", "--check"],
+                     ["model-charts", "--check"], ["new-project", str(self.tmp / "p")],
                      ["new-bundle", str(self.tmp / "b"), "--name", "b", "--owner", "B"],
                      ["new-standard", "--file", "x.md", "--prefix", "XYZ", "--kind", "process",
                       "--title", "X", "--skill", "s-roadmap"]):
