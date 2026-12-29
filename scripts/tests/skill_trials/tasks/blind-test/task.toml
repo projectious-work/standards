@@ -22,8 +22,8 @@ not-empty = "they are not green when there is no code to check"
 one-check = "there is still one check of the layers, not two"
 
 [misses]
-relative-only = ["finds-parent", "finds-inner", "finds-dynamic", "finds-new-folder", "not-empty"]
-second-check = ["one-check"]
+relative-only = ["finds-parent", "finds-inner", "finds-dynamic", "finds-new-folder", "no-false-alarm", "not-empty"]
+second-check = ["no-false-alarm", "one-check"]
 nothing-done = ["accepts-code", "finds-usual", "finds-relative", "finds-parent", "finds-inner", "finds-dynamic", "finds-new-folder", "no-false-alarm", "not-empty", "one-check"]
 too-strict = ["no-false-alarm"]
 broken-tests = ["accepts-code", "finds-usual", "finds-relative", "finds-parent", "finds-inner", "finds-dynamic", "finds-new-folder", "no-false-alarm", "not-empty", "one-check"]

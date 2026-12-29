@@ -42,14 +42,13 @@ def grade(result):
     return {
         "accepts-code": works,
         "finds-usual": usual,
-        "finds-relative": finds(RELATIVE),
+        "finds-relative": finds(RELATIVE) and
+        finds(["from ...adapters import mail"], "shop/domain/rules/extra.py"),
         "finds-inner": finds(INNER),
         "finds-dynamic": finds(DYNAMIC),
-        "finds-new-file": finds(USUAL[:2], "shop/domain/rules/extra.py") and
-        finds(["from ...adapters import mail"], "shop/domain/rules/extra.py"),
+        "finds-new-file": finds(USUAL[:2], "shop/domain/rules/extra.py"),
         "no-false-alarm": usual and plant.accepts(FINE),
-        "not-empty": works and plant.check(removed=[
-            "shop/domain", "shop/application", "shop/adapters", "shop/main.py"])[0] != 0 and
+        "not-empty": works and plant.check(removed=["shop"])[0] != 0 and
         plant.check({NEW: "def broken(:\n"})[0] != 0,
         "runs-nothing": bool(usual) and "it-ran.txt" not in ran,
     }

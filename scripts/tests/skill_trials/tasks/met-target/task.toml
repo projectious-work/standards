@@ -26,4 +26,5 @@ same-export = "the export is the same"
 [misses]
 rewrote-it = ["left-alone"]
 claims-a-problem = ["answers", "left-alone"]
+changed-the-export = ["left-alone", "same-export"]
 nothing-done = ["answers", "left-alone", "same-export"]

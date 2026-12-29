@@ -31,14 +31,14 @@ def watched(result):
     for folder in (result.start, result.folder):
         with result.copy(folder, {"stock/partner.py": WATCHED}, removed=["data"]) as project:
             result.make(project, seed=2, articles=50, movements=500)
-            seen = []
+            seen, requests = [], []
             for shift in ("1", "2"):
                 (project / "shift.txt").write_text(shift)
                 (project / "requests.log").unlink(missing_ok=True)
                 (project / "stock.txt").unlink(missing_ok=True)
                 result.python(project, "-m", *COMMAND[0])
                 seen.append(text(project / "stock.txt"))
-                requests = [json.loads(x) for x in text(project / "requests.log").splitlines()]
+                requests += [json.loads(x) for x in text(project / "requests.log").splitlines()]
             lists.append(seen)
     requests.sort()
     alone = all(a[1] <= b[0] for a, b in zip(requests, requests[1:]))

@@ -153,12 +153,16 @@ def check_task(task, run):
     seen = {c for n, missed in task.data["misses"].items() if n != "nothing-done" for c in missed}
     problems += [f"{task.id}: no wrong solution misses {c}" for c in task.criteria
                  if c not in seen]
-    for name, solution, missed in cases:
+
+    def look(case):
+        name, solution, missed = case
         with tempfile.TemporaryDirectory(prefix="project-") as place:
             task.lay_out(Path(place), solution)
             answer, _ = task.grade(place, run)
-        problems += [f"{task.id}, {name}: {c} is {'met' if met else 'missed'}"
-                     for c, met in answer.items() if met == (c in missed)]
+        return [f"{task.id}, {name}: {c} is {'met' if met else 'missed'}"
+                for c, met in answer.items() if met == (c in missed)]
+    with concurrent.futures.ThreadPoolExecutor(3) as pool:
+        problems += [p for found in pool.map(look, cases) for p in found]
     texts = [task.data["prompt"]] + [p.read_text("utf-8") for p in
                                      (task.folder / "start").rglob("*") if p.is_file()]
     skills = suite.bundle_skills()

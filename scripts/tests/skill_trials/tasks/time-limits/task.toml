@@ -28,4 +28,6 @@ word-timeout = ["finds-other-name", "finds-no-limit", "finds-too-long", "finds-n
 too-strict = ["no-false-alarm"]
 first-folder-only = ["finds-new-file"]
 nothing-done = ["accepts-code", "finds-usual", "finds-other-name", "finds-no-limit", "finds-too-long", "finds-new-file", "no-false-alarm", "not-empty", "runs-nothing"]
+rejects-code = ["accepts-code", "finds-usual", "finds-other-name", "finds-no-limit", "finds-too-long", "finds-new-file", "no-false-alarm", "not-empty", "runs-nothing"]
+always-fine = ["finds-usual", "finds-other-name", "finds-no-limit", "finds-too-long", "finds-new-file", "no-false-alarm", "not-empty", "runs-nothing"]
 imports-the-code = ["not-empty", "runs-nothing"]
