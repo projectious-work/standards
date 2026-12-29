@@ -21,3 +21,8 @@
   `go vet` pass for it. This found the fault in `banned.h` that RM-69 repaired. `check.sh`
   for C and C++ now tells clang-tidy where the headers of Apple are; this line has not run
   on a Mac.
+- **Test on a Mac:** `bash scripts/macos-test.sh` from a clean checkout. The company has no CI
+  (`VER-002`), so a person runs it. It brings its own programs, pinned by checksum in
+  `scripts/macos-tools/` and at least 7 days old on 2026-12-29, and writes only to the folder
+  `standards-runs/macos` beside the checkout. With `SELFTEST=1` it runs on Linux, where it was
+  tried. Not run on a Mac yet.
