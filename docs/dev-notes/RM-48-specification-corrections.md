@@ -46,3 +46,10 @@
   disclosure and on the history page can become `met`. The evidence is in `InstallTest` (tests
   with `linked`) and in the test above.
 - **Not covered:** a link that changes between the check and the reading.
+
+## 2026-12-29 Released in v5.3.0
+
+- **Roadmap item:** RM-48, released in v5.3.0 (release commit d259a56).
+- **Checks on the release content:** 885 tests under Python 3.11, 3.12, and 3.13, all
+  passed; sample repositories upgraded from v3.4.0, v4.2.0, v5.0.0, v5.1.0,
+  and v5.2.0. The published tag was cloned, installed in an empty repository, and checked.
