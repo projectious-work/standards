@@ -6,6 +6,23 @@ leaves. The report counts; it gives no verdict and stops no release.
 
 Run the suite before each minor or major release and before a new default model.
 
+## All present trials with one command
+
+```sh
+scripts/trials --dry-run   # the plan; costs nothing
+scripts/trials             # one run each of the new test tasks, the briefs, and the skill trials
+```
+
+It asks before it starts and then needs nobody. After a stop, the same command goes on. It works on
+a copy of the commit that is checked out, writes only to the ignored folder `trial-results/`, and
+packs the reports and results into one ZIP file there. `--runs 3` makes three runs of each,
+and a name such as `briefs` or `all-tasks` picks a trial. `--help` explains the rest.
+
+A new trial gets an entry in `TRIALS` in that file. The tasks in `NEW_TASKS` are the ones without a
+complete run; change the list when a complete run is recorded.
+
+The next section does the same for the test tasks alone, step by step.
+
 ## Run the suite
 
 You need Python 3.11, git, and the program `claude`, signed in on your computer. A run

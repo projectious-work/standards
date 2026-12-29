@@ -36,3 +36,15 @@
 - **Trial of the records:** `docs/guides/adherence-trial.md`. The owner names the project; it starts after
   the release.
 - **Open:** a run with a real agent. It shows whether the tasks tell the two arms apart.
+
+## 2026-12-29 One command for all trials
+
+- **Origin:** the owner had three scripts to copy into a container and start one after the other
+  (test tasks, briefs of RM-78, skill trials of RM-75), and asked for one command in the repository.
+- **`scripts/trials`:** asks everything first, runs the trials in a copy of the checked-out commit, goes on
+  after a stop, and packs one ZIP file. Only the person can say that a container is enough as the wall
+  around an agent with a shell; without that answer this trial is left out and the others run.
+- **Graders stay hidden (`ABL-044`):** the copy lies inside the checkout, which holds the same graders.
+  `trial.py` therefore got `--hide`, and `scripts/trials` names the checkout with it.
+- **Tried:** a complete run of all three with a stand-in for the agent program, stopped halfway and started
+  again. Not tried yet: the sandbox of the skill trials with the real program.

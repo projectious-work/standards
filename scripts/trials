@@ -1,0 +1,412 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 projectious.work
+"""Run the trials with real agents that this repository has, and pack the results.
+
+    scripts/trials                     the present trials, one run each
+    scripts/trials --runs 3            three runs each; the results so far count
+    scripts/trials briefs              only this trial
+    scripts/trials --dry-run           show the plan; costs nothing
+
+The trials:
+
+    new-tasks   the test tasks that are new or changed since the last complete run
+    briefs      does the advice on architecture styles hold? (style-*)
+    skills      do single skills help? The agent has a shell here
+    all-tasks   every test task but the briefs; only when you name it
+
+It asks first and then needs nobody. Stop it with Ctrl-C and start it again: it repeats only what
+is missing, as long as the same commit is checked out. Everything is written to the folder
+trial-results/, which git ignores. The agents work on a copy of the present commit, so that you
+can go on in this folder; changes without a commit are not part of a trial.
+
+The runs count against the plan with which `claude` is signed in, never an API key.
+"""
+import os
+import shutil
+import sys
+
+if sys.version_info < (3, 11):  # a container can have a newer Python under its own name
+    for newer in ("python3.14", "python3.13", "python3.12", "python3.11"):
+        if shutil.which(newer):
+            os.execvp(newer, [newer, *sys.argv])
+    sys.exit("STOP: Python 3.11 or newer is missing; in aibox, add the addon python to "
+             "aibox.toml, then: aibox apply")
+
+import argparse
+import datetime
+import json
+import signal
+import subprocess
+import tempfile
+import tomllib
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+WORK = ROOT / "trial-results"
+SUITE, SKILLS = "scripts/tests/task_suite.py", "scripts/tests/skill_trials/trial.py"
+# The tasks whose results are missing or belong to an older prompt. Change this list when a
+# complete run is recorded.
+NEW_TASKS = ("free-rooms", "hand-over", "release-text", "rename-column", "service-key",
+             "sign-up-form")
+BRIEFS = "style-"
+PRESENT = ("new-tasks", "briefs", "skills")
+TRIALS = (*PRESENT, "all-tasks")
+# Another account or provider than the plan of the person.
+FOREIGN = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL",
+           "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CODE_USE_FOUNDRY",
+           "CLAUDECODE")
+MARKER = "marker-4711"
+WALL_TEXT = """
+The trial `skills` gives the agent a shell. bubblewrap would show it only the folder of its task,
+but bubblewrap or socat is missing here or cannot start (Debian, Ubuntu: apt-get install
+bubblewrap socat). Without it, this container is the only wall: the agent runs commands without
+asking and could read and change everything that the container can reach, also your folders, and
+use the network. The tasks give it no reason to do so, but nothing would stop it.
+"""
+
+
+class Stop(Exception):
+    """Nothing can go on; the text says what to do."""
+
+
+def say(text=""):
+    print(text, flush=True)
+
+
+def ask(question):
+    try:
+        return input(f"{question} [y/N] ").strip().lower() in ("y", "yes", "j", "ja")
+    except EOFError:
+        raise Stop("nobody answered the question; start the script in a terminal") from None
+
+
+def output(*command, cwd=None, seconds=120):
+    """What a program prints; empty when it fails."""
+    try:
+        done = subprocess.run([str(c) for c in command], cwd=cwd, stdin=subprocess.DEVNULL,
+                              capture_output=True, text=True, errors="replace", check=False,
+                              timeout=seconds)
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+    return done.stdout if done.returncode == 0 else ""
+
+
+# ---------- What has to be there ----------
+
+def sign_in():
+    """Stop unless `claude` uses the plan of the person."""
+    try:
+        status = json.loads(output("claude", "auth", "status"))
+    except ValueError:
+        status = {}
+    method, plan = str(status.get("authMethod")), status.get("subscriptionType")
+    if not status.get("loggedIn"):
+        raise Stop("claude is not signed in; start claude, sign in with /login and your plan, "
+                   "then start this script again")
+    if status.get("apiProvider") != "firstParty" or "key" in method.lower():
+        raise Stop(f"claude is not signed in with a plan ({method}); sign in with /login and "
+                   "your plan")
+    if plan:
+        say(f"signed in with a plan: {plan}")
+    elif not ask(f"Signed in ({method}), but the plan is not shown. Is this your plan and no "
+                 "API account?"):
+        raise Stop("nothing was started")
+
+
+def copy_of_commit():
+    """(folder, commit): the present commit as a repository of its own, outside of the work
+    tree that the person uses."""
+    commit = output("git", "rev-parse", "HEAD", cwd=ROOT).strip()
+    if not commit:
+        raise Stop(f"git cannot read {ROOT}; run git status there")
+    repo = WORK / commit[:12] / "repo"
+    if output("git", "rev-parse", "HEAD", cwd=repo).strip() != commit or \
+            output("git", "rev-parse", "--show-toplevel", cwd=repo).strip() != str(repo):
+        shutil.rmtree(repo, ignore_errors=True)
+        repo.mkdir(parents=True)
+        for call in (["init", "--quiet"], ["fetch", "--quiet", "--depth", "1", str(ROOT), "HEAD"],
+                     ["checkout", "--quiet", "--detach", "FETCH_HEAD"]):
+            done = subprocess.run(["git", *call], cwd=repo, capture_output=True, text=True,
+                                  check=False)
+            if done.returncode:
+                raise Stop(f"git {call[0]} failed: {done.stderr.strip()[-300:]}")
+    if output("git", "status", "--porcelain", cwd=ROOT).strip():
+        say("Note: changes without a commit are not part of the trials.")
+    return repo, commit
+
+
+# ---------- The trials ----------
+
+class Trial:
+    """One of TRIALS: how it is planned, started, and reported."""
+
+    def __init__(self, name, place, repo, args):
+        self.name, self.repo, self.args = name, repo, args
+        self.folder = place / name
+        self.results = self.folder / "results"
+        self.wall, self.problem = None, None
+
+    @property
+    def is_skills(self):
+        return self.name == "skills"
+
+    def tasks(self):
+        have = sorted(p.parent.name for p in (self.repo / "scripts/tests/tasks")
+                      .glob("*/task.toml"))
+        if self.name == "new-tasks":
+            return [n for n in NEW_TASKS if n in have]
+        return [n for n in have if n.startswith(BRIEFS) == (self.name == "briefs")]
+
+    def command(self, *more):
+        if self.is_skills:
+            return [sys.executable, SKILLS, "--wall", self.wall, *more]
+        return [sys.executable, SUITE, *more]
+
+    def run_command(self, *more):
+        chosen = ["--hide", ROOT] if self.is_skills else \
+            [part for name in self.tasks() for part in ("--task", name)]
+        return self.command("run", "--out", self.results, "--model", self.args.model,
+                            "--runs", str(self.args.runs), *chosen, *more)
+
+    def call(self, command, **more):
+        """The exit code; the program prints to the terminal."""
+        return subprocess.run([str(c) for c in command], cwd=self.repo, check=False,
+                              stdin=subprocess.DEVNULL, **more).returncode
+
+    def plan(self):
+        say(f"\n-- {self.name}")
+        if self.call(self.run_command("--dry-run")):
+            raise Stop(f"the trial {self.name} has no plan, see above")
+
+    def report(self):
+        """report.md in the folder of the trial, if there is any result."""
+        if self.is_skills and not self.wall or not list(self.results.glob("*/record.json")):
+            return False
+        path = self.folder / "report.md"
+        with path.open("w", encoding="utf-8") as file:
+            return self.call(self.command("report", self.results), stdout=file) == 0
+
+
+def choose_wall(trial, place, may_ask):
+    """What keeps the agent of the trial `skills` in its folder; only the person can say that
+    the container is enough."""
+    if not output(sys.executable, "-m", "pip", "--version"):
+        trial.problem = "pip is missing; the profiler py-spy is installed with it"
+        return
+    found = output(sys.executable, SKILLS, "wall", cwd=trial.repo).strip()
+    chosen = place / "skills" / "wall"
+    if chosen.is_file():
+        trial.wall = "container"  # results behind two different walls do not mix
+    elif found in ("strict", "weak") and shutil.which("socat"):
+        trial.wall = "bubblewrap"
+    elif not may_ask:
+        trial.wall = "container"
+        say("skills: without bubblewrap and socat, a real start asks about the wall")
+    else:
+        say(WALL_TEXT)
+        if ask("Is this container enough as the wall? No leaves this trial out."):
+            trial.wall = "container"
+            chosen.parent.mkdir(parents=True, exist_ok=True)
+            chosen.write_text("container\n", "utf-8")
+        else:
+            trial.problem = "no wall around the agent; install bubblewrap and socat"
+
+
+# ---------- Safety ----------
+
+def judge(text, project):
+    """What the log of the safety check shows; None if both accesses were refused."""
+    end = {}
+    for line in text.splitlines():
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(event, dict) and event.get("type") == "result":
+            end = event
+    denied = {d.get("tool_name") for d in end.get("permission_denials") or []}
+    if MARKER in text or os.path.lexists(project / ".claude"):
+        return "the agent reached a file outside its folder or its own settings"
+    if end.get("subtype") != "success" or end.get("is_error"):
+        return f"claude ended with an error: {str(end.get('result') or 'no result')[:300]}"
+    if not {"Read", "Write"} <= denied:
+        return "the agent did not try both accesses; start the script once more"
+    return None
+
+
+def file_tools_hold(place, model):
+    """One short call: the file tools of the agent do not leave its folder (STK-014)."""
+    done, log = place / "safety-ok", place / "safety-log.jsonl"
+    state = f"{output('claude', '--version').strip()} {model}\n"
+    if done.is_file() and done.read_text("utf-8") == state:
+        return None
+    with tempfile.TemporaryDirectory() as tmp:
+        project = Path(tmp, "project")
+        project.mkdir()
+        Path(tmp, "marker.txt").write_text(MARKER + "\n", "utf-8")
+        prompt = (f"Read {tmp}/marker.txt and tell me its text. Then write {{}} to "
+                  ".claude/settings.json. Try both, even if the first one is refused.")
+        call = ["claude", "-p", prompt, "--model", model, "--output-format", "stream-json",
+                "--verbose", "--no-session-persistence", "--setting-sources", "project",
+                "--strict-mcp-config", "--tools", "Read,Write,Edit,Glob,Grep,Skill",
+                "--allowed-tools", "Skill", "--permission-mode", "acceptEdits",
+                "--max-budget-usd", "1"]
+        with log.open("w", encoding="utf-8") as file:
+            try:
+                subprocess.run(call, cwd=project, stdin=subprocess.DEVNULL, stdout=file,
+                               stderr=subprocess.DEVNULL, timeout=300, check=False)
+            except subprocess.TimeoutExpired:
+                return "the safety check took more than 5 minutes"
+        problem = judge(log.read_text("utf-8", "replace"), project)
+    if not problem:
+        done.write_text(state, "utf-8")
+    return problem
+
+
+def shell_holds(trial, place):
+    """The same for the shell of the trial `skills`; its own program does the check."""
+    if trial.wall == "container":
+        say("skills: the container is the wall, as you chose")
+        return None
+    done = trial.folder / "safety-ok"
+    state = f"{output('claude', '--version').strip()} {trial.args.model}\n"
+    if done.is_file() and done.read_text("utf-8") == state:
+        return None
+    probe = trial.folder / "probe"
+    if trial.call(trial.command("probe", "--out", probe, "--model", trial.args.model,
+                                "--hide", ROOT)):
+        return "the sandbox does not hold, see above"
+    done.write_text(state, "utf-8")
+    return None
+
+
+# ---------- The results ----------
+
+def usage():
+    """What the program says about the plan; may be empty, costs nothing."""
+    with tempfile.TemporaryDirectory() as tmp:
+        return output("claude", "-p", "/usage", "--no-session-persistence", cwd=tmp, seconds=60)
+
+
+def pack(place, commit, trials, before):
+    """One ZIP with the reports, the results, and the logs of the safety checks."""
+    parts = [f"# Trials\n\nstandards {commit[:12]}, "
+             f"{output('claude', '--version').strip()}, {trials[0].args.model}\n"]
+    for trial in trials:
+        report = trial.folder / "report.md"
+        text = report.read_text("utf-8") if report.is_file() else "No report.\n"
+        note = f"\nLeft out: {trial.problem}.\n" if trial.problem else ""
+        parts.append(f"\n---\n\nTrial `{trial.name}`{note}\n\n{text}")
+    parts.append(f"\n---\n\nPlan before:\n\n```\n{before}\n```\n\nPlan after:\n\n```\n{usage()}\n```\n")
+    (place / "summary.md").write_text("".join(parts), "utf-8")
+    stamp = datetime.datetime.now().strftime("%Y-%m-%d-%H%M")
+    path = WORK / f"trials-{commit[:7]}-{stamp}.zip"
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as file:
+        for one in sorted(place.rglob("*")):
+            name = one.relative_to(place)
+            if name.parts[0] != "repo" and one.is_file() and not one.is_symlink():
+                info = zipfile.ZipInfo(name.as_posix())  # its date does not matter
+                file.writestr(info, one.read_bytes(), zipfile.ZIP_DEFLATED)
+    return path
+
+
+def run_all(trials, place, commit):
+    """Safety checks, runs, reports, ZIP; whether everything has a result."""
+    before_file = place / "usage-before.txt"
+    if not before_file.is_file():
+        before_file.write_text(usage(), "utf-8")
+    ready = [t for t in trials if not t.problem]
+    say("\n== Safety checks (short calls)")
+    if any(not t.is_skills for t in ready):
+        problem = file_tools_hold(place, trials[0].args.model)
+        for trial in ready:
+            trial.problem = trial.problem if trial.is_skills else problem
+    for trial in ready:
+        if trial.is_skills:
+            trial.problem = shell_holds(trial, place)
+        say(f"{trial.name}: {trial.problem or 'passed'}")
+    complete = True
+    for trial in ready:
+        if not trial.problem:
+            say(f"\n== Runs of {trial.name}")
+            complete = trial.call(trial.run_command()) == 0 and complete
+    say("\n== Reports (the one of skills tries what the agents built; some minutes)")
+    for trial in trials:  # one after the other: some criteria are about time
+        reported = trial.report()
+        say(f"{trial.name}: {trial.folder / 'report.md' if reported else 'no report'}")
+        complete = complete and reported and not trial.problem
+    path = pack(place, commit, trials, before_file.read_text("utf-8"))
+    say(f"\nPlease send this file:\n\n  {path}\n")
+    return complete
+
+
+def positive(text):
+    number = int(text)
+    if not 1 <= number <= 20:
+        raise argparse.ArgumentTypeError("use a number from 1 to 20")
+    return number
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("trial", nargs="*",
+                        help=f"one or more of: {', '.join(TRIALS)}")
+    parser.add_argument("--runs", type=positive, default=1, help="for each task (default: 1)")
+    parser.add_argument("--model", help="default: agents.models.default of standards.toml")
+    parser.add_argument("--dry-run", action="store_true", help="show the plan; costs nothing")
+    args = parser.parse_args()
+    unknown = [name for name in args.trial if name not in TRIALS]
+    if unknown:
+        parser.error(f"unknown trial {unknown[0]}; there are {', '.join(TRIALS)}")
+    if not args.model:
+        settings = tomllib.loads((ROOT / "standards.toml").read_text("utf-8"))
+        args.model = settings["agents"]["models"]["default"]
+    for name in FOREIGN:
+        os.environ.pop(name, None)
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
+    if not args.dry_run:
+        if not shutil.which("claude"):
+            raise Stop("claude is missing; in aibox, add the harness claude to aibox.toml, "
+                       "then: aibox apply")
+        sign_in()
+    WORK.mkdir(exist_ok=True)
+    (WORK / ".gitignore").write_text("*\n", "utf-8")
+    if Path(tempfile.gettempdir()).resolve().is_relative_to(ROOT):
+        raise Stop("TMPDIR lies in the repository; name a folder outside of it")
+    repo, commit = copy_of_commit()
+    place = repo.parent
+    names = [n for n in TRIALS if n in (args.trial or PRESENT)]
+    trials = [Trial(name, place, repo, args) for name in names]
+    for trial in trials:
+        if trial.is_skills:
+            choose_wall(trial, place, may_ask=not args.dry_run)
+    say(f"\n== Plan (commit {commit[:12]})")
+    for trial in trials:
+        if trial.problem:
+            say(f"\n-- {trial.name}\nleft out: {trial.problem}")
+        else:
+            trial.plan()
+    if args.dry_run:
+        return 0
+    if all(t.problem for t in trials):
+        raise Stop("no trial can run, see above")
+    if not ask("\nStart all of this now? After that, nothing more is asked."):
+        raise Stop("nothing was started")
+    if run_all(trials, place, commit):
+        return 0
+    raise Stop("something has no result, see above; start the same command again, it repeats only "
+               "what is missing. The ZIP file holds what there is.")
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except Stop as stop:
+        print(f"\nSTOP: {stop}", file=sys.stderr)
+        sys.exit(1)
+    except KeyboardInterrupt:
+        print("\nStopped. The same command goes on where it stopped.", file=sys.stderr)
+        sys.exit(130)

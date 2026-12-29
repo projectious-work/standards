@@ -35,6 +35,7 @@ All notable changes to the standards are listed here. The format follows
   `docs/guides/test-tasks.md`; projects do not receive the suite. Roadmap: RM-72.
 - Four more test tasks: a renamed database column, a tool of an MCP server, a sign-up form, and
   work that a colleague takes over. The task about the key of a service asks for three more things.
+  `scripts/trials` runs all trials with agents by one command.
   `docs/guides/adherence-trial.md` says how a project tries the records for four weeks.
   Roadmap: RM-74.
 - Six architecture briefs with expected results in the same suite: they show whether the advice of
