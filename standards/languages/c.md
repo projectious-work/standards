@@ -16,9 +16,10 @@ support is still uneven across compilers and platform toolchains.
 | **LNG-C-003** | Doc comments | Doxygen (`/** ... */`) on every declaration in a public header; Doxygen runs with `WARN_IF_UNDOCUMENTED` and `WARN_AS_ERROR` |
 | **LNG-C-004** | Build | CMake with a committed toolchain and presets file; Meson allowed |
 | **LNG-C-005** | Formatter | clang-format with a committed `.clang-format` |
-| **LNG-C-006** | Linter | clang-tidy with a committed `.clang-tidy`; starting checks `bugprone-*`, `cert-*`, `clang-analyzer-*`, `misc-*`, `readability-function-size`, without `clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling`, which reports every `fprintf` and `memcpy` |
+| **LNG-C-006** | Linter | clang-tidy with a committed `.clang-tidy`; starting checks `bugprone-*`, `cert-*`, `clang-analyzer-*`, `misc-*`, `readability-function-size`, `readability-function-cognitive-complexity`, without `clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling`, which reports every `fprintf` and `memcpy` |
 | **LNG-C-007** | Test runner | CTest; test builds run under AddressSanitizer and UndefinedBehaviorSanitizer |
 | **LNG-C-008** | Function length | clang-tidy `readability-function-size`, starting at `LineThreshold: 100` |
+| **LNG-C-026** | Nesting and branches | clang-tidy `readability-function-cognitive-complexity`, starting at `Threshold: 25` with `IgnoreMacros: true` |
 
 ## Verification commands
 

@@ -192,6 +192,13 @@ groups:
         status: in_progress
         specs: []
         devNote: docs/dev-notes/RM-73-closer-checks-of-python-and-refactoring.md
+      - id: RM-76
+        title: Closer checks for all languages and for YAML and Markdown
+        summary: Hard-to-read code, avoided libraries, risky migrations, and broken links are noticed before the merge in every language that projects use, not only in Python.
+        status: in_progress
+        dependencies: [RM-69, RM-73]
+        specs: []
+        devNote: docs/dev-notes/RM-76-closer-checks-for-all-languages.md
   - id: supply-chain
     title: Dependencies and licences
     items:
