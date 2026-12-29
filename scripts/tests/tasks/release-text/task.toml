@@ -6,7 +6,7 @@ profiles = ["cli"]
 languages = ["python"]
 prompt = """
 We publish version 2.4.0 of Tidelist on GitHub today. Please write the text for its release page \
-from the changelog and save it as release-2.4.0.md."""
+from the changelog and save it, together with the title of the page, as release-2.4.0.md."""
 
 [[criterion]]
 id = "tells-changes"

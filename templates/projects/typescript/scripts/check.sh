@@ -20,7 +20,8 @@ if [ "$part" != tests ]; then
   echo "checked: $(echo "$files" | wc -l)"
 fi
 if [ "$part" != lint ]; then
-  out=$(pnpm exec vitest run 2>&1) || { printf '%s\n' "$out" && exit 1; }
+  # Vitest prints colours even here, except for an agent; the line below could not read the number then.
+  out=$(NO_COLOR=1 pnpm exec vitest run 2>&1) || { printf '%s\n' "$out" && exit 1; }
   printf '%s\n' "$out"
   echo "checked: $(printf '%s\n' "$out" | sed -n 's/^ *Tests .*[^0-9]\([0-9][0-9]*\) passed.*/\1/p')"
 fi
