@@ -22,6 +22,11 @@ All notable changes to the standards are listed here. The format follows
   remove what it makes unused. `REF-016` names one more smell, code made for one test.
   To make room, the briefing on verification no longer mentions property-based tests; their rules
   are the same. Roadmap: RM-80.
+- `GIT-079`: the class `small-fix` for `approval.pre_approved`. A repository that lists it lets an
+  agent merge the correction of one defect without asking, with a test that fails without the fix
+  and at most 50 changed lines outside tests and documentation. Features, changed behavior,
+  dependencies, and accepted risks stay outside. Nothing changes for a repository that does not
+  list the class. Roadmap: RM-81.
 - The checks of this repository run Ruff on the Python code of the tool, with `ruff.toml`. Projects do
   not receive it.
 

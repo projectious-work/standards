@@ -339,6 +339,16 @@ class SettingsTest(TempDir):
         p = self.check(VALID_SETTINGS + 'pre_approved = ["docs-only"]\n')
         self.assertProblem(p, "approval: must not set pre_approved")
 
+    def test_pre_approved_classes(self):
+        def settings(name):
+            return VALID_SETTINGS.replace(
+                'mode = "owner"', f'mode = "pre-approved"\npre_approved = ["{name}"]')
+        for name in ("docs-only", "dependency-patch", "test-only", "formatting", "small-fix"):
+            with self.subTest(name):
+                self.assertEqual(self.check(settings(name)), [])
+        self.assertProblem(self.check(settings("feature")),
+                           "approval.pre_approved[0]: 'feature' is not allowed")
+
     def test_unknown_rule_exception(self):
         p = self.check(VALID_SETTINGS.replace("SEC-004", "SEC-777"))
         self.assertProblem(p, "repository.exceptions[0].rule: 'SEC-777' is not "
