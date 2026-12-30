@@ -287,6 +287,18 @@ the repository.
 | **GIT-055** | `dependency-patch` | a patch-level update of existing dependencies in manifests and lockfiles; no new dependency. |
 | **GIT-056** | `test-only` | added or corrected tests and test data; no test removed, skipped, or weakened. |
 | **GIT-057** | `formatting` | output of the repository's configured formatter, without behavior change. |
+| **GIT-079** | `small-fix` | the correction of one defect, with a test that fails without the fix (`VER-072`) and the matching documentation and changelog entry; within the limits below. |
+
+A `small-fix` restores behavior that is documented or evidently intended. It
+changes at most 50 lines, added and removed, outside tests and documentation.
+A change is not a `small-fix` if it:
+
+- adds a feature, or changes intended behavior or a public interface;
+- adds or updates a dependency;
+- removes, skips, or weakens a test or check (`GIT-076`);
+- changes a specification, a decision record, agent instructions, or
+  standards settings; or
+- leaves a security finding open, or asks someone to accept a risk.
 
 **GIT-074** Two kinds of change always need a person's approval (the owner,
 or a listed approver in `second-person` mode), in every mode (*Meaningful

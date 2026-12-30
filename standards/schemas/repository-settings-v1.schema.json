@@ -235,7 +235,8 @@
               "docs-only",
               "dependency-patch",
               "test-only",
-              "formatting"
+              "formatting",
+              "small-fix"
             ]
           },
           "minItems": 1

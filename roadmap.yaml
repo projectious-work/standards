@@ -275,6 +275,13 @@ groups:
         dependencies: []
         specs: []
         devNote: docs/dev-notes/RM-80-tests-that-prove-a-fault.md
+      - id: RM-81
+        title: Small fixes can be merged without a question
+        summary: The owner of a project can allow agents once to merge small, tested corrections, and is asked only about changes that need a decision.
+        status: in_progress
+        dependencies: [RM-80]
+        specs: []
+        devNote: docs/dev-notes/RM-81-pre-approved-small-fixes.md
   - id: agent-operation
     title: Safe and economical work with agents
     items:
