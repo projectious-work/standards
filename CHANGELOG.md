@@ -6,6 +6,12 @@ All notable changes to the standards are listed here. The format follows
 
 ## [Unreleased]
 
+## [5.4.0] - 2026-12-30
+
+Minor release: closer checks for the code of all languages, guides for YAML and Markdown, and
+a smaller set of skills, because a trial showed no benefit of `s-profiling`. Everything new is
+a recommendation for existing projects. There is nothing to migrate.
+
 ### Added
 
 - Closer checks in eleven language guides, as recommendations and starting values. Limits on
