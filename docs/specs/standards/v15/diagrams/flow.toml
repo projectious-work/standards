@@ -1,0 +1,82 @@
+[[node]]
+id = "change"
+name = "Change the code"
+column = 0
+row = 0
+type = "author"
+text = "an agent or a person"
+source = "STS-025"
+
+[[node]]
+id = "checks"
+name = "Run the checks"
+column = 1
+row = 0
+type = "project"
+text = "new: also what the target asks"
+source = "STS-053"
+new = true
+
+[[node]]
+id = "list"
+name = "List the places"
+column = 2
+row = 0
+type = "tool"
+text = "files; new: tests and checks"
+source = "STS-052"
+new = true
+
+[[node]]
+id = "review"
+name = "Answer each one"
+column = 2
+row = 1
+type = "reviewer"
+text = "harmless or approved, and why"
+source = "STS-052"
+new = true
+
+[[node]]
+id = "approve"
+name = "Approve"
+column = 1
+row = 1
+role = "person"
+text = "sees the answers"
+source = "STS-030"
+
+[[node]]
+id = "merge"
+name = "Merge"
+column = 0
+row = 1
+type = "after the approval"
+text = "with the proof"
+source = "STS-053"
+
+[[link]]
+from = "change"
+to = "checks"
+text = "done"
+
+[[link]]
+from = "checks"
+to = "list"
+text = "passed"
+
+[[link]]
+from = "list"
+to = "review"
+text = "record"
+new = true
+
+[[link]]
+from = "review"
+to = "approve"
+text = "answers"
+
+[[link]]
+from = "approve"
+to = "merge"
+text = "yes"
