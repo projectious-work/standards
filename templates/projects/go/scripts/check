@@ -1,6 +1,9 @@
 #!/bin/sh
 # Runs the checks that one occasion needs and prints their proof (VER-067):
-#   scripts/check <push|merge|merge-lts|release|release-lts> [--skip <check> <name> <reason>]... > ../proof.txt
+#   scripts/check <push|merge|merge-lts|release|release-lts> [--base <ref>] \
+#     [--skip <check> <name> <reason>]... > ../proof.txt
+# --base names the branch that the change goes to: a check that this branch asks for stays due.
+# Without it, that is origin/main or the nearest origin/lts/*.
 # Only a person decides about --skip (VER-069). While you work, sh scripts/check.sh is enough.
 # `secrets` finds keys with a known form, not a password in a sentence.
 set -eu
@@ -30,14 +33,46 @@ part() { # <part of check.sh>: its last line is the number of what it checked
   count=$(sed -n 's/^checked: //p' "$tmp/out" | tail -n 1)
 }
 
+target() { # the branch that the occasion goes to, or the commit before a merge that is done
+  case $occasion in
+    push) return 0 ;;
+    *-lts)
+      # The nearest one; of two equally near ones, the one with the fewest commits of its own.
+      branch=$(git for-each-ref --format='%(refname)' refs/remotes/origin/lts/ |
+        while read -r name; do
+          echo "$(git rev-list --count "$name..HEAD") $(git rev-list --count "HEAD..$name") $name"
+        done | sort -n -k 1,1 -k 2,2 | sed -n '1s/^[0-9]* [0-9]* //p')
+      ;;
+    *) branch=refs/remotes/origin/main ;; # a tag can also be called origin/main
+  esac
+  [ -z "$branch" ] || ! git merge-base --is-ancestor HEAD "$branch" 2>"$tmp/none" || branch='HEAD^'
+  if git rev-parse --verify --quiet "$branch^{commit}" >"$tmp/none"; then
+    echo "$branch"
+  else
+    echo "note: origin has no branch or no earlier commit for $occasion yet, so nothing is compared" >&2
+  fi
+}
+
 occasion=${1:-}
-due "$occasion" >"$tmp/plan" || { cat "$tmp/plan" && exit 1; }
-shift
+[ $# -eq 0 ] || shift
+base=
 while [ $# -gt 0 ]; do
-  [ "$1" = --skip ] && [ $# -ge 4 ] || fail "expected --skip <check> <name> <reason>"
-  grep -q "^$2 " "$tmp/plan" || fail "--skip $2: this check is not due"
-  printf 'skipped by %s: %s\n' "$3" "$4" >"$tmp/skip-$2"
-  shift 4
+  if [ "$1" = --base ] && [ $# -ge 2 ]; then
+    base=$2
+    shift 2
+  elif [ "$1" = --skip ] && [ $# -ge 4 ]; then
+    case $2 in '' | *[!a-z-]*) fail "--skip: $2 is no check" ;; esac
+    printf 'skipped by %s: %s\n' "$3" "$4" >"$tmp/skip-$2"
+    shift 4
+  else
+    fail "expected [--base <ref>] [--skip <check> <name> <reason>]..."
+  fi
+done
+[ -n "$base" ] || base=$(target)
+due "$occasion" ${base:+--base "$base"} >"$tmp/plan" || { cat "$tmp/plan" && exit 1; }
+for file in "$tmp"/skip-*; do
+  check=${file#"$tmp/skip-"}
+  [ "$check" = '*' ] || grep -q "^$check " "$tmp/plan" || fail "--skip $check: this check is not due"
 done
 clean() { [ "$occasion" = push ] || [ -z "$(git status --porcelain --untracked-files=normal)" ]; }
 clean || fail "commit first: a proof names a commit"
@@ -62,5 +97,5 @@ done <"$tmp/plan"
 
 [ "$occasion" != push ] || exit 0
 clean && [ "$(git rev-parse 'HEAD^{tree}')" = "$tree" ] || fail "the files changed while the checks ran"
-due "$occasion" --proof "$tmp/proof"
+due "$occasion" ${base:+--base "$base"} --proof "$tmp/proof"
 cat "$tmp/proof" >&3

@@ -12,7 +12,7 @@ from .files import (
     NOT_UTF8, OUTSIDE, SYMLINK_CAUSE, SYMLINK_FIX, digest, inside, read,
     links_outside, read_bytes, read_inside, symlink_finding, unsafe_target, write,
 )
-from .git import commit_message, git, git_exact
+from .git import commit_message, git, git_blobs, git_exact
 from .markdown import (
     anchors, code_spans, fence_count, find_table, heading_of, level2_sections, line_of,
     rows_of, section_lines, section_ranges, split_code, strip_fences, table_at, tables,

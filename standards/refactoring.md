@@ -62,6 +62,7 @@ find only in part. A smell is a reason to look, not a finding by itself.
 | Redundant guard | A check for a state that the types or an earlier validation rule out | Remove it; validation at a trust boundary stays (`ARC-026`) |
 | Function that does everything | Reading, deciding, and writing in one function | Extract Function (`ARC-023`) |
 | Modules only in name | Many small files that always change together or only pass calls on | Move or inline until a *Deep Module* remains |
+| Code made for one test | A branch asks for exactly the input of a test and returns the expected result | Remove the branch and solve the general case (`VER-026`) |
 | Commented-out code | Old code kept as a comment | Delete it; git keeps it |
 
 ## Commits and review

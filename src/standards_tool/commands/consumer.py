@@ -88,7 +88,7 @@ def consumer_main(cmd, rest):
     if cmd == "adherence":
         return cmd_adherence(target, bundle, rest)
     if cmd == "change-review":
-        return cmd_change_review(target, rest)
+        return cmd_change_review(target, bundle, rest)
     if cmd == "impact":
         return cmd_impact(target, bundle, prefix, rest)
     if cmd == "model-charts":

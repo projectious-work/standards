@@ -48,7 +48,7 @@ Usage inside a consumer repository:
             [--translation <slug>@v<N>:<language>=<file>]... [--hosted] > review.html
                                             # HTML page for an approval
     python3 .standards/standards.py check-plan [<occasion>
-        [--proof <file> | --commit <ref>]]  # checks that are due, or check a proof
+        [--base <ref>] [--proof <file> | --commit <ref>]]  # checks due, or check a proof
     python3 .standards/standards.py release-tag <version> --approved <commit>
         --approver <name> --channel <text> [--metadata <file>]... [--proof <file>]
         [--sign] [--check]
@@ -110,10 +110,11 @@ nothing.
 the matrix of `models.toml` to `docs/models/`; `--check` only compares.
 
 `change-review`, here and in a consumer repository, prints the empty review record
-of the commits between `<ref>` and HEAD: one entry for each changed file. The
+of the commits between `<ref>` and HEAD: one entry for each changed file, and one for
+each test or check that the change touches, for example a test that is now skipped. The
 reviewer fills it in; `--check` fails until each file is reviewed, or skipped with a
-reason. It writes nothing and does not judge the change. Uncommitted work is not
-part of it.
+reason, and each touched test or check is called harmless or approved. It writes nothing
+and does not judge the change. Uncommitted work is not part of it.
 
 `adherence`, here and in a consumer repository, counts what the messages of the last
 5,000 merges say: skills that were used or missed, rules that were found broken, and
@@ -124,7 +125,8 @@ writes nothing, and its exit code does not depend on the counts.
 `check-plan`, here and in a consumer repository, prints which checks a push, a merge,
 or a release needs: from `checks.toml` of the bundle and the table `[checks]` of
 `standards.toml`. With an occasion (push, merge, merge-lts, release, release-lts) it
-prints only the checks that are due. `--proof` compares a proof, the lines that the
+prints only the checks that are due. With `--base`, the branch that the change goes to, a
+check that this branch asks for stays due when the change switches it off. `--proof` compares a proof, the lines that the
 entry point of the repository printed, with them and with the files of HEAD;
 `--commit` does the same with the message of a commit. It runs no check, writes
 nothing, and cannot see whether a check really ran.

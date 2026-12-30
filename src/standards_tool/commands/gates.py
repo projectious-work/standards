@@ -5,6 +5,7 @@ import sys
 
 from ..adherence import lint_request
 from ..bundle import lint_manifest, rel, standard_files
+from ..changes import lint_safeguards
 from ..checks import lint_check_data
 from ..foundation import qualify, report
 from ..lint import lint_bundle
@@ -25,6 +26,7 @@ def lint_and_settings(repo, bundle, m, prefix, settings):
                                   | {f for _, _, files in m.skills for f in files})
     problems += lint_request(bundle)
     problems += lint_check_data(bundle, defined)
+    problems += lint_safeguards(bundle)
     load_rulebook(bundle, problems)
     found = []
     neutral_theme(bundle, found)

@@ -134,6 +134,16 @@ A security review follows its own steps (`SEC-020`) and keeps every finding
   - The command `change-review --base <ref>` of `.standards/standards.py` prints this
     list as a record to fill in, with room for findings, questions, and changed behavior.
     With `--check <record>` it fails while a file has no answer. Reviewers SHOULD use it.
+  - The record also lists each place where the change touches a test or a check, in all
+    languages with a guide: a test that was removed, skipped, or changed, fewer assertions,
+    changed settings of a check, a new comment that silences a finding, and a file that was
+    too large or no UTF-8 text and so not read. The reviewer, not the author, answers each with `harmless` and a reason, or `approved` with a reason
+    and a name (`GIT-076`). The command compares text and does not say that a test got weaker.
+  - It cannot see: a test that was weakened without a removed line; code outside the test
+    files that makes a test pass; a script that the entry point calls under another name; a
+    rule inside a preset of a linter; a mark that takes the place of an equal one in the same
+    file; a style of tests or settings that `safeguards.toml` does not know; and a change of
+    that file itself.
   - The record goes with the proof of the pull request (`VER-014`) and is not committed.
     After a fix, `--base` can name the last reviewed commit.
 - **VER-049** The reviewer SHOULD also read what the diff does not show: the callers of
@@ -264,15 +274,20 @@ Setting it up is recommended, not required.
   ```
 
   `python3 .standards/standards.py check-plan` prints the values in force, with an occasion
-  only the checks that are due.
+  only the checks that are due. With `--base <ref>`, the branch that the change goes to, the
+  stronger value of both sides applies to each check, so a change passes a check once more
+  before it switches it off, and the output names it.
 - **VER-066** The core is always due. Another value for it does not apply without an
   exception to this rule (`PRF-005`), and one exception opens the whole core, so its reason
   names the check. Every other value is free. In the core, a check that found nothing to
   check has not passed; only `dependencies` may be empty, with a reason.
 - **VER-067** The entry point is a program of the repository that runs the checks:
-  1. It is called as `<runner> <occasion>`, asks `check-plan` for the checks, and holds no
-     copy of the matrix. Each `--skip <check> <name> <reason>` leaves out one check
-     (`VER-069`).
+  1. It is called as `<runner> <occasion> [--base <ref>]`, asks `check-plan` for the checks,
+     with `--base` except for `push`, and holds no copy of the matrix. Each
+     `--skip <check> <name> <reason>` leaves out one check (`VER-069`). Without `--base`, it
+     takes the branch that the occasion goes to: the main branch of the remote, or the nearest
+     `lts/*` branch, and the commit before `HEAD` if that branch already contains `HEAD`. If
+     the remote does not have the branch yet, it compares with nothing and says so.
   2. It ends at the first failure with an exit status other than 0, and prints no proof
      then.
   3. It fails if a check selected nothing and there is no reason (`VER-045`).
@@ -301,10 +316,11 @@ Setting it up is recommended, not required.
   reason have 1 to 200 printable characters on one line, and a name holds no colon.
 
   Save it outside the repository. It goes into the pull request and into the message of
-  the squash commit. An agent merges only after `check-plan <occasion> --proof <file>`
-  accepted it. If the target branch moved, so that the merged files differ, the checks of
+  the squash commit. An agent merges only after
+  `check-plan <occasion> --base <target branch> --proof <file>` accepted it. If the target branch moved, so that the merged files differ, the checks of
   the occasion run again on the merged commit (`GIT-025`), and the new proof goes into a
-  comment of the pull request. The proof shows gaps; it cannot show whether a check really
+  comment of the pull request. After the merge, `--base` names the commit before it. The proof
+  shows gaps; it cannot show whether a check really
   ran.
 - **VER-069** Only a person decides that a check is skipped once, with a reason. The line in
   the proof is the record that `GIT-075` asks for, and it holds for this one merge or
@@ -403,6 +419,10 @@ Test doubles and fixtures remain legitimate inside test code.
 
 - **VER-029** Every confirmed defect adds or identifies permanent regression
   coverage.
+- **VER-072** The author SHOULD run the test of a fix against the code without the fix,
+  and the pull request SHOULD show both results: it fails without the fix, for the reason
+  that the defect describes, and passes with it. A test that also passes without the fix
+  proves nothing. If the old state cannot be run, the pull request says why.
 - **VER-030** A user-visible defect has a public-boundary assertion when
   feasible.
 - Security defects add the permanent negative test that `SEC-025` requires.
@@ -466,9 +486,9 @@ product, or implementation language is required.
 
 ## Agent briefing
 
-> Review the proof, not the diff: every change carries its evidence (commands and results,
-> screenshots for UI; drive the running app). Code review: each changed file from git reviewed or
-> skipped with a reason; findings name a concrete case (`VER-048`). Gates run locally (no CI); one that
-> checked nothing fails. With `[checks]` in `standards.toml`, `check-plan` names the checks due; their
-> proof goes into the squash message (`VER-068`). Property-based tests for large input spaces. Verify
-> candidate artifacts, then what was published.
+> Every change carries its proof (commands and results, screenshots for UI; drive the running app).
+> Code review: each changed file from git reviewed or skipped with a reason; findings name a
+> concrete case (`VER-048`). Gates run locally (no CI); an empty one fails. The test of a fix fails
+> without the fix (`VER-072`). With `[checks]` in `standards.toml`, `check-plan` names the checks
+> due; their proof goes into the squash message (`VER-068`). Verify candidate artifacts, then what
+> was published.

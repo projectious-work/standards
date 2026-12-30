@@ -6,11 +6,14 @@ import json, re
 from ..foundation import shown
 
 FILE_STATES = ("open", "reviewed", "skipped")
+SAFEGUARD_STATES = ("open", "harmless", "approved")
 FINDING_STATES = ("open", "fixed", "accepted", "refuted")
 SEVERITIES = ("critical", "high", "medium", "low", "info")
 FIELDS = {  # table: {key: (type, required)}
     "file": {"path": (str, True), "change": (str, True), "state": (str, True),
              "reason": (str, False)},
+    "safeguard": {"file": (str, True), "kind": (str, True), "detail": (str, True),
+                  "state": (str, True), "reason": (str, False), "approver": (str, False)},
     "finding": {"file": (str, True), "case": (str, True), "severity": (str, True),
                 "state": (str, True), "reason": (str, False), "line": (int, False)},
     "question": {"file": (str, True), "text": (str, True), "line": (int, False)},
@@ -24,6 +27,8 @@ MAX_LINE = 10**9
 ENCODED = "bytes:"   # start of a path in percent encoding
 HELP = """\
 # Review record. Give each file the state "reviewed", or "skipped" with a reason.
+# Give each safeguard, a touched test or check, the state "harmless" with a reason,
+# or "approved" with a reason and an approver who did not write the change (GIT-076).
 # Add each finding, question, and changed behavior as a table of its own:
 #
 # [[finding]]
@@ -69,11 +74,21 @@ def record_path(path):
     return ENCODED + percent_encoded(raw) if path.startswith(ENCODED) else path
 
 
-def empty_record(base, head, files):
-    """The record of a change before the review, as TOML."""
+NOT_LOOKED_FOR = """\
+# This bundle has no safeguards.toml, so touched tests and checks are not looked for.
+"""
+
+
+def empty_record(base, head, files, places):
+    """The record of a change before the review, as TOML. `places` are the touched tests
+    and checks, None if nobody looked for them."""
     tables = [f"\n[[file]]\npath = {toml_string(path)}\nchange = \"{change}\"\n"
               'state = "open"\n' for path, change in files.items()]
-    return f'{HELP}\nbase = "{base}"\nhead = "{head}"\n' + "".join(tables)
+    tables += [f"\n[[safeguard]]\nfile = {toml_string(path)}\nkind = \"{kind}\"\n"
+               f'detail = {toml_string(detail)}\nstate = "open"\n'
+               for path, kind, detail in places or []]
+    note = NOT_LOOKED_FOR if places is None else ""
+    return f'{HELP}{note}\nbase = "{base}"\nhead = "{head}"\n' + "".join(tables)
 
 
 def has_type(value, kind):
@@ -166,6 +181,38 @@ def check_files(record, sound, files):
     if sound and all(entry["state"] == "skipped" for _, entry in sound):
         problems.append("every file is skipped; fix: review at least one")
     return problems
+
+
+def check_safeguards(record, sound, places):
+    """Findings about the touched tests and checks: complete, once each, and answered."""
+    problems, seen = [], set()
+    details = {(path, kind): detail for path, kind, detail in places}
+    for _, entry in sound:
+        at = entry["file"], entry["kind"]
+        where = f"{shown(at[0])}: {shown(at[1])}"
+        if at in seen:
+            problems.append(f"{where}: listed twice; fix: keep one entry")
+            continue
+        seen.add(at)
+        if at not in details:
+            problems.append(f"{where}: not part of the change; fix: remove the entry")
+            continue
+        if entry["detail"] != details[at]:
+            problems.append(f"{where}: detail is not {shown(details[at])}; fix: correct it")
+        problems += allowed_value(where, "state", entry["state"], SAFEGUARD_STATES)
+        if entry["state"] == "open":
+            problems.append(f"{where}: state is open; fix: say why it is harmless, or have it "
+                            "approved")
+        problems += needs_reason(where, entry, SAFEGUARD_STATES[1:])
+        if entry["state"] == "approved" and not entry.get("approver", "").strip():
+            problems.append(f"{where}: approved without an approver; fix: name who approved it")
+    entries = record.get("safeguard", [])
+    named = {(e.get("file"), e.get("kind")) for e in (entries if isinstance(entries, list) else [])
+             if isinstance(e, dict) and isinstance(e.get("file"), str)
+             and isinstance(e.get("kind"), str)}
+    return problems + [f"{shown(path)}: {kind}: missing in the record; fix: add it with the "
+                       f"detail {shown(detail)}" for path, kind, detail in places
+                       if (path, kind) not in named]
 
 
 def check_notes(sound, known):

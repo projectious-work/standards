@@ -51,7 +51,7 @@ Usage inside a consumer repository:
             [--translation <slug>@v<N>:<language>=<file>]... [--hosted] > review.html
                                             # HTML page for an approval
     python3 .standards/standards.py check-plan [<occasion>
-        [--proof <file> | --commit <ref>]]  # checks that are due, or check a proof
+        [--base <ref>] [--proof <file> | --commit <ref>]]  # checks due, or check a proof
     python3 .standards/standards.py release-tag <version> --approved <commit>
         --approver <name> --channel <text> [--metadata <file>]... [--proof <file>]
         [--sign] [--check]
@@ -113,10 +113,11 @@ nothing.
 the matrix of `models.toml` to `docs/models/`; `--check` only compares.
 
 `change-review`, here and in a consumer repository, prints the empty review record
-of the commits between `<ref>` and HEAD: one entry for each changed file. The
+of the commits between `<ref>` and HEAD: one entry for each changed file, and one for
+each test or check that the change touches, for example a test that is now skipped. The
 reviewer fills it in; `--check` fails until each file is reviewed, or skipped with a
-reason. It writes nothing and does not judge the change. Uncommitted work is not
-part of it.
+reason, and each touched test or check is called harmless or approved. It writes nothing
+and does not judge the change. Uncommitted work is not part of it.
 
 `adherence`, here and in a consumer repository, counts what the messages of the last
 5,000 merges say: skills that were used or missed, rules that were found broken, and
@@ -127,7 +128,8 @@ writes nothing, and its exit code does not depend on the counts.
 `check-plan`, here and in a consumer repository, prints which checks a push, a merge,
 or a release needs: from `checks.toml` of the bundle and the table `[checks]` of
 `standards.toml`. With an occasion (push, merge, merge-lts, release, release-lts) it
-prints only the checks that are due. `--proof` compares a proof, the lines that the
+prints only the checks that are due. With `--base`, the branch that the change goes to, a
+check that this branch asks for stays due when the change switches it off. `--proof` compares a proof, the lines that the
 entry point of the repository printed, with them and with the files of HEAD;
 `--commit` does the same with the message of a commit. It runs no check, writes
 nothing, and cannot see whether a check really ran.
@@ -152,7 +154,7 @@ after.
 Never edit `.standards/` or the generated views by hand: change the standard
 upstream, release it, and install the new version.
 """
-import base64, contextlib, datetime, difflib, graphlib, hashlib, html, importlib, io, json, math, os, re, shlex, shutil, subprocess, sys, unicodedata, zlib
+import base64, collections, contextlib, datetime, difflib, graphlib, hashlib, html, importlib, io, json, math, os, re, shlex, shutil, subprocess, sys, unicodedata, zlib
 from collections import Counter
 from decimal import Decimal
 from fractions import Fraction
@@ -260,7 +262,7 @@ usage (standards repository):
   standards.py spec-page <slug>@v<N>... [--findings <file>]
                          [--translation <slug>@v<N>:<language>=<file>]... [--hosted]
   standards.py model-charts [--check]
-  standards.py check-plan [<occasion> [--proof <file> | --commit <ref>]]
+  standards.py check-plan [<occasion> [--base <ref>] [--proof <file> | --commit <ref>]]
   standards.py release-tag <version> --approved <commit> --approver <name>
                            --channel <text> [--metadata <file>]... [--proof <file>]
                            [--sign] [--check]
@@ -280,7 +282,7 @@ usage (consumer repository, as .standards/standards.py):
                adherence [--since <ref>] |
                spec-page <slug>@v<N>... [--findings <file>]
                          [--translation <slug>@v<N>:<language>=<file>]... [--hosted] |
-               check-plan [<occasion> [--proof <file> | --commit <ref>]] |
+               check-plan [<occasion> [--base <ref>] [--proof <file> | --commit <ref>]] |
                release-tag <version> --approved <commit> --approver <name>
                            --channel <text> [--metadata <file>]... [--proof <file>]
                            [--sign] [--check]
@@ -299,7 +301,7 @@ examples:
   python3 .standards/standards.py check                 # in a consumer repository
   python3 .standards/standards.py check-specs --base main
   python3 .standards/standards.py config agents.review_rounds
-  python3 .standards/standards.py check-plan merge --proof ../proof.txt
+  python3 .standards/standards.py check-plan merge --base origin/main --proof ../proof.txt
   python3 .standards/standards.py spec-page payments-api@v2 --findings review.md > review.html
 """
 
@@ -927,6 +929,7 @@ def lint_manifest(bundle, m, extra_files=()):
 
 CHECK_DATA = "checks.toml"
 DUE = "always"
+STRENGTH = ("never", "changed", DUE)   # from weak to strong
 
 
 def read_check_data(bundle):
@@ -1010,6 +1013,56 @@ def plan_of(data, settings, preset, today):
     return {row["id"]: {o: row[preset][o] if (o, row["id"]) in refused
                         else table.get(o, {}).get(row["id"], row[preset][o])
                         for o in data["occasions"]} for row in data["check"]}
+
+
+def target_settings(data, content):
+    """What counts of the settings of a target branch, in the form of the schema, whatever
+    release wrote them; None if they cannot be read. Names that this bundle does not know
+    are left out, and values that it does not know count as the strongest one."""
+    table = content.get("checks", {})
+    if not isinstance(table, dict):
+        return None
+    if "checks" not in content:
+        return {}
+    ids = [row["id"] for row in data["check"]]
+    checks = {o: {check: value if value in STRENGTH else DUE for check, value in (
+                  table[o].items() if isinstance(table[o], dict) else [(i, DUE) for i in ids])
+                  if check in ids} for o in data["occasions"] if o in table}
+    preset = table.get("preset")
+    if isinstance(preset, str) and isinstance(data["check"][0].get(preset), dict):
+        checks["preset"] = preset
+    repository = content.get("repository")
+    entries = repository.get("exceptions") if isinstance(repository, dict) else None
+    return {"checks": checks, "repository": {"exceptions": [
+        e for e in (entries if isinstance(entries, list) else [])
+        if isinstance(e, dict) and isinstance(e.get("rule"), str) and is_day(e.get("expires"))]}}
+
+
+def is_day(value):
+    try:
+        return isinstance(value, str) and bool(datetime.date.fromisoformat(value))
+    except ValueError:
+        return False
+
+
+def compared_plan(data, settings, target, bundle, today):
+    """(plan, {check: {occasion: (value here, value in the target)}} where the target is
+    stronger). `target` holds its settings, or None if there is nothing to compare with.
+    If only one side has a table [checks], the other one asks for nothing."""
+    target = target or {}
+    nothing = {row["id"]: dict.fromkeys(data["occasions"], STRENGTH[0]) for row in data["check"]}
+    if "checks" not in target:
+        return plan_of(data, settings, preset_name(settings, bundle), today), {}
+    there = plan_of(data, target, preset_name(target, bundle), today)
+    here = (plan_of(data, settings, preset_name(settings, bundle), today)
+            if "checks" in settings else nothing)
+    plan, weaker = {}, {}
+    for check, cells in here.items():
+        plan[check] = {o: max(value, there[check][o], key=STRENGTH.index)
+                       for o, value in cells.items()}
+        weaker[check] = {o: (value, there[check][o]) for o, value in cells.items()
+                         if plan[check][o] != value}
+    return plan, weaker
 
 
 def is_entry_point(repo, path):
@@ -1140,11 +1193,12 @@ def entry_problem(row, value, occasion, occasions, found):
     return None
 
 
-def judge_proof(text, name, occasion, tree, settings, bundle, today):
+def judge_proof(text, name, occasion, tree, settings, bundle, today, target=None, base=None):
     """(findings, lines of the proof) of a text: first the line 'Checks: ', then the
     others in their order. `text` holds the bytes,
     or None where there are none to read; `name` is what the caller calls them.
-    `settings` is a standards.toml that fits the schema."""
+    `settings` is a standards.toml that fits the schema; `target` holds what counts of the
+    settings of the target branch, which the caller calls `base`."""
     data, broken = read_check_data(bundle)
     if data is None or broken:
         return [no_matrix()], []
@@ -1169,11 +1223,13 @@ def judge_proof(text, name, occasion, tree, settings, bundle, today):
     if head and head[1] != tree:
         findings.append(f"the proof belongs to other files (tree {head[1][:12]}, here "
                         f"{tree[:12]}); fix: run the checks on this commit")
-    plan = plan_of(data, settings, preset_name(settings, bundle), today)
+    plan, weaker = compared_plan(data, settings, target, bundle, today)
     for row in data["check"]:
         found = [e for e in entries if e["check"] == row["id"]]
         problem = None if row["id"] in named else entry_problem(
             row, plan[row["id"]][occasion], occasion, data["occasions"], found)
+        if problem and not found and weaker.get(row["id"], {}).get(occasion, ("",))[0] == "never":
+            problem = problem[0], f"run the entry point with --base {shown(base)}"
         if problem:
             findings.append(f"{row['id']}: {problem[0]}; fix: {problem[1]}")
     return findings, [next(line for _, line in lines if line.startswith(HEAD_START)),
@@ -1183,6 +1239,9 @@ def judge_proof(text, name, occasion, tree, settings, bundle, today):
 # ---------- foundation/git: The only place that starts a process: git ----------
 
 GIT_TIMEOUT = 300
+# The environment of git_exact and git_blobs.
+EXACT = {"GIT_NO_REPLACE_OBJECTS": "1", "GIT_GRAFT_FILE": os.devnull,
+         "GIT_ALLOW_PROTOCOL": "", "GIT_NO_LAZY_FETCH": "1", "LC_ALL": "C"}
 
 
 def git(repo, *args, stdin=None, strip=True, exact=None):
@@ -1221,9 +1280,7 @@ def git_exact(repo, *args):
     """(stdout or None, stderr) of git on exactly what the commits hold: every byte
     of a path, a carriage return included, without local replacements and grafts, and
     without fetching what a partial clone lacks."""
-    r = git(repo, *args, exact={
-        "GIT_NO_REPLACE_OBJECTS": "1", "GIT_GRAFT_FILE": os.devnull,
-        "GIT_ALLOW_PROTOCOL": "", "GIT_NO_LAZY_FETCH": "1", "LC_ALL": "C"})
+    r = git(repo, *args, exact=EXACT)
     out, err = (raw.decode("utf-8", "surrogateescape") for raw in (r.stdout, r.stderr))
     return out if r.returncode == 0 else None, err
 
@@ -1234,6 +1291,24 @@ def commit_message(repo, commit):
     if raw is None:
         return None
     return raw.partition("\n\n")[2].encode("utf-8", "surrogateescape")
+
+
+def git_blobs(repo, ids, limit):
+    """{ID: bytes} of the named files as git holds them; True in place of a file over
+    `limit` bytes, None in place of one that this clone lacks."""
+    ids = sorted(set(ids))
+    asked = "".join(f"{i}\n" for i in ids).encode("ascii")
+    sizes = git(repo, "cat-file", "--batch-check=%(objectname) %(objectsize)", stdin=asked,
+                exact=EXACT).stdout.decode("ascii").splitlines()
+    size = {i: int(n) for i, n in (line.split(" ") for line in sizes) if n.isdigit()}
+    small = [i for i in ids if size.get(i, limit + 1) <= limit]
+    out = git(repo, "cat-file", "--batch", stdin="".join(f"{i}\n" for i in small).encode("ascii"),
+              exact=EXACT).stdout
+    blobs, at = {i: True if i in size else None for i in ids}, 0
+    for i in small:
+        start = out.index(b"\n", at) + 1
+        blobs[i], at = out[start:start + size[i]], start + size[i] + 1
+    return blobs
 
 
 # ---------- foundation/options: Options with values, for the commands that take several ----------
@@ -1682,14 +1757,378 @@ def verify_lock(bundle, lock):
     return ok
 
 
+# ---------- changes/places: Where a change touches a test or a check: a comparison of the text of each file ----------
+
+PLACE_KINDS = ("test removed", "test skipped", "fewer assertions", "test changed",
+         "check settings changed", "finding suppressed", "not read")
+FILE_BYTES = 1_000_000
+SEARCHED = 1_000        # characters of a line in which patterns are searched
+ITEMS, ITEM_LENGTH = 10, 100
+INDENTED = ("python", "yaml", "ansible")   # languages in which indentation has a meaning
+OUTSIDE_TESTS = "outside the named tests"
+GROUP = re.compile(r"\s*[xf]?(?:describe|suite)\b")   # its table of cases is no test
+COMMENT = re.compile(r"\s*//")
+ACTION = re.compile(r"(\buses:\s*[^@\s]{1,200})@[^\s,}]+(?:\s+#.*)?")
+
+Test = collections.namedtuple("Test", "name plain_name lines same_as skips assertions")
+# plain_name: without the number of an equal name. same_as: the lines with the name replaced
+# and the number of marks, to recognize a test that moved; a mark can be a part of the name.
+Side = collections.namedtuple("Side", "tests rest rest_skips marks lines")
+
+
+def width(line):
+    return len(line) - len(line.lstrip())
+
+
+def squeezed(lines, indented):
+    """Lines without blank ones and without differences in white space; where
+    indentation has a meaning, with the one relative to the first line."""
+    if not indented:
+        return [text for line in lines if (text := " ".join(line.split()))]
+    lines = [line.expandtabs(4) for line in lines if line.strip()]
+    first = width(lines[0]) if lines else 0
+    return [f"{width(line) - first}|{' '.join(line.split())}" for line in lines]
+
+
+class Patterns:
+    """Line patterns with the results of one file: many files repeat their lines."""
+
+    def __init__(self, patterns):
+        self.patterns, self.known = patterns, {}
+
+    def marks(self, line):
+        """The texts of all matches in a line, in their order, equal ones at the same
+        place once."""
+        head = line[:SEARCHED]
+        if head not in self.known:
+            self.known[head] = [mark for _, mark in sorted(
+                {(m.start(), m.group().strip()) for p in self.patterns for m in p.finditer(head)})
+                if mark]
+        return self.known[head]
+
+    def match(self, line):
+        """Whether one of the patterns is found, also with an empty text."""
+        return any(p.search(line[:SEARCHED]) for p in self.patterns)
+
+
+def attribute_start(lines, i, patterns, tests):
+    """The first line of the attributes that stand directly above line i. A line that
+    holds a test of its own ends them."""
+    start, level = i, width(lines[i])
+    while start > 0:
+        k = start - 1
+        if not patterns.match(lines[k]):   # the end of an attribute over several lines
+            while k > 0 and (width(lines[k]) > level or (
+                    k == start - 1 and lines[k].lstrip()[0] in ")]}")):
+                k -= 1
+            if k == start - 1 or width(lines[k]) != level or not patterns.match(lines[k]):
+                break
+        if any(p.search(lines[k][:SEARCHED]) for p in tests):
+            break
+        start = k
+    return start
+
+
+def test_end(lines, i):
+    """The line after a test that begins at line i. A line at its own indentation
+    belongs to it when it begins with a closing bracket or an opening brace."""
+    level, end = width(lines[i]), i + 1
+    for n in range(i + 1, len(lines)):
+        text = lines[n].lstrip()
+        here = len(lines[n]) - len(text)
+        if here < level or (here == level and text[0] not in "{)}]"):
+            break
+        end = n + 1
+    return end
+
+
+class Tests:
+    """Finds named tests with the patterns of the languages of a file."""
+
+    def __init__(self, languages):
+        self.rules = [(language["test"], Patterns(language["attribute"]),
+                       Patterns(language["needed_attribute"])) for language in languages
+                      if language["test"]]
+        self.plain = set()   # lines in which no pattern was found
+
+    def at(self, lines, i):
+        """(name, first line with the attributes) if a named test begins at line i."""
+        head = lines[i][:SEARCHED]
+        if head in self.plain:
+            return None
+        self.plain.add(head)
+        for patterns, attribute, needed in self.rules:
+            for m in filter(None, (p.search(head) for p in patterns)):
+                self.plain.discard(head)
+                start = attribute_start(lines, i, attribute, patterns)
+                if start < i and GROUP.match(lines[start]):
+                    continue
+                if not needed.patterns or any(map(needed.match, lines[start:i + 1])):
+                    return " ".join(m["name"].split()), start
+        return None
+
+
+def analyzed(text, languages, anywhere):
+    """What one state of a file holds."""
+    lines = [line for line in text.replace("\r\n", "\n").split("\n") if line.strip()]
+    indented = any(language["id"] in INDENTED for language in languages)
+    skip, assertion, mute = (Patterns([p for language in languages for p in language[key]])
+                             for key in ("skip", "assertion", "suppression"))
+    mute.patterns += anywhere if languages else []
+    tests, names, taken, i, end = {}, collections.Counter(), set(), 0, 0
+    search = Tests(languages)
+    while search.rules and i < len(lines):
+        named = search.at(lines, i)
+        if not named:
+            i += 1
+            continue
+        name, start = named
+        start, end = max(start, end), test_end(lines, i)
+        # A comment above a test is not a part of it, also when it holds a mark.
+        above = [n for n in range(start, i) if not COMMENT.match(lines[n])]
+        own = [*(lines[n] for n in above), *lines[i:end]]
+        plain = [*(lines[n] for n in above), lines[i].replace(name, "\0", 1), *lines[i + 1:end]]
+        names[name] += 1
+        key, skips = name if names[name] == 1 else f"{name} #{names[name]}", marks_of(own, skip)
+        tests[key] = Test(key, name, squeezed(own, indented),
+                          (*squeezed(plain, indented), sum(skips.values())), skips,
+                          sum(bool(assertion.marks(line)) for line in own))
+        taken.update(above, range(i, end))
+        i = end
+    rest = [line for n, line in enumerate(lines) if n not in taken]
+    return Side(tests, squeezed(rest, indented), marks_of(rest, skip), marks_of(lines, mute),
+                squeezed(lines, indented))
+
+
+def marks_of(lines, patterns):
+    return collections.Counter(mark for line in lines for mark in patterns.marks(line))
+
+
+def more(before, after):
+    """The marks that stand more often in `after`, in their order there."""
+    return [mark for mark, n in after.items() if n > before.get(mark, 0)]
+
+
+def lost(before, after):
+    """Whether a line of `before` is missing in `after`, or stands there less often."""
+    return bool(collections.Counter(before) - collections.Counter(after))
+
+
+def detail_of(items):
+    """The items as the record holds them: few, short, and on one line."""
+    items = [printed(i) for i in dict.fromkeys(items)]
+    short = [i if len(i) <= ITEM_LENGTH else i[:ITEM_LENGTH - 3] + "..." for i in items[:ITEMS]]
+    if len(items) > ITEMS:
+        short.append(f"and {len(items) - ITEMS} more")
+    return ", ".join(short)
+
+
+def settings_lines(text, languages):
+    """The lines of a settings file; the version of an action does not count."""
+    lines = text.replace("\r\n", "\n").split("\n")
+    script = lines[0].startswith("#!") and "python" in lines[0]
+    indented = script or any(language["id"] in INDENTED for language in languages)
+    return squeezed([ACTION.sub(r"\1", line) for line in lines], indented)
+
+
+def parts_of(text, row):
+    """{part: value} of a file that holds more than checks; None if it does not parse."""
+    if row["form"] == "lines":
+        patterns = Patterns([re.compile(p) for p in row["parts"]])
+        return {"changed lines": squeezed([line for line in text.split("\n")
+                                           if patterns.match(line)], False)}
+    try:
+        data = (load_toml if row["form"] == "toml" else json.loads)(text or (
+            "" if row["form"] == "toml" else "{}"))
+    except (ValueError, RecursionError):
+        return None
+    parts = {}
+    for part in row["parts"]:
+        value = data
+        for key in part.split("."):
+            value = value.get(key) if isinstance(value, dict) else None
+        parts[part] = value
+    return parts
+
+
+def equal(a, b):
+    """Whether two values from a file are the same; True and 1 are not."""
+    if type(a) is not type(b):
+        return False
+    if isinstance(a, dict):
+        return a.keys() == b.keys() and all(equal(a[key], b[key]) for key in a)
+    if isinstance(a, list):
+        return len(a) == len(b) and all(map(equal, a, b))
+    return a == b or (a != a and b != b)
+
+
+def pairs(before, after):
+    """(pairs, tests that are gone, new tests) of a file. Of several tests with one name,
+    equal ones belong together, so that a new one in front changes nothing."""
+    together, gone, arrived = [], list(before.values()), list(after.values())
+    for key in (lambda t: (t.plain_name, *t.lines)), (lambda t: t.plain_name):
+        waiting = collections.defaultdict(collections.deque)
+        for test in arrived:
+            waiting[key(test)].append(test)
+        rest = []
+        for test in gone:
+            same = waiting[key(test)]
+            if same:
+                together.append((test, same.popleft()))
+            else:
+                rest.append(test)
+        gone, left = rest, {id(t) for same in waiting.values() for t in same}
+        arrived = [t for t in arrived if id(t) in left]
+    return together, gone, arrived
+
+
+def shared_items(before, after, row):
+    """The parts for checks that differ."""
+    old, new = parts_of(before or "", row), parts_of(after or "", row)
+    try:
+        if old is not None and new is not None:
+            return [part for part in old if not equal(old[part], new[part])]
+    except RecursionError:   # nested so deep that only the text can be compared
+        pass
+    old, new = (squeezed((text or "").split("\n"), False) for text in (before, after))
+    return [] if old == new else ["not parsed"]
+
+
+class Comparison:
+    """Collects the places of a change, one file after the other. What moved between
+    files is settled at the end."""
+
+    def __init__(self, safeguards, entry_points=()):
+        self.data, self.entry_points = safeguards, tuple(entry_points)
+        self.items = collections.defaultdict(list)   # {(path, kind): [text]}
+        self.gone, self.new = [], []                 # [(path, is test file, Test)]
+        self.gone_files, self.new_files = [], []     # [(path, its lines)]
+
+    def is_settings(self, path):
+        return self.data.is_settings(path) or any(
+            path.startswith(e) and "/" not in path[len(e):] for e in self.entry_points)
+
+    def is_relevant(self, path):
+        return bool(self.data.is_test(path) or self.is_settings(path)
+                    or self.data.languages_of(path) or self.data.shared_of(path))
+
+    def unreadable(self, path, existed, raws):
+        """Whether a state of the file cannot be compared; notes it. Only size and
+        encoding decide, never the time it takes."""
+        if not existed and not self.data.languages_of(path):
+            return False
+        for raw in raws:
+            cause = None
+            if raw is not None and (raw is True or len(raw) > FILE_BYTES):
+                cause = f"larger than {FILE_BYTES} bytes"
+            elif raw is not None:
+                try:
+                    raw.decode("utf-8")
+                except UnicodeDecodeError:
+                    cause = "not UTF-8"
+            if cause:
+                self.items[path, "not read"].append(cause)
+        return bool(self.items.get((path, "not read")))
+
+    def add(self, path, before, after):
+        """Compare a file. A state is its bytes, None if there is none, or True if it is
+        too large to be read."""
+        if self.unreadable(path, before is not None, (before, after)):
+            return
+        if after is True:   # a new file of no language: there is nothing to look for
+            self.items[path, "check settings changed"] += ["added"] * self.is_settings(path)
+            return
+        languages = self.data.languages_of(path)
+        old, new = (None if raw is None else raw.decode("utf-8", "replace")
+                    for raw in (before, after))
+        self.settings(path, old, new, languages)
+        if languages or self.data.is_test(path):
+            self.tests(path, *(None if text is None else analyzed(
+                text, languages, self.data.anywhere) for text in (old, new)))
+
+    def settings(self, path, old, new, languages):
+        row = self.data.shared_of(path)
+        if self.is_settings(path):
+            if old is None or new is None:
+                items = ["added" if old is None else "deleted"]
+            else:
+                items = ["changed"] * (settings_lines(old, languages)
+                                       != settings_lines(new, languages))
+        else:
+            items = shared_items(old, new, row) if row else []
+        self.items[path, "check settings changed"] += items
+
+    def tests(self, path, old, new):
+        is_test, none = self.data.is_test(path), Side({}, [], {}, {}, [])
+        before, after = old or none, new or none
+        self.items[path, "finding suppressed"] += [
+            f"{mark} ({before.marks.get(mark, 0)} to {after.marks[mark]})"
+            for mark in more(before.marks, after.marks)]
+        together, gone, arrived = pairs(before.tests, after.tests)
+        self.gone += [(path, is_test, test) for test in gone]
+        self.new += [(path, is_test, test) for test in arrived]
+        for one, other in together:
+            self.same_test(path, one, other)
+        if not is_test:
+            return
+        if new and new.rest_skips:
+            self.items[path, "test skipped"] += [
+                f"{OUTSIDE_TESTS}: {mark}" for mark in more(before.rest_skips, new.rest_skips)]
+        if old and new:
+            if old.tests and lost(old.rest, new.rest):
+                self.items[path, "test changed"].append(f"lines {OUTSIDE_TESTS}")
+            elif not old.tests and lost(old.lines, new.lines):
+                self.items[path, "test changed"].append("lines of a file without named tests")
+        elif old and not old.tests:
+            self.gone_files.append((path, old.lines))
+        elif new and not new.tests:
+            self.new_files.append(new.lines)
+
+    def same_test(self, path, old, new):
+        self.items[path, "test skipped"] += [f"{new.name}: {mark}"
+                                            for mark in more(old.skips, new.skips)]
+        if new.assertions < old.assertions:
+            self.items[path, "fewer assertions"].append(
+                f"{new.name} ({old.assertions} to {new.assertions})")
+        if lost(old.lines, new.lines):
+            self.items[path, "test changed"].append(new.name)
+
+    def places(self):
+        """[(path, kind, detail)], sorted."""
+        arrived = collections.defaultdict(list)
+        for entry in self.new:
+            arrived[entry[2].same_as].append(entry)
+        moved = set()
+        for path, was_test, test in self.gone:
+            target = next((e for e in arrived[test.same_as] if e[1] or not was_test), None)
+            if target:
+                arrived[test.same_as].remove(target)
+                moved.add((target[0], target[2].name))
+            else:
+                self.items[path, "test removed"].append(test.name)
+        for path, _, test in self.new:
+            if (path, test.name) not in moved:
+                self.items[path, "test skipped"] += [f"{test.name}: {m}" for m in test.skips]
+        for path, lines in self.gone_files:
+            if lines in self.new_files:
+                self.new_files.remove(lines)
+            else:
+                self.items[path, "test removed"].append("whole file")
+        return [(path, kind, detail_of(items)) for (path, kind), items in sorted(
+            self.items.items(), key=lambda e: (e[0][0], PLACE_KINDS.index(e[0][1]))) if items]
+
+
 # ---------- changes/record: The review record of a change: its empty form and its check ----------
 
 FILE_STATES = ("open", "reviewed", "skipped")
+SAFEGUARD_STATES = ("open", "harmless", "approved")
 FINDING_STATES = ("open", "fixed", "accepted", "refuted")
 SEVERITIES = ("critical", "high", "medium", "low", "info")
 FIELDS = {  # table: {key: (type, required)}
     "file": {"path": (str, True), "change": (str, True), "state": (str, True),
              "reason": (str, False)},
+    "safeguard": {"file": (str, True), "kind": (str, True), "detail": (str, True),
+                  "state": (str, True), "reason": (str, False), "approver": (str, False)},
     "finding": {"file": (str, True), "case": (str, True), "severity": (str, True),
                 "state": (str, True), "reason": (str, False), "line": (int, False)},
     "question": {"file": (str, True), "text": (str, True), "line": (int, False)},
@@ -1703,6 +2142,8 @@ MAX_LINE = 10**9
 ENCODED = "bytes:"   # start of a path in percent encoding
 HELP = """\
 # Review record. Give each file the state "reviewed", or "skipped" with a reason.
+# Give each safeguard, a touched test or check, the state "harmless" with a reason,
+# or "approved" with a reason and an approver who did not write the change (GIT-076).
 # Add each finding, question, and changed behavior as a table of its own:
 #
 # [[finding]]
@@ -1748,11 +2189,21 @@ def record_path(path):
     return ENCODED + percent_encoded(raw) if path.startswith(ENCODED) else path
 
 
-def empty_record(base, head, files):
-    """The record of a change before the review, as TOML."""
+NOT_LOOKED_FOR = """\
+# This bundle has no safeguards.toml, so touched tests and checks are not looked for.
+"""
+
+
+def empty_record(base, head, files, places):
+    """The record of a change before the review, as TOML. `places` are the touched tests
+    and checks, None if nobody looked for them."""
     tables = [f"\n[[file]]\npath = {toml_string(path)}\nchange = \"{change}\"\n"
               'state = "open"\n' for path, change in files.items()]
-    return f'{HELP}\nbase = "{base}"\nhead = "{head}"\n' + "".join(tables)
+    tables += [f"\n[[safeguard]]\nfile = {toml_string(path)}\nkind = \"{kind}\"\n"
+               f'detail = {toml_string(detail)}\nstate = "open"\n'
+               for path, kind, detail in places or []]
+    note = NOT_LOOKED_FOR if places is None else ""
+    return f'{HELP}{note}\nbase = "{base}"\nhead = "{head}"\n' + "".join(tables)
 
 
 def has_type(value, kind):
@@ -1847,6 +2298,38 @@ def check_files(record, sound, files):
     return problems
 
 
+def check_safeguards(record, sound, places):
+    """Findings about the touched tests and checks: complete, once each, and answered."""
+    problems, seen = [], set()
+    details = {(path, kind): detail for path, kind, detail in places}
+    for _, entry in sound:
+        at = entry["file"], entry["kind"]
+        where = f"{shown(at[0])}: {shown(at[1])}"
+        if at in seen:
+            problems.append(f"{where}: listed twice; fix: keep one entry")
+            continue
+        seen.add(at)
+        if at not in details:
+            problems.append(f"{where}: not part of the change; fix: remove the entry")
+            continue
+        if entry["detail"] != details[at]:
+            problems.append(f"{where}: detail is not {shown(details[at])}; fix: correct it")
+        problems += allowed_value(where, "state", entry["state"], SAFEGUARD_STATES)
+        if entry["state"] == "open":
+            problems.append(f"{where}: state is open; fix: say why it is harmless, or have it "
+                            "approved")
+        problems += needs_reason(where, entry, SAFEGUARD_STATES[1:])
+        if entry["state"] == "approved" and not entry.get("approver", "").strip():
+            problems.append(f"{where}: approved without an approver; fix: name who approved it")
+    entries = record.get("safeguard", [])
+    named = {(e.get("file"), e.get("kind")) for e in (entries if isinstance(entries, list) else [])
+             if isinstance(e, dict) and isinstance(e.get("file"), str)
+             and isinstance(e.get("kind"), str)}
+    return problems + [f"{shown(path)}: {kind}: missing in the record; fix: add it with the "
+                       f"detail {shown(detail)}" for path, kind, detail in places
+                       if (path, kind) not in named]
+
+
 def check_notes(sound, known):
     """Findings about the entries of the tables `finding`, `question`, `behavior`."""
     problems = []
@@ -1863,10 +2346,108 @@ def check_notes(sound, known):
     return problems
 
 
+# ---------- changes/safeguards: How tests and checks look in each language: the data of the bundle and its lint ----------
+
+SAFEGUARD_DATA = "safeguards.toml"
+LINE_KEYS = ("test", "attribute", "needed_attribute", "skip", "assertion", "suppression")
+WILDCARDS = {"**": ".*", "*": "[^/]*", "?": "[^/]"}
+
+
+def read_safeguard_data(bundle):
+    """(data, errors) of the bundle; (None, []) without the file."""
+    path = bundle / SAFEGUARD_DATA
+    if not path.is_file():
+        return None, []
+    if not (bundle / SETTINGS_SCHEMA).is_file():
+        return None, [("(top level)", f"{SETTINGS_SCHEMA} is missing", "reinstall the standards")]
+    try:
+        data = load_toml(read_inside(bundle, path))
+    except ValueError as e:
+        return None, [("(top level)", f"cannot be read ({e})", "correct the file")]
+    errors, schema = [], json.loads(read(bundle / SETTINGS_SCHEMA))
+    validate(data, schema["$defs"]["safeguards"], schema, [], errors)
+    return data, errors or [*pattern_errors(data), *language_errors(data, schema)]
+
+
+def pattern_errors(data):
+    lines = [("suppression", data["suppression"])]
+    lines += [(f"{row['id']}.{key}", row.get(key, [])) for row in data["language"]
+              for key in LINE_KEYS]
+    lines += [(f"shared.{row['files'][0]}", row["parts"]) for row in data["shared"]
+              if row["form"] == "lines"]
+    errors = []
+    for at, patterns in lines:
+        for pattern in patterns:
+            try:
+                names = re.compile(pattern).groupindex
+            except (re.error, OverflowError, RecursionError) as e:
+                errors.append((at, f"{shown(pattern)} is not valid ({e})", "correct it"))
+                continue
+            if at.endswith(".test") and "name" not in names:
+                errors.append((at, f"{shown(pattern)} has no group name", "add (?P<name>...)"))
+    return errors
+
+
+def language_errors(data, schema):
+    known = schema["properties"]["repository"]["properties"]["languages"]["items"]["enum"]
+    ids = [row["id"] for row in data["language"]]
+    return ([(name, "has no entry", "add [[language]] for it") for name in known if name not in ids]
+            + [(shown(name), "is no language of the settings", "remove the entry")
+               for name in ids if name not in known]
+            + [(name, "listed twice", "keep one entry") for i, name in enumerate(ids)
+               if name in ids[:i]])
+
+
+def lint_safeguards(bundle):
+    """Findings in the data; none for a bundle without it."""
+    return [f"{SAFEGUARD_DATA}: {a}: {c}; fix: {f}" for a, c, f in read_safeguard_data(bundle)[1]]
+
+
+def path_test(patterns):
+    """A function that says whether a path fits one of the path patterns."""
+    def expression(pattern):
+        return "".join(WILDCARDS.get(p) or re.escape(p)
+                       for p in re.split(r"(\*\*|\*|\?)", pattern))
+    whole = [expression(p) for p in patterns if "/" in p]
+    names = [expression(p) for p in patterns if "/" not in p]
+    form = re.compile("|".join([f"(?:{p})" for p in whole] + [f"(?:.*/)?(?:{p})" for p in names]),
+                      re.S)
+    return lambda path: form.fullmatch(path) is not None
+
+
+class Safeguards:
+    """The data, ready for the comparison of files."""
+
+    def __init__(self, data):
+        self.is_test = path_test(data["tests"])
+        self.is_settings = path_test([p for row in data["settings"] for p in row["files"]])
+        self.anywhere = [re.compile(p) for p in data["suppression"]]
+        self.languages = [(path_test(row["files"]), {
+            "id": row["id"], **{key: [re.compile(p) for p in row.get(key, [])]
+                                for key in LINE_KEYS}}) for row in data["language"]]
+        self.shared = [(path_test(row["files"]), row) for row in data["shared"]]
+
+    def languages_of(self, path):
+        return [language for fits, language in self.languages if fits(path)]
+
+    def shared_of(self, path):
+        return next((row for fits, row in self.shared if fits(path)), None)
+
+
+def load_safeguards(bundle):
+    """The data of a bundle whose lint found nothing in it; None without the file."""
+    data, errors = read_safeguard_data(bundle)
+    if errors:
+        raise ValueError(lint_safeguards(bundle)[0])
+    return Safeguards(data) if data is not None else None
+
+
 # ---------- changes/command: The command change-review ----------
 
 CHANGE_KINDS = {"A": "added", "M": "modified", "D": "deleted", "T": "type changed"}
 RECORD_BYTES = 50_000_000
+TOGETHER = 200   # files whose text is in memory at the same time
+SUBMODULE = "160000"
 LACKS_OBJECTS = ("change-review: this clone does not hold all files of the two commits; "
                  "fix: use a full clone, or fetch what is missing")
 
@@ -1918,6 +2499,53 @@ def change_files(repo, base, head):
                        for kind, path in zip(parts[::2], parts[1::2])))
 
 
+def entry_points(repo, commits):
+    """The paths of [checks] runner in the settings of these commits. Settings that
+    cannot be read name none; other commands report them."""
+    for commit in commits:
+        text = git_exact(repo, "cat-file", "blob", f"{commit}:{SETTINGS}")[0]
+        try:
+            checks = load_toml(text or "").get("checks")
+        except (ValueError, RecursionError):
+            continue
+        runner = checks.get("runner") if isinstance(checks, dict) else None
+        if isinstance(runner, str) and runner.strip():
+            yield runner.removeprefix("./")
+
+
+def touched(repo, safeguards, base, head):
+    """[(path as in the record, kind, detail)]: the tests and checks that the change
+    touches."""
+    out = git_exact(repo, "diff-tree", "-r", "-z", "--raw", "--no-abbrev", "--no-renames",
+                    "--ignore-submodules=none", base, head)[0]
+    if out is None:
+        fail(LACKS_OBJECTS)
+    comparison = Comparison(safeguards, entry_points(repo, (base, head)))
+    parts, files = out.split("\0")[:-1], []
+    for state, path in zip(parts[::2], parts[1::2]):
+        modes, ids = state[1:].split(" ")[:2], state.split(" ")[2:4]
+        if comparison.is_relevant(path):
+            # Only zeros stand for a file that is not there.
+            files.append((path, [i if m != SUBMODULE and i.strip("0") else None
+                                 for m, i in zip(modes, ids)]))
+    for n in range(0, len(files), TOGETHER):
+        chunk = files[n:n + TOGETHER]
+        blobs = git_blobs(repo, [i for _, ids in chunk for i in ids if i], FILE_BYTES)
+        if None in blobs.values():
+            fail(LACKS_OBJECTS)
+        for path, ids in chunk:
+            before, after = (blobs[i] if i else None for i in ids)
+            if before is not None or after is not None:
+                comparison.add(path, before, after)
+    return sorted_places(comparison.places())
+
+
+def sorted_places(places):
+    """With the paths of the record, in the order of its files."""
+    return sorted(((record_path(path), kind, detail) for path, kind, detail in places),
+                  key=lambda place: place[0])
+
+
 def read_record(name):
     try:
         size = Path(name).stat().st_size if Path(name).is_file() else None
@@ -1944,7 +2572,7 @@ def known_files(repo, head, files):
     return {*files, *map(record_path, out.split("\0"))}
 
 
-def record_problems(repo, record, base, head, files):
+def record_problems(repo, record, base, head, files, places):
     """Every finding about the record. An entry with a wrong form is not read further,
     and neither is a record of another change."""
     problems, sound = check_form(record)
@@ -1955,6 +2583,7 @@ def record_problems(repo, record, base, head, files):
                 f"{shown(record['head'][:12])}, but the change is {base[:12]} to "
                 f"{head[:12]}; fix: make a new record and review what changed since"]
     problems += check_files(record, sound["file"], files)
+    problems += check_safeguards(record, sound["safeguard"], places or [])
     if any(sound[table] for table in NOTES):
         problems += check_notes(sound, known_files(repo, head, files))
     return problems
@@ -1981,8 +2610,10 @@ def write_utf8(text):
     sys.stdout.buffer.flush()
 
 
-def summary(record, ref, base, head):
-    """The lines that are printed for a complete record."""
+def summary(record, ref, base, head, looked):
+    """The lines that are printed for a complete record. `looked` says whether touched
+    tests and checks were looked for."""
+    safeguards = record.get("safeguard", [])
     entries, findings = record["file"], record.get("finding", [])
     questions, behaviors = record.get("question", []), record.get("behavior", [])
     yield f"change: {base} to {head}"
@@ -1991,6 +2622,12 @@ def summary(record, ref, base, head):
     for entry in entries:
         if entry["state"] == "skipped":
             yield f"  skipped: {path_text(entry['path'])}: {printed(entry['reason'])}"
+    yield ("tests and checks: "
+           + (stated(safeguards, SAFEGUARD_STATES) if looked else "not looked for"))
+    for e in safeguards:
+        who = f" by {printed(e['approver'])}" if e["state"] == "approved" else ""
+        yield (f"  {e['state']}{who}: {path_text(e['file'])}: {e['kind']}: "
+               f"{printed(e['detail'])} (reason: {printed(e['reason'])})")
     yield f"findings: {stated(findings, FINDING_STATES)}"
     for state in ("open", "accepted"):
         for severity in SEVERITIES:
@@ -2007,27 +2644,35 @@ def summary(record, ref, base, head):
                f"{printed(e['before'])} -> {printed(e['after'])}")
 
 
-def cmd_change_review(repo, rest):
+def cmd_change_review(repo, bundle, rest):
     """Print the empty review record of a change, or check a filled one."""
     opts, operands = parse_options("change-review", rest, ("--base", "--check"))
     if operands or "--base" not in opts:
         usage_error("change-review: expected --base <ref> [--check <record>]")
     base, head = commits(repo, opts["--base"])
     files = change_files(repo, base, head)
+    try:
+        safeguards = load_safeguards(bundle)
+    except ValueError as e:
+        fail(f"change-review: {e}")
+    places = touched(repo, safeguards, base, head) if safeguards else None
+    if places is None:
+        print("note: change-review: this bundle has no safeguards.toml, so touched tests and "
+              "checks are not listed", file=sys.stderr)
     if "--check" not in opts:
-        write_utf8(empty_record(base, head, files))
+        write_utf8(empty_record(base, head, files, places))
         return
     record = read_record(opts["--check"])
-    problems = record_problems(repo, record, base, head, files)
+    problems = record_problems(repo, record, base, head, files, places)
     if problems:
         finding_exit([f"change-review: {p}" for p in problems])
-    lines = summary(record, opts["--base"], base, head)
+    lines = summary(record, opts["--base"], base, head, places is not None)
     write_utf8("".join(f"{line}\n" for line in lines))
 
 
 # ---------- checks/command: The command check-plan ----------
 
-USAGE = "check-plan: expected [<occasion> [--proof <file> | --commit <ref>]]"
+USAGE = "check-plan: expected [<occasion> [--base <ref>] [--proof <file> | --commit <ref>]]"
 CELL = 8   # the longest value with its star
 
 
@@ -2037,16 +2682,19 @@ def stop(findings):
 
 def parse_check_plan(rest):
     """(occasion or None, options)."""
-    opts, operands = parse_options("check-plan", rest, ("--proof", "--commit"))
-    if len(operands) > 1 or len(opts) > 1 or (opts and not operands):
+    opts, operands = parse_options("check-plan", rest, ("--base", "--proof", "--commit"))
+    if len(operands) > 1 or {"--proof", "--commit"} <= set(opts) or (opts and not operands):
         usage_error(USAGE)
     return operands[0] if operands else None, opts
 
 
 def commit_and_tree(repo, ref):
     """(commit, tree) that a name means; exit 1 when it means none."""
-    out = git_exact(repo, "rev-parse", "--verify", "--end-of-options",
-                    f"{ref}^{{commit}}")[0]
+    out, err = git_exact(repo, "-c", "core.warnAmbiguousRefs=true", "rev-parse", "--verify",
+                         "--end-of-options", f"{ref}^{{commit}}")
+    if ref != "HEAD" and "is ambiguous" in err:
+        stop([f"{shown(ref)} has more than one meaning in this clone; fix: give the full name, "
+              "for example refs/heads/main"])
     tree = git_exact(repo, "rev-parse", "--verify", f"{out.strip()}^{{tree}}")[0] if out else None
     if not tree:
         stop([f"{shown(ref)} names no commit here; fix: fetch it or correct the name"])
@@ -2092,6 +2740,40 @@ def settings_at(repo, bundle, commit):
     return valid_settings(text, bundle)
 
 
+def settings_of_target(repo, data, ref):
+    """(commit, what counts of its settings, or None if they cannot be read)."""
+    commit = commit_and_tree(repo, ref)[0]
+    listed = git_exact(repo, "ls-tree", "--full-tree", commit, "--", SETTINGS)[0]
+    if listed == "":
+        return commit, {}
+    text = git_exact(repo, "cat-file", "blob", f"{commit}:{SETTINGS}")[0]
+    if text is None and listed and " blob " not in listed:
+        text = "="   # a directory: no more to read than in a broken file
+    if text is None:
+        stop([f"this clone does not hold {SETTINGS} of {shown(ref)}; fix: use a full clone, or "
+              "fetch what is missing"])
+    try:
+        text.encode("utf-8")
+        target = target_settings(data, load_toml(text))
+    except (ValueError, RecursionError):
+        target = None
+    if target is None:
+        note(f"{SETTINGS} of {shown(ref)} cannot be read, so only the values here count; fix: "
+             "repair it there")
+    return commit, target
+
+
+def note(text):
+    print(f"note: check-plan: {text}", file=sys.stderr)
+
+
+def note_weaker(weaker, occasion, ref):
+    for check, cells in weaker.items():
+        if occasion in cells:
+            here, there = cells[occasion]
+            note(f"{check}: {here} here, but {there} in {shown(ref)}; the stronger value applies")
+
+
 def print_matrix(data, plan, preset, changed):
     note = f", {changed} values changed in {SETTINGS}" if changed else ""
     print(f"preset: {preset}{note}")
@@ -2107,7 +2789,7 @@ def print_matrix(data, plan, preset, changed):
     print(f"* core: another value needs an exception to {data['core_rule']}")
 
 
-def print_accepted(data, occasion, tree, lines):
+def print_accepted(data, occasion, tree, lines, weaker, compared):
     checks = {row["id"] for row in data["check"]}
     entries = [parse_entry(line, checks)[0] for line in lines[1:]]
     counts = {what: sum(e["result"] in results for e in entries) for what, results in (
@@ -2122,6 +2804,10 @@ def print_accepted(data, occasion, tree, lines):
             print(f"  skipped: {row['id']} by {entry['name']}: {entry['reason']}")
         elif entry.get("result") == "empty":
             print(f"  empty: {row['id']}: {entry['reason']}")
+        if occasion in weaker.get(row["id"], {}):
+            here, there = weaker[row["id"]][occasion]
+            print(f"  weaker here: {row['id']}: {here}, but {there} in {compared[0]}")
+    print(f"compared with: {' '.join(compared)}")
 
 
 def cmd_check_plan(repo, bundle, rest):
@@ -2135,23 +2821,33 @@ def cmd_check_plan(repo, bundle, rest):
     if occasion is not None and occasion not in data["occasions"]:
         usage_error(f"check-plan: {shown(occasion)} is none of {', '.join(data['occasions'])}")
     today = datetime.date.today()
+    ref, target, compared = opts.pop("--base", None), None, ["nothing"]
+    if ref is not None:
+        base, target = settings_of_target(repo, data, ref)
+        unread = f", whose {SETTINGS} cannot be read" if target is None else ""
+        compared = [shown(ref), f"({base[:12]}){unread}"]
     if opts:
         (option, name), = opts.items()
         commit, tree = commit_and_tree(repo, name if option == "--commit" else "HEAD")
         settings = settings_at(repo, bundle, commit)
         text = (commit_message(repo, commit) if option == "--commit"
                 else read_bytes(name, PROOF_BYTES))
-        findings, lines = judge_proof(text, name, occasion, tree, settings, bundle, today)
+        findings, lines = judge_proof(text, name, occasion, tree, settings, bundle, today,
+                                      target, ref)
+        weaker = compared_plan(data, settings, target, bundle, today)[1]
         if findings:
+            note_weaker(weaker, occasion, ref)
             stop(findings)
-        return print_accepted(data, occasion, tree, lines)
+        return print_accepted(data, occasion, tree, lines, weaker, compared)
     settings = settings_here(repo, bundle)
-    preset = preset_name(settings, bundle)
-    plan = plan_of(data, settings, preset, today)
     if occasion is None:
+        preset = preset_name(settings, bundle)
+        plan = plan_of(data, settings, preset, today)
         changed = sum(value != row[preset][o] for row in data["check"]
                       for o, value in plan[row["id"]].items())
         return print_matrix(data, plan, preset, changed)
+    plan, weaker = compared_plan(data, settings, target, bundle, today)
+    note_weaker(weaker, occasion, ref)
     for check, cells in plan.items():
         if cells[occasion] != "never":
             print(f"{check} {cells[occasion]}")
@@ -3456,6 +4152,7 @@ def lint_and_settings(repo, bundle, m, prefix, settings):
                                   | {f for _, _, files in m.skills for f in files})
     problems += lint_request(bundle)
     problems += lint_check_data(bundle, defined)
+    problems += lint_safeguards(bundle)
     load_rulebook(bundle, problems)
     found = []
     neutral_theme(bundle, found)
@@ -11234,7 +11931,7 @@ def consumer_main(cmd, rest):
     if cmd == "adherence":
         return cmd_adherence(target, bundle, rest)
     if cmd == "change-review":
-        return cmd_change_review(target, rest)
+        return cmd_change_review(target, bundle, rest)
     if cmd == "impact":
         return cmd_impact(target, bundle, prefix, rest)
     if cmd == "model-charts":
@@ -12327,7 +13024,7 @@ def source_main(root, cmd, rest):
     if cmd == "adherence":
         return cmd_adherence(root, root / "standards", rest)
     if cmd == "change-review":
-        return cmd_change_review(root, rest)
+        return cmd_change_review(root, root / "standards", rest)
     if cmd == "impact":
         return cmd_impact(root, root / "standards", SOURCE_PREFIX, rest)
     if cmd == "model-charts":

@@ -17,7 +17,7 @@ usage (standards repository):
   standards.py spec-page <slug>@v<N>... [--findings <file>]
                          [--translation <slug>@v<N>:<language>=<file>]... [--hosted]
   standards.py model-charts [--check]
-  standards.py check-plan [<occasion> [--proof <file> | --commit <ref>]]
+  standards.py check-plan [<occasion> [--base <ref>] [--proof <file> | --commit <ref>]]
   standards.py release-tag <version> --approved <commit> --approver <name>
                            --channel <text> [--metadata <file>]... [--proof <file>]
                            [--sign] [--check]
@@ -37,7 +37,7 @@ usage (consumer repository, as .standards/standards.py):
                adherence [--since <ref>] |
                spec-page <slug>@v<N>... [--findings <file>]
                          [--translation <slug>@v<N>:<language>=<file>]... [--hosted] |
-               check-plan [<occasion> [--proof <file> | --commit <ref>]] |
+               check-plan [<occasion> [--base <ref>] [--proof <file> | --commit <ref>]] |
                release-tag <version> --approved <commit> --approver <name>
                            --channel <text> [--metadata <file>]... [--proof <file>]
                            [--sign] [--check]
@@ -56,7 +56,7 @@ examples:
   python3 .standards/standards.py check                 # in a consumer repository
   python3 .standards/standards.py check-specs --base main
   python3 .standards/standards.py config agents.review_rounds
-  python3 .standards/standards.py check-plan merge --proof ../proof.txt
+  python3 .standards/standards.py check-plan merge --base origin/main --proof ../proof.txt
   python3 .standards/standards.py spec-page payments-api@v2 --findings review.md > review.html
 """
 
