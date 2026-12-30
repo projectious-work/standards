@@ -1,3 +1,0 @@
-$ python3 .standards/standards.py change-review --base main --check review.toml
-error: change-review: src/invoice.py: not reviewed; fix: review it, or skip it with a reason
-error: change-review: tests/test_invoice.py: test skipped: state is open; fix: say why it is harmless, or have it approved
