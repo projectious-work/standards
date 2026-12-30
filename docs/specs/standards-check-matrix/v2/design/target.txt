@@ -1,0 +1,18 @@
+$ git diff main -- standards.toml
++[checks.merge]
++lint = "never"
+
+$ python3 .standards/standards.py check-plan merge --base main
+note: check-plan: lint: never here, but always in main; the stronger value applies
+secrets always
+lint always
+tests always
+standards always
+docs changed
+risk changed
+compatibility changed
+dependencies changed
+
+$ python3 .standards/standards.py check-plan merge --base main --proof ../proof-without-lint.txt
+note: check-plan: lint: never here, but always in main; the stronger value applies
+error: check-plan: lint: has no result; fix: run the entry point with --base main

@@ -1,0 +1,20 @@
+$ scripts/check merge --skip docs Dana "the link checker is broken, ticket 88" > ../proof.txt
+$ cat ../proof.txt
+Checks: merge 2b36a333f6a7107a092cd1160afb39dc8bfb1a08
+Check: secrets passed 312
+Check: lint passed 96
+Check: tests passed 418
+Check: standards passed 7
+Check: docs skipped by Dana: the link checker is broken, ticket 88
+Check: risk not-applicable: no file of an adapter or a migration changed
+Check: compatibility not-applicable: no public interface changed
+Check: dependencies not-applicable: no lock file changed
+
+$ python3 .standards/standards.py check-plan merge --base origin/main --proof ../proof.txt
+checks: merge, tree 2b36a333f6a7: accepted (4 passed, 3 not applicable, 1 skipped)
+  skipped: docs by Dana: the link checker is broken, ticket 88
+compared with: origin/main (9c41d07ab25e)
+
+$ python3 .standards/standards.py check-plan merge --base origin/main --proof ../old-proof.txt
+error: check-plan: the proof belongs to other files (tree 7511b84c0670, here 2b36a333f6a7); fix: run the checks on this commit
+error: check-plan: tests: has no result; fix: run the entry point again
