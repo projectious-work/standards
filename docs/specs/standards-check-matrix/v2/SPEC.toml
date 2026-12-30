@@ -1,0 +1,46 @@
+slug = "standards-check-matrix"
+kind = "feature"
+version = 2
+status = "draft"
+supersedes = "standards-check-matrix@v1"
+basis = ["standards-architecture@v19"]
+roadmap = ["RM-79"]
+decisions = []
+
+[answers]
+figures = false
+options = false
+plan = false
+concept = false
+incident = false
+running = false
+architecture = "The building blocks change in standards-architecture@v19, which is approved together with this version."
+module = "No module is added or removed."
+network = "The tool opens no connection."
+data = "The proof stands in the message of the merge commit, which git keeps anyway."
+process = true
+messages = "Only the agent or person who merges, the entry point of the project, and the tool take part, one after the other."
+code = false
+breaking = "The new option is not required. Without it, the same checks are due. The output has one more line at the end, and a name with two meanings in --commit is refused."
+costs = false
+
+[[view]]
+kind = "screen"
+title = "A branch switches off a check"
+file = "design/target.txt"
+caption = "New: the branch still has to pass the check that it switches off"
+alt = "A branch sets the linter to never for a merge. Asked with the target branch main, the tool notes that main says always and that the stronger value applies. The linter stays in the list, and a proof without it is refused."
+
+[[view]]
+kind = "screen"
+title = "A proof is checked"
+file = "design/proof.txt"
+caption = "First a complete proof, then one with two problems"
+alt = "The proof lists each check with its result and number of items. The tool accepts it. A second proof is refused: it belongs to another state of the files, and the result of the tests is missing. Each error names its repair."
+
+[[view]]
+kind = "flow"
+title = "From the change to the release"
+file = "diagrams/flow.toml"
+caption = "New: the tool takes the stronger value of the branch and of its target."
+alt = "The project runs the checks that the matrix of the branch or of its target names for the occasion. If one fails, the change is repaired. If all pass, there is a proof. The tool compares the proof with the matrix and the files. Then the change is merged with the proof in its message. A release gets its tag only if the proof is there."

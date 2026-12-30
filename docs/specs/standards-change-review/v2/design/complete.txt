@@ -1,0 +1,12 @@
+$ python3 .standards/standards.py change-review --base main --check review.toml
+change: 861dc8dc14d88f85e1df4f957e2954717ecb19ad to e755e13283c72dbdd6d9cd09121c4a081935e537
+compared with: main
+files: 3 (3 reviewed)
+tests and checks: 1 harmless, 1 approved
+  harmless: pyproject.toml: check settings changed: tool.ruff (reason: one more rule is on)
+  approved by Dana: tests/test_invoice.py: test skipped: test_total_with_tax: @pytest.mark.skip (reason: needs the new tax table, ticket 88)
+findings: 1 open
+  open, high: src/invoice.py: total([]) stops with ZeroDivisionError; before, it gave 0
+questions: none
+changed behavior: 1
+  intended: src/invoice.py: total() gives the sum -> total() gives the average

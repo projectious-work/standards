@@ -1,0 +1,175 @@
+# Interface catalog of standards-change-review@v2: command, record, data for the languages, output, and messages.
+
+[[command]]
+id = "change-review"
+usage = "standards.py change-review --base <ref> [--check <record>]"
+example = "standards.py change-review --base origin/main > /tmp/review.toml"
+options = [
+  "--base <ref>: the branch that the change goes to, or the commit that was reviewed last; required",
+  "--check <record>: check this filled-in record, also from outside the repository",
+]
+requirements = ["STC-001", "STC-004"]
+
+[[format]]
+id = "record"
+form = "TOML, UTF-8"
+keys = [
+  "base: commit ID", "head: commit ID",
+  "file: list of {path, change, state, reason}",
+  "safeguard: list of {file, kind, detail, state, reason, approver}; one for each place, absent without one",
+  "finding: list of {file, line, case, severity, state, reason}, may be absent",
+  "question: list of {file, line, text}, may be absent",
+  "behavior: list of {file, before, after, intended}, may be absent",
+]
+path = "as git names it; bytes:<percent encoding> for a name that is not UTF-8 or begins with bytes:"
+line = "a number from 1, optional"
+comments = "the empty record explains the states and shows one finding, question, and behavior as a comment"
+change = ["added", "modified", "deleted", "type changed"]
+file_state = ["open", "reviewed", "skipped"]
+safeguard_kind = ["test removed", "test skipped", "fewer assertions", "test changed", "check settings changed", "finding suppressed", "not read"]
+safeguard_state = ["open", "harmless", "approved"]
+approver = "needed for approved: a person, or a model that did not write the change"
+severity = ["critical", "high", "medium", "low", "info"]
+finding_state = ["open", "fixed", "accepted", "refuted"]
+reason = "needed for skipped, harmless, approved, accepted, and refuted; optional otherwise"
+intended = "true or false"
+requirements = ["STC-004", "STC-005", "STC-006", "STC-008", "STC-009", "STC-010", "STC-020", "STC-021"]
+
+[[format]]
+id = "safeguards"
+path = "standards/safeguards.toml in the bundle; optional"
+form = "TOML, UTF-8; regular expressions are those of Python's module re"
+keys = [
+  "schema: 1",
+  "tests: list of path patterns of test files",
+  "suppression: list of line patterns that hold in every language",
+  "[[language]] id: a value of repository.languages; files: list of path patterns; test, attribute, needed_attribute, skip, assertion, suppression: lists of line patterns, may be empty; a test pattern has the group name",
+  "[[settings]] files: list of path patterns of files whose whole content belongs to checks",
+  "[[shared]] files: list of path patterns; form: toml, json, or lines; parts: for toml and json the keys that belong to checks, with a dot between levels, such as tool.ruff; for lines, line patterns",
+]
+path_pattern = "* stands for any characters without /, ** for any characters, ? for one; without a / it is compared with the name of the file, else with the whole path"
+line_pattern = "a regular expression that is searched in one line, without flags"
+requirements = ["STC-018", "STC-019"]
+
+# STC-018: the kinds that apply to each language. A language can have more kinds later.
+[kinds]
+named = ["python", "typescript", "go", "rust", "zig", "c", "cpp", "shell", "terraform"]
+named_kinds = ["test removed", "test skipped", "fewer assertions", "test changed", "check settings changed", "finding suppressed", "not read"]
+file = ["sql", "ansible"]
+file_kinds = ["test removed (whole file)", "test skipped", "test changed", "check settings changed", "finding suppressed", "not read"]
+other = ["web", "dockerfile", "yaml", "markdown"]
+other_kinds = ["check settings changed", "finding suppressed", "not read"]
+note = "in shell, named tests are those of Bats; terraform has no mark that skips a test. A test file of any form, such as an expected output, has test removed (whole file) and test changed"
+
+# STC-020: the items of a detail. <name> is the name of a test, <mark> the text that a pattern found.
+[detail]
+"test removed" = "<name> | whole file"
+"test skipped" = "<name>: <mark> | outside the named tests: <mark>"
+"fewer assertions" = "<name> (<before> to <after>)"
+"test changed" = "<name> | lines outside the named tests | lines of a file without named tests"
+"check settings changed" = "added | changed | deleted for a whole file; <part> for each changed part of a shared file; changed lines for a shared file of the form lines; not parsed for a shared file that does not parse"
+"finding suppressed" = "<mark> (<before> to <after>)"
+"not read" = "larger than 1000000 bytes | not UTF-8"
+
+[[output]]
+id = "summary"
+format = """
+change: <base> to <head>
+compared with: <value of --base>
+files: <count> (<n> reviewed, <n> skipped)              # a state with 0 is left out
+  skipped: <path>: <reason>                             # one line each
+tests and checks: <n> harmless, <n> approved | none | not looked for    # a state with 0 is left out
+  <harmless | approved by <approver>>: <file>: <kind>: <detail> (reason: <reason>)
+findings: <n> open, <n> fixed, <n> accepted, <n> refuted | none
+  open, <severity>: <file>[:<line>]: <case>              # one line each, the most severe first
+  accepted, <severity>: <file>[:<line>]: <case> (reason: <reason>)
+questions: <count> | none
+  <file>[:<line>]: <text>
+changed behavior: <count> | none
+  <intended | not intended>: <file>: <before> -> <after>
+"""
+requirements = ["STC-011", "STC-019", "STC-021"]
+
+# Messages: 'error: change-review: <text>', exit 1. record.form, record.commit, record.files, record.safeguards, record.notes, and lint.safeguards go to
+# standard output, the others to standard error.
+[[message]]
+id = "git.repository"
+text = "<directory> is not a git repository; fix: run the command in one"
+requirements = ["STC-002"]
+
+[[message]]
+id = "git.commit"
+text = "<<ref> | HEAD> names no commit; fix: name a branch or commit of this clone, or fetch it first"
+requirements = ["STC-002"]
+
+[[message]]
+id = "git.ambiguous"
+text = "<ref> has more than one meaning in this clone; fix: give the full name, for example refs/heads/main"
+requirements = ["STC-002"]
+
+[[message]]
+id = "git.objects"
+text = "this clone does not hold all files of the two commits; fix: use a full clone, or fetch what is missing"
+requirements = ["STC-002", "STC-012"]
+
+[[message]]
+id = "git.base"
+text = "<ref> and HEAD have no common commit; fix: name the branch that the change goes to; in a shallow clone, fetch its history"
+requirements = ["STC-002"]
+
+[[message]]
+id = "change.empty"
+text = "HEAD changes no file; fix: commit the change, or name the branch it goes to with --base"
+requirements = ["STC-003"]
+
+[[message]]
+id = "record.file"
+text = "<file> is not a file; fix: name the review record"
+requirements = ["STC-006"]
+
+[[message]]
+id = "record.size"
+text = "<file> is over 50000000 bytes; fix: shorten its texts"
+requirements = ["STC-006"]
+
+[[message]]
+id = "record.toml"
+text = "<file> is not valid TOML: <cause>; fix: correct it"
+requirements = ["STC-006"]
+
+[[message]]
+id = "record.form"
+text = "<unknown key <key> | <base or head> is not a commit ID | <table> is not a list of tables | <table> <n>: <key> is missing or not <type> | <table> <n>: <key> is empty>; fix: <action>"
+requirements = ["STC-006"]
+
+[[message]]
+id = "record.commit"
+text = "the record is for <base> to <head>, but the change is <base> to <head>; fix: make a new record and review what changed since"
+requirements = ["STC-007"]
+
+[[message]]
+id = "record.files"
+text = "<path>: <listed twice | not part of the change | the file is <change>, not <change> | state is <state> | not reviewed | skipped without a reason | missing in the record>; fix: <action> | every file is skipped; fix: review at least one"
+requirements = ["STC-008"]
+
+[[message]]
+id = "record.safeguards"
+text = "<file>: <kind>: <missing in the record | listed twice | not part of the change | detail is not <detail> | state is open | harmless without a reason | approved without <a reason | an approver>>; fix: <action>"
+requirements = ["STC-021"]
+
+[[message]]
+id = "safeguards.none"
+text = "note: change-review: this bundle has no safeguards.toml, so touched tests and checks are not listed"
+note = "standard error; the exit status does not change"
+requirements = ["STC-019"]
+
+[[message]]
+id = "lint.safeguards"
+text = "standards/safeguards.toml: <cause>; fix: <action>"
+note = "a finding of check and sync --check"
+requirements = ["STC-019"]
+
+[[message]]
+id = "record.notes"
+text = "<finding, question, or behavior> <n>: <<file> is not a file of the repository | severity is <value> | state is <value> | <state> without a reason>; fix: <action>"
+requirements = ["STC-009", "STC-010"]

@@ -1,0 +1,46 @@
+slug = "standards-architecture"
+kind = "architecture"
+version = 19
+status = "draft"
+supersedes = "standards-architecture@v18"
+basis = ["standards@v15"]
+roadmap = ["RM-79"]
+decisions = []
+
+[answers]
+figures = false
+options = false
+plan = false
+concept = false
+incident = false
+running = false
+architecture = true
+module = true
+network = "The tool opens no connection."
+data = "The tool stores nothing. The caller keeps the record."
+process = "The steps stand in standards-change-review@v2 and standards-check-matrix@v2, which are approved together with this version."
+messages = "Only the project and the tool take part."
+code = false
+breaking = "Every command writes the same files as before. A review record made with an older release may have to be made again."
+costs = false
+
+[[view]]
+kind = "context"
+title = "The product and those who use it"
+file = "diagrams/context.toml"
+caption = "New: a reviewer sees which tests and checks a change touches."
+alt = "The owner, agents, and maintainers use the standards product. It takes the look of a company and the history from git, and makes pages for the person who approves. New is that agents who review a change learn which tests and checks it touches."
+
+[[view]]
+kind = "container"
+title = "What the product consists of"
+file = "diagrams/container.toml"
+caption = "New: the review record holds an answer for each touched test and check."
+alt = "The tool reads the rules and the theme, installs a copy in a project, creates projects from templates, compares proofs, and makes the approval page and the charts. The history script makes the history page. The tool also counts lines in the messages of merges. New is that the review record holds the touched tests and checks, which the tool finds with patterns from the data of the standards."
+
+[[view]]
+kind = "component"
+title = "The modules that find touched tests and checks"
+file = "diagrams/components.toml"
+caption = "No module is new; two of them learn more."
+alt = "The module commands starts changes and checks. Changes reads the patterns through formats and the changed files through foundation, the only module that starts git. Checks compares the settings of the change and of the target branch through the same two modules."
