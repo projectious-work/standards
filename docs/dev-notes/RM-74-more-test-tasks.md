@@ -69,3 +69,10 @@
   another model may not.
 - **Open:** three runs each, a look at the files behind the misses without the standards, and a run of
   `release-text` with its new prompt.
+
+## 2026-12-30 Released in v5.4.0
+
+- **Roadmap item:** RM-74, released in v5.4.0 (release commit c382fb8).
+- **Checks on the release content:** 917 tests under Python 3.11, 3.12, and 3.13, all
+  passed; sample repositories upgraded from v3.4.0, v4.2.0, v5.0.0, v5.1.0,
+  v5.2.0, and v5.3.0. The published tag was cloned, installed in an empty repository, and checked.

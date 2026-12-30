@@ -44,3 +44,10 @@
 - **Java, Kotlin, Swift, C#, PHP, Lua, PowerShell:** the same; no repository uses them.
 - **Dockerfile:** hadolint already covers what a tool finds. It misses a base image without a
   digest and a missing `USER`, which `LNG-DKR-018` says.
+
+## 2026-12-30 Released in v5.4.0
+
+- **Roadmap item:** RM-76, released in v5.4.0 (release commit c382fb8).
+- **Checks on the release content:** 917 tests under Python 3.11, 3.12, and 3.13, all
+  passed; sample repositories upgraded from v3.4.0, v4.2.0, v5.0.0, v5.1.0,
+  v5.2.0, and v5.3.0. The published tag was cloned, installed in an empty repository, and checked.
