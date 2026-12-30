@@ -6,6 +6,12 @@ All notable changes to the standards are listed here. The format follows
 
 ## [Unreleased]
 
+## [5.5.0] - 2026-12-30
+
+Minor release: a review shows which tests and checks a change touches, a change cannot switch off a
+check for itself, and a repository can let agents merge small fixes without asking. There is nothing
+to migrate; a project made from the TypeScript template should update `minimatch`.
+
 ### Added
 
 - `change-review` also lists the tests and checks that a change touches: removed, skipped, or
