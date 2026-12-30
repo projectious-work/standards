@@ -3754,7 +3754,6 @@ def check_settings(repo, bundle, defined, retired, today=None):
 # ---------- specs/rulebook: The rulebook of the page: which parts there are and when each is there ----------
 
 RULEBOOK = "review-parts.toml"
-ALWAYS = ("changes", "look", "open", "risks", "decide")
 # part: (area, its question; None for the parts that are always there, and "" for the
 # part review, which stands and falls with --findings)
 KNOWN_PARTS = {
@@ -6860,8 +6859,8 @@ def load_yaml(text, subset=False):
         return yaml.load(text.removeprefix("\ufeff"), Loader=yaml_loader(yaml))
     except RecursionError:
         raise ValueError("the YAML is nested too deeply") from None
-    except (yaml.YAMLError if yaml else ()) as e:
-        raise ValueError(str(e).replace("\n", " "))
+    except (yaml.YAMLError if yaml else ()) as e:  # noqa: B030 - PyYAML is optional
+        raise ValueError(str(e).replace("\n", " ")) from e
 
 
 # ---------- repository/roadmap: roadmap.yaml: schema and references ----------
@@ -9680,7 +9679,7 @@ def options_html(page, v, body):
         sorts = o.get("sorts") or [k for k, _ in o["items"]]
         items = list(zip(sorts, o["items"]))
 
-        def points(sort, css):
+        def points(sort, css, items=items):
             own = [item for k, item in items if k == sort]
             title = writer.inline(own[0][0]) if own else sort
             texts = "".join(f"<li>{writer.inline(t)}</li>" for _, t in own)
@@ -12189,7 +12188,6 @@ NAME_RE = re.compile(r"[a-z][a-z0-9-]*")
 TEXT_MAX = 80
 MD_SPECIAL = "\\`*_{}[]<>"
 LINE_ENDS = "\n\r\v\f\x1c\x1d\x1e\x85  "
-PLACEHOLDER_LICENCE = "{{decide: licence for this bundle's text}}"
 PLACEHOLDER_SOURCE = "{{decide: repository URL of this bundle}}"
 
 

@@ -141,11 +141,11 @@ class Web:
         self.raw = raw
 
     def get(self, url, body=None):
-        request = urllib.request.Request(url, data=body, headers={
+        request = urllib.request.Request(url, data=body, headers={  # noqa: S310 - only https, see the callers
             "User-Agent": "check-packages", "Content-Type": "application/json"})
         for attempt in range(3):
             try:
-                with urllib.request.urlopen(request, timeout=60) as answer:
+                with urllib.request.urlopen(request, timeout=60) as answer:  # noqa: S310 - as above
                     data = answer.read(MAX_BYTES + 1)
                 break
             except OSError as error:   # also URLError, HTTPError, and a timeout
@@ -349,7 +349,7 @@ def classify(expression, rows):
 
     def operand():
         token = tokens.pop(0) if tokens else ")"
-        if token == "(":
+        if token == "(":  # noqa: S105 - a part of a licence expression
             result = either()
             if not tokens or tokens.pop(0) != ")":
                 raise ValueError

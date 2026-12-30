@@ -13,7 +13,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-import support
+import support  # noqa: E402 - found through the line above
 
 PORT = 47813
 HTML = """\

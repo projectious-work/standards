@@ -90,3 +90,18 @@
   12.31.0, typescript-eslint 8.79.0, `eslint-plugin-jsdoc` 65.11.0, `eslint-plugin-import-x` 4.20.5, and
   stylelint 18.3.0. `@types/node` stays at 22, the oldest Node.js that the template supports.
 - **Trial:** `check-templates.py` passed for all eight languages on Linux.
+
+## 2026-12-30 Versions before the release after v5.4.0
+
+- **Security fix:** `minimatch` 11.0.25 and its part `@isaacs/nonrecursive-glob-match` 1.1.13 in
+  TypeScript, both from 2026-12-25, because of GHSA-p9q2-3w37-w9wr. `SSC-031` allows that without
+  the wait; the difference in the source code to the versions before was read and holds only the fix and its
+  surroundings. pnpm refuses them until 2027-01-01, so `pnpm-workspace.yaml` names both
+  as exceptions. Remove the list with the next update of the versions.
+- **Updated (`LNG-017`):** `eslint-plugin-jsdoc` 65.9.3 and `magic-string` 1.5.3 in TypeScript,
+  `stylelint` 18.3.0 in HTML and CSS. All other packages and tools were already the newest that
+  `SSC-031` allows; checked in the registries on 2026-12-30.
+- **Kept back because of the wait of 7 days:** Rust 1.101.0, `syn`, `proc-macro2`, pnpm 12.31.0,
+  typescript-eslint 8.79.0, `eslint-plugin-jsdoc` 65.12.0, and `eslint-plugin-import-x` 4.20.5.
+  `@types/node` stays at 22, the oldest Node.js that the template supports.
+- **Trial:** `check-templates.py` passed for all eight languages on Linux.

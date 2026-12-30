@@ -8,7 +8,7 @@ the requirement (SAU-nnn) or the catalog id (command, check, case) it covers;
 `test_<id>` names follow SAU-076. Run:
 python3 -m unittest discover -s scripts/tests
 """
-import ast, contextlib, io, json, os, re, shutil, stat, subprocess, sys
+import ast, contextlib, io, json, os, re, shutil, subprocess, sys
 import tempfile, tomllib, unittest
 from pathlib import Path
 from unittest import mock
@@ -346,7 +346,6 @@ class ManifestTest(Base):
     def test_lint_manifest(self):
         """lint.manifest (SAU-010): each cause gives its phrase and no other finding."""
         std = self.std
-        m = standards.make = None
         base = manifest_data()
         def lint(change):
             d = json.loads(json.dumps(base))
@@ -1181,7 +1180,7 @@ class PlaceholderTest(Base):
         for name, line in (("standards/refactoring.md", "Z {{decide: zq}}"),
                            ("standards/agent-use.md", "A {{decide: aq}}"),
                            ("standards/README.md", "R {{decide: rq}}")):
-            self.edit(name, lambda t, line=line: t.replace("\n## ", f"\n{line}\n\n## ", 1)
+            self.edit(name, lambda t, name=name, line=line: t.replace("\n## ", f"\n{line}\n\n## ", 1)
                       if name != "standards/README.md" else t + f"\n{line}\n")
         r = self.check()
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
@@ -1301,7 +1300,7 @@ class LintTest(Base):
                                           "Semantic Anchors line")
         with_text("A `*term*` in a span.\n\n```text\n*term*\n```")
         self.assertOk(self.check())
-        with_text(f"A *term* in prose. [Semantic Anchors](https://example.org/x)")
+        with_text("A *term* in prose. [Semantic Anchors](https://example.org/x)")
         self.assertFinding(self.check(), "uses italic terms")
         with_text(f"A *term* in prose. See {link}.")
         self.assertOk(self.check())
@@ -1712,7 +1711,7 @@ class CoverageTest(unittest.TestCase):
     def test_sau_076_every_catalog_id_has_a_test(self):
         """SAU-076: a test named test_<id> exists for every command, check, case, manifest case."""
         names = set()
-        for name, obj in list(globals().items()):
+        for obj in list(globals().values()):
             if isinstance(obj, type) and issubclass(obj, unittest.TestCase):
                 names |= {n for n in dir(obj) if n.startswith("test_")}
         missing = [i for i in self.IDS if f"test_{i}" not in names]
