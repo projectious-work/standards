@@ -312,7 +312,9 @@ matrix (`VER-064`), the line `skipped` in the proof is this record (`VER-069`).
 **GIT-076** Removing, skipping, or weakening a test or check is not a repair.
 A change that does so MUST be approved by a second model that did not write
 it, or by a person. This approval comes in addition to the one that
-`approval.mode` requires.
+`approval.mode` requires. The command `change-review` lists the places where a
+change touches a test or a check (`VER-048`). That a place is harmless is the
+judgment of the reviewer, not of the author.
 
 **GIT-059** Changes to the approval settings themselves (`approval` in
 `standards.toml`, branch protection, rulesets) need the owner's approval in

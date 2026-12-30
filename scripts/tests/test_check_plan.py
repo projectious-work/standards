@@ -1,14 +1,14 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 projectious.work
 """Acceptance tests of the command check-plan (feature specification
-standards-check-matrix@v1, journeys P1 to P5), in temporary repositories."""
+standards-check-matrix@v2), in temporary repositories."""
 import datetime, os, re, shutil, sys, tempfile, tomllib, unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from support import REPO, commit_all, copy_repo, git, init_repo, run, standards
 
-SPEC = REPO / "docs/specs/standards-check-matrix/v1"
+SPEC = REPO / "docs/specs/standards-check-matrix/v2"
 CATALOG = tomllib.loads((SPEC / "interfaces.toml").read_text())
 OCCASIONS = [o["id"] for o in CATALOG["occasion"]]
 CHECKS = [c["id"] for c in CATALOG["check"]]
@@ -104,7 +104,7 @@ class PlanTest(unittest.TestCase):
 
 class ReadTheMatrixTest(PlanTest):
     def test_p1_1_the_defaults(self):
-        shown = (SPEC / "design/matrix.txt").read_text().split("\n", 1)[1]
+        shown = (SPEC.parent / "v1/design/matrix.txt").read_text().split("\n", 1)[1]
         self.assertEqual(self.accepted(self.plan()), shown)
         self.assertEqual(self.accepted(self.plan("push")),
                          "secrets always\nlint always\ntests changed\n")
@@ -209,7 +209,8 @@ class ProofTest(PlanTest):
         r = self.judge(self.text(docs="skipped by Dana: the link checker is broken, ticket 88"))
         self.assertEqual(self.accepted(r), (
             f"checks: merge, tree {self.tree()[:12]}: accepted (4 passed, 3 not applicable, "
-            "1 skipped)\n  skipped: docs by Dana: the link checker is broken, ticket 88\n"))
+            "1 skipped)\n  skipped: docs by Dana: the link checker is broken, ticket 88\n"
+            "compared with: nothing\n"))
 
     def test_p3_2_a_squash_merge_keeps_the_proof(self):
         self.settings()
@@ -283,7 +284,8 @@ class ProofTest(PlanTest):
             lint="skipped by Zoë: b", docs="passed 0: c", tests="skipped by A: d")
             .splitlines()))))
         self.assertEqual(out.splitlines()[1:], ["  skipped: lint by Zoë: b",
-                                                "  skipped: tests by A: d", "  empty: docs: c"])
+                                                "  skipped: tests by A: d", "  empty: docs: c",
+                                            "compared with: nothing"])
 
     def test_p3_5_nothing_selected_in_the_core(self):
         self.errors(self.judge(self.text(RELEASE, "release", tests="passed 0: no time"),
@@ -438,6 +440,150 @@ class DataTest(PlanTest):
         self.assertEqual({name: cells.split(" | ") for name, cells in rows}, matrix)
         duties = re.search(r"\| Check \| Duties \|\n(.*?)\n\n", text, re.S).group(1)
         self.assertEqual(re.findall(r"^  \| `([a-z]+)` \|", duties, re.M), CHECKS)
+
+
+class TargetBranchTest(PlanTest):
+    """P6: a change that weakens its own checks."""
+
+    def setUp(self):
+        super().setUp()
+        self.settings(TABLE)
+        git(self.app, "switch", "-q", "-c", "work")
+
+    def compared(self, *args, ref="main"):
+        return self.plan("merge", "--base", ref, *args)
+
+    def noted(self, r, *notes):
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(r.stderr.splitlines(), [f"note: check-plan: {n}" for n in notes])
+        return r.stdout
+
+    def weaker(self, check, here, there):
+        return f"{check}: {here} here, but {there} in main; the stronger value applies"
+
+    def base(self):
+        return git(self.app, "rev-parse", "main").stdout.strip()[:12]
+
+    def write_proof(self, **changed):
+        path = self.tmp / "proof.txt"
+        path.write_text(self.text(**changed))
+        return path
+
+    def test_p6_1_a_check_that_is_switched_off_stays_due(self):
+        """STP-007, STP-025, STP-026, STP-028; the texts of design/target.txt."""
+        self.settings(TABLE + '[checks.merge]\nlint = "never"\n')
+        design = (SPEC / "design/target.txt").read_text()
+        r = self.compared()
+        self.assertIn("lint always\n", self.noted(r, self.weaker("lint", "never", "always")))
+        self.assertIn(r.stderr, design)
+        self.assertNotIn("lint", self.accepted(self.plan("merge")))
+        r = self.compared("--proof", self.write_proof(lint=None))
+        self.assertEqual((r.returncode, r.stderr.count("\n")), (1, 1), r.stdout + r.stderr)
+        self.assertEqual(r.stdout, "error: check-plan: lint: has no result; fix: run the entry "
+                         "point with --base main\n")
+        self.assertIn(r.stderr + r.stdout, design)
+        out = self.accepted(self.compared("--proof", self.write_proof()))
+        self.assertTrue(out.endswith("  weaker here: lint: never, but always in main\n"
+                                     f"compared with: main ({self.base()})\n"), out)
+        self.assertIn("compared with: nothing\n",
+                      self.accepted(self.judge(self.text(lint=None))))
+
+    def test_p6_2_a_table_that_is_removed_or_new(self):
+        """STP-025: without a table, a side asks for nothing."""
+        git(self.app, "switch", "-q", "main")
+        self.settings(TABLE + 'preset = "light"\n')
+        git(self.app, "switch", "-q", "-C", "work")
+        self.settings("")
+        r = self.compared()
+        self.assertEqual(r.stdout, "secrets always\nlint always\ntests always\n")
+        self.assertEqual(r.stderr.count("never here, but always in main"), 3)
+        git(self.app, "switch", "-q", "-C", "before", "main~2")   # still without a table
+        self.settings(TABLE + 'preset = "light"\n')
+        self.assertEqual(self.noted(self.compared(ref="HEAD~1")),
+                         "secrets always\nlint always\ntests always\n")
+
+    def test_p6_2_a_stronger_value_needs_no_note(self):
+        self.settings(TABLE + '[checks.merge]\ndocs = "always"\n')
+        self.assertIn("docs always\n", self.noted(self.compared()))
+
+    def test_p6_3_an_exception_of_the_branch_does_not_count_yet(self):
+        """STP-025, STP-027."""
+        self.settings(TABLE + '[checks.merge]\ntests = "changed"\n', exception(day(9)))
+        proof = self.write_proof(tests="not-applicable: no code changed")
+        r = self.compared("--proof", proof)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("tests: was not run, but always runs at merge", r.stdout)
+        self.accepted(self.compared("--proof", proof, ref="HEAD"))
+
+    def test_p6_4_another_preset(self):
+        self.settings(TABLE + 'preset = "light"\n')
+        self.noted(self.compared(), self.weaker("standards", "never", "always"),
+                   *(self.weaker(c, "never", "changed")
+                     for c in ("docs", "risk", "compatibility", "dependencies")))
+
+    def test_p6_5_a_target_that_cannot_be_read(self):
+        """STP-010, STP-027, STP-028."""
+        self.errors(self.compared(ref="nowhere"), "nowhere names no commit here")
+        git(self.app, "tag", "main")
+        self.errors(self.compared(), "main has more than one meaning in this clone")
+        git(self.app, "tag", "-d", "main")
+        for text in ("[checks\n", "checks = 1\n", "a = " + "[" * 5000, None):
+            git(self.app, "switch", "-q", "-C", "broken", "main")
+            path = self.app / "standards.toml"
+            path.write_text(text or "")
+            if text is None:   # a directory in the place of the file
+                path.unlink()
+                path.mkdir()
+                (path / "a").write_text("")
+            commit_all(self.app)
+            git(self.app, "switch", "-q", "work")
+            note = ("standards.toml of broken cannot be read, so only the values here count; "
+                    "fix: repair it there")
+            self.assertIn("lint always\n", self.noted(self.compared(ref="broken"), note))
+            r = self.compared("--proof", self.write_proof(), ref="broken")
+            self.assertRegex(self.noted(r, note), r"compared with: broken \([0-9a-f]{12}\), whose "
+                             r"standards\.toml cannot be read\n$")
+
+    def test_p6_5_names_and_values_of_another_release(self):
+        """STP-027: unknown names are left out, unknown values count as always."""
+        git(self.app, "switch", "-q", "-C", "newer", "main")
+        (self.app / "standards.toml").write_text(
+            '[checks]\npreset = "strict"\n[checks.merge]\nmagic = "always"\ndocs = "sometimes"\n'
+            '[checks.nightly]\nlint = "always"\n[[repository.exceptions]]\nrule = "VER-066"\n')
+        commit_all(self.app)
+        git(self.app, "switch", "-q", "work")
+        self.assertIn("docs always\nrisk changed\n", self.noted(
+            self.compared(ref="newer"),
+            "docs: changed here, but always in newer; the stronger value applies"))
+        git(self.app, "switch", "-q", "newer")
+        (self.app / "standards.toml").write_text(
+            '[checks]\npreset = ["light"]\nmerge = 3\n[repository]\nexceptions = [1, '
+            '{ rule = [], expires = 2030-01-01 }]\n')
+        commit_all(self.app)
+        git(self.app, "switch", "-q", "work")
+        r = self.compared(ref="newer")
+        self.assertEqual((r.returncode, r.stdout.count(" always\n")), (0, len(CHECKS)), r.stderr)
+
+    def test_p6_6_after_the_merge(self):
+        """STP-008, STP-019: the target is the commit before the merge."""
+        self.settings(TABLE + '[checks.merge]\nlint = "never"\n')
+        text = self.text()
+        git(self.app, "switch", "-q", "main")
+        git(self.app, "merge", "-q", "--squash", "work")
+        git(self.app, "commit", "-q", "-m", f"feat: change\n\n{text}")
+        self.assertIn("weaker here: lint", self.accepted(
+            self.compared("--commit", "main", ref="main^")))
+        self.assertNotIn("weaker", self.accepted(self.compared("--commit", "main")))
+
+    def test_p6_7_no_table_on_either_side(self):
+        self.settings("")
+        self.assertEqual(self.noted(self.compared(ref="main~1")),
+                         self.accepted(self.plan("merge")))
+
+    def test_p6_usage(self):
+        """STP-009."""
+        for args in (["--base", "main"], ["merge", "--base"], ["merge", "--base", "a", "--base", "b"]):
+            self.assertEqual(self.plan(*args).returncode, 2, args)
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 projectious.work
 """Tests of the command change-review (feature specification
-standards-change-review@v1), in temporary repositories."""
+standards-change-review@v2, journeys C1 to C4), in temporary repositories."""
 import os, shutil, subprocess, sys, tempfile, tomllib, unittest
 from pathlib import Path
 
@@ -13,6 +13,13 @@ BEHAVIOR = ('\n[[behavior]]\nfile = "app.py"\nbefore = "sum"\nafter = "average"\
             "intended = {}\n")
 
 
+def copy_data(to):
+    """The part of the bundle that change-review reads."""
+    (to / "schemas").mkdir(parents=True)
+    for name in ("safeguards.toml", "schemas/repository-settings-v1.schema.json"):
+        shutil.copy2(SCRIPTS.parent / "standards" / name, to / name)
+
+
 class ChangeReviewTest(unittest.TestCase):
     """A repository whose branch `work` adds, changes, and deletes one file each."""
 
@@ -22,10 +29,11 @@ class ChangeReviewTest(unittest.TestCase):
         self.tmp = Path(tmp.name)
         self.repo, self.file = self.tmp / "repo", self.tmp / "review.toml"
         init_repo(self.repo)
-        (self.repo / ".git/info/exclude").write_text("scripts/\n.standards/\n")
+        (self.repo / ".git/info/exclude").write_text("scripts/\nstandards/\n.standards/\n")
         (self.repo / "scripts").mkdir()
         self.tool = self.repo / "scripts/standards.py"
         shutil.copy2(SCRIPTS / "standards.py", self.tool)
+        copy_data(self.repo / "standards")
         for name in ("app.py", "caller.py", "old.py"):
             self.write(name, "one\n")
         commit_all(self.repo, "start")
@@ -136,7 +144,7 @@ class ChangeReviewTest(unittest.TestCase):
 
     def test_consumer_mode(self):
         """STC-001."""
-        (self.repo / ".standards").mkdir()
+        copy_data(self.repo / ".standards")
         self.tool = Path(shutil.copy2(self.tool, self.repo / ".standards/standards.py"))
         (self.repo / ".standards/lock.json").write_text("{}")
         self.assertEqual(len(self.files()), 3)

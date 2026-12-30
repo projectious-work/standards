@@ -4,7 +4,7 @@
 import re
 
 from ..foundation import shown
-from .matrix import DUE, plan_of, preset_name, read_check_data
+from .matrix import DUE, compared_plan, read_check_data
 
 PROOF_BYTES = 1_000_000
 RELEASES = ("release", "release-lts")
@@ -105,11 +105,12 @@ def entry_problem(row, value, occasion, occasions, found):
     return None
 
 
-def judge_proof(text, name, occasion, tree, settings, bundle, today):
+def judge_proof(text, name, occasion, tree, settings, bundle, today, target=None, base=None):
     """(findings, lines of the proof) of a text: first the line 'Checks: ', then the
     others in their order. `text` holds the bytes,
     or None where there are none to read; `name` is what the caller calls them.
-    `settings` is a standards.toml that fits the schema."""
+    `settings` is a standards.toml that fits the schema; `target` holds what counts of the
+    settings of the target branch, which the caller calls `base`."""
     data, broken = read_check_data(bundle)
     if data is None or broken:
         return [no_matrix()], []
@@ -134,11 +135,13 @@ def judge_proof(text, name, occasion, tree, settings, bundle, today):
     if head and head[1] != tree:
         findings.append(f"the proof belongs to other files (tree {head[1][:12]}, here "
                         f"{tree[:12]}); fix: run the checks on this commit")
-    plan = plan_of(data, settings, preset_name(settings, bundle), today)
+    plan, weaker = compared_plan(data, settings, target, bundle, today)
     for row in data["check"]:
         found = [e for e in entries if e["check"] == row["id"]]
         problem = None if row["id"] in named else entry_problem(
             row, plan[row["id"]][occasion], occasion, data["occasions"], found)
+        if problem and not found and weaker.get(row["id"], {}).get(occasion, ("",))[0] == "never":
+            problem = problem[0], f"run the entry point with --base {shown(base)}"
         if problem:
             findings.append(f"{row['id']}: {problem[0]}; fix: {problem[1]}")
     return findings, [next(line for _, line in lines if line.startswith(HEAD_START)),

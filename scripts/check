@@ -4,11 +4,13 @@
 """Run the checks of this repository for one occasion and print their proof (VER-067).
 
     scripts/check <push|merge|merge-lts|release|release-lts>
-                  [--skip <check> <name> <reason>]... > ../proof.txt
+                  [--base <ref>] [--skip <check> <name> <reason>]... > ../proof.txt
 
 `standards.py check-plan` says which checks are due; this file only knows how each one
 runs here. The proof goes to standard output, everything else to standard error. Only a
-person decides about --skip (VER-069).
+person decides about --skip (VER-069). --base names the branch that the change goes to; a
+check that this branch asks for stays due. Without it, that is origin/main or the nearest
+origin/lts/*.
 
 The checks run on the files of this work tree. A push of another branch than the one
 checked out is not checked.
@@ -84,7 +86,7 @@ def secrets(base):
     removed it: it stays in the history."""
     found, checked, commit = [], 0, ""
     log = subprocess.run(["git", "log", "-p", "-m", "--text", "--no-color", "--no-ext-diff",
-                          "--no-textconv", "--format=commit %h", f"{base}..HEAD"], cwd=ROOT,
+                          "--no-textconv", "--format=commit %h", f"{base}..HEAD" if base else "HEAD"], cwd=ROOT,
                          capture_output=True, check=True).stdout
     for line in log.split(b"\n"):
         if line.startswith(b"commit "):
@@ -165,7 +167,7 @@ def standards(base):
 
 
 def docs(base):
-    return number(r"(\d+) versions? checked", tool("check-specs", "--base", base))
+    return number(r"(\d+) versions? checked", tool("check-specs", *(["--base", base] if base else [])))
 
 
 def risk(base):
@@ -248,21 +250,30 @@ SUBJECTS = {
 }
 
 
+def git_says(*args):
+    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True).returncode == 0
+
+
 def base_of(occasion):
     """What the change is compared with: the branch it goes to, as origin has it. After the
-    merge that is the commit before."""
+    merge that is the commit before. None if origin does not have the branch yet."""
     target = target_of(occasion)
-    merged = subprocess.run(["git", "merge-base", "--is-ancestor", "HEAD", target], cwd=ROOT)
-    return "HEAD^" if merged.returncode == 0 else target
+    if not target or not git_says("rev-parse", "--verify", "--quiet", target):
+        say(f"note: this clone has no branch of origin for {occasion}, so nothing is compared and "
+            "every file counts as changed; run git fetch origin if there is one")
+        return None
+    if git_says("merge-base", "--is-ancestor", "HEAD", target):
+        return "HEAD^"
+    return target
 
 
 def target_of(occasion):
     if not occasion.endswith("-lts"):
-        return "origin/main"
-    lines = run("git", "for-each-ref", "--format=%(refname:short)", "refs/remotes/origin/lts/").split()
-    if not lines:
-        raise Failed("origin has no branch lts/*; run git fetch origin")
-    return min(lines, key=lambda b: int(run("git", "rev-list", "--count", f"{b}..HEAD")))
+        return "refs/remotes/origin/main"   # a tag can also be called origin/main
+    lines = run("git", "for-each-ref", "--format=%(refname)", "refs/remotes/origin/lts/").split()
+    # The nearest one; of two equally near ones, the one with the fewest commits of its own.
+    return min(lines, key=lambda b: [int(run("git", "rev-list", "--count", span))
+                                     for span in (f"{b}..HEAD", f"HEAD..{b}")], default=None)
 
 
 def result(name, value, base, changed):
@@ -284,25 +295,30 @@ def dirty():
     return run("git", "status", "--porcelain", "--untracked-files=normal")
 
 
-def check_skips(occasion, plan, skipped):
+def check_skips(occasion, base, plan, skipped):
     """Whether these checks may be skipped here: check-plan judges a proof in which all
     others passed, before anything runs."""
     unknown = set(skipped) - {name for name, _ in plan}
     if unknown:
         raise Failed(f"--skip names no check that is due: {', '.join(sorted(unknown))}")
-    judge(occasion, [f"Checks: {occasion} {tree_of_head()}",
-                     *(f"Check: {name} {skipped.get(name, 'passed 1')}" for name, _ in plan)],
+    judge(occasion, base, [f"Checks: {occasion} {tree_of_head()}",
+                           *(f"Check: {name} {skipped.get(name, 'passed 1')}"
+                             for name, _ in plan)],
           len(plan) + 1)
 
 
-def judge(occasion, proof, lines):
+def judge(occasion, base, proof, lines):
     text = "\n".join(proof) + "\n"
     if text.count("\n") != lines or "\r" in text:
         raise Failed("a name or a reason of --skip is not one line")
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp, "proof.txt")
         path.write_text(text, encoding="utf-8")
-        return tool("check-plan", occasion, "--proof", path).strip()
+        return tool("check-plan", occasion, *compared(occasion, base), "--proof", path).strip()
+
+
+def compared(occasion, base):
+    return [] if occasion == "push" or not base else ["--base", base]
 
 
 def tree_of_head():
@@ -312,21 +328,24 @@ def tree_of_head():
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("occasion")
+    parser.add_argument("--base")
     parser.add_argument("--skip", nargs=3, action="append", default=[],
                         metavar=("CHECK", "NAME", "REASON"))
     args = parser.parse_args()
     skipped = {check: f"skipped by {name}: {reason}" for check, name, reason in args.skip}
     step = "check-plan"
     try:
-        plan = [line.split() for line in tool("check-plan", args.occasion).splitlines()]
+        base = args.base or base_of(args.occasion)
+        plan = [line.split() for line in tool(
+            "check-plan", args.occasion, *compared(args.occasion, base)).splitlines()]
         if skipped:
-            check_skips(args.occasion, plan, skipped)
+            check_skips(args.occasion, base, plan, skipped)
         if args.occasion != "push" and dirty():
             raise Failed("the work tree differs from the commit; commit or remove the changes, "
                          "and save the proof outside the repository")
         tree = tree_of_head()
-        base = base_of(args.occasion)
-        changed = run("git", "diff", "--name-only", "--no-renames", "-z", f"{base}...HEAD").split("\0")[:-1]
+        changed = run("git", *(["diff", "--name-only", "--no-renames", "-z", f"{base}...HEAD"]
+                               if base else ["ls-files", "-z"])).split("\0")[:-1]
         results = {}
         for step, value in sorted(plan, key=lambda item: item[0] in SLOW):
             say(f"{step} ...")
@@ -339,7 +358,7 @@ def main():
             step = "end"
             if tree_of_head() != tree or dirty():
                 raise Failed("the files changed while the checks ran; run them again")
-            say(judge(args.occasion, proof, len(plan) + 1))
+            say(judge(args.occasion, base, proof, len(plan) + 1))
     except Failed as e:
         say(f"error: {step}: {e}")
         sys.exit(1)

@@ -37,6 +37,14 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
   security, accessibility, and tests are part of the task and are never left out to
   save code.
 
+- **ARC-091** A change SHOULD remove what it makes unused: functions, parameters, settings,
+  imports, dependencies, and the tests and documents that only served them. Before that,
+  its author searches for uses by name, also in templates, configuration, and other
+  languages, because a tool does not see every call.
+  - What is part of a public interface is deprecated and removed as its contract says.
+  - What was unused before the change is named in the pull request, not removed
+    (`WRK-003`).
+
 ## Boundaries: Hexagonal Architecture
 
 *Hexagonal Architecture* governs the system boundary:
@@ -530,8 +538,8 @@ profiler of each language is in its guide under `## Profiling`
 ## Agent briefing
 
 > Ports in the core, adapters at the edge, dependencies inward and explicit (*Hexagonal
-> Architecture*); *Deep Modules* per bounded context; *KISS Principle*. Before new code, use what the
-> repository, platform, or dependencies have (`ARC-081`). Level in `standards.toml`; `advanced`: read
-> `modules.toml` first, use only public APIs. Never swallow errors; fix root causes. State machines,
-> bounded queues; optimize by measurement. Comments say why; public elements documented; release
-> flags off; ADRs in `docs/adrs/`.
+> Architecture*); *Deep Modules* per bounded context; *KISS Principle*. Before new code, use what
+> the repository, platform, or dependencies have (`ARC-081`); remove what your change makes unused.
+> At level `advanced`, read `modules.toml` first, use only public APIs. Never swallow errors; fix
+> root causes. State machines, bounded queues; measure before optimizing. Comments say why; public elements
+> documented; release flags off; ADRs in `docs/adrs/`.

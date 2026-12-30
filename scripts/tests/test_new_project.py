@@ -544,7 +544,36 @@ class EntryPointTest(ProjectCase):
         self.assertIn("\nCheck: lint skipped by Dana: a \\n in it\n", r.stdout)
         self.fails("merge", "--skip", "secrets", "Dana", "x", says="cannot be skipped")
         self.fails("merge", "--skip", "docs", "Dana", "x", says="not due")
-        self.fails("merge", "--skip", "lint", says="expected --skip")
+        self.fails("merge", "--skip", "lint", says="expected [--base <ref>]")
+
+    def test_the_target_branch_counts(self):
+        """STP-018, STP-019: a branch cannot switch off a check for itself."""
+        r = self.check("merge")
+        self.assertIn("origin has no branch or no earlier commit for merge yet", r.stderr)
+        self.assertIn("compared with: nothing", r.stderr)
+        git(self.project, "update-ref", "refs/remotes/origin/main", "HEAD")
+        git(self.project, "switch", "-q", "-c", "work")
+        settings = (self.project / "standards.toml").read_text()
+        self.commit("standards.toml", settings + '\n[checks.merge]\nlint = "never"\n')
+        r = self.check("merge")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("Check: lint passed 3\n", r.stdout)
+        self.assertIn("weaker here: lint: never, but always in refs/remotes/origin/main", r.stderr)
+        git(self.project, "tag", "origin/main")   # a tag of this name does not count
+        self.assertIn("Check: lint passed 3\n", self.check("merge").stdout)
+        self.assertNotIn("Check: lint", self.check("merge", "--base", "HEAD").stdout)
+        git(self.project, "update-ref", "refs/remotes/origin/main", "HEAD")   # merged
+        self.assertIn("compared with: HEAD^ (", self.check("merge").stderr)
+        self.commit("README.md", "next\n")
+        self.assertNotIn("Check: lint", self.check("merge").stdout)
+        self.fails("merge", "--base", "nowhere", says="nowhere names no commit")
+        for name, commit in (("v1", "HEAD~2"), ("v2", "HEAD~1")):
+            git(self.project, "update-ref", f"refs/remotes/origin/lts/{name}", commit)
+        self.assertIn("compared with: refs/remotes/origin/lts/v2 (", self.check("merge-lts").stderr)
+        # As near as v2, but with a commit of its own.
+        own = git(self.project, "commit-tree", "HEAD~1^{tree}", "-p", "HEAD~1", "-m", "x").stdout.strip()
+        git(self.project, "update-ref", "refs/remotes/origin/lts/a", own)
+        self.assertIn("with: refs/remotes/origin/lts/v2 (", self.check("merge-lts").stderr)
 
     def test_no_proof(self):
         self.fails("release", says="dependencies is due, and scripts/check does not know")

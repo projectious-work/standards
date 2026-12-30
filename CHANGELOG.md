@@ -6,6 +6,24 @@ All notable changes to the standards are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `change-review` also lists the tests and checks that a change touches: removed, skipped, or
+  changed tests, fewer assertions, changed settings of a check, and new comments that silence a
+  finding, in all 15 languages with a guide. The review answers each place, and `--check` fails
+  without an answer. What to look for stands in the new file `safeguards.toml` (`VER-048`,
+  `GIT-076`). A record made with an older release has to be made again if the change has a place.
+  Roadmap: RM-79.
+- `check-plan --base <ref>`: a check that the target branch asks for stays due in the change that
+  switches it off. An entry point of your own (`VER-067`) should pass the option; the project
+  templates do. An accepted proof now shows what it was compared with, in one more line at the
+  end, and a name with two meanings after `--commit` is refused. Roadmap: RM-79.
+- `VER-072`: the test of a fix should be shown to fail without the fix. `ARC-091`: a change should
+  remove what it makes unused. `REF-016` names one more smell, code made for one test.
+  To make room, the briefing on verification no longer mentions property-based tests; their rules
+  are the same.
+  Roadmap: RM-80.
+
 ## [5.4.0] - 2026-12-30
 
 Minor release: closer checks for the code of all languages, guides for YAML and Markdown, and

@@ -78,7 +78,7 @@ def source_main(root, cmd, rest):
     if cmd == "adherence":
         return cmd_adherence(root, root / "standards", rest)
     if cmd == "change-review":
-        return cmd_change_review(root, rest)
+        return cmd_change_review(root, root / "standards", rest)
     if cmd == "impact":
         return cmd_impact(root, root / "standards", SOURCE_PREFIX, rest)
     if cmd == "model-charts":

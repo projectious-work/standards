@@ -47,6 +47,7 @@ class CheckScriptTest(unittest.TestCase):
         judged = run(self.repo / "scripts/standards.py", "check-plan", args[0], "--proof", path,
                      cwd=self.repo)
         self.assertEqual(judged.returncode, 0, judged.stdout)
+        return r
 
     def refuses(self, text, *args):
         r = self.check(*args)
@@ -101,6 +102,24 @@ class CheckScriptTest(unittest.TestCase):
         path = self.repo / "standards.toml"
         self.change("standards.toml", path.read_text() + '\n[checks.merge]\nlint = "changed"\n')
         self.proves("Check: lint passed ")
+
+    def test_a_check_that_the_change_switches_off_is_still_due(self):
+        path = self.repo / "standards.toml"
+        self.change("standards.toml", path.read_text() + '\n[checks.merge]\nlint = "never"\n')
+        r = self.proves("Check: lint passed ")
+        self.assertIn("weaker here: lint: never, but always in refs/remotes/origin/main", r.stderr)
+        git(self.repo, "tag", "origin/main")   # a tag of this name does not count
+        self.assertIn("weaker here: lint", self.proves("Check: lint passed ").stderr)
+        r = self.check("merge", "--base", "HEAD")
+        self.assertIn("compared with: HEAD (", r.stderr)
+        self.assertNotIn("lint", r.stdout)
+
+    def test_a_clone_without_the_target_branch(self):
+        self.change()
+        git(self.repo, "update-ref", "-d", "refs/remotes/origin/main")
+        r = self.proves("Check: docs passed ", "Check: risk passed ")
+        self.assertIn("no branch of origin for merge, so nothing is compared", r.stderr)
+        self.assertIn("compared with: nothing", r.stderr)
 
     def test_one_run_shows_every_class_that_fails(self):
         tests = self.tmp / "tests"

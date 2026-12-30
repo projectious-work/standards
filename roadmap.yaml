@@ -261,6 +261,20 @@ groups:
         dependencies: [RM-38]
         specs: [standards@v12, standards-architecture@v16, standards-check-matrix@v1, standards-release-tag@v2]
         devNote: docs/dev-notes/RM-70-checks-for-each-step.md
+      - id: RM-79
+        title: Weakened tests and checks become visible
+        summary: Whoever approves a change sees which tests and checks it touches, in every supported language, and no change can switch off a check for itself.
+        status: in_progress
+        dependencies: [RM-62, RM-70]
+        specs: [standards@v15, standards-architecture@v19, standards-change-review@v2, standards-check-matrix@v2]
+        devNote: docs/dev-notes/RM-79-weakened-tests-and-checks.md
+      - id: RM-80
+        title: The test of a fix proves the fault
+        summary: Reviewers can rely on a test that was seen to fail without the fix, and a change leaves no unused code behind.
+        status: in_progress
+        dependencies: []
+        specs: []
+        devNote: docs/dev-notes/RM-80-tests-that-prove-a-fault.md
   - id: agent-operation
     title: Safe and economical work with agents
     items:

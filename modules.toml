@@ -40,7 +40,7 @@ uses = ["bundle", "foundation", "lint"]
 [[module]]
 id = "changes"
 path = "src/standards_tool/changes"
-owns = "Which files a change has, and whether a review record accounts for them"
+owns = "Which files, tests, and checks a change touches, and whether a review record accounts for them"
 api = ["src/standards_tool/changes/__init__.py"]
 uses = ["formats", "foundation"]
 

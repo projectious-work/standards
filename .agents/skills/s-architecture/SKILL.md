@@ -12,11 +12,11 @@ Binding company standard. The rules below are the summary; the linked file is au
 ## Software architecture and code design standard
 
 Ports in the core, adapters at the edge, dependencies inward and explicit (*Hexagonal
-Architecture*); *Deep Modules* per bounded context; *KISS Principle*. Before new code, use what the
-repository, platform, or dependencies have (`ARC-081`). Level in `standards.toml`; `advanced`: read
-`modules.toml` first, use only public APIs. Never swallow errors; fix root causes. State machines,
-bounded queues; optimize by measurement. Comments say why; public elements documented; release
-flags off; ADRs in `docs/adrs/`.
+Architecture*); *Deep Modules* per bounded context; *KISS Principle*. Before new code, use what
+the repository, platform, or dependencies have (`ARC-081`); remove what your change makes unused.
+At level `advanced`, read `modules.toml` first, use only public APIs. Never swallow errors; fix
+root causes. State machines, bounded queues; measure before optimizing. Comments say why; public elements
+documented; release flags off; ADRs in `docs/adrs/`.
 
 Full standard: `standards/software-architecture-and-code-design.md`. Sections:
 

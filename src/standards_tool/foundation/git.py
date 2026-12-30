@@ -6,6 +6,9 @@ import os, subprocess
 from .console import fail
 
 GIT_TIMEOUT = 300
+# The environment of git_exact and git_blobs.
+EXACT = {"GIT_NO_REPLACE_OBJECTS": "1", "GIT_GRAFT_FILE": os.devnull,
+         "GIT_ALLOW_PROTOCOL": "", "GIT_NO_LAZY_FETCH": "1", "LC_ALL": "C"}
 
 
 def git(repo, *args, stdin=None, strip=True, exact=None):
@@ -44,9 +47,7 @@ def git_exact(repo, *args):
     """(stdout or None, stderr) of git on exactly what the commits hold: every byte
     of a path, a carriage return included, without local replacements and grafts, and
     without fetching what a partial clone lacks."""
-    r = git(repo, *args, exact={
-        "GIT_NO_REPLACE_OBJECTS": "1", "GIT_GRAFT_FILE": os.devnull,
-        "GIT_ALLOW_PROTOCOL": "", "GIT_NO_LAZY_FETCH": "1", "LC_ALL": "C"})
+    r = git(repo, *args, exact=EXACT)
     out, err = (raw.decode("utf-8", "surrogateescape") for raw in (r.stdout, r.stderr))
     return out if r.returncode == 0 else None, err
 
@@ -57,3 +58,21 @@ def commit_message(repo, commit):
     if raw is None:
         return None
     return raw.partition("\n\n")[2].encode("utf-8", "surrogateescape")
+
+
+def git_blobs(repo, ids, limit):
+    """{ID: bytes} of the named files as git holds them; True in place of a file over
+    `limit` bytes, None in place of one that this clone lacks."""
+    ids = sorted(set(ids))
+    asked = "".join(f"{i}\n" for i in ids).encode("ascii")
+    sizes = git(repo, "cat-file", "--batch-check=%(objectname) %(objectsize)", stdin=asked,
+                exact=EXACT).stdout.decode("ascii").splitlines()
+    size = {i: int(n) for i, n in (line.split(" ") for line in sizes) if n.isdigit()}
+    small = [i for i in ids if size.get(i, limit + 1) <= limit]
+    out = git(repo, "cat-file", "--batch", stdin="".join(f"{i}\n" for i in small).encode("ascii"),
+              exact=EXACT).stdout
+    blobs, at = {i: True if i in size else None for i in ids}, 0
+    for i in small:
+        start = out.index(b"\n", at) + 1
+        blobs[i], at = out[start:start + size[i]], start + size[i] + 1
+    return blobs

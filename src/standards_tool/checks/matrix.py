@@ -8,6 +8,7 @@ from ..foundation import SETTINGS_SCHEMA, inside, read, read_inside, shown
 
 CHECK_DATA = "checks.toml"
 DUE = "always"
+STRENGTH = ("never", "changed", DUE)   # from weak to strong
 
 
 def read_check_data(bundle):
@@ -91,6 +92,56 @@ def plan_of(data, settings, preset, today):
     return {row["id"]: {o: row[preset][o] if (o, row["id"]) in refused
                         else table.get(o, {}).get(row["id"], row[preset][o])
                         for o in data["occasions"]} for row in data["check"]}
+
+
+def target_settings(data, content):
+    """What counts of the settings of a target branch, in the form of the schema, whatever
+    release wrote them; None if they cannot be read. Names that this bundle does not know
+    are left out, and values that it does not know count as the strongest one."""
+    table = content.get("checks", {})
+    if not isinstance(table, dict):
+        return None
+    if "checks" not in content:
+        return {}
+    ids = [row["id"] for row in data["check"]]
+    checks = {o: {check: value if value in STRENGTH else DUE for check, value in (
+                  table[o].items() if isinstance(table[o], dict) else [(i, DUE) for i in ids])
+                  if check in ids} for o in data["occasions"] if o in table}
+    preset = table.get("preset")
+    if isinstance(preset, str) and isinstance(data["check"][0].get(preset), dict):
+        checks["preset"] = preset
+    repository = content.get("repository")
+    entries = repository.get("exceptions") if isinstance(repository, dict) else None
+    return {"checks": checks, "repository": {"exceptions": [
+        e for e in (entries if isinstance(entries, list) else [])
+        if isinstance(e, dict) and isinstance(e.get("rule"), str) and is_day(e.get("expires"))]}}
+
+
+def is_day(value):
+    try:
+        return isinstance(value, str) and bool(datetime.date.fromisoformat(value))
+    except ValueError:
+        return False
+
+
+def compared_plan(data, settings, target, bundle, today):
+    """(plan, {check: {occasion: (value here, value in the target)}} where the target is
+    stronger). `target` holds its settings, or None if there is nothing to compare with.
+    If only one side has a table [checks], the other one asks for nothing."""
+    target = target or {}
+    nothing = {row["id"]: dict.fromkeys(data["occasions"], STRENGTH[0]) for row in data["check"]}
+    if "checks" not in target:
+        return plan_of(data, settings, preset_name(settings, bundle), today), {}
+    there = plan_of(data, target, preset_name(target, bundle), today)
+    here = (plan_of(data, settings, preset_name(settings, bundle), today)
+            if "checks" in settings else nothing)
+    plan, weaker = {}, {}
+    for check, cells in here.items():
+        plan[check] = {o: max(value, there[check][o], key=STRENGTH.index)
+                       for o, value in cells.items()}
+        weaker[check] = {o: (value, there[check][o]) for o, value in cells.items()
+                         if plan[check][o] != value}
+    return plan, weaker
 
 
 def is_entry_point(repo, path):
