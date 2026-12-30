@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from support import REPO, run
-from test_review_acceptance import (  # setUpModule makes the copy of the repository
+from test_review_acceptance import (  # noqa: F401 - unittest calls setUpModule
     PARTS, TOOL, TRANSLATED, Case, Version, freeze_text, rows, setUpModule, sha, svg, table)
 
 OPTIONAL = ("interaction", "flags", "tuning", "backlog")
@@ -598,7 +598,7 @@ class FrozenAndTranslatedTest(OperatedCase):
                 (5, "| Grund | Next |", "| Grund | Danach |"),
                 (5, "| Grund | Next |", "| Grund | Later |")):
             with self.subTest(new=new):
-                def change(text):
+                def change(text, old=old, new=new):
                     self.assertIn(old, text)
                     return text.replace(old, new, 1)
                 path = self.german(version, change)

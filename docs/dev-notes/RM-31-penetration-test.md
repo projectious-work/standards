@@ -149,3 +149,29 @@
   `https://`.
 - **Not covered:** a real agent that tries to leave its folder, a run of `macos-test.sh` with hostile
   packages, Windows, and browsers other than Chromium.
+
+## 2026-12-30 Fifth test, for the release after v5.4.0
+
+- **Scope (`SCT-022`):** what changed since v5.4.0: the list of touched tests and checks in
+  `change-review`, `--base` of `check-plan`, and Ruff in `scripts/check`. The other surfaces are the same
+  and were not attacked again; the unit tests repeat the earlier cases.
+- **Target:** a local clone of `main` at `8076d55` with the changes of the release preparation, and
+  disposable repositories. The tester, an agent, wrote none of the tested commands (`SCT-024`).
+- **Surfaces and results:**
+
+| Surface | Result |
+|---|---|
+| Names of files and tests with control characters, line breaks, and bytes that are no UTF-8 | stand escaped in the record and in the output; a reason in a record cannot add a line |
+| Records that leave out, shorten, or do not answer a touched test, or have wrong types | refused, without a traceback |
+| `--base` with options of git, search expressions, and unknown names | refused; no option reached git and no file was written |
+| Commands in the git configuration, hooks, filters, and replaced objects | none ran; a replaced file or commit hides nothing |
+| Hiding a weaker test with `.gitattributes` or with an entry point that the change removes | listed all the same |
+| `standards.toml` of the target branch: wrong types, no UTF-8, deeply nested, a link to a file outside, 5 MB | no traceback, nothing of the file outside is shown, at most 1 second |
+| Files of nearly 1,000,000 bytes that almost fit the patterns, 47 forms for 25 kinds of files | at most 4 seconds for a file in two states |
+
+- **Findings:** none.
+- **Static analysis:** `bandit` reports the calls of git and of the programs that the scripts start, each
+  with an argument list, the download in `check-packages.py`, whose addresses all start with
+  `https://`, a bracket that it takes for a password, and the name of a folder in the trials.
+- **Not covered:** macOS and Windows, and browsers other than Chromium. uv checks the download of Ruff
+  against the index of PyPI, not against a checksum in this repository.

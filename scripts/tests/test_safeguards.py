@@ -2,12 +2,12 @@
 # Copyright (c) 2026 projectious.work
 """Tests of the touched tests and checks in a review record (feature specification
 standards-change-review@v2, journeys C5 to C7), in temporary repositories."""
-import json, re, shutil, sys, tempfile, time, tomllib, unittest
+import json, shutil, sys, tempfile, time, tomllib, unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from safeguard_cases import CASES
-from support import REPO, commit_all, git, init_repo, run
+from support import REPO, commit_all, init_repo, run
 from test_change_review import copy_data
 
 SPEC = REPO / "docs/specs/standards-change-review/v2"

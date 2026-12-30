@@ -16,12 +16,13 @@ The checks run on the files of this work tree. A push of another branch than the
 checked out is not checked.
 
 What the checks do not see (VER-056): `secrets` finds keys with a known form, not a
-password in a sentence. `lint` checks syntax, warnings of the compiler, and the module
-boundaries, not style. `risk` drives the approval page in a browser; attacks on the
+password in a sentence. `lint` checks syntax, warnings of the compiler, the module
+boundaries, and the rules that ruff.toml selects, not style or types; it needs uv, which
+downloads Ruff the first time. `risk` drives the approval page in a browser; attacks on the
 command line are part of the unit tests. `dependencies` needs a network; what it does not
 see stands in scripts/check-packages.py. Nothing here runs scripts/check-templates.py.
 """
-import argparse, ast, os, re, shutil, subprocess, sys, tempfile, warnings
+import argparse, ast, os, re, shutil, subprocess, sys, tempfile, tomllib, warnings
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -115,7 +116,16 @@ def lint(base):
             except (SyntaxError, SyntaxWarning) as e:
                 raise Failed(f"{name}: {e}") from None
     run(sys.executable, "scripts/build-standards.py", "--check")
+    ruff()
     return len(names)
+
+
+def ruff():
+    """Ruff in the version that ruff.toml names (LNG-011)."""
+    if not shutil.which("uv"):
+        raise Failed("Ruff needs uv; install it: https://docs.astral.sh/uv/")
+    wanted = tomllib.loads((ROOT / "ruff.toml").read_text("utf-8"))["required-version"]
+    run("uv", "tool", "run", f"ruff{wanted}", "check", "--no-cache", ".")
 
 
 def test_names(python):

@@ -1,1 +1,5 @@
 minimumReleaseAge: 10080
+# Without waiting (SSC-031): they fix GHSA-p9q2-3w37-w9wr. Remove this list after 2027-01-01.
+minimumReleaseAgeExclude:
+  - "@isaacs/nonrecursive-glob-match@1.1.13"
+  - minimatch@11.0.25

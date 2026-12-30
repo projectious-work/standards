@@ -21,8 +21,21 @@ All notable changes to the standards are listed here. The format follows
 - `VER-072`: the test of a fix should be shown to fail without the fix. `ARC-091`: a change should
   remove what it makes unused. `REF-016` names one more smell, code made for one test.
   To make room, the briefing on verification no longer mentions property-based tests; their rules
-  are the same.
-  Roadmap: RM-80.
+  are the same. Roadmap: RM-80.
+- The checks of this repository run Ruff on the Python code of the tool, with `ruff.toml`. Projects do
+  not receive it.
+
+### Changed
+
+- Template for TypeScript: `minimatch` 11.0.25 in the lockfile, without the waiting time (`SSC-031`).
+  A project that was made from the template should update it: `pnpm update minimatch`, with the list
+  `minimumReleaseAgeExclude` of the template in `pnpm-workspace.yaml` until 2027-01-01.
+
+### Security
+
+- `minimatch` 11.0.0 to 11.0.24, a part of the linter in the TypeScript template, needs very long for
+  a hostile file pattern (GHSA-p9q2-3w37-w9wr, moderate). The template never passes it patterns
+  from outside.
 
 ## [5.4.0] - 2026-12-30
 

@@ -298,5 +298,5 @@ def load_yaml(text, subset=False):
         return yaml.load(text.removeprefix("\ufeff"), Loader=yaml_loader(yaml))
     except RecursionError:
         raise ValueError("the YAML is nested too deeply") from None
-    except (yaml.YAMLError if yaml else ()) as e:
-        raise ValueError(str(e).replace("\n", " "))
+    except (yaml.YAMLError if yaml else ()) as e:  # noqa: B030 - PyYAML is optional
+        raise ValueError(str(e).replace("\n", " ")) from e
