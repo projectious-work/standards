@@ -1,0 +1,32 @@
+slug = "standards"
+kind = "concept"
+version = 15
+status = "frozen"
+supersedes = "standards@v14"
+basis = []
+roadmap = ["RM-79"]
+decisions = []
+
+[answers]
+figures = false
+options = false
+plan = false
+concept = false
+incident = false
+running = false
+architecture = "The building blocks change in standards-architecture@v19, which is approved together with this version."
+module = "No module is added or removed."
+network = "The tool opens no connection."
+data = "Nothing is stored. The record goes with the pull request, as before."
+process = true
+messages = "Only the author, the reviewer, and the tool take part, one after the other."
+code = false
+breaking = "Both commands stay optional, and a project that does not use them sees no difference."
+costs = false
+
+[[view]]
+kind = "flow"
+title = "From the change to the merge"
+file = "diagrams/flow.toml"
+caption = "New: the tool names tests and checks that the change touches."
+alt = "The author makes a change and runs the checks that the project and the target branch ask for. The tool lists the changed files and the tests and checks that the change touches. A reviewer answers each of them. A person approves, and the change is merged."
