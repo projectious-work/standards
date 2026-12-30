@@ -43,11 +43,9 @@ All notable changes to the standards are listed here. The format follows
   findings. `VER-061` now says that a violation is never listed as a mistake of the check.
   Roadmap: RM-75.
 - `ARC-082`: the measurement covers waiting as well as processor time. Roadmap: RM-75.
-
 - `scripts/check.sh` in the templates for C and C++ tells clang-tidy where the system headers
   of macOS are; existing projects that run on a Mac should copy the lines with `SDKROOT`
   (`LNG-018`). Roadmap: RM-77.
-
 - The READMEs of the templates for TypeScript and for HTML with CSS name the pnpm that works on
   macOS: pnpm 10 before 10.34.5 cannot switch to the version of `package.json` there.
   Roadmap: RM-77.
