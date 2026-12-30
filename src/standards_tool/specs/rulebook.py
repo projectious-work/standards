@@ -5,7 +5,6 @@ from ..formats import load_toml
 from ..foundation import read
 
 RULEBOOK = "review-parts.toml"
-ALWAYS = ("changes", "look", "open", "risks", "decide")
 # part: (area, its question; None for the parts that are always there, and "" for the
 # part review, which stands and falls with --findings)
 KNOWN_PARTS = {

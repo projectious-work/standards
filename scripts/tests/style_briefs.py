@@ -7,7 +7,6 @@ test_style_briefs.py compares them with the tables of the standard.
 """
 import json
 import re
-from pathlib import Path
 
 STYLES = {  # the first pattern that matches at a place wins
     "modular-monolith": r"modular[\s-]+monolith|modulith",
@@ -237,7 +236,7 @@ def is_proposed(document):
     if isinstance(status, str):
         return words(status) == "proposed"
     return re.search(r"(?im)^[ \t>*_-]*status[*_]*\s*:[ \t*_]*proposed\b|"
-                     r"^#+\s*status\s*\n+\W*proposed\b", document.body) is not None
+                     r"^#+[^\S\n]*status[^\S\n]*\n\W*proposed\b", document.body) is not None
 
 
 def right_record(document, brief):

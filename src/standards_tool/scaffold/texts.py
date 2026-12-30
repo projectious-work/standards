@@ -15,7 +15,6 @@ NAME_RE = re.compile(r"[a-z][a-z0-9-]*")
 TEXT_MAX = 80
 MD_SPECIAL = "\\`*_{}[]<>"
 LINE_ENDS = "\n\r\v\f\x1c\x1d\x1e\x85  "
-PLACEHOLDER_LICENCE = "{{decide: licence for this bundle's text}}"
 PLACEHOLDER_SOURCE = "{{decide: repository URL of this bundle}}"
 
 

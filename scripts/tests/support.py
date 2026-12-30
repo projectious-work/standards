@@ -7,7 +7,7 @@ lints (a Purpose-and-scope heading, the anchor line, the meta-standard and
 its prefix row) when the working tree does not have them yet, so the tests
 do not depend on the order in which those text changes merge.
 """
-import importlib.util, os, re, shutil, subprocess, tomllib
+import importlib.util, os, shutil, subprocess, tomllib
 from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parent.parent

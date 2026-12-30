@@ -128,7 +128,7 @@ def options_html(page, v, body):
         sorts = o.get("sorts") or [k for k, _ in o["items"]]
         items = list(zip(sorts, o["items"]))
 
-        def points(sort, css):
+        def points(sort, css, items=items):
             own = [item for k, item in items if k == sort]
             title = writer.inline(own[0][0]) if own else sort
             texts = "".join(f"<li>{writer.inline(t)}</li>" for _, t in own)

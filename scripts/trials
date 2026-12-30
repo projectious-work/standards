@@ -30,7 +30,7 @@ import sys
 if sys.version_info < (3, 11):  # a container can have a newer Python under its own name
     for newer in ("python3.14", "python3.13", "python3.12", "python3.11"):
         if shutil.which(newer):
-            os.execvp(newer, [newer, *sys.argv])
+            os.execvp(newer, [newer, *sys.argv])  # noqa: S606 - a fixed name, no shell
     sys.exit("STOP: Python 3.11 or newer is missing; in aibox, add the addon python to "
              "aibox.toml, then: aibox apply")
 
@@ -305,7 +305,7 @@ def pack(place, commit, trials, before):
         parts.append(f"\n---\n\nTrial `{trial.name}`{note}\n\n{text}")
     parts.append(f"\n---\n\nPlan before:\n\n```\n{before}\n```\n\nPlan after:\n\n```\n{usage()}\n```\n")
     (place / "summary.md").write_text("".join(parts), "utf-8")
-    stamp = datetime.datetime.now().strftime("%Y-%m-%d-%H%M")
+    stamp = datetime.datetime.now().astimezone().strftime("%Y-%m-%d-%H%M")
     path = WORK / f"trials-{commit[:7]}-{stamp}.zip"
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as file:
         for one in sorted(place.rglob("*")):

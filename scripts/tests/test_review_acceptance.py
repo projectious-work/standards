@@ -7,7 +7,7 @@ temporary copy of the repository and run `check-specs` and `spec-page` as a subp
 Steps that need a browser, a printer, or a person are not covered here.
 """
 import base64, hashlib, html.parser, json, os, re, shutil, subprocess, sys, tempfile
-import time, unittest, urllib.parse
+import time, unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))

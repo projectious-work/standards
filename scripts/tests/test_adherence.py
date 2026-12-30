@@ -518,11 +518,11 @@ class ReportTest(AdherenceCase):
         for hours in (14, -12):
             zone = datetime.timezone(datetime.timedelta(hours=hours))
 
-            def dated(today):
+            def dated(today, hours=hours):
                 (repo / "standards.toml").write_text(exceptions(("SEC-012", today)))
                 return today, self.report(repo, env={"TZ": f"XXX{-hours:+d}"})
             with self.subTest(hours):
-                today, report = on_one_day(dated, lambda: datetime.datetime.now(zone).date())
+                today, report = on_one_day(dated, lambda zone=zone: datetime.datetime.now(zone).date())
                 self.assertEqual(rows(report, EXCEPTION_HEAD), [f"SEC-012 {today}, 0 days left"])
 
     def test_without_settings_file(self):
