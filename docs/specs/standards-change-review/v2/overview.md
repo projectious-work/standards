@@ -69,7 +69,7 @@ In scope: changes that are committed, compared with the branch they go to.
   hundreds.
 - **A moved test is no place, but it has to stay among the tests.** In another folder, the test runner may no longer
   find it, and the change would look like a harmless move.
-- **`harmless` needs no second approval.** Most places are ordinary work. In the trial, 241 of 1,040 changes to 13
+- **`harmless` needs no second approval.** Most places are ordinary work. In the trial, 242 of 1,040 changes to 13
   public projects touched a test or a check. An approval for each of them: rejected.
 - **All kinds have to be answered.** Open findings do not stop the check, but these do: `GIT-076` is a required rule.
 

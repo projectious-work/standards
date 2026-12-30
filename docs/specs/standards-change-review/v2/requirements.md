@@ -62,25 +62,26 @@ linter, with its settings; **place** = one kind of `STC-016` in one file; **data
   2. `test skipped`: a named test, or the part of a test file outside its named tests, has a mark that it did not have
      before and that skips a test, expects its failure, or runs only some tests; a new test with such a mark counts too;
   3. `fewer assertions`: a named test has fewer lines with an assertion than before;
-  4. `test changed`: a line of an existing named test, or of a test file outside its named tests, was removed or
-     changed;
+  4. `test changed`: a line of an existing named test, or, in a test file that still exists, a line outside its named
+     tests, was removed or changed;
   5. `check settings changed`: the settings of a check, the entry point of `[checks]` in `standards.toml` (before or
      after the change), a file beside it whose name begins with its name, or a hook of the repository was added,
      changed, or deleted;
   6. `finding suppressed`: the file has more marks of the same text than before that silence a linter, a type checker,
      or a scanner; and
   7. `not read`: a file that the data has patterns for is larger than 1,000,000 bytes or is not UTF-8 before or after
-     the change, so it was not compared. Then the file has no place of another kind.
+     the change, so it was not compared. Then the file has no place of another kind. A new file counts only if it is
+     of a language, because only there a pattern could find something.
 - **STC-024** Files SHALL be compared line by line. Only the search for patterns SHALL be limited to the first 1,000
   characters of a line; the rest of the line is compared too. A **test file** is one whose path fits the data. A
   **named test** begins at the line that a test pattern of its language finds, together with its attributes, such as
   decorators: the lines directly above it that an attribute pattern finds, each up to its closing bracket if that
   stands on a later line. For a language with patterns for a needed attribute, such as `#[test]` in Rust, only a line
   below such an attribute is a test. A test ends before the first later line that is not blank and not indented deeper
-  than its first line; a line at the same indentation that begins with a closing bracket belongs to it. A second test
-  of the same name in a file SHALL be called `<name> #2`, and so on. If a file fits several languages, all of them
-  SHALL apply, and an equal test or mark counts once. A symbolic link SHALL be compared by the path that it holds; a
-  submodule has no place.
+  than its first line; a line at the same indentation that begins with a closing bracket or an opening brace belongs
+  to it. Blank lines never count. A second test of the same name in a file SHALL be called `<name> #2`, and so on. If
+  a file fits several languages, all of them SHALL apply, and an equal test or mark counts once. A symbolic link SHALL
+  be compared by the path that it holds; a submodule has no place.
 - **STC-017** These SHALL NOT be a place:
   1. a named test that moved inside the change or got another name, while all its lines, attributes and marks
      included, stayed the same apart from the name. Each test that is gone SHALL be matched with at most one test that
@@ -88,7 +89,7 @@ linter, with its settings; **place** = one kind of `STC-016` in one file; **data
      find it there;
   2. a file without named tests that moved unchanged from a test file to another one;
   3. a change of white space, but in Python and YAML the indentation of a line compared with the first line of its
-     test or file counts;
+     test or file counts; an entry point whose first line names Python counts as Python;
   4. a new test without a mark;
   5. in a file that also serves other purposes, such as `pyproject.toml`, a change outside the parts for checks; if
      such a file does not parse before or after the change, the whole file is compared; and
