@@ -198,7 +198,8 @@ groups:
       - id: RM-76
         title: Closer checks for all languages and for YAML and Markdown
         summary: Hard-to-read code, avoided libraries, risky migrations, and broken links are noticed before the merge in every language that projects use, not only in Python.
-        status: done
+        status: released
+        release: v5.4.0
         dependencies: [RM-69, RM-73]
         specs: []
         devNote: docs/dev-notes/RM-76-closer-checks-for-all-languages.md
@@ -230,7 +231,8 @@ groups:
       - id: RM-77
         title: The project templates are safe to start from
         summary: Whoever starts a project from a template gets packages without known vulnerabilities and with checked licences, and the project works on macOS too.
-        status: done
+        status: released
+        release: v5.4.0
         dependencies: [RM-69, RM-70]
         specs: []
         devNote: docs/dev-notes/RM-77-safe-project-templates.md
@@ -350,21 +352,24 @@ groups:
       - id: RM-74
         title: Test tasks show more about the standards
         summary: Whoever changes the standards sees in more kinds of work whether agents follow them, because the tasks cover more skills and ask for rules that agents break without them.
-        status: done
+        status: released
+        release: v5.4.0
         dependencies: [RM-72]
         specs: [standards-test-tasks@v1]
         devNote: docs/dev-notes/RM-74-more-test-tasks.md
       - id: RM-75
         title: Show whether the skills for profiling and project checks help
         summary: Two skills are kept, changed, or removed because of measured results, not because they sound useful.
-        status: done
+        status: released
+        release: v5.4.0
         dependencies: [RM-64, RM-68, RM-71]
         specs: []
         devNote: docs/dev-notes/RM-75-trial-of-two-skills.md
       - id: RM-78
         title: Test cases for the advice on architecture styles
         summary: Whoever changes the skill, the ratings, or the model sees whether the advice on the architecture of a system gets better or worse.
-        status: done
+        status: released
+        release: v5.4.0
         dependencies: [RM-4, RM-72]
         specs: [standards-test-tasks@v1]
         devNote: docs/dev-notes/RM-78-architecture-briefs.md
