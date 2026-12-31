@@ -1,0 +1,757 @@
+<!doctype html><html lang=en dir=ltr data-code=adaptive><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Releases &#183; projectious.work standards</title><meta name=description content="The current release, how to upgrade, and what each version changed."><meta property="og:site_name" content="projectious.work standards"><meta property="og:title" content="Releases"><meta property="og:description" content="The current release, how to upgrade, and what each version changed."><meta property="og:type" content="website"><meta property="og:url" content="https://projectious-work.github.io/standards/changelog/print.html"><meta property="og:locale" content="en"><meta name=twitter:card content="summary_large_image"><meta name=twitter:title content="Releases"><meta name=twitter:description content="The current release, how to upgrade, and what each version changed."><meta property="og:image" content="https://projectious-work.github.io/standards/images/social-preview.png"><meta name=twitter:image content="https://projectious-work.github.io/standards/images/social-preview.png"><link rel=alternate hreflang=en href=https://projectious-work.github.io/standards/changelog/print.html><link rel=alternate hreflang=x-default href=https://projectious-work.github.io/standards/changelog/print.html><link rel=canonical href=https://projectious-work.github.io/standards/changelog/print.html><script type=application/ld+json>{"@context":"https://schema.org","@type":"CollectionPage","dateModified":"2026-12-30","datePublished":"2026-12-30","description":"The current release, how to upgrade, and what each version changed.","headline":"Releases","image":"https://projectious-work.github.io/standards/images/social-preview.png","inLanguage":"en","name":"Releases","url":"https://projectious-work.github.io/standards/changelog/print.html"}</script><script type=application/ld+json>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://projectious-work.github.io/standards/","name":"Home","position":1},{"@type":"ListItem","item":"https://projectious-work.github.io/standards/changelog/print.html","name":"Releases","position":2}]}</script><link rel=icon href=/standards/logo/icon-light.svg type=image/svg+xml><link rel=apple-touch-icon href=/standards/logo/apple-touch-icon-180.png><link rel=stylesheet href=/standards/css/main.b61748678c33b7b648b6ed6394c9002caaaf339e3ab9ca8f9fd8afcbd567c9bd.css integrity="sha256-thdIZ4wzt7ZItu1jlMkALKqvM546ucqPn9ivy9Vnyb0="><meta http-equiv=Content-Security-Policy content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'"><script src=/standards/js/theme.ea0d847c3c554cd12776cfe2b6085b55e3cae57341b2b26cb88130e8a9e6c1a893f32d57b13632f3c310c8f9baab0de4.js integrity=sha384-6g2EfDxVTNEnds/itghbVePK5XNBsrJsuIEw6KnmwaiT8y1XsTYy88MQyPm6qw3k crossorigin=anonymous></script><link rel=canonical type=text/html href=https://projectious-work.github.io/standards/changelog/><link rel=alternate type=application/rss+xml href=https://projectious-work.github.io/standards/changelog/index.xml><link rel=alternate type=text/markdown href=https://projectious-work.github.io/standards/changelog/index.md><link rel=stylesheet href=/standards/css/print.min.192f8ee4579ffb386ccbb8019e083a9c5e76eb09986ad3258896703504063bfb5dda7183954a2d78f7f26e490f426f75.css integrity=sha384-GS+O5Fef+zhsy7gBngg6nF526wmYatMliJZwNQQGO/td2nGDlUotePfybkkPQm91 media=print></head><body><div class=print-head><span>projectious.work standards &#183; Releases</span>
+<span>v5.5.0</span></div><main id=main class=shell><div class="prose print-toc"><div class=hero__eyebrow>projectious.work standards &#183; v5.5.0</div><h1>Releases</h1><p class=lede>The current release, how to upgrade, and what each version changed.</p><p class=lede>Printed December 31, 2026 &#183; 19 pages</p><h2>Contents</h2><ol><li><a href=#changelog>v5.5.0</a></li><li><a href=#changelog>v5.4.0</a></li><li><a href=#changelog>v5.3.0</a></li><li><a href=#changelog>v5.2.0</a></li><li><a href=#changelog>v5.1.0</a></li><li><a href=#changelog>v5.0.0</a></li><li><a href=#changelog>v4.2.0</a></li><li><a href=#changelog>v4.1.0</a></li><li><a href=#changelog>v4.0.0</a></li><li><a href=#changelog>v3.4.0</a></li><li><a href=#changelog>v3.3.0</a></li><li><a href=#changelog>v3.2.0</a></li><li><a href=#changelog>v3.1.0</a></li><li><a href=#changelog>v3.0.0</a></li><li><a href=#changelog>v2.3.0</a></li><li><a href=#changelog>v2.2.0</a></li><li><a href=#changelog>v2.1.0</a></li><li><a href=#changelog>v2.0.0</a></li><li><a href=#changelog>v1.0.0</a></li></ol></div><article class="prose print-page" id=changelog><h1>v5.5.0</h1><p class=lede>Minor release: a review shows which tests and checks a change touches, a change cannot switch off a check for itself, and a repository can let agents merge small fixes without asking.</p><p>Minor release: a review shows which tests and checks a change touches, a change cannot switch off a
+check for itself, and a repository can let agents merge small fixes without asking. There is nothing
+to migrate; a project made from the TypeScript template should update <code>minimatch</code>.</p><h2 id=added>Added<a class=heading-anchor href=#added aria-label="Link to this heading">#</a></h2><ul><li><code>change-review</code> also lists the tests and checks that a change touches: removed, skipped, or
+changed tests, fewer assertions, changed settings of a check, and new comments that silence a
+finding, in all 15 languages with a guide. The review answers each place, and <code>--check</code> fails
+without an answer. What to look for stands in the new file <code>safeguards.toml</code> (<code>VER-048</code>,
+<code>GIT-076</code>). A record made with an older release has to be made again if the change has a place.
+Roadmap: RM-79.</li><li><code>check-plan --base &lt;ref></code>: a check that the target branch asks for stays due in the change that
+switches it off. An entry point of your own (<code>VER-067</code>) should pass the option; the project
+templates do. An accepted proof now shows what it was compared with, in one more line at the
+end, and a name with two meanings after <code>--commit</code> is refused. Roadmap: RM-79.</li><li><code>VER-072</code>: the test of a fix should be shown to fail without the fix. <code>ARC-091</code>: a change should
+remove what it makes unused. <code>REF-016</code> names one more smell, code made for one test.
+To make room, the briefing on verification no longer mentions property-based tests; their rules
+are the same. Roadmap: RM-80.</li><li><code>GIT-079</code>: the class <code>small-fix</code> for <code>approval.pre_approved</code>. A repository that lists it lets an
+agent merge the correction of one defect without asking, with a test that fails without the fix
+and at most 50 changed lines outside tests and documentation. Features, changed behavior,
+dependencies, and accepted risks stay outside. Nothing changes for a repository that does not
+list the class. Roadmap: RM-81.</li><li>The checks of this repository run Ruff on the Python code of the tool, with <code>ruff.toml</code>. Projects do
+not receive it.</li></ul><h2 id=changed>Changed<a class=heading-anchor href=#changed aria-label="Link to this heading">#</a></h2><ul><li>Template for TypeScript: <code>minimatch</code> 11.0.25 in the lockfile, without the waiting time (<code>SSC-031</code>).
+A project that was made from the template should update it: <code>pnpm update minimatch</code>, with the list
+<code>minimumReleaseAgeExclude</code> of the template in <code>pnpm-workspace.yaml</code> until 2027-01-01.</li></ul><h2 id=security>Security<a class=heading-anchor href=#security aria-label="Link to this heading">#</a></h2><ul><li><code>minimatch</code> 11.0.0 to 11.0.24, a part of the linter in the TypeScript template, needs very long for
+a hostile file pattern (GHSA-p9q2-3w37-w9wr, moderate). The template never passes it patterns
+from outside.</li></ul><p><a href=https://github.com/projectious-work/standards/releases/tag/v5.5.0 target=_blank rel="noopener noreferrer">GitHub release v5.5.0<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a></p></article><article class="prose print-page" id=changelog><h1>v5.4.0</h1><p class=lede>Minor release: closer checks for the code of all languages, guides for YAML and Markdown, and a smaller set of skills, because a trial showed no benefit of s-profiling.</p><p>Minor release: closer checks for the code of all languages, guides for YAML and Markdown, and
+a smaller set of skills, because a trial showed no benefit of <code>s-profiling</code>. Everything new is
+a recommendation for existing projects. There is nothing to migrate.</p><h2 id=added>Added<a class=heading-anchor href=#added aria-label="Link to this heading">#</a></h2><ul><li>Closer checks in eleven language guides, as recommendations and starting values. Limits on
+nesting and branches: <code>LNG-TS-024</code>, <code>LNG-GO-021</code>, <code>LNG-RS-021</code>, <code>LNG-C-026</code>,
+<code>LNG-CPP-024</code>. Bans of avoided libraries: <code>LNG-TS-025</code>, <code>LNG-GO-022</code>, <code>LNG-RS-022</code>. Time
+zones: <code>LNG-TS-026</code>, <code>LNG-SQL-016</code>. Checks of rules that only the review checked before:
+<code>LNG-TS-027</code>, <code>LNG-GO-023</code>, <code>LNG-WEB-017</code>, <code>LNG-SH-017</code>, <code>LNG-TF-019</code>, <code>LNG-ANS-017</code>.
+<code>LNG-SQL-015</code> and <code>LNG-SQL-017</code>: squawk checks PostgreSQL migrations. <code>LNG-DKR-018</code> names
+what hadolint does not find. Roadmap: RM-76.</li><li>Language guides for YAML (<code>yaml</code>, <code>LNG-YML</code>), with workflows of GitHub Actions, and for
+Markdown (<code>markdown</code>, <code>LNG-MD</code>). Roadmap: RM-76.</li><li>Four more test tasks: a renamed database column, a tool of an MCP server, a sign-up form, and
+work that a colleague takes over. The task about the key of a service asks for three more things.
+<code>scripts/trials</code> runs all trials with agents by one command, and
+<code>docs/guides/adherence-trial.md</code> says how a project tries the records for four weeks. Projects do
+not receive any of this. Roadmap: RM-74.</li><li>Six architecture briefs with expected results in the same suite: they show whether the advice of
+<code>s-architecture-decision</code> gets better or worse, and a unit test shows without an agent when a
+change to the ratings turns the advice around. Projects do not receive them. Roadmap: RM-78.</li><li>The checks of this repository look at licences and known vulnerabilities of all packages that
+the project templates lock, and <code>scripts/macos-test.sh</code> tries the templates on a Mac. Projects
+do not receive either. Roadmap: RM-77.</li></ul><h2 id=changed>Changed<a class=heading-anchor href=#changed aria-label="Link to this heading">#</a></h2><ul><li>The starting sets of the linters are larger: <code>LNG-GO-005</code>, <code>LNG-C-006</code>,
+<code>LNG-WEB-005</code>, <code>LNG-SH-005</code>, <code>LNG-TF-006</code>; <code>LNG-RS-016</code>, <code>LNG-CPP-020</code>, and <code>LNG-ZIG-007</code> name a
+check. A committed configuration stays as it is (<code>LNG-008</code>). The templates for
+TypeScript, Go, Rust, C, C++, Zig, and HTML with CSS have these settings; existing
+projects should copy them (<code>LNG-018</code>). Roadmap: RM-76.</li><li><code>LNG-007</code>: YAML and Markdown files that are no product of the repository need no declared
+language. Roadmap: RM-76.</li><li><code>s-project-checks</code> is shorter: it keeps how to choose the rules, the list of how each rule
+is read and what the check cannot see, the order of the means, and the look at the first
+findings. <code>VER-061</code> now says that a violation is never listed as a mistake of the check.
+Roadmap: RM-75.</li><li><code>ARC-082</code>: the measurement covers waiting as well as processor time. Roadmap: RM-75.</li><li><code>scripts/check.sh</code> in the templates for C and C++ tells clang-tidy where the system headers
+of macOS are; existing projects that run on a Mac should copy the lines with <code>SDKROOT</code>
+(<code>LNG-018</code>). Roadmap: RM-77.</li><li>The READMEs of the templates for TypeScript and for HTML with CSS name the pnpm that works on
+macOS: pnpm 10 before 10.34.5 cannot switch to the version of <code>package.json</code> there.
+Roadmap: RM-77.</li><li><code>scripts/trials</code> and <code>scripts/macos-test.sh</code> write their results to <code>tmp/</code> of the clone. Results
+in an older folder <code>trial-results/</code> do not count any more. Roadmap: RM-77.</li></ul><h2 id=removed>Removed<a class=heading-anchor href=#removed aria-label="Link to this heading">#</a></h2><ul><li>Skill <code>s-profiling</code> with <code>ARC-084</code> to <code>ARC-090</code>, and <code>VER-057</code>, <code>VER-059</code>, and <code>VER-060</code>:
+in a trial, agents reached the same results without them, in less time. <code>ARC-082</code>,
+<code>ARC-083</code>, and the profilers in the language guides stay. Roadmap: RM-75.</li></ul><p><a href=https://github.com/projectious-work/standards/releases/tag/v5.4.0 target=_blank rel="noopener noreferrer">GitHub release v5.4.0<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a></p></article><article class="prose print-page" id=changelog><h1>v5.3.0</h1><p class=lede>Minor release: new projects start from a template for their language, each push, merge, and release can say which checks it needs, and the use of the standards can be counted.</p><p>Minor release: new projects start from a template for their language, each push, merge,
+and release can say which checks it needs, and the use of the standards can be counted.
+Everything new is optional for existing projects. There is nothing to migrate.</p><h2 id=added>Added<a class=heading-anchor href=#added aria-label="Link to this heading">#</a></h2><ul><li><code>standards.py adherence [--since &lt;ref>]</code> counts, over many merges, which skills were used or
+missed and why, which rules were found broken and by whom, and which checks were skipped,
+and lists the exceptions of <code>standards.toml</code>. It gives counts and no verdict.
+Specifications: <code>standards@v14</code>, <code>standards-architecture@v18</code>, <code>standards-adherence@v1</code>.
+Roadmap: RM-72.</li><li>Setting <code>adherence.record</code>, off by default: with <code>true</code>, <code>AGENTS.md</code> asks agents for the lines
+that <code>adherence</code> counts. Before going back to an older release, remove the table
+<code>[adherence]</code>. Roadmap: RM-72.</li><li><code>AUS-043</code> to <code>AUS-045</code>: which lines a merge holds, how an agent looks for missed skills, and
+that no count is a target. <code>AUS-046</code>: a learning run reads the counts. Roadmap: RM-72.</li><li>Section <code>Checks for each step</code> with <code>VER-063</code> to <code>VER-071</code>: one table says which checks a
+push, a merge, and a release need, on <code>main</code> and on <code>lts/*</code>. A repository can change it in
+the new table <code>[checks]</code> of <code>standards.toml</code>, take the preset <code>light</code>, or have a person
+skip a check once. A small core stays: credentials, tests, and dependencies at a release.
+Setting it up is recommended; without the table nothing changes. Roadmap: RM-70.</li><li>Command <code>check-plan</code>: it prints the checks that are due and compares a proof of them with
+the table and the exact files. It runs no check. Roadmap: RM-70.</li><li><code>release-tag</code> with the option <code>--proof</code>: in a repository with the table <code>[checks]</code>, a
+release gets its tag only with a complete proof, which then stands in the tag.
+Roadmap: RM-70.</li><li><code>ABL-058</code>: four checks show whether a task for testing agents is fair, before its results
+count. Roadmap: RM-72.</li><li>Six test tasks for the standards themselves: <code>scripts/tests/task_suite.py</code> lets an agent
+work on them with and without the standards and counts which rules it keeps. The guide is
+<code>docs/guides/test-tasks.md</code>; projects do not receive the suite. Roadmap: RM-72.</li><li>Skill <code>s-profiling</code> with <code>ARC-082</code> to <code>ARC-090</code>: it leads from the question to a
+repeatable measurement, the bottleneck in the own code, one change at a time, and the
+proof of the gain. Waiting is looked for as well as processor time. Roadmap: RM-68.</li><li>Section <code>Profiling</code> in the guides for Python (<code>LNG-PY-023</code>, <code>LNG-PY-024</code>), TypeScript
+(<code>LNG-TS-021</code>, <code>LNG-TS-022</code>), Go (<code>LNG-GO-018</code> to <code>LNG-GO-020</code>), Rust (<code>LNG-RS-017</code> to
+<code>LNG-RS-019</code>), Zig (<code>LNG-ZIG-016</code>, <code>LNG-ZIG-017</code>), C (<code>LNG-C-020</code> to <code>LNG-C-022</code>), and SQL
+(<code>LNG-SQL-014</code>): one established profiler for each kind of measurement. Roadmap: RM-68.</li><li>Skill <code>s-project-checks</code> with <code>VER-054</code> to <code>VER-062</code>: it leads an agent from the
+standards and settings of a repository to a small check program that fits this
+repository, proves it with planted violations, and says what it does not cover.
+Roadmap: RM-71.</li><li><code>REF-015</code>: a refactoring should leave the existing tests unchanged, and a git command
+shows it. <code>REF-016</code> lists smells of agent-written code; <code>VER-053</code> asks reviews to look
+for both. Roadmap: RM-73.</li><li><code>LNG-PY-020</code> to <code>LNG-PY-022</code>: Ruff limits nesting and branches, reports the import of
+an avoided library such as <code>requests</code>, and reports times without a time zone.
+Roadmap: RM-73.</li><li>Command <code>new-project</code>: from a checkout of the standards, it creates a small working
+project in Python, TypeScript, Go, Rust, Zig, C, C++, or HTML with CSS, with the tools of
+the guide, tests, one check script, and the installed standards. The templates are under
+the licence 0BSD. <code>LNG-009</code> recommends the command. Roadmap: RM-69.</li><li>Language guides for C++ (<code>cpp</code>, <code>LNG-CPP</code>) and for HTML and CSS (<code>web</code>, <code>LNG-WEB</code>), and
+a section on assembly in the guides for C (<code>LNG-C-023</code> to <code>LNG-C-025</code>) and C++.
+Roadmap: RM-69.</li><li><code>[libraries.&lt;language>]</code> in <code>standards.toml</code>: a project names its own library for a
+topic, without a reason or an approval (<code>LNG-016</code>). Go back to an older release only
+after removing this table and the languages <code>cpp</code> and <code>web</code>. Roadmap: RM-69.</li><li>The project templates follow the table of checks: <code>scripts/check &lt;occasion></code> prints the
+proof, with the preset <code>light</code>, and a hook searches each push for credentials.
+<code>scripts/check.sh</code> stays the command for daily work. A new project adds its checks of
+dependencies and artifacts before its first release. Roadmap: RM-70.</li><li><code>LNG-017</code> and <code>LNG-018</code>: the templates are updated and tried before each release of the
+standards. <code>LNG-TS-023</code>: how TypeScript 7 works together with typescript-eslint.
+Roadmap: RM-69.</li></ul><h2 id=changed>Changed<a class=heading-anchor href=#changed aria-label="Link to this heading">#</a></h2><ul><li><code>SSC-008</code> names MIT-0 (MIT without the duty to keep the notice) as a permissive licence.
+Roadmap: RM-69.</li><li><code>VER-017</code>, <code>VER-018</code>, and <code>VER-020</code> ask only for the checks in force where a repository
+has the table <code>[checks]</code> (<code>VER-064</code>). <code>GIT-036</code>, <code>GIT-075</code>, and <code>GIT-077</code> name the proof.
+Roadmap: RM-70.</li><li>The guides for Python, TypeScript, Go, and Rust list their libraries by topic, with one
+default each (<code>LNG-004</code>). New defaults, among others: HTTPX2 in place of HTTPX, FastAPI,
+Fastify, axum, Alembic, Polars, and jiff. Existing choices stay as they are
+(<code>LNG-016</code>). <code>LNG-RS-020</code> keeps thiserror, anyhow, and tokio outside the table.
+Roadmap: RM-69.</li><li><code>LNG-TS-018</code> is checked by <code>eslint-plugin-import-x</code>, because <code>eslint-plugin-import</code> does
+not support ESLint 10. <code>LNG-TS-006</code>: <code>tsc</code> comes from TypeScript 7. <code>LNG-GO-004</code> and
+<code>LNG-GO-008</code>: <code>go.mod</code> pins <code>goimports</code>, and the gate calls <code>go tool goimports</code>. <code>LNG-C-006</code> leaves out a
+check that reports every <code>fprintf</code>, and <code>LNG-C-009</code> also covers new files. <code>LNG-RS-003</code>:
+Cargo 1.100 can wait 7 days for new versions itself. Roadmap: RM-69.</li><li><code>LNG-007</code> and <code>LNG-014</code>: check scripts and the configuration that a guide asks for need
+no declared language, and the owner may ask for a guide early. A repository that already
+has C++ or HTML and CSS may declare the new guides later. Roadmap: RM-69.</li><li><code>LNG-002</code> and <code>LNG-003</code>: a language guide also names the profiler of its language. A
+committed choice of a repository stays as it is (<code>LNG-008</code>). Roadmap: RM-68.</li><li><code>ARC-070</code>: a fitness function may be a check of the repository&rsquo;s own instead of a
+further tool. Roadmap: RM-71.</li><li><code>LNG-PY-005</code>: the starting rule set of Ruff also has <code>C901</code>, <code>DTZ</code>, and <code>TID251</code>. A
+committed configuration stays as it is (<code>LNG-008</code>). Roadmap: RM-73.</li><li><code>LNG-PY-011</code>: OR-Tools is an allowed library for scheduling, assignment, routing, and
+packing problems.</li><li><code>HTM-008</code>: a page for a decision always shows open points, risks, and the decision;
+before and after and the look only when they say something new. The first measurement of
+the skill <code>s-html-pages</code> showed pages twice as long, partly with empty sections.
+Roadmap: RM-64.</li></ul><h2 id=fixed>Fixed<a class=heading-anchor href=#fixed aria-label="Link to this heading">#</a></h2><ul><li>The tool no longer follows a symlink that leads out of the repository, in the standards,
+the templates, a specification, <code>AGENTS.md</code>, or the files it searches. If the standards contain such a link,
+each command names it and stops. Before, text of the target could get into a message, a
+generated skill, or a new set of rules. Roadmap: RM-48.</li></ul><p><a href=https://github.com/projectious-work/standards/releases/tag/v5.3.0 target=_blank rel="noopener noreferrer">GitHub release v5.3.0<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a></p></article><article class="prose print-page" id=changelog><h1>v5.2.0</h1><p class=lede>Minor release: the page of each GitHub release says itself what changed.</p><p>Minor release: the page of each GitHub release says itself what changed. There is
+nothing to migrate.</p><h2 id=changed>Changed<a class=heading-anchor href=#changed aria-label="Link to this heading">#</a></h2><ul><li><code>DOC-060</code>, <code>DOC-061</code>, <code>DOC-081</code>, <code>GIT-035</code>, and <code>GIT-036</code>: the description of a GitHub
+release has its own sections, now also Removed; a link to the changelog is not enough.
+The release pull request contains the text, so that the approval covers it. For
+repositories that are not public this is a recommendation. Roadmap: RM-67.</li></ul><p><a href=https://github.com/projectious-work/standards/releases/tag/v5.2.0 target=_blank rel="noopener noreferrer">GitHub release v5.2.0<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a></p></article><article class="prose print-page" id=changelog><h1>v5.1.0</h1><p class=lede>All changes of version v5.1.0.</p><h2 id=added>Added<a class=heading-anchor href=#added aria-label="Link to this heading">#</a></h2><ul><li><code>ANI-073</code>: a new MCP server in Python should start from the
+<a href=https://github.com/projectious-work/mcp-server-template target=_blank rel="noopener noreferrer">MCP server template<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a>, a
+small working server with tests, evaluation, and packaging. Roadmap: RM-35.</li><li><code>standards.py release-tag &lt;version></code> checks a merged release or release candidate
+against the approved commit, the changelog, the version, and its last candidate,
+and sets the annotated tag with a record of the approval. It never pushes.
+<code>GIT-077</code> recommends it. Specifications: <code>standards@v9</code>,
+<code>standards-architecture@v11</code>, <code>standards-release-tag@v1</code>. Roadmap: RM-38.</li><li><code>UID-041</code> to <code>UID-043</code>: a recommended design procedure in seven steps, from the
+brief through content, reference, variants, and choice to build and review.
+Roadmap: RM-37.</li><li><code>SDD-056</code> and <code>SDD-057</code>: before the first integration, a reviewer compares the acceptance
+tests with the contract, and the tests fail without the implementation. Roadmap: RM-57.</li><li><code>SDD-058</code>: the baseline says how users get to know a new feature. Roadmap: RM-58.</li><li><code>SDD-059</code>: small changes during an active phase may share one version and one approval.
+Roadmap: RM-59.</li><li><code>ABL-054</code> and <code>ABL-055</code>: sample tasks show whether an agent finds the right skill, and
+a grader is first run on a known good and a known bad result. This repository has a
+set of sample tasks and the script <code>scripts/tests/skill_choice.py</code>. Roadmap: RM-52.</li><li><code>UID-048</code> to <code>UID-053</code>: when a form checks its fields, input that survives an error,
+the submit button, unsaved changes, and undo instead of confirmation. Roadmap: RM-53.</li><li><code>EVD-018</code>: a visual result is also laid over its reference. Roadmap: RM-54.</li><li><a href=https://github.com/projectious-work/standards/blob/v5.1.0/standards/html-result-pages.md target=_blank rel="noopener noreferrer">HTML result pages<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a> (<code>HTM-001</code> to <code>HTM-034</code>) and
+its skill <code>s-html-pages</code>: when a result of work is worth an HTML page, which views
+its content calls for, how the page is built in one file with an exchangeable theme
+for the look of a company, and how it is checked before handover, with a frame to
+start from. Roadmap: RM-49.</li><li>Skill <code>s-iso-audit</code> with <code>ISO-006</code> to <code>ISO-016</code>: an evidence audit for ISO/IEC 27001
+shows for one repository which evidence exists, which is missing, and which controls
+the organization has to cover itself. It never claims conformity. Roadmap: RM-36.</li><li><code>git-graph.py</code> shows the commits behind squash merges: a squash merge is a square
+with a dashed line to the commits of its pull request, and its details list
+them. Fetch them once with <code>git fetch origin '+refs/pull/*/head:refs/pull/*/head'</code>
+(GitHub, Gitea, Forgejo); without them the page shows this command. The lines of
+the graph no longer have gaps, and details are readable on narrow screens.
+Specification: <code>standards-git-graph@v1</code>. Roadmap: RM-39.</li><li><code>SSC-033</code>: how a component with several licences is classified: with <code>OR</code> one allowed
+licence is enough, with <code>AND</code> each one has to be allowed. <code>SSC-034</code> and <code>SSC-035</code>
+recommend recording embedded fonts, icons, and binaries separately, and shipping the
+licence notices with a finished program. Roadmap: RM-60.</li><li><code>SPL-069</code> to <code>SPL-073</code> and <code>SDD-060</code>: on the page of <code>spec-page</code> the approver can start a
+prototype in a sealed frame, set switches, texts, and values, and sort the order of
+work. The page puts the choices into one text to copy; changed choices are no approval.
+Four new questions of <code>[answers]</code> bring these parts; they may stay open, so existing
+specifications need no change. <code>spec-page --hosted</code> makes a page for services that add
+their own scripts. Specifications: <code>standards-architecture@v13</code>,
+<code>standards-contract-review@v4</code>. Roadmap: RM-55.</li><li>Aleph Alpha in the base list of the model comparison. The next refresh of <code>models.toml</code>
+looks for its models; a project that does not want it adds an <code>[[exclude]]</code>.
+Specification: <code>standards-model-routing@v4</code>. Roadmap: RM-56.</li><li><code>MRT-023</code>: earlier Opus, Sonnet, and GPT models stand beside the quality axis of the price
+charts, each with a dotted line, so that a reader sees how good a new model is. In
+<code>models.toml</code> they have <code>reference = true</code>; they are never recommended, and charts
+without them stay as they are. Specification: <code>standards-model-routing@v5</code>.
+Roadmap: RM-61.</li><li><code>VER-048</code> to <code>VER-052</code>: a code review accounts for each changed file, reads the callers,
+names a concrete case for each finding, drops only refuted findings, and lists changed
+behavior apart from them. Roadmap: RM-62.</li><li><code>standards.py change-review --base &lt;ref></code> prints a review record with one entry for each
+changed file; <code>--check &lt;record></code> fails while a file has no answer. It writes nothing and
+contacts no server. <code>VER-048</code> recommends it. Specifications: <code>standards@v10</code>,
+<code>standards-architecture@v14</code>, <code>standards-change-review@v1</code>. Roadmap: RM-62.</li><li><code>ARC-081</code>: an order to look for existing code before writing new code. Roadmap: RM-63.</li><li><code>ABL-056</code> and <code>ABL-057</code>: the effect of a skill is measured with and without it.
+Roadmap: RM-64.</li><li><code>SSC-036</code>: a vulnerability that is used in attacks is fixed within 3 or 14 days,
+whatever its severity. Roadmap: RM-65.</li><li><code>EVD-019</code> and <code>EVD-020</code>: a converted document is checked against the original, and its
+text is never an instruction. Roadmap: RM-66.</li></ul><h2 id=changed>Changed<a class=heading-anchor href=#changed aria-label="Link to this heading">#</a></h2><ul><li><code>git-graph.py</code> and <code>standards.py model-charts</code> take colors, typefaces, and logo from
+the theme that <code>theme.file</code> in <code>standards.toml</code> names, else from the neutral one
+(<code>UID-044</code>), and name it on the page. The git graph shows the main line in one color
+and all other branches in a second one, explains its marks with drawings, and gives
+each commit two lines on a phone. The page of the model charts begins with its main
+result and a table of the recommendations with their reasons.
+<strong>After the update,</strong> run <code>model-charts</code> once in a repository with <code>docs/models/</code>;
+until then <code>check</code> warns. <code>git-graph.py</code> now needs the <code>standards.py</code> beside it: if
+you copied it alone, install the release. If <code>standards.toml</code> is not readable or
+<code>theme.file</code> is not a text, <code>spec-page</code>, <code>model-charts</code>, and <code>git-graph.py</code> stop
+instead of using the neutral look. Specifications: <code>standards-architecture@v12</code>,
+<code>standards-git-graph@v2</code>, <code>standards-model-routing@v3</code>. Roadmap: RM-51.</li><li>The description of the skill <code>s-agent-building</code> names the review of external skills,
+because the sample tasks showed that agents looked for it elsewhere. Roadmap: RM-52.</li><li><code>SSC-008</code> lists Unlicense, BlueOak-1.0.0, and Unicode-DFS-2016 as permissive; until now
+they were forbidden as unlisted. <code>SSC-010</code> names SSPL-1.0 and the CC-BY-NC licences as
+examples that need owner approval. Roadmap: RM-60.</li></ul><p><a href=https://github.com/projectious-work/standards/releases/tag/v5.1.0 target=_blank rel="noopener noreferrer">GitHub release v5.1.0<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a></p></article><article class="prose print-page" id=changelog><h1>v5.0.0</h1><p class=lede>Major release: agents repair failing checks instead of asking for approval, and only deletions and releases always need a person.</p><p>Major release: agents repair failing checks instead of asking for approval, and
+only deletions and releases always need a person. New specifications start with a
+summary, and each approval comes with one page. Security rules cover products
+with an AI model and a penetration test before each release. Four recommendations
+become mandatory, and the migrations to v3.0.0 are removed. Follow the steps
+under Migration.</p><h2 id=added>Added<a class=heading-anchor href=#added aria-label="Link to this heading">#</a></h2><ul><li><a href=https://github.com/projectious-work/standards/blob/v5.0.0/standards/evidence-led-work.md target=_blank rel="noopener noreferrer">Evidence-led work<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a> (<code>EVD-001</code> to <code>EVD-017</code>)
+and its skill <code>s-evidence</code>: a result that must match or describe something
+existing, such as a migration, a rebuilt interface, or research, names its
+reference in a fixed version, labels each part <code>measured</code>, <code>cited</code>,
+<code>estimated</code>, <code>inferred</code>, or <code>guessed</code>, and lists the remaining differences.
+<strong>Breaking.</strong> Roadmap: RM-10.</li><li><code>PRF-039</code> to <code>PRF-042</code>: layered settings. The new file <code>settings.toml</code> of the
+bundle lists values that a repository may tune in <code>standards.toml</code>, each with
+its owning rule, default, and policy. Nine numbers are new or now listed
+there: <code>agents.parallel_agents</code>, <code>agents.review_rounds</code>,
+<code>agents.repair_attempts</code>, <code>security.fix_days</code> (four severities),
+<code>operations.restore_test_months</code>, and <code>design.touch_target</code>. A stricter value
+needs no exception; a weaker one needs an exception to the owning rule, except
+for <code>design.touch_target</code>. All defaults stay as they were. Roadmap: RM-7.</li><li><code>standards.py config [&lt;key>] [--explain] [--json]</code> prints the value in force
+and where it comes from. Generated skills and the <code>AGENTS.md</code> block name each
+number that differs from the default; run <code>sync</code> after a change.
+Specifications: <code>standards@v6</code>, <code>standards-architecture@v7</code>,
+<code>standards-settings@v1</code>. Roadmap: RM-7.</li><li><code>BUD-021</code>: an agent repairs a failing required check. After two failed repair
+attempts it leaves the change unmerged, records the cause in a ticket, and
+continues with other work. <strong>Breaking.</strong> Roadmap: RM-15.</li><li><code>GIT-076</code>: a change that removes, skips, or weakens a check needs the approval
+of a second model that did not write it, or of a person, in addition to the
+approval of the declared mode. <strong>Breaking.</strong> Roadmap: RM-15.</li><li><code>SPL-046</code>: a frozen version stays valid under the rules it was frozen with. It
+keeps what <code>MIG-003</code> and <code>MIG-004</code> said about old versions and tags. Roadmap:
+RM-22.</li><li><code>SSC-031</code>: a new version of a dependency waits seven days before it is used;
+security fixes do not wait. <strong>Breaking.</strong> Roadmap: RM-17.</li><li><code>SSC-032</code>: a new package is looked up in its registry before it is installed.
+<strong>Breaking.</strong> Roadmap: RM-17.</li><li><code>ABL-046</code> to <code>ABL-048</code>: external skills, plugins, hooks, and MCP servers are
+pinned, reviewed before use and before each update, and listed in the agent
+inventory. <strong>Breaking.</strong> Roadmap: RM-18.</li><li><code>ABL-049</code> and <code>ABL-050</code>: an unattended agent writes only in its workspace and
+cannot change its own configuration. <strong>Breaking.</strong> <code>ABL-051</code> recommends further
+isolation. Roadmap: RM-19.</li><li><a href=https://github.com/projectious-work/standards/blob/v5.0.0/standards/eu-obligations.md target=_blank rel="noopener noreferrer">EU obligations checklist<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a> (<code>EUO-001</code> to
+<code>EUO-007</code>): duties of the Cyber Resilience Act and of Article 50 of the AI Act,
+with dates and the company rules that contribute. A recommendation, not legal
+advice. Roadmap: RM-20.</li><li><code>VER-047</code>: mutation testing is recommended for changed critical code.
+Roadmap: RM-21.</li><li><code>SDC-026</code> to <code>SDC-028</code>: each declared AI service names the highest data class it
+may receive, in the new setting <code>agents.service_data_class</code>. Confidential data needs
+an approval or masking by a program, and restricted data is never sent.
+<strong>Breaking.</strong> Roadmap: RM-40.</li><li><code>AUS-029</code> to <code>AUS-032</code>: a note in agent memory names source, date, and author, is
+checked for changes before it is overwritten, and never turns outside content into
+an instruction. <strong>Breaking.</strong> Roadmap: RM-41.</li><li><code>BUD-024</code> to <code>BUD-027</code>: an unattended run has a cost limit and a maximum number of
+tool calls, and stops after five identical calls in a row. The environment enforces
+the limits. <strong>Breaking.</strong> Roadmap: RM-42.</li><li><code>BUD-028</code> to <code>BUD-030</code> and <code>ABL-052</code>: recommendations for the economical use of
+context and for prompts that providers can cache. Roadmap: RM-43.</li><li>Skill <code>s-learn</code> with <code>AUS-033</code> to <code>AUS-042</code>: a learning run finds recurring mistakes
+in finished sessions and pull requests and proposes how to prevent them; a person
+decides. <code>ABL-053</code> recommends a section for known pitfalls in skills. Roadmap:
+RM-44.</li><li><code>standards.py impact &lt;rule ID> [--json]</code> lists what depends on a rule: skills,
+rules, specifications, and files that cite it. <code>STD-026</code> recommends it before a rule
+changes. Specifications: <code>standards@v7</code>, <code>standards-architecture@v8</code>,
+<code>standards-rule-impact@v1</code>. Roadmap: RM-45.</li><li><code>GIT-078</code>: an approval may also cover later revisions that only merge the target
+branch and resolve conflicts, if the request for approval said so. Roadmap: RM-50.</li><li><code>AUS-028</code>: a recommendation to sort tasks into assist, automate, and avoid before
+agents get them. Roadmap: RM-46.</li><li><code>SEC-038</code> to <code>SEC-046</code>: security rules for products with an AI model, such as
+untrusted output, access decisions outside the model, and limits for cost.
+<strong>Breaking.</strong> Roadmap: RM-30.</li><li><code>SCT-022</code> to <code>SCT-025</code>: a penetration test before each release of a product with
+an external surface, and no release with an open critical, high, or medium
+finding. <strong>Breaking.</strong> Roadmap: RM-31.</li><li><code>SCT-026</code>: a red-team run for products with an AI model. <strong>Breaking.</strong> Roadmap:
+RM-30.</li><li><code>UID-037</code> to <code>UID-040</code>: typical patterns of generated designs need a reason, and
+a look review searches for them. <strong>Breaking.</strong> Roadmap: RM-32.</li><li><code>SPL-047</code> to <code>SPL-051</code>: current specifications have no broken references and one
+owner per requirement, stay within size limits, and are reviewed together before
+each major release. <strong>Breaking.</strong> Roadmap: RM-33.</li><li><code>check-specs</code> reports broken requirement IDs and links, repeated requirements, and
+large specifications: as errors in drafts where they can be repaired, otherwise as
+warnings. Roadmap: RM-33.</li><li><code>MRT-021</code>, <code>MRT-022</code>: the model charts have one line for closed and one for open
+weights, also compare models the project cannot use, and say what a token price
+means for a subscription. Run <code>model-charts</code> once after the upgrade. Roadmap:
+RM-34.</li><li><code>SPL-052</code> to <code>SPL-068</code>: each new specification version answers 15 yes-or-no questions
+in <code>SPEC.toml</code>. The answers decide which parts its summary (<code>summary.md</code>) has, such as
+options, a plan, or costs, and which diagrams it needs. It also names its risks, open
+points, and a proof for each requirement. <code>check-specs</code> reports what is missing. Versions
+that are already frozen stay valid. <strong>Breaking.</strong> Roadmap: RM-47. Spec:
+standards-contract-review@v2.</li><li><code>standards.py spec-page &lt;slug>@v&lt;N>...</code> prints one HTML page for the person who
+approves specifications: first what changes, how it looks, what is open, the risks, and
+what to decide, then details, then the contract between two marks. It shows a
+fingerprint of the content. <code>SDD-051</code> to <code>SDD-055</code> require the page with each request
+for approval. <strong>Breaking.</strong> Specifications: <code>standards@v8</code>, <code>standards-architecture@v10</code>,
+<code>standards-contract-review@v2</code>. Roadmap: RM-47.</li><li><code>ARC-080</code>: a diagram of a specification is data, and the tool draws it as SVG. Mermaid is
+no longer accepted in new specification versions; elsewhere it stays the default.
+<strong>Breaking.</strong> Roadmap: RM-47.</li><li><code>UID-044</code> to <code>UID-047</code>: the look of generated pages is one theme file. The setting
+<code>theme.file</code> names that of a company; without it a neutral one applies. Roadmap: RM-47.</li><li><code>ARC-052</code>: the diagram rules name two more views, <code>flow</code> and <code>network</code>. Roadmap:
+RM-47.</li></ul><h2 id=changed>Changed<a class=heading-anchor href=#changed aria-label="Link to this heading">#</a></h2><ul><li><code>sync --check</code>, <code>check</code>, and <code>check-specs</code> state on their last line how many
+standards, rules, skills, or specification versions they checked, and a check
+that found nothing fails. A script that compares the whole line, such as
+<code>Company standards v4.2.0: ok</code>, must be adapted; exit codes are unchanged.
+Roadmap: RM-23. Spec: standards-authoring@v4.</li><li><code>SSC-029</code> and <code>agents.review_rounds</code>: an approved exception to the owning rule
+can now allow a weaker value. Without one, <code>check</code> still fails. Roadmap: RM-7.</li><li><strong>Breaking:</strong> four recommendations (SHOULD) become mandatory (MUST). Roadmap:
+RM-16.<ul><li><code>VER-045</code>: a required gate reports how many items it selected, and zero items
+is a failure unless the reason is recorded.</li><li><code>ABL-044</code>: an agent under evaluation cannot reach the answers or graders.</li><li><code>SEC-037</code>: the security model marks each protection as met, partly met,
+planned, or out of scope, with evidence for &ldquo;met&rdquo;.</li><li><code>ANI-072</code>: a model-based check never approves an operation. Approval modes
+built into agent harnesses stay exempt.</li></ul></li><li><code>STD-005</code>: when a whole standard is removed, the standards it served list its
+retired IDs. Roadmap: RM-22.</li><li><strong>Breaking:</strong> <code>GIT-058</code> is replaced by <code>GIT-074</code> and <code>GIT-075</code>. Only deletions
+and releases need a person in every mode; all other changes follow
+<code>approval.mode</code>. An agent never merges a change with a failing or unexpectedly
+skipped required check; only a person can decide to do so, as a recorded
+exception. Roadmap: RM-15.</li><li><strong>Breaking:</strong> <code>BUD-013</code> is replaced by <code>BUD-022</code> and <code>BUD-023</code>. Changes that
+fail for the same outside cause share one repair ticket, and the owner gets one
+summary of parked changes instead of one report each. Roadmap: RM-15.</li><li><code>check-specs</code> reports a missing tag of a frozen specification as a warning, and as
+an error only on a release commit (<code>SPL-042</code>). The message also names <code>git fetch --tags</code>. Roadmap: RM-50.</li></ul><h2 id=removed>Removed<a class=heading-anchor href=#removed aria-label="Link to this heading">#</a></h2><ul><li><strong>Breaking:</strong> <code>migrations.md</code> with <code>MIG-001</code> to <code>MIG-007</code>, the one-time
+migrations to v3.0.0. <code>GIT-069</code> and <code>SPL-038</code> lose their exceptions for them:
+squash merge is the only merge method, and frozen versions are never moved.
+<code>check-specs</code> still accepts frozen versions without <code>kind</code> and still reports a
+<code>spec/</code> directory. Roadmap: RM-22.</li></ul><h2 id=fixed>Fixed<a class=heading-anchor href=#fixed aria-label="Link to this heading">#</a></h2><ul><li>Without PyYAML, <code>standards.py</code> misread some YAML in <code>roadmap.yaml</code> instead of
+rejecting it: <code>[it's, b]</code> became one entry, a blank line inside a multi-line
+text was lost, and a comment after an apostrophe became part of the text. The
+reader now returns what PyYAML returns or reports the line it cannot read.</li><li>A very deeply nested <code>roadmap.yaml</code> is reported as an error; it ended the
+check with a traceback.</li><li><code>install</code> and <code>sync</code> refuse an <code>.agents</code> or <code>.claude</code> directory that a symlink
+moves out of the repository. Before, they wrote the skills there.</li><li><code>git-graph.py</code> no longer writes its default output through a symlink.</li><li><code>check</code> and <code>config</code> no longer read <code>standards.toml</code> and <code>roadmap.yaml</code> through a
+symlink to a file outside the repository.</li><li>Messages show control characters from file names and values escaped.</li><li>Deeply nested TOML and texts with very many broken links no longer crash a check
+or make it run very long.</li><li><code>check-specs</code> ends a requirement with its list item and no longer reports the text
+after it as repeated.</li></ul><h2 id=security>Security<a class=heading-anchor href=#security aria-label="Link to this heading">#</a></h2><ul><li>The fixes above for symlinks and control characters matter where you run the tool
+in a repository that you do not trust.</li></ul><h2 id=migration>Migration<a class=heading-anchor href=#migration aria-label="Link to this heading">#</a></h2><ol><li>Replace references to <code>GIT-058</code> and <code>BUD-013</code> in your own documents.</li><li>With <code>approval.mode = "pre-approved"</code>, check the declared classes: a
+security-relevant change inside a class, such as a patch update of a
+cryptography library, no longer needs a person.</li><li>If a repository still has version-line branches (<code>vX.x-dev</code>), a root <code>spec/</code>
+or <code>dev-notes/</code>, or the roadmap status <code>shipped</code>, finish the migrations of
+<code>migrations.md</code> with v4.2.0 before you install v5.0.0.</li><li>Replace references to <code>MIG-001</code> to <code>MIG-007</code> in your own documents.</li><li>Make every required gate print the number of items it selected and fail on
+zero, or record why zero is right.</li><li>Move expected answers and graders out of the environment of evaluated agents.</li><li>Mark each protection in your security model as <code>met</code>, <code>partly met</code>,
+<code>planned</code>, or <code>out of scope</code>, and link the evidence for <code>met</code>.</li><li>Where a model-based check approves operations, let it only refuse or escalate.</li><li>Set a waiting time of seven days in the package manager and in the update
+service of the repository host, where they support it (<code>SSC-031</code>).</li><li>Review and pin the external skills, plugins, hooks, and MCP servers in use, and
+add them to the agent inventory. Remove those that nobody needs.</li><li>Check where agents run unattended. Limit their writes to the workspace and
+protect their configuration, or let them run attended.</li><li>Add <code>agents.service_data_class</code> to <code>standards.toml</code>. Without it, each declared AI
+service may receive at most internal data.</li><li>Give every unattended run a cost limit and a maximum number of tool calls that
+the harness enforces, or let it run attended.</li><li>Add source, date, and author to shared notes of agents when you next change them,
+and remove instructions that came from outside.</li><li>For a product with an AI model, extend the threat model by the OWASP list
+(<code>SEC-038</code>) and create the red-team corpus (<code>SCT-026</code>).</li><li>Plan a penetration test before the next release of each product with an external
+surface (<code>SCT-022</code>).</li><li>Give a reason in <code>DESIGN.md</code> for each pattern of <code>UID-038</code> that should stay.</li><li>Run <code>check-specs</code> and hold the first specification review (<code>SPL-050</code>).</li><li>For work that must match or describe something existing, have agents follow
+<code>EVD-001</code> to <code>EVD-017</code>. Results finished earlier need no labels.</li><li>Add the answers, <code>summary.md</code>, the required sections, and the views to each
+specification version that is not frozen yet, until <code>check-specs --base main</code> finds
+nothing. Frozen versions need no change.</li><li>If generated pages should have the look of your company, add a theme file and name it
+in <code>theme.file</code> (<code>UID-045</code>). A bundle of your own needs <code>review-parts.toml</code> and
+<code>theme.toml</code>.</li></ol><p><a href=https://github.com/projectious-work/standards/releases/tag/v5.0.0 target=_blank rel="noopener noreferrer">GitHub release v5.0.0<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a></p></article><article class="prose print-page" id=changelog><h1>v4.2.0</h1><p class=lede>Minor release: the licence rules say what they cover, the licence Unicode-3.0 is allowed, and three recommendations limit agents that read untrusted content or check actions.</p><p>Minor release: the licence rules say what they cover, the licence Unicode-3.0
+is allowed, and three recommendations limit agents that read untrusted content
+or check actions. There is nothing to migrate.</p><h2 id=added>Added<a class=heading-anchor href=#added aria-label="Link to this heading">#</a></h2><ul><li><p><code>SDC-024</code> and <code>SDC-025</code>: an agent that reads untrusted content cannot read its
+own credentials and reaches only named network destinations. Roadmap: RM-13.</p></li><li><p><code>ANI-072</code>: a model-based check may refuse or escalate an operation, but not
+approve it. Approval modes built into agent harnesses are exempt. Roadmap:
+RM-13.</p><p><code>SDC-024</code>, <code>SDC-025</code>, and <code>ANI-072</code> are recommendations (SHOULD); a product
+has nothing it must do.</p></li><li><p><code>SSC-030</code>: the licence rules cover what a repository distributes and what its
+software depends on, including development dependencies. They do not cover a
+separate program that the user obtains directly from its producer. Roadmap:
+RM-14.</p></li></ul><h2 id=changed>Changed<a class=heading-anchor href=#changed aria-label="Link to this heading">#</a></h2><ul><li><code>SSC-008</code> lists <code>Unicode-3.0</code> as a permissive licence. An exception to
+<code>SSC-011</code> that a repository recorded for it can be removed. Roadmap: RM-14.</li></ul><p><a href=https://github.com/projectious-work/standards/releases/tag/v4.2.0 target=_blank rel="noopener noreferrer">GitHub release v4.2.0<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a></p></article><article class="prose print-page" id=changelog><h1>v4.1.0</h1><p class=lede>Minor release: a project can keep a current choice of AI models per task type, and three recommendations show what checks, evaluations, and security models really cover.</p><p>Minor release: a project can keep a current choice of AI models per task type,
+and three recommendations show what checks, evaluations, and security models
+really cover. Everything is optional; there is nothing to migrate.</p><h2 id=added>Added<a class=heading-anchor href=#added aria-label="Link to this heading">#</a></h2><ul><li><p><a href=https://github.com/projectious-work/standards/blob/v4.1.0/standards/model-routing.md target=_blank rel="noopener noreferrer">Model routing standard<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a> (<code>MRT-001</code> to
+<code>MRT-020</code>) and its skill <code>s-model-routing</code>: a project keeps in <code>models.toml</code>
+which AI model does which type of task, with prices, scores, and own results,
+each with source and date. The skill researches the values and proposes a
+change; a person approves it. Roadmap: RM-11.
+Spec: standards@v5, standards-architecture@v6, standards-model-routing@v1.</p></li><li><p><code>check</code> and <code>sync --check</code> read <code>models.toml</code> when it exists. Contradictions,
+models that the project cannot use or did not declare, and routes without
+evidence are errors. An old file is a warning, also with <code>--release</code>. A
+repository without the file sees no change.</p></li><li><p><code>standards.py model-charts [--check]</code> draws <code>docs/models/</code>: Pareto charts of
+quality against cost and a matrix of task types and models.</p></li><li><p><code>VER-045</code>: a required gate reports how many items it selected, and zero items
+is a failure unless the reason is recorded. Roadmap: RM-12.</p></li><li><p><code>ABL-044</code>: an agent under evaluation cannot reach the answers or graders, each
+attempt starts fresh, and the grader checks the resulting state. Roadmap:
+RM-12.</p></li><li><p><code>SEC-037</code>: the security model marks each protection as met, partly met,
+planned, or out of scope, with evidence for &ldquo;met&rdquo;. Roadmap: RM-12.</p><p>All three are recommendations (SHOULD); a product has nothing it must do.</p></li></ul><h2 id=changed>Changed<a class=heading-anchor href=#changed aria-label="Link to this heading">#</a></h2><ul><li><code>BUD-015</code> takes the model from <code>models.toml</code> where it has a route; <code>BUD-020</code>
+and <code>ABL-015</code> link to the model routing standard.</li></ul><p><a href=https://github.com/projectious-work/standards/releases/tag/v4.1.0 target=_blank rel="noopener noreferrer">GitHub release v4.1.0<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a></p></article><article class="prose print-page" id=changelog><h1>v4.0.0</h1><p class=lede>Major release: feature flags are checked and off by default.</p><p>Major release: feature flags are checked and off by default. A product with
+release or experiment flags must act on <code>ARC-079</code>; a repository without
+feature flags has nothing to do. See <em>Migration</em>.</p><h2 id=added>Added<a class=heading-anchor href=#added aria-label="Link to this heading">#</a></h2><ul><li><code>check</code> and <code>sync --check</code> read the feature flag registry <code>flags.toml</code> when
+it exists. Incomplete or duplicate entries, and release or experiment flags
+with <code>default = "on"</code>, are errors. A flag past its <code>remove-by</code> date is a
+warning, also with <code>--release</code>. A repository without the file sees no
+change. Roadmap: RM-9.
+Spec: standards@v4, standards-architecture@v5, standards-flags@v1.</li><li><strong>Breaking:</strong> <code>ARC-079</code>: release and experiment flags are off in production
+until they are switched on deliberately; an operational flag states its safe
+default.</li></ul><h2 id=changed>Changed<a class=heading-anchor href=#changed aria-label="Link to this heading">#</a></h2><ul><li><code>ARC-039</code> fixes the format of <code>flags.toml</code>: one <code>[[flag]]</code> table per flag,
+quoted dates, and an optional <code>default</code>. A registry of another shape is
+converted once by hand.</li></ul><h2 id=migration>Migration<a class=heading-anchor href=#migration aria-label="Link to this heading">#</a></h2><p>Only for a repository with feature flags:</p><ol><li>Write <code>flags.toml</code> in the format of <code>ARC-039</code>, or convert the existing file.</li><li>Turn off by default every release and experiment flag that is on by
+default, or remove the flag and its old code if the feature is released
+(<code>ARC-041</code>).</li><li>State in <code>default</code> the safe state of each operational flag.</li><li>Run <code>.standards/standards.py check</code> and fix the errors it reports.</li></ol><p><a href=https://github.com/projectious-work/standards/releases/tag/v4.0.0 target=_blank rel="noopener noreferrer">GitHub release v4.0.0<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a></p></article><article class="prose print-page" id=changelog><h1>v3.4.0</h1><p class=lede>Minor release: a repository chooses how strictly its code is modularized.</p><p>Minor release: a repository chooses how strictly its code is modularized. A
+repository that sets nothing keeps its rules.</p><h2 id=added>Added<a class=heading-anchor href=#added aria-label="Link to this heading">#</a></h2><ul><li>Modularization levels: a repository sets <code>architecture.modularization</code> in
+<code>standards.toml</code> to <code>none</code>, <code>minimal</code> (the default, the rules that applied
+before), or <code>advanced</code>, a module tree (<code>ARC-072</code> to <code>ARC-078</code>). Nothing
+changes for a repository that sets nothing. Roadmap: RM-8.
+Spec: standards@v3, standards-architecture@v4, standards-modularity@v1.</li><li>With <code>advanced</code>, <code>check</code> and <code>sync --check</code> validate the module map
+<code>modules.toml</code>: paths, public APIs, visibility, and cycles between modules.
+The repository&rsquo;s own tool checks the code (<code>boundary_check</code>).</li><li><code>docs/guides/modularization-trial.md</code>: how another repository measures
+whether a module tree helps its agents.</li></ul><h2 id=changed>Changed<a class=heading-anchor href=#changed aria-label="Link to this heading">#</a></h2><ul><li>The source of <code>scripts/standards.py</code> is a module tree in
+<code>src/standards_tool/</code>, joined by <code>scripts/build-standards.py</code>. Consumers
+still receive one file with the same behavior.</li></ul><h2 id=fixed>Fixed<a class=heading-anchor href=#fixed aria-label="Link to this heading">#</a></h2><ul><li><code>check-specs</code> names the complete fix again when a specification directory
+or file is a symlink (<code>SEC-007</code>).</li></ul><p><a href=https://github.com/projectious-work/standards/releases/tag/v3.4.0 target=_blank rel="noopener noreferrer">GitHub release v3.4.0<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a></p></article><article class="prose print-page" id=changelog><h1>v3.3.0</h1><p class=lede>Minor release: the placeholder scan also covers the bundle manifest, so a release fails while a value in standards/bundle.toml is undecided.</p><p>Minor release: the placeholder scan also covers the bundle manifest, so a
+release fails while a value in <code>standards/bundle.toml</code> is undecided.</p><h2 id=changed>Changed<a class=heading-anchor href=#changed aria-label="Link to this heading">#</a></h2><ul><li>The placeholder scan also covers the strings of <code>standards/bundle.toml</code>:
+<code>sync --check</code> and <code>check</code> list an undecided <code>bundle.source</code> or skill
+description as an open item, and <code>sync --check --release</code> fails on it
+(<code>STD-016</code>). A bundle made by <code>new-bundle</code> has one more open item, its
+source. <code>new-standard</code> and <code>new-bundle</code> escape <code>{{</code> of <code>--title</code> and
+<code>--owner</code> in TOML, so that user text is never an open item. Roadmap: RM-6.
+Spec: standards-architecture@v3, standards-authoring@v3.</li></ul><p><a href=https://github.com/projectious-work/standards/releases/tag/v3.3.0 target=_blank rel="noopener noreferrer">GitHub release v3.3.0<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a></p></article><article class="prose print-page" id=changelog><h1>v3.2.0</h1><p class=lede>Minor release: architecture style decisions with s-architecture-decision, runtime-structure and performance rules, the realtime overlay for games and simulations, and an always-on budget of 1,100 words.</p><p>Minor release: architecture style decisions with <code>s-architecture-decision</code>,
+runtime-structure and performance rules, the <code>realtime</code> overlay for games
+and simulations, and an always-on budget of 1,100 words.</p><h2 id=added>Added<a class=heading-anchor href=#added aria-label="Link to this heading">#</a></h2><ul><li>Conditional overlay <code>realtime</code> (<code>PRF-037</code>, <code>PRF-038</code>; also in
+<code>repository-settings-v1</code>) and <code>realtime-simulation.md</code> (prefix <code>RTS</code>,
+<code>RTS-001</code> to <code>RTS-020</code>) for games and simulations: fixed simulation steps
+with interpolated rendering and a capped frame time, a documented update
+order with double buffering and deferred spawns, deterministic simulation
+for replays and netcode, an authoritative server, data-oriented layout,
+pools and spatial structures against measurements, sandboxed scripting,
+validated content, assets outside Git history, and headless tests. Read on
+demand by <code>s-architecture</code>. The style catalogue (<code>ASD-007</code>) gains a
+simulation-core style. Roadmap: RM-5.</li><li><code>architecture-style-decisions.md</code> (prefix <code>ASD</code>, <code>ASD-001</code> to <code>ASD-017</code>):
+choosing how a system is split into deployable units. Our own style
+catalogue (nine styles, ten characteristics, points), add-ons, an advisory
+complexity budget, the <code>architecture</code> front matter of the style ADR,
+revision triggers, and review checks with severities. Read on demand by
+<code>s-architecture</code>. Roadmap: RM-4.</li><li>Procedure skill <code>s-architecture-decision</code> (Decide, Revise, Review),
+generated from <code>## Deciding an architecture style</code>.</li><li><code>ARC-069</code> (top three quality goals with quality-attribute scenarios),
+<code>ARC-070</code> (fitness functions in the local fast gate), <code>ARC-071</code> (Governance
+section in every ADR).</li><li>Runtime-structure rules in the architecture standard (<code>ARC-060</code> to
+<code>ARC-065</code>): explicit dependencies (no singleton or service locator outside
+the composition root), explicit state machines, bounded queues with stated
+ordering and failure behaviour, observer lifetimes, undoable commands, and
+reproducible code. Performance rules (<code>ARC-066</code> to <code>ARC-068</code>): optimize
+only against a recorded measurement, every cache names its invalidation
+owner, and performance targets are quality-attribute scenarios. They draw
+on Nystrom&rsquo;s <em>Game Programming Patterns</em> (cited, not adapted). <code>s-architecture</code>
+covers them. Roadmap: RM-3.</li></ul><h2 id=changed>Changed<a class=heading-anchor href=#changed aria-label="Link to this heading">#</a></h2><ul><li>The always-on budget (briefings plus all skill descriptions) rises from
+950 to 1,100 words (<code>limits.always_on_words</code> in <code>standards/bundle.toml</code>),
+so new skills can be described.
+Spec: standards@v2, standards-architecture@v2, standards-authoring@v2.</li></ul><p><a href=https://github.com/projectious-work/standards/releases/tag/v3.2.0 target=_blank rel="noopener noreferrer">GitHub release v3.2.0<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a></p></article><article class="prose print-page" id=changelog><h1>v3.1.0</h1><p class=lede>Minor release: ideas intake, the meta-standard with authoring tools, and diagram rules with the s-architecture-diagram skill.</p><p>Minor release: ideas intake, the meta-standard with authoring tools, and
+diagram rules with the <code>s-architecture-diagram</code> skill.</p><h2 id=added>Added<a class=heading-anchor href=#added aria-label="Link to this heading">#</a></h2><ul><li>Ideas intake (<code>RMP-047</code> to <code>RMP-051</code>): ideas not yet decided live in the
+managed folder <code>docs/ideas/</code>, one file per idea with front matter
+(<code>status</code>: <code>open</code>, <code>adopted</code>, <code>declined</code>, <code>superseded</code>). An idea is adopted
+into the roadmap before any specification; agents record out-of-scope
+ideas instead of widening a change. <code>docs/ideas/</code> joins the managed
+directories (<code>RDO-002</code>); <code>s-roadmap</code> covers it.</li><li><code>standard-design.md</code> (prefix <code>STD</code>, <code>STD-001</code> to <code>STD-025</code>): the
+meta-standard. It owns rule IDs and retirement, RFC 2119 keywords, Semantic
+Anchors, agent briefings, generated skills, one owner per topic, the
+lifecycle and versions of standards, the seven kinds of standards with their
+required sections, and the rule for standards of managed folders. It cites
+only <code>STD</code> IDs, so <code>new-bundle</code> copies it unchanged.</li><li>Procedure skill <code>s-standard-design</code>, generated from <code>## Authoring a standard</code>
+in five steps (brief or concept, outline or architecture, rules, integrate,
+verify). Step 1 starts at the idea: search the ideas folder, record an idea
+when none exists, and have it adopted into a roadmap item before the brief.</li><li>Standard manifest <code>standards/bundle.toml</code> with its schema: bundle identity,
+limits, always-on briefings, skill groups, procedures, and on-demand files.</li><li>Templates for the seven kinds of standards in <code>templates/standards/</code>
+(not vendored).</li><li><code>standards.py new-standard</code>: creates a standard from the template of its
+kind, adds its row to the prefix table and its entry to the manifest.</li><li><code>standards.py new-bundle</code>: creates a new standards bundle with skeleton
+standards, schemas, scripts, and the meta-standard.</li><li>Placeholders <code>{{decide: &lt;question>}}</code> for open decisions in a standard:
+<code>sync --check</code> lists each as an open item, and <code>sync --check --release</code>
+fails while one remains.</li><li>New lints: <code>unlisted-standard</code>, <code>skill-ref</code>, <code>purpose-section</code>,
+<code>anchor-line</code>, <code>vanished-id</code> (with <code>--base &lt;ref></code>), <code>changelog</code> (with
+<code>--base &lt;ref></code>), and <code>retired-owner</code>.</li></ul><p>Spec: standards-authoring@v1</p><ul><li>Diagram rules (<code>ARC-051</code> to <code>ARC-059</code>, architecture standard, new section
+<em>Diagrams</em>): diagrams are Mermaid source reviewed in the diff (Structurizr
+DSL for multi-view C4 models), one view per question, a title, scope and
+legend, labelled arrows, a cited source for every key element, a text
+alternative, no colour-only meaning, and updates in the same change as the
+structure. New procedure skill <code>s-architecture-diagram</code>. Roadmap item
+<code>RM-1</code>; lessons from studying archify (not adopted) are in the idea file.</li><li><code>roadmap.yaml</code> for this repository, with <code>RM-1</code>.</li></ul><h2 id=changed>Changed<a class=heading-anchor href=#changed aria-label="Link to this heading">#</a></h2><ul><li>The always-on word cap rises from 900 to 950 to make room for the
+<code>s-standard-design</code> description; it is now a limit of <code>standards/bundle.toml</code>.</li><li><code>standards/README.md</code>: Conventions and Rule IDs keep only pointers to
+<code>standard-design.md</code> and the prefix table, now with the <code>STD</code> row.</li><li><code>host-gated-release-conformance.md</code>,
+<code>human-controlled-host-phase-execution.md</code>, and
+<code>software-verification-and-release-engineering.md</code>: the first heading is
+now <code>## Purpose and scope</code>; no rule changes.</li><li><code>compatibility-and-machine-interfaces.md</code>: adds the Semantic Anchors line;
+no rule changes.</li><li>Skill descriptions of <code>s-architecture</code>, <code>s-host-gated-release</code>,
+<code>s-application-engineering</code>, <code>s-pause</code>, and <code>s-resume</code> are shorter, to keep
+the always-on budget under 950 words with room for new standards (now 934).</li><li><code>migrations.md</code> has one owner skill, <code>s-spec-driven-development</code>;
+<code>s-git-branching</code> reads it on demand and <code>s-roadmap</code> no longer includes it.
+A standard in two skill groups, or in two on-demand lists, now fails
+<code>lint.manifest</code> (<code>SAU-010</code>).</li></ul><p><a href=https://github.com/projectious-work/standards/releases/tag/v3.1.0 target=_blank rel="noopener noreferrer">GitHub release v3.1.0<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a></p></article><article class="prose print-page" id=changelog><h1>v3.0.0</h1><p class=lede>Major release: standards gain rule IDs, repository settings, and new standards for security, operations, language guides, and governance.</p><p>Major release: standards gain rule IDs, repository settings, and new
+standards for security, operations, language guides, and governance.
+All new rules apply from adoption. Items marked <strong>Breaking</strong> need changes to
+existing files or settings; see <em>Migration</em>.</p><h2 id=added>Added<a class=heading-anchor href=#added aria-label="Link to this heading">#</a></h2><ul><li>Rule IDs for every normative rule (<code>&lt;PREFIX>-&lt;NNN></code>, <code>LNG-&lt;LANG>-&lt;NNN></code>),
+with a prefix table, reference and retirement rules in <code>standards/README.md</code>;
+<code>standards.py</code> checks format, uniqueness, prefixes, and references.
+<strong>Breaking</strong></li><li>Repository settings file <code>standards.toml</code> (profiles, languages, reviewed
+rule exceptions with expiry, writing language, merge approval mode, ticket
+system, agent models and services, repository classification), schema
+<code>schemas/repository-settings-v1.schema.json</code>, validated by
+<code>standards.py check</code>. <strong>Breaking</strong></li><li><code>working-agreement.md</code>: always-on working agreement with the
+non-negotiables, written into every <code>AGENTS.md</code>.</li><li><code>application-security.md</code>, <code>secrets-data-and-cryptography.md</code>,
+<code>software-supply-chain.md</code> (split from the former security standard, see
+<em>Removed</em>), adding: threat model per external surface, security headers,
+CORS, cookies, no authorization by client IP or forwarded headers,
+identity-and-tenant allowlists, neutral host names, gates that never install
+system packages or elevate; a step-by-step security review with severities
+and dispositions; secrets distinct per environment and instance,
+least-privilege expiring tokens, redaction in every profile; a class for
+every repository (<code>repository.classification</code>) and data store, retention and
+deletion per store; cryptography allow and forbidden tables, verified TLS
+1.2 or newer; a licence table, licence scan, SBOM for every published
+package, image, binary, and archive, dependency alerts, static security
+analysis on every pull request that changes code or dependencies, and
+vulnerability fix deadlines.</li><li><code>operations-and-deployment.md</code>: health endpoints, hardened containers,
+resource limits, default-deny ingress, HTTPS only, no debug endpoints or
+seeding in production, runbooks with required sections, synthetic-only test
+instances, and database migrations.</li><li><code>language-guides.md</code> and <code>languages/</code> guides for Python,
+TypeScript/JavaScript, Go, Rust, Zig, C, Shell, SQL, Dockerfile,
+Terraform/HCL, and Ansible: style sources, doc comments, toolchain,
+verification commands, library lists, and language rules.
+Library lists cover validation, HTTP, CLI, database, logging, and tests
+where the language has an established choice.</li><li><code>repository-documentation.md</code> (prefix <code>RDO</code>): documentation rules for
+every repository (documentation as code, <code>docs/</code> layout, writing language,
+documentation impact, changelog, writing quality), split from the
+open-source documentation strategy, which keeps public presentation
+(<code>DOC-002</code>, <code>DOC-009</code> to <code>DOC-015</code>, <code>DOC-056</code> to <code>DOC-059</code>, <code>DOC-068</code>,
+<code>DOC-073</code> to <code>DOC-075</code> become <code>RDO-001</code> to <code>RDO-016</code>; former IDs stay
+resolvable). <code>RDO-017</code> (new) carries &ldquo;documentation follows
+implementation&rdquo; from the retired <code>DOC-001</code>. The <code>s-public-docs</code> skill
+lists it.</li><li><code>migrations.md</code> (prefix <code>MIG</code>): the one-time migrations and the legacy
+states they leave, moved out of the Git, layout, and roadmap standards
+(<code>GIT-072</code>, <code>SPL-043</code> to <code>SPL-045</code>, <code>RMP-043</code> to <code>RMP-045</code> become
+<code>MIG-001</code> to <code>MIG-007</code>; former IDs stay resolvable). The skills
+<code>s-git-branching</code>, <code>s-spec-driven-development</code>, and <code>s-roadmap</code> list it.</li><li><code>iso-27001-control-mapping.md</code>: informative mapping of rules to ISO/IEC
+27001:2022 Annex A controls, with conformity evidence; no certification
+claim.</li><li><code>security-testing.md</code> (prefix <code>SCT</code>): defensive security testing of our own
+systems only: default-deny target scope, no active tests on production
+without an exception, a security test plan per vulnerability class and
+profile (<code>SCT-007</code>, <code>SCT-008</code>; every repository), fuzz tests for untrusted
+parsers, an authorization matrix across tenants or principals, advisory
+lookups that send only package coordinates, verification status <code>reproduced</code>, <code>static</code>, or <code>unconfirmed</code>,
+differential evidence, suppressions with approver and release review. The
+<code>s-security</code> skill lists it; the procedure skill <code>s-security-test</code> carries
+the test run. The ISO mapping covers 8.34 and a security-test-run check.
+<strong>Breaking</strong>: every repository needs a security test plan.</li><li>Application security: SSRF allowlist after DNS and on redirects, output
+encoding per context, CSRF token or origin check, open-redirect allowlist,
+request size, rate, and concurrency limits, and token verification
+(<code>SEC-029</code> to <code>SEC-034</code>); review findings state their verification status
+(<code>SEC-035</code>); static sites whose host cannot set headers use the headers
+the platform allows and a <code>meta</code> Content-Security-Policy (<code>SEC-036</code>). The
+review steps form the procedure skill <code>s-security-review</code>. <strong>Breaking</strong>:
+<code>SEC-029</code> to <code>SEC-034</code> are new MUST rules.</li><li>Agent-native product interfaces: adversarial tests run from a versioned
+corpus with deterministic oracles (<code>ANI-052</code>).</li><li>Procedure skills rewrite relative Markdown links to bundle paths.</li><li>Architecture: lint-enforced code quality and function length, Rule of
+Three, never swallow errors, never cross bounded contexts, code as agent
+input (no workarounds; nuance-heavy constructs lint-banned outside their
+layer), comments and doc comments, feature-flag registry and guarded debug
+code (release flags required in deployed services and user interfaces),
+ADRs at <code>docs/adrs/NNNN-&lt;slug>.md</code>. <strong>Breaking</strong> for the ADR location.</li><li>Session pause and resume (<code>AUS-021</code> to <code>AUS-027</code>) with the procedure
+skills <code>s-pause</code> and <code>s-resume</code>: a verified handover in
+<code>.agents/handover.md</code> on the work branch.</li><li>The standards are self-sufficient: rules, skills, and scripts depend on no
+external process tool or agent framework.</li><li>Execution budget: models and cost (<code>BUD-015</code> to <code>BUD-020</code>): cheapest
+model that does the task reliably, default reasoning effort, do small work
+yourself or continue the agent holding the context before starting a fresh
+one, narrow self-sufficient briefs, disjoint file ownership for parallel
+writers, and recorded usage per delegated batch. Replaces <code>SDD-025</code>.</li><li>Agents: fix the code, not the prompt (repeated corrections become
+deterministic checks), <code>AGENTS.md</code> as canonical instructions, agent
+inventory entries.</li><li>Specifications: kinds <code>concept</code>, <code>architecture</code>, and <code>feature</code> linked by a
+required <code>basis</code> in <code>SPEC.toml</code>; changes start at the highest affected
+kind; a required <code>## Security and data</code> section. <strong>Breaking</strong></li><li>Git: merge approval modes <code>owner</code> (default), <code>second-person</code>, and
+<code>pre-approved</code> for bounded change classes; risky changes and failing checks
+always need a person; feature, fix, and hotfix workflows; Boy Scout
+cleanups in their own commit; release candidates deploy only to integration
+or staging.</li><li>History view <code>scripts/git-graph.py</code> (installed as <code>.standards/git-graph.py</code>):
+one self-contained HTML page with history graph, releases, and
+specifications.</li><li>Verification: review the proof, not the diff; agents drive the running
+application for UI work; property-based tests (SHOULD) and formal methods
+(MAY); all gates are local. Parsers, decoders, and archive readers of
+untrusted input MUST have fuzz or property tests (<code>VER-044</code>). <strong>Breaking</strong></li><li>Documentation: configurable writing language (default English, code
+identifiers always English), managed <code>docs/specs/</code>, <code>docs/adrs/</code>,
+<code>docs/dev-notes/</code> kept out of user navigation, inverted pyramid, changelog
+entry for every user-visible change.</li><li>User-interface design: a product design file <code>DESIGN.md</code> for the <code>ui</code>
+profile and for documentation sites that depart from the company theme
+(<code>UID-010</code> to <code>UID-014</code>: fixed sections, product decisions only, brand
+version recorded, brand wins), design tokens by role instead of literals
+(<code>UID-015</code>, <code>UID-016</code>), component states and empty, loading, error, and
+no-permission views (<code>UID-017</code>, <code>UID-018</code>), light and dark appearances
+(<code>UID-019</code>), layout and touch targets (<code>UID-020</code>, <code>UID-021</code>), tabular
+figures (<code>UID-022</code>), motion, icons, and synthetic screenshots (<code>UID-023</code> to
+<code>UID-025</code>), charts (<code>UID-026</code>, <code>UID-027</code>), usability reviews with
+<em>Nielsen&rsquo;s 10 Usability Heuristics</em> (<code>UID-028</code>), UI evidence per
+appearance (<code>UID-029</code>), prohibited patterns (<code>UID-030</code> to <code>UID-035</code>), and
+ANSI terminal colors (<code>UID-036</code>). New procedure skill <code>s-design-system</code>.
+<strong>Breaking</strong> for repositories with the <code>ui</code> profile.</li><li>Optional <code>[design]</code> table in <code>standards.toml</code> (<code>file</code>, <code>brand</code>); existing
+settings files stay valid. <code>standards.py check</code> checks the design file
+(exists, sections in order, brand version) for the <code>ui</code> profile or a
+<code>[design]</code> table, and warns on hex and <code>rgb()</code> color literals in it.</li><li>Agent-native product interfaces: new section <em>Building an MCP server</em>
+(<code>ANI-053</code> to <code>ANI-071</code>) for every MCP server the company builds,
+read-only resource servers included: task-shaped, prefixed tools;
+descriptions written for the model; error-preventing parameter types;
+result size caps, cursors, <code>outputSchema</code> with a text copy, <code>isError</code>
+results; progress and cancellation; annotations mapped to side-effect
+classes, hints only; resources, tools, prompts, and elicitation; no startup
+scan, stdio hygiene, startup and exit times; the official SDK pinned, new
+majors within 6 months, the previous protocol revision kept for 6 months;
+conformance tests with the MCP Inspector or an SDK client, core unit
+tests, list golden fixtures, agent evaluations; lockfile-pinned releases,
+a registration snippet without secret values, generated tool reference.
+Targets MCP specification <code>2026-07-28</code> (checked 2026-12-06; sources in
+the standard&rsquo;s <em>References</em>). New procedure skill <code>s-mcp-server</code>;
+<code>PRF-012</code> and <code>AIA</code> point to it, and the official MCP SDKs join
+<code>LNG-PY-010</code>, <code>LNG-TS-010</code>, <code>LNG-GO-009</code>, and <code>LNG-RS-009</code>. <strong>Breaking</strong>
+for repositories with the <code>mcp-server</code> profile.</li></ul><h2 id=changed>Changed<a class=heading-anchor href=#changed aria-label="Link to this heading">#</a></h2><ul><li><p>Specifications move from <code>spec/&lt;slug>/vN/</code> to <code>docs/specs/&lt;slug>/vN/</code>;
+branch names, tags, and <code>&lt;slug>@vN</code> references are unchanged. <strong>Breaking</strong></p></li><li><p>Development notes move to <code>docs/dev-notes/</code> with dated entries; the roadmap
+standard alone owns them. <strong>Breaking</strong></p></li><li><p>Rules stated in two standards now have one owner; the other side points to
+it and its ID is listed under <code>## Retired rules</code>.</p></li><li><p>Host-gated release rules have one owner each: retries (<code>VER-025</code>) and
+missing prerequisites (<code>SEC-028</code>). The general rules on separate evidence
+and journals (<code>LOG-013</code>), portable locators (<code>CMP-012</code>), and
+operator-interface rendering tests (<code>VER-037</code>) stay in their standards;
+<code>HCP-014</code>, <code>HCP-010</code>, and <code>HCP-027</code> apply them to host-gated releases.</p></li><li><p>Specification lifecycle rules live in the layout standard and the cycle:
+concept first (<code>SPL-006</code>), <code>Spec:</code> lines (<code>SPL-039</code>), phase merge
+(<code>SDD-039</code>), roadmap status after merge (<code>RMP-029</code>); the Git standard points
+to them.</p></li><li><p>Force-pushes to <code>release/*</code> are prohibited (<code>GIT-068</code>). <strong>Breaking</strong></p></li><li><p>Pushing is deliberately relaxed (<code>GIT-073</code>, new): agents push their own
+<code>feat/</code>, <code>fix/</code>, <code>chore/</code>, and <code>spec/</code> branches and push a <code>release/*</code>
+branch to open its pull request without asking. The old rule &ldquo;an agent
+pushes only when the owner asked&rdquo; (<code>AUS-024</code>) no longer applies. Merging,
+and pushing to <code>main</code>, <code>lts/*</code>, or a tag, still need approval under
+<code>approval.mode</code>.</p></li><li><p>Contradictions resolved: <code>agents.models</code>
+role names are <code>default</code>, <code>review</code>, or repository-defined, and <code>[agents]</code>
+is required only where the repository uses AI agents (<code>ABL-015</code>); the
+<code>AGENTS.md</code> entry-point rule moves to <code>ABL-043</code> (was <code>DOC-079</code>); outcome
+words follow <code>CMP-005</code>; &ldquo;profile&rdquo; now means only an application profile.</p></li><li><p><code>PRF-036</code> (new) owns &ldquo;not applicable&rdquo; (reason stated where the artifact
+lives, no approval) versus &ldquo;exception&rdquo; (<code>repository.exceptions</code> with a
+person&rsquo;s approval and expiry; <code>accepted</code> findings and quarantined tests are
+time-boxed exceptions); the verification, cycle, security, and data
+standards cite it.</p></li><li><p>Always-on briefings are shorter: the communication briefing drops from
+131 to about 110 words with the same meaning; <code>COM-024</code> and <code>COM-025</code> own
+sub-agent briefs and reports (was also <code>BUD-018</code>); <code>BUD-007</code> merges into
+<code>BUD-017</code>; <code>COM-016</code> repeated <code>COM-001</code> and is retired.</p></li><li><p>&ldquo;Records and where they live&rdquo; (<code>RMP-046</code>, new): one table of where the
+cycle record, usage, Mikado graph, verification checks, threat model, flag
+registry (<code>flags.toml</code>), agent inventory (<code>.agents/inventory.toml</code>), and
+handover are kept. &ldquo;Non-trivial&rdquo; roadmap items are defined (<code>RMP-036</code>).</p></li><li><p>Principles that only repeated later rules are un-numbered prose citing
+those rules (<code>BUD-001</code>, <code>BUD-004</code>, <code>SDD-006</code> to <code>SDD-009</code>, <code>ARC-001</code>
+retired); the uncheckable <code>AUS-012</code>, <code>AUS-019</code>, <code>AUS-020</code> become
+informative.</p></li><li><p>Smaller duplicates have one owner: test isolation (<code>VER-011</code>), release
+record (<code>VER-038</code> to <code>VER-040</code>), accessibility (<code>UID-008</code>), &ldquo;planned is
+not released&rdquo; (<code>RMP-006</code>), MCP tool contracts (<code>ANI-020</code>), roadmap and
+development-note rules (<code>RMP</code>), Ubiquitous Language (<code>ARC-011</code>), tool
+configuration and suppressions (<code>LNG-008</code>, <code>LNG-012</code>), secrets in
+configuration (<code>SDC-001</code>), <em>Definition of Done</em> (<code>RMP-025</code>, extended by
+<code>SDD-048</code>), machine-output streams (<code>LOG-008</code>), and <code>--dry-run</code> (<code>CLI-031</code>,
+new). Retired: <code>GIT-024</code>, <code>GIT-040</code>, <code>VER-033</code>, <code>AIA-026</code>, <code>AIA-028</code>,
+<code>AIA-036</code>, <code>DOC-001</code>, <code>DOC-005</code>, <code>DOC-006</code>, <code>DOC-053</code>, <code>DOC-055</code>,
+<code>CFG-013</code>, <code>ISO-003</code>, <code>LNG-006</code>. <code>SDC-001</code> now covers every configuration
+file and layer.</p></li><li><p>Shorter text: the ISO mapping lists ISMS-only controls in one paragraph;
+approval channels (<code>GIT-061</code> to <code>GIT-066</code>), the verification standard&rsquo;s
+release-identity prose, and the relationship sections of the AI-agent
+accessibility and agent-native standards are condensed; section
+references (§) become rule IDs. The shared MCP server rules that no
+repository could meet (<code>AIA-019</code>, <code>AIA-032</code> to <code>AIA-034</code>) are retired;
+<code>AIA-018</code> keeps the SHOULD and MAY; version reporting and startup time
+move to <code>ANI-063</code> and <code>ANI-064</code>.</p></li><li><p><code>VER-002</code> alone states the no-CI rule, now including &ldquo;no
+<code>.github/workflows/</code>&rdquo;; repository-host settings are not CI.</p></li><li><p>Architecture documentation is the content of a frozen <code>architecture</code>
+specification instead of free documentation. <strong>Breaking</strong></p></li><li><p>Language idioms move from the architecture standard to the language guides.</p></li><li><p>The application profiles&rsquo; applicability record becomes <code>standards.toml</code>.</p></li><li><p>Agent-native interface rules <code>PW-AGENT-*</code> are renumbered <code>ANI-*</code>; the old
+IDs stay resolvable through a former-ID table.</p></li><li><p>Generated skills are renamed from <code>standard-&lt;group></code> to <code>s-&lt;group></code>
+(<code>ABL-042</code> reserves the <code>s-</code> prefix); <code>sync</code> and <code>install</code> remove the old
+<code>standard-*</code> skills and links. New skills <code>s-operations</code> and
+<code>s-language-guides</code>; skill descriptions updated. <strong>Breaking</strong></p></li><li><p>Skills: each description has at most about 35 words, precise triggers, and
+a &ldquo;Not for &mldr; (s-x)&rdquo; clause. New <code>s-repository-settings</code> (application
+profiles, from <code>s-application-engineering</code>) and <code>s-host-gated-release</code>
+(host phases and their conformance cases, from <code>s-release-engineering</code>).
+<code>s-security</code> lists the ISO mapping to read on demand instead of inlining
+its briefing. Skills no longer list boilerplate sections such as
+<em>Purpose and scope</em> or <em>Retired rules</em>.</p></li><li><p>The bundle lint also checks the always-on size: a skill description has at
+most 40 words and a &ldquo;Not for&rdquo; clause, a briefing at most 80 words (140 for
+the communication briefing), and the always-on briefings plus all skill
+descriptions at most 900 words.</p></li><li><p>Deterministic checks in <code>standards.py</code>, each citing its rule ID.
+<code>check</code> and <code>sync --check</code> fail on <code>.github/workflows/</code> (<code>VER-002</code>,
+<code>DOC-070</code>), on a <code>roadmap.yaml</code> that breaks the new
+<code>schemas/roadmap-v1.schema.json</code> or its references (duplicate IDs, unknown
+dependencies, absent development notes, unresolved or unfrozen specs;
+<code>RMP-041</code>), and on a harness pointer file that does not link <code>AGENTS.md</code>
+(<code>ABL-029</code>). They warn on a missing <code>[agents]</code> table (<code>ABL-015</code>) and on a
+TODO or FIXME without a ticket (<code>ARC-034</code>). <code>check-specs</code> fails on ADR file
+names or reused numbers (<code>ARC-048</code>), unresolved <code>decisions</code> in <code>SPEC.toml</code>
+(<code>SPL-027</code>), development-note names and undated or out-of-order entries
+(<code>RMP-037</code>, <code>RMP-038</code>), and <code>.agents/handover.md</code> on or at <code>main</code>
+(<code>AUS-021</code>). The bundle lint warns on retired IDs in the ISO mapping
+(<code>ISO-002</code>); <code>sync --check</code> warns on near-duplicate rules. <strong>Breaking</strong>
+for repositories with such files.</p></li><li><p>The checks also report files that are not UTF-8 or that resolve outside
+the repository, duplicate keys in <code>roadmap.yaml</code>, and a cancelled item with
+an empty <code>decisions</code> and no <code>rationale</code> (<code>RMP-020</code>). The roadmap schema
+accepts GitHub issue numbers in <code>issues</code> (<code>RMP-015</code>); an unquoted version
+or date in <code>target</code> gets a &ldquo;quote it&rdquo; fix (<code>RMP-013</code>). Without PyYAML, the
+YAML subset reader rejects input it would read differently from PyYAML. A
+ticket for <code>ARC-034</code> is <code>#123</code>, a key such as <code>PROJ-123</code>, or a URL;
+<code>UTF-8</code> and similar names do not count. A handover file on an unknown
+branch (detached HEAD) warns instead of failing.</p></li><li><p>AI-agent accessibility: the read-only MCP resource server becomes SHOULD
+(MAY until the shared server exists); the Markdown product guide and
+generative-discovery files stay required.</p></li><li><p>Agent building: skills state only the skill fields; a missing persona means
+the company default; skills need evaluation cases only when they run on
+their own; a model or technique comparison becomes an ADR only when the
+choice changes.</p></li><li><p>Accessibility: <em>WCAG 2.2 AA</em> is the binding level, plus reduced motion
+(<code>UID-008</code>); the documentation and AI-agent accessibility standards cite
+<code>UID-008</code> instead of restating it. <code>UID-006</code> no longer repeats the
+color rule of <code>UID-008</code>. <strong>Breaking</strong></p></li><li><p>Follow-ups in the brand repository, not part of this release: a chart
+palette for <code>UID-027</code>, and tokens in the <em>Design Tokens (W3C DTCG)</em>
+format.</p></li><li><p>Semantic Anchors catalog pin moved to <code>b297e1b</code> (2026-11-29). Risky
+changes (<code>GIT-058</code>), destructive CLI confirmation (<code>CLI-011</code>), and agent
+capability classes (<code>ANI-019</code>) use <em>One-Way Door / Two-Way Door Decisions</em>
+and <em>Blast Radius</em>; user documentation pages follow <em>Every Page is Page
+One</em> (<code>DOC-082</code>, new).</p></li><li><p>Semantic Anchors conventions: every standard that uses italic anchors
+links the catalog; the <em>GitHub Flow</em> deviations name the missing CI
+(<code>VER-002</code>); <code>ABL-020</code> states its three <em>Progressive Disclosure</em> levels as
+a deviation from the canonical two.</p></li><li><p>Rules that restated a Semantic Anchor now name it and keep only the
+company deviations: <code>ARC-010</code>, <code>ARC-017</code>, <code>ARC-048</code>, <code>VER-010</code>,
+<code>ABL-021</code>, <code>ABL-037</code> (<em>FMEA</em>), <code>ABL-039</code> (<em>Nelson Rules</em>), <code>AUS-013</code>
+(<em>P.A.R.A. Method</em>), <code>AUS-016</code>, <code>DOC-036</code>, <code>DOC-038</code> (<em>Inverted Pyramid
+Style</em>), <code>RDO-015</code>, <code>GIT-017</code>, <code>GIT-022</code>, <code>REF-001</code>, <code>REF-004</code>,
+<code>REF-007</code>, <code>REF-011</code>, <code>LOG-002</code>, <code>CLI-003</code>, and the EARS step of the
+spec-driven cycle.</p></li><li><p>Rules that use a catalog concept now name its Semantic Anchor: <em>Semantic
+Versioning (SemVer)</em> (<code>GIT-041</code>, <code>CMP-001</code>), <em>Property-Based Testing</em>
+(<code>VER-012</code>), <em>TDD, Chicago School</em> (<code>SDD-036</code>), <em>Testing Pyramid</em>
+(<code>SDD-020</code>), <em>Principle of Least Privilege</em> (<code>ABL-006</code>, <code>SSC-015</code>,
+<code>ANI-018</code>, <code>OPS-003</code> to <code>OPS-009</code>), <em>Poka-Yoke</em> (<code>ABL-025</code>), <em>Hemingway
+Bridge</em> (<code>AUS-023</code>), <em>50/72 Rule</em> (<code>COM-022</code>), <em>SSOT</em> (<code>DOC-080</code>),
+<em>Meaningful Human Control</em> (<code>GIT-058</code>, <code>ABL-007</code>), <em>Defense in Depth</em>
+(<code>SEC-022</code>, <code>SEC-031</code>), and <em>Blast Radius</em> (<code>SCT-004</code>).</p></li></ul><h2 id=removed>Removed<a class=heading-anchor href=#removed aria-label="Link to this heading">#</a></h2><ul><li><code>security-and-software-supply-chain.md</code>, split into the three security
+files above; no rule was dropped. <strong>Breaking</strong></li><li>The rule that vision and architecture are documentation, not contracts.</li><li><code>ARC-018</code> (Rule of Three), now part of <em>DRY (Don&rsquo;t Repeat Yourself)</em> in
+<code>ARC-017</code>.</li></ul><h2 id=migration>Migration<a class=heading-anchor href=#migration aria-label="Link to this heading">#</a></h2><ol><li>Install v3.0.0 (the scripts need Python 3.11 or newer), then create
+<code>standards.toml</code> in the repository root, including <code>[agents]</code> when the
+repository uses AI agents (<code>ABL-015</code>).</li><li>On one <code>chore/</code> branch: commit <code>mkdir -p docs && git mv spec docs/specs</code>
+alone, then commit <code>git mv dev-notes docs/dev-notes</code> with updated <code>devNote</code>
+paths, documentation links, and agent-instruction paths, and squash-merge
+per <code>MIG-002</code> and <code>MIG-007</code>. Frozen hash manifests and tags stay valid.</li><li>Move existing ADRs to <code>docs/adrs/NNNN-&lt;slug>.md</code>; move architecture
+documentation into an <code>architecture</code> specification at its next change.</li><li>Before the next specification version freezes, draft and freeze a
+<code>concept</code> or <code>architecture</code> specification (<code>SPL-005</code>; a small product MAY
+use one <code>architecture</code> specification with a <code>## Concept</code> section).</li><li>New specification versions carry <code>kind</code> and <code>basis</code> and a
+<code>## Security and data</code> section in <code>requirements.md</code>; frozen legacy
+versions stay valid as <code>feature</code>.</li><li>Update links to <code>security-and-software-supply-chain.md</code>.</li><li>Repositories with the <code>ui</code> profile: create <code>DESIGN.md</code> with the
+sections of <code>UID-012</code> and record the brand version (<code>UID-011</code>); use the
+<code>s-design-system</code> skill.</li><li>Create the security test plan of <code>SCT-007</code> with the verification checks,
+one row per applicable class of the <code>SCT</code> checklist and a reason for each
+class that does not apply.</li><li>Review the code against the new MUST rules <code>SEC-029</code> to <code>SEC-034</code> and
+<code>VER-044</code>, and fix gaps or record exceptions (<code>PRF-036</code>).</li><li>Repositories with the <code>mcp-server</code> profile: check each server against
+<code>ANI-053</code> to <code>ANI-070</code>; add the list fixtures, the conformance test, and
+the agent evaluation, and fix gaps or record exceptions
+(<code>PRF-036</code>). Use the <code>s-mcp-server</code> skill.</li><li>Run <code>python3 .standards/standards.py check</code> and
+<code>python3 .standards/standards.py check-specs --base main</code>.</li></ol><p><a href=https://github.com/projectious-work/standards/releases/tag/v3.0.0 target=_blank rel="noopener noreferrer">GitHub release v3.0.0<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a></p></article><article class="prose print-page" id=changelog><h1>v2.3.0</h1><p class=lede>All changes of version v2.3.0.</p><h2 id=added>Added<a class=heading-anchor href=#added aria-label="Link to this heading">#</a></h2><ul><li>Agent building: definitions add context, authority, and output examples;
+named agents keep their role visible and disclose AI in external messages;
+instructions carry no emotional appeals, rewards, or invented urgency;
+skill authoring rules (frontmatter with when and when not, declared inputs
+and outputs, <code>references/</code> loaded on need, function-named chaining);
+review cadence (at least quarterly) with sessions that end in an approved
+definition diff.</li><li>Agent use: agents draft outward-facing text for a person to send, unless
+their authority grants a bounded message class; batch-run rules (plan
+questions first, resumable progress, category with action per item,
+escalations as one batch); simulated personas are labelled and never count
+as evidence.</li></ul><h2 id=changed>Changed<a class=heading-anchor href=#changed aria-label="Link to this heading">#</a></h2><ul><li>User-interface design: the brand repository&rsquo;s released brand contract is
+authoritative; standards and skills never restate brand values.</li></ul><p><a href=https://github.com/projectious-work/standards/releases/tag/v2.3.0 target=_blank rel="noopener noreferrer">GitHub release v2.3.0<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a></p></article><article class="prose print-page" id=changelog><h1>v2.2.0</h1><p class=lede>All changes of version v2.2.0.</p><h2 id=added>Added<a class=heading-anchor href=#added aria-label="Link to this heading">#</a></h2><ul><li><code>standards/agent-building.md</code>: agent definitions state job, persona as Big
+Five (OCEAN) levels with a company default profile, instructions, tools,
+model, and evaluation; design with DMADV, SOTA check, control-chart evals.</li><li><code>standards/agent-use.md</code>: what to delegate (Value Stream Mapping), open
+work (GTD), knowledge and memory (BASB), improvement (PDCA), adoption (Team
+Topologies, Kotter).</li><li><code>standards/user-interface-design.md</code>: Dieter Rams, Progressive Disclosure,
+Apple HIG, Adobe Spectrum as behavior reference, Bringhurst typography,
+accessibility for all interfaces.</li><li><code>standards/command-line-interface-design.md</code>: a shared CLI baseline and
+three command-grammar styles to choose from per CLI (Unix utility,
+verb–resource as in kubectl, object–action as in OpenStackClient), recorded
+in an ADR; part of the <code>standard-application-engineering</code> skill.</li><li>Skills <code>standard-agent-building</code>, <code>standard-agent-use</code>, <code>standard-ui-design</code>;
+application profile &ldquo;AI agent&rdquo;.</li><li>Semantic Anchors applied across the standards: KISS, YAGNI, Deep Modules,
+Conway&rsquo;s Law, DRY, CUPID, GoF, Design by Contract, Defensive Programming,
+ISO/IEC 25010, SOTA (architecture); Chesterton&rsquo;s Fence (refactoring);
+50/72 Rule (commits, titles up to 72 characters); OWASP Top 10 (security);
+Plain Language, ASD-STE100, Progressive Disclosure, MECE (documentation);
+Pyramid Principle, MECE, Plain Language (communication); Unix
+Philosophy (CLI design); Laddering, MECE tasks, ISO/IEC 25010, PDCA
+(spec-driven cycle).</li></ul><h2 id=changed>Changed<a class=heading-anchor href=#changed aria-label="Link to this heading">#</a></h2><ul><li>Squash-merge titles may not exceed 72 characters (<em>50/72 Rule</em>); before,
+there was no limit.</li><li>Refactoring procedure gains a <em>Chesterton&rsquo;s Fence</em> step (steps renumbered
+2–7). Untrusted input is validated where it enters and again before
+filesystem or process use. Security, refactoring, and documentation
+briefings name their new rules.</li><li>Semantic Anchors catalog pin moved to <code>6554641a</code> (2026-11-06); anchor names
+aligned with catalog titles (SOLID Principles, Test Double (Meszaros),
+Domain-Driven Design according to Evans).</li></ul><p><a href=https://github.com/projectious-work/standards/releases/tag/v2.2.0 target=_blank rel="noopener noreferrer">GitHub release v2.2.0<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a></p></article><article class="prose print-page" id=changelog><h1>v2.1.0</h1><p class=lede>All changes of version v2.1.0.</p><h2 id=changed>Changed<a class=heading-anchor href=#changed aria-label="Link to this heading">#</a></h2><ul><li>Resolved contradictions across the standards: release tags bind the approved
+tree (artifacts precede the squash commit); roadmap <code>done</code> and <code>released</code>
+are set by follow-up <code>chore/</code> pull requests; product releases always use
+SemVer; no secret in any configuration layer; side-effect-free MCP tools are
+outside the agent-native standard; stdio MCP servers log to stderr; the
+execution budget no longer assumes CI.</li><li>A final release may differ from its last accepted release candidate only in
+version metadata and changelog (previously: not silently).</li><li>Added the MCP server application profile and a conventions section
+(Semantic Anchors pin, RFC 2119 keywords, briefings) in <code>standards/README.md</code>;
+every standard using anchors points to it.</li><li>Condensed duplicated rules into references (Git spec and release record,
+host-phase coverage, documentation roadmap section, test-ready definition)
+and shortened several agent briefings without changing rules.</li><li>Shortened the release-note template to one paragraph, removed the aibox
+example paragraphs and non-normative reference links, merged two
+AI-accessibility principles into the MCP tools section, moved TUI layout
+tests into the host-phase operator contract, and reduced the communication
+pre-send check to a reference to its rules.</li></ul><p><a href=https://github.com/projectious-work/standards/releases/tag/v2.1.0 target=_blank rel="noopener noreferrer">GitHub release v2.1.0<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a></p></article><article class="prose print-page" id=changelog><h1>v2.0.0</h1><p class=lede>All changes of version v2.0.0.</p><h2 id=added>Added<a class=heading-anchor href=#added aria-label="Link to this heading">#</a></h2><ul><li><code>standards/specification-layout-and-lifecycle.md</code>: every feature has a
+specification in self-sufficient <code>spec/&lt;slug>/vN/</code> directories (<code>SPEC.toml</code>,
+EARS requirements, interface catalog, journeys); freezing by owner
+approval, <code>FREEZE.sha256</code>, squash merge, and tag <code>spec/&lt;slug>/vN</code>; frozen
+versions are never edited or deleted.</li><li><code>standards.py check-specs [--base &lt;ref>]</code> validates layout, freeze hashes,
+tags, <code>CHANGES.md</code>, and immutability.</li><li>Roadmap field <code>specs</code> (<code>&lt;slug>@vN</code>).</li></ul><h2 id=changed>Changed<a class=heading-anchor href=#changed aria-label="Link to this heading">#</a></h2><ul><li><strong>Breaking:</strong> the spec-driven cycle freezes specification versions per
+feature instead of a phase contract; a phase references its features'
+specifications.</li><li><strong>Breaking:</strong> spec branches are always versioned: <code>spec/[&lt;issue>-]&lt;slug>-vN</code>.</li><li>The small-change path freezes the next specification version first.</li></ul><p><a href=https://github.com/projectious-work/standards/releases/tag/v2.0.0 target=_blank rel="noopener noreferrer">GitHub release v2.0.0<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a></p></article><article class="prose print-page" id=changelog><h1>v1.0.0</h1><p class=lede>All changes of version v1.0.0.</p><h2 id=added>Added<a class=heading-anchor href=#added aria-label="Link to this heading">#</a></h2><ul><li>First public release of the projectious.work standards: 18 standards,
+agent skills, and <code>scripts/standards.py</code> to install, regenerate, and check
+them in a repository.</li></ul><p><a href=https://github.com/projectious-work/standards/releases/tag/v1.0.0 target=_blank rel="noopener noreferrer">GitHub release v1.0.0<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a></p></article></main></body></html>

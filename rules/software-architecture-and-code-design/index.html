@@ -1,0 +1,431 @@
+<!doctype html><html lang=en dir=ltr data-a11y=auto data-surface=navy data-code=adaptive data-search-index=/standards/index.json><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Software architecture and code design standard &#183; projectious.work standards</title><meta name=description content="This standard defines the default structure of projectious.work software: how boundaries, modules, and code are shaped, how a running unit holds state and passes work, when code is …"><meta property="og:site_name" content="projectious.work standards"><meta property="og:title" content="Software architecture and code design standard"><meta property="og:description" content="This standard defines the default structure of projectious.work software: how boundaries, modules, and code are shaped, how a running unit holds state and passes work, when code is …"><meta property="og:type" content="article"><meta property="og:url" content="https://projectious-work.github.io/standards/rules/software-architecture-and-code-design/"><meta property="og:locale" content="en"><meta name=twitter:card content="summary_large_image"><meta name=twitter:title content="Software architecture and code design standard"><meta name=twitter:description content="This standard defines the default structure of projectious.work software: how boundaries, modules, and code are shaped, how a running unit holds state and passes work, when code is …"><meta property="og:image" content="https://projectious-work.github.io/standards/images/social-preview.png"><meta name=twitter:image content="https://projectious-work.github.io/standards/images/social-preview.png"><link rel=alternate hreflang=en href=https://projectious-work.github.io/standards/rules/software-architecture-and-code-design/><link rel=alternate hreflang=x-default href=https://projectious-work.github.io/standards/rules/software-architecture-and-code-design/><link rel=canonical href=https://projectious-work.github.io/standards/rules/software-architecture-and-code-design/><script type=application/ld+json>{"@context":"https://schema.org","@type":"WebPage","description":"This standard defines the default structure of projectious.work software: how boundaries, modules, and code are shaped, how a running unit holds state and passes work, when code is …","headline":"Software architecture and code design standard","image":"https://projectious-work.github.io/standards/images/social-preview.png","inLanguage":"en","name":"Software architecture and code design standard","url":"https://projectious-work.github.io/standards/rules/software-architecture-and-code-design/"}</script><script type=application/ld+json>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://projectious-work.github.io/standards/","name":"Home","position":1},{"@type":"ListItem","item":"https://projectious-work.github.io/standards/rules/","name":"Standards","position":2},{"@type":"ListItem","item":"https://projectious-work.github.io/standards/rules/software-architecture-and-code-design/","name":"Software architecture and code design standard","position":3}]}</script><link rel=icon href=/standards/logo/icon-light.svg type=image/svg+xml><link rel=apple-touch-icon href=/standards/logo/apple-touch-icon-180.png><link rel=stylesheet href=/standards/css/main.b61748678c33b7b648b6ed6394c9002caaaf339e3ab9ca8f9fd8afcbd567c9bd.css integrity="sha256-thdIZ4wzt7ZItu1jlMkALKqvM546ucqPn9ivy9Vnyb0="><meta http-equiv=Content-Security-Policy content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'"><script src=/standards/js/theme.ea0d847c3c554cd12776cfe2b6085b55e3cae57341b2b26cb88130e8a9e6c1a893f32d57b13632f3c310c8f9baab0de4.js integrity=sha384-6g2EfDxVTNEnds/itghbVePK5XNBsrJsuIEw6KnmwaiT8y1XsTYy88MQyPm6qw3k crossorigin=anonymous></script><link rel=alternate type=text/markdown href=https://projectious-work.github.io/standards/rules/software-architecture-and-code-design/index.md></head><body><a class=skip-link href=#main>Skip to content</a><header class=header><button class="iconbtn target header__burger" type=button data-sidebar-toggle aria-expanded=false aria-label=Menu>
+<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></span>
+</button>
+<a class=header__brand href=/standards/><img class="header__mark header__mark--light" src=/standards/logo/icon-light.svg alt width=26 height=26>
+<img class="header__mark header__mark--dark" src=/standards/logo/icon-dark.svg alt width=26 height=26>
+<span>standards</span></a><nav class=header__nav aria-label="Main navigation"><a href=/standards/docs/getting-started/>Getting started</a>
+<a href=/standards/docs/>Documentation</a>
+<a href=/standards/rules/ aria-current=true>Standards</a>
+<a href=/standards/docs/roadmap/>Roadmap</a>
+<a href=/standards/changelog/>Releases</a></nav><div class=searchbox data-search data-empty="No results"><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="m21 21-6.65-6.65"/></svg></span>
+<input type=search placeholder="Search documentation" aria-label=Search autocomplete=off>
+<kbd>Ctrl K</kbd><div class=results role=listbox aria-label=Search></div></div><div class=header__tools><div class=menu><button class="iconbtn target" type=button data-menu-trigger aria-expanded=false aria-haspopup=true aria-label="Accessibility options">
+<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8.5h.01"/><path d="M8.5 11h7"/><path d="M12 11v3l2 3.5"/><path d="m12 14-2 3.5"/></svg></span></button><div class=menu__panel role=menu><div class=menu__label>Text size</div><button type=button role=menuitemradio aria-checked=false data-a11y-set=data-font-size data-a11y-value=lg>112%</button>
+<button type=button role=menuitemradio aria-checked=false data-a11y-set=data-font-size data-a11y-value=xl>125%</button>
+<button type=button role=menuitemradio aria-checked=false data-a11y-set=data-font-size data-a11y-value=xxl>150%</button>
+<button type=button role=menuitemradio aria-checked=false data-a11y-set=data-font-size data-a11y-value=xxxl>200%</button><div class=menu__label>Reading</div><button type=button role=menuitemcheckbox aria-checked=false data-a11y-set=data-contrast data-a11y-value=high>High contrast</button>
+<button type=button role=menuitemcheckbox aria-checked=false data-a11y-set=data-focus data-a11y-value=strong>Strong focus ring</button>
+<button type=button role=menuitemcheckbox aria-checked=false data-a11y-set=data-link-underline data-a11y-value=on>Underline links</button>
+<button type=button role=menuitemcheckbox aria-checked=false data-a11y-set=data-motion data-a11y-value=reduced>Reduce motion</button>
+<button type=button role=menuitemcheckbox aria-checked=false data-a11y-set=data-text-spacing data-a11y-value=loose>Loose text spacing</button></div></div><div class=menu><button class="iconbtn target" type=button data-menu-trigger aria-expanded=false aria-haspopup=true aria-label="Colour mode">
+<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2"/><path d="M12 19v2"/><path d="M5.6 5.6 7 7"/><path d="M17 17l1.4 1.4"/><path d="M3 12h2"/><path d="M19 12h2"/><path d="M7 17l-1.4 1.4"/><path d="M18.4 5.6 17 7"/></svg></span></button><div class=menu__panel role=menu><div class=menu__label>Appearance</div><button type=button role=menuitemradio data-mode=light aria-checked=false><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2"/><path d="M12 19v2"/><path d="M5.6 5.6 7 7"/><path d="M17 17l1.4 1.4"/><path d="M3 12h2"/><path d="M19 12h2"/><path d="M7 17l-1.4 1.4"/><path d="M18.4 5.6 17 7"/></svg></span>Light</button>
+<button type=button role=menuitemradio data-mode=navy aria-checked=false><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 009 9 9 9 0 11-9-9z"/></svg></span>Dark navy</button>
+<button type=button role=menuitemradio data-mode=dark aria-checked=false><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 009 9 9 9 0 11-9-9z"/></svg></span>Dark deep</button>
+<button type=button role=menuitemradio data-mode=system aria-checked=false><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M7 20h10"/><path d="M9 16v4"/><path d="M15 16v4"/></svg></span>System</button></div></div><a class="iconbtn target header__github" href=https://github.com/projectious-work/standards aria-label=GitHub><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20c-4 1.5-4-2.5-6-3m12 5v-3.9a3.4 3.4.0 00-1-2.6c3-.3 5-1.6 5-5.9.0-1.1-.4-2.1-1-3 .3-1 .3-2-.1-3 0 0-1.2-.3-3.5 1.3a10 10 0 00-5 0C7.1 3.2 5.9 3.5 5.9 3.5c-.4 1-.4 2-.1 3-.7.9-1 1.9-1 3 0 4.3 2 5.6 5 5.9-.5.6-.8 1.3-1 2.1V22"/></svg></span></a></div></header><div class=docs><nav class=sidebar aria-label="Documentation navigation" data-open=false data-sidebar-state-key=pw:sidebar:/standards/><nav class=drawer__main aria-label="Main navigation"><a href=/standards/docs/getting-started/>Getting started</a>
+<a href=/standards/docs/>Documentation</a>
+<a href=/standards/rules/ aria-current=true>Standards</a>
+<a href=/standards/docs/roadmap/>Roadmap</a>
+<a href=/standards/changelog/>Releases</a>
+<a class=drawer__github href=https://github.com/projectious-work/standards><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20c-4 1.5-4-2.5-6-3m12 5v-3.9a3.4 3.4.0 00-1-2.6c3-.3 5-1.6 5-5.9.0-1.1-.4-2.1-1-3 .3-1 .3-2-.1-3 0 0-1.2-.3-3.5 1.3a10 10 0 00-5 0C7.1 3.2 5.9 3.5 5.9 3.5c-.4 1-.4 2-.1 3-.7.9-1 1.9-1 3 0 4.3 2 5.6 5 5.9-.5.6-.8 1.3-1 2.1V22"/></svg></span>GitHub</a></nav><label class=sidebar__filter><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="m21 21-6.65-6.65"/></svg></span>
+<input type=search data-sidebar-filter placeholder="Filter pages" aria-label="Filter pages" autocomplete=off></label><div class=sidebar__empty data-sidebar-empty hidden>No results</div><div class=sidebar__heading><div class=sidebar__group>Standards</div><button class=sidebar__groups-toggle type=button data-sidebar-groups-toggle aria-expanded=false data-expand-label="Expand all" data-collapse-label="Collapse all" aria-label="Expand all" title="Expand all">
+<span class=sidebar__expand-icon><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 11v8l3-3m-6 0 3 3"/><path d="M9 7h1"/><path d="M14 7h1"/><path d="M19 7h1"/><path d="M4 7h1"/></svg></span>
+</span><span class=sidebar__collapse-icon><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 13V5L9 8m6 0-3-3"/><path d="M9 17h1"/><path d="M14 17h1"/><path d="M19 17h1"/><path d="M4 17h1"/></svg></span></span></button></div><a href=/standards/rules/>Overview</a>
+<a href=/standards/rules/about/>About the standards</a>
+<a href=/standards/rules/agent-building/>Agent building standard</a>
+<a href=/standards/rules/agent-communication/>Agent communication standard</a>
+<a href=/standards/rules/agent-execution-budget/>Agent execution budget standard</a>
+<a href=/standards/rules/agent-use/>Agent use standard</a>
+<a href=/standards/rules/agent-native-product-interfaces/>Agent-native product interfaces</a>
+<a href=/standards/rules/ai-agent-accessibility-and-generative-discovery/>AI-agent accessibility and generative discovery</a>
+<a href=/standards/rules/application-configuration/>Application configuration standard</a>
+<a href=/standards/rules/application-output-logging-and-evidence/>Application output, logging, and evidence standard</a>
+<a href=/standards/rules/application-profiles/>Application profiles for engineering standards</a>
+<a href=/standards/rules/application-security/>Application security standard</a>
+<a href=/standards/rules/architecture-style-decisions/>Architecture style decisions standard</a>
+<a href=/standards/rules/command-line-interface-design/>Command-line interface design standard</a>
+<a href=/standards/rules/compatibility-and-machine-interfaces/>Compatibility and machine-interface standard</a>
+<a href=/standards/rules/eu-obligations/>EU obligations checklist</a>
+<a href=/standards/rules/evidence-led-work/>Evidence-led work</a>
+<a href=/standards/rules/git-branching-and-releases/>Git branching and release standard</a>
+<a href=/standards/rules/host-gated-release-conformance/>Host-gated release conformance</a>
+<a href=/standards/rules/html-result-pages/>HTML result pages</a>
+<a href=/standards/rules/human-controlled-host-phase-execution/>Human-controlled host-phase execution standard</a>
+<a href=/standards/rules/iso-27001-control-mapping/>ISO/IEC 27001:2022 control mapping</a><details data-sidebar-group=/standards/rules/languages/><summary><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span><span>Language guides</span></summary><div><a href=/standards/rules/languages/>Overview</a>
+<a href=/standards/rules/languages/ansible/>Ansible language guide</a>
+<a href=/standards/rules/languages/c/>C language guide</a>
+<a href=/standards/rules/languages/cpp/>C++ language guide</a>
+<a href=/standards/rules/languages/dockerfile/>Dockerfile language guide</a>
+<a href=/standards/rules/languages/go/>Go language guide</a>
+<a href=/standards/rules/languages/web/>HTML and CSS language guide</a>
+<a href=/standards/rules/languages/markdown/>Markdown language guide</a>
+<a href=/standards/rules/languages/python/>Python language guide</a>
+<a href=/standards/rules/languages/rust/>Rust language guide</a>
+<a href=/standards/rules/languages/shell/>Shell language guide</a>
+<a href=/standards/rules/languages/sql/>SQL language guide</a>
+<a href=/standards/rules/languages/terraform/>Terraform and HCL language guide</a>
+<a href=/standards/rules/languages/typescript/>TypeScript and JavaScript language guide</a>
+<a href=/standards/rules/languages/yaml/>YAML language guide</a>
+<a href=/standards/rules/languages/zig/>Zig language guide</a></div></details><a href=/standards/rules/language-guides/>Language guides standard</a>
+<a href=/standards/rules/model-routing/>Model routing standard</a>
+<a href=/standards/rules/open-source-documentation-strategy/>Open-source documentation strategy</a>
+<a href=/standards/rules/operations-and-deployment/>Operations and deployment standard</a>
+<a href=/standards/rules/product-roadmap-and-development-evidence/>Product roadmap and development evidence standard</a>
+<a href=/standards/rules/realtime-simulation/>Real-time simulation standard</a>
+<a href=/standards/rules/refactoring/>Refactoring standard</a>
+<a href=/standards/rules/repository-documentation/>Repository documentation standard</a>
+<a href=/standards/rules/secrets-data-and-cryptography/>Secrets, data, and cryptography standard</a>
+<a href=/standards/rules/security-testing/>Security testing standard</a>
+<a href=/standards/rules/software-architecture-and-code-design/ aria-current=page>Software architecture and code design standard</a>
+<a href=/standards/rules/software-supply-chain/>Software supply chain standard</a>
+<a href=/standards/rules/software-verification-and-release-engineering/>Software verification and release-engineering standard</a>
+<a href=/standards/rules/spec-driven-development-cycle/>Spec-driven development cycle standard</a>
+<a href=/standards/rules/specification-layout-and-lifecycle/>Specification layout and lifecycle standard</a>
+<a href=/standards/rules/standard-design/>Standard design</a>
+<a href=/standards/rules/user-interface-design/>User-interface design standard</a>
+<a href=/standards/rules/working-agreement/>Working agreement</a></nav><main id=main class=docs__main><nav class=crumbs aria-label=Breadcrumbs><a href=/standards/>Home</a>
+<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+<a href=/standards/rules/>Standards</a>
+<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+<span aria-current=page>Software architecture and code design standard</span></nav><details class=toc-mobile><summary><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11"/><path d="M9 12h11"/><path d="M9 18h11"/><path d="M5 6h.01"/><path d="M5 12h.01"/><path d="M5 18h.01"/></svg></span><span>On this page</span><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><nav aria-label="On this page"><nav id=TableOfContents><ul><li><a href=#purpose-and-scope>Purpose and scope</a></li><li><a href=#principles>Principles</a></li><li><a href=#boundaries-hexagonal-architecture>Boundaries: Hexagonal Architecture</a></li><li><a href=#inside-the-core-clean-architecture>Inside the core: Clean Architecture</a></li><li><a href=#modules>Modules</a></li><li><a href=#modularization-levels>Modularization levels</a><ul><li><a href=#the-module-tree-level-advanced>The module tree (level <code>advanced</code>)</a></li></ul></li><li><a href=#code-conventions>Code conventions</a></li><li><a href=#code-as-agent-input>Code as agent input</a></li><li><a href=#comments-and-documentation-in-code>Comments and documentation in code</a></li><li><a href=#feature-flags-and-debug-code>Feature flags and debug code</a></li><li><a href=#testing-consequences>Testing consequences</a></li><li><a href=#architecture-documentation>Architecture documentation</a></li><li><a href=#diagrams>Diagrams</a><ul><li><a href=#drawings-in-specifications>Drawings in specifications</a></li><li><a href=#procedure>Procedure</a></li></ul></li><li><a href=#runtime-structure>Runtime structure</a></li><li><a href=#performance>Performance</a></li><li><a href=#finding-bottlenecks>Finding bottlenecks</a></li><li><a href=#retired-rules>Retired rules</a></li><li><a href=#agent-briefing>Agent briefing</a></li></ul></nav></nav></details><div class=pagetools><button type=button data-copy-markdown=/standards/rules/software-architecture-and-code-design/index.md data-copied=Copied>
+<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6A2 2 0 004 6v8a2 2 0 002 2h2"/></svg></span><span>Copy as Markdown</span>
+</button>
+<a href=/standards/rules/software-architecture-and-code-design/index.md><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 001 1h4"/><path d="M19 12V8l-5-5H7A2 2 0 005 5v14a2 2 0 002 2h6"/><path d="m9 13-2 2 2 2"/><path d="m13 13 2 2-2 2"/></svg></span>View Markdown</a>
+<a href=/standards/rules/print.html><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 9V4H7v5"/><path d="M7 15H5a2 2 0 01-2-2v-2a2 2 0 012-2h14a2 2 0 012 2v2a2 2 0 01-2 2h-2"/><rect x="7" y="13" width="10" height="7" rx="1"/></svg></span>Print this section</a></div><article class=prose><h1>Software architecture and code design standard</h1><p class=lede>This standard defines the default structure of projectious.work software: how boundaries, modules, and code are shaped, how a running unit holds state and passes work, when code is optimized, and how architecture is documented.</p><h2 id=purpose-and-scope>Purpose and scope<a class=heading-anchor href=#purpose-and-scope aria-label="Link to this heading">#</a></h2><p>This standard defines the default structure of projectious.work software:
+how boundaries, modules, and code are shaped, how a running unit holds
+state and passes work, when code is optimized, and how architecture is
+documented. It applies to applications with domain logic and external
+integrations — CLIs, services, workers, and MCP servers. Libraries apply the
+inner rules and leave composition to their host. Language-specific tools and
+rules live in the <a href=/standards/rules/language-guides/>language guides</a>.</p><p>Terms in <em>italics</em> are <a href=https://github.com/llm-coding/Semantic-Anchors/tree/b297e1b84b6d8f72db99700f8cde033fdb387d03 target=_blank rel="noopener noreferrer">Semantic Anchors<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a>; see
+<a href=/standards/rules/about/#conventions>README</a>.</p><h2 id=principles>Principles<a class=heading-anchor href=#principles aria-label="Link to this heading">#</a></h2><ul><li><p>The core does not know its delivery mechanism or infrastructure
+(<code>ARC-007</code>, <code>ARC-008</code>).</p></li><li><p><strong>ARC-002</strong> Each architectural frame has one job; frames are not mixed into
+vague hybrids.</p></li><li><p><strong>ARC-003</strong> Module boundaries are as deliberate as service boundaries.</p></li><li><p><strong>ARC-004</strong> Architecture documentation records what a reader cannot recover
+from the code, especially decisions and their reasons.</p></li><li><p><strong>ARC-005</strong> The simplest design that meets the specification wins (<em>KISS
+Principle</em>); nothing is built for a need the specification does not state
+(<em>YAGNI (You Aren&rsquo;t Gonna Need It)</em>).</p></li><li><p><strong>ARC-081</strong> Before new code is written, its author SHOULD read the code that the
+change touches and take the first of these that fully solves the task:</p><ol><li>no code, because the specification does not ask for it;</li><li>what the repository already has, used the way the code around it does;</li><li>the standard library or a feature of the platform;</li><li>a dependency that is already installed; and</li><li>the least new code that works.</li></ol><p>A new dependency follows <code>SSC-001</code> and <code>SSC-032</code>. Input validation, error handling,
+security, accessibility, and tests are part of the task and are never left out to
+save code.</p></li><li><p><strong>ARC-091</strong> A change SHOULD remove what it makes unused: functions, parameters, settings,
+imports, dependencies, and the tests and documents that only served them. Before that,
+its author searches for uses by name, also in templates, configuration, and other
+languages, because a tool does not see every call.</p><ul><li>What is part of a public interface is deprecated and removed as its contract says.</li><li>What was unused before the change is named in the pull request, not removed
+(<code>WRK-003</code>).</li></ul></li></ul><h2 id=boundaries-hexagonal-architecture>Boundaries: Hexagonal Architecture<a class=heading-anchor href=#boundaries-hexagonal-architecture aria-label="Link to this heading">#</a></h2><p><em>Hexagonal Architecture</em> governs the system boundary:</p><ul><li><strong>ARC-006</strong> Domain and application form the core. Public functionality
+lives there.</li><li><strong>ARC-007</strong> The core defines ports (interfaces) for everything external: CLI
+and MCP entry points, filesystems, processes, container engines, Git,
+network services, model providers, clocks, and randomness.</li><li><strong>ARC-008</strong> Adapters implement ports. Dependencies point inward only; the
+core never imports an adapter.</li><li><strong>ARC-009</strong> A composition root at the edge (the program&rsquo;s <code>main</code>, server
+bootstrap, or test harness) wires adapters to ports.</li></ul><h2 id=inside-the-core-clean-architecture>Inside the core: Clean Architecture<a class=heading-anchor href=#inside-the-core-clean-architecture aria-label="Link to this heading">#</a></h2><p><strong>ARC-010</strong> <em>Clean Architecture</em> governs the inside of the core.</p><h2 id=modules>Modules<a class=heading-anchor href=#modules aria-label="Link to this heading">#</a></h2><ul><li><strong>ARC-011</strong> Cut the core along bounded contexts (<em>Domain-Driven Design
+according to Evans</em>, tactical patterns). Use one Ubiquitous Language: the
+same terms in specification, code, tests, CLI output, and documentation.</li><li><strong>ARC-012</strong> Code never crosses a bounded context: one context does not use
+another context&rsquo;s entities, terms, or storage. Contexts meet only at an
+explicit module API that translates between their languages.</li><li><strong>ARC-013</strong> Modules are <em>Deep Modules</em>: a small interface over substantial
+behavior. Do not split code into shallow pass-through layers.</li><li><strong>ARC-014</strong> Module boundaries follow ownership, because the structure will
+mirror the owning teams (<em>Conway&rsquo;s Law</em>): one owner per module. A
+repository holds one concern.</li><li><strong>ARC-015</strong> Modules are feature-centric and own their data and state. They
+communicate only through explicit module APIs and never reach into another
+module&rsquo;s internal types, tables, or files.</li><li><strong>ARC-016</strong> Module and package dependencies are acyclic.</li><li><strong>ARC-017</strong> Code follows <em>DRY (Don&rsquo;t Repeat Yourself)</em>, including its
+Rule of Three.</li></ul><h2 id=modularization-levels>Modularization levels<a class=heading-anchor href=#modularization-levels aria-label="Link to this heading">#</a></h2><ul><li><p><strong>ARC-072</strong> A repository sets one level as <code>architecture.modularization</code> in
+<code>standards.toml</code>. Changing it is an architecture decision (<code>ARC-048</code>).</p><div class=tablewrap tabindex=0 role=region aria-label=Table><table><thead><tr><th>Level</th><th>Rules that apply</th><th>For</th></tr></thead><tbody><tr><td><code>none</code></td><td><code>ARC-006</code> to <code>ARC-016</code> and their checks in <code>ARC-070</code> do not apply</td><td>scripts, documentation, prototypes</td></tr><tr><td><code>minimal</code> (default)</td><td><code>ARC-006</code> to <code>ARC-016</code>, <code>ARC-070</code></td><td>applications and libraries</td></tr><tr><td><code>advanced</code></td><td>as <code>minimal</code>, plus the module tree: <code>ARC-073</code> to <code>ARC-078</code></td><td>large codebases whose boundaries must hold, or several teams or agents at work in parallel</td></tr></tbody></table></div><p><code>advanced</code> is not free. In a pilot on a tool of 3,600 lines, agents were as
+correct with the tree as without it and used 7% more tokens, 20% on a
+change that crossed modules. Larger codebases are not measured yet.</p></li></ul><h3 id=the-module-tree-level-advanced>The module tree (level <code>advanced</code>)<a class=heading-anchor href=#the-module-tree-level-advanced aria-label="Link to this heading">#</a></h3><p>The tree shows who owns what. Dependencies are a second, restricted graph on
+top of it.</p><ul><li><strong>ARC-073</strong> Modules form a tree. Each module hides one decision that can
+change on its own. Code outside a module uses only the module&rsquo;s public API;
+its submodules are private to it and lie inside its path.</li><li><strong>ARC-074</strong> A module uses its siblings and the siblings of its ancestors. It
+does not use its own parent, and at no level do siblings depend on each
+other in a cycle.</li><li><strong>ARC-075</strong> Shared code lives at the lowest common parent of its users.
+Code that everything needs goes into one small foundation module.</li><li><strong>ARC-076</strong> A module is not split further when a part would not change
+independently, when its interface would be nearly as complex as its content
+(<code>ARC-013</code>), when it cannot be tested through its own API, or when it needs
+its parent&rsquo;s internals.</li><li><strong>ARC-077</strong> The tree is declared in the module map <code>modules.toml</code> in the
+repository root: for each module its <code>id</code> (<code>parent/name</code>), <code>path</code>, what it
+<code>owns</code>, the files of its public <code>api</code>, and the modules it <code>uses</code>. The map
+MAY stop at any depth. It changes in the same pull request as the code.
+<code>boundary_check</code> names the command that compares the code with the tree;
+that command is a fitness function in the local fast gate (<code>ARC-070</code>).
+<code>standards.py check</code> validates the map itself.</li><li><strong>ARC-078</strong> Agents read the map first, then only the modules the task
+touches and the public APIs these use. A <code>feature</code> specification names the
+modules it changes. A change that crosses many modules is a reason to review
+the cut, not a prohibition.</li></ul><p>Example (informative):</p><div class=code><div class=code__bar><span class=code__name>toml</span>
+<button class=code__copy type=button data-copied=Copied><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6A2 2 0 004 6v8a2 2 0 002 2h2"/></svg></span><span>Copy</span></button></div><div class=highlight><pre tabindex=0 class=chroma><code class=language-toml data-lang=toml><span class=line><span class=cl><span class=nx>schema</span> <span class=p>=</span> <span class=mi>1</span>
+</span></span><span class=line><span class=cl><span class=nx>boundary_check</span> <span class=p>=</span> <span class=s2>&#34;lint-imports&#34;</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=p>[[</span><span class=nx>module</span><span class=p>]]</span>
+</span></span><span class=line><span class=cl><span class=nx>id</span> <span class=p>=</span> <span class=s2>&#34;billing&#34;</span>
+</span></span><span class=line><span class=cl><span class=nx>path</span> <span class=p>=</span> <span class=s2>&#34;src/billing&#34;</span>
+</span></span><span class=line><span class=cl><span class=nx>owns</span> <span class=p>=</span> <span class=s2>&#34;How an order becomes an invoice&#34;</span>
+</span></span><span class=line><span class=cl><span class=nx>api</span> <span class=p>=</span> <span class=p>[</span><span class=s2>&#34;src/billing/__init__.py&#34;</span><span class=p>]</span>
+</span></span><span class=line><span class=cl><span class=nx>uses</span> <span class=p>=</span> <span class=p>[</span><span class=s2>&#34;foundation&#34;</span><span class=p>]</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=p>[[</span><span class=nx>module</span><span class=p>]]</span>
+</span></span><span class=line><span class=cl><span class=nx>id</span> <span class=p>=</span> <span class=s2>&#34;billing/tax&#34;</span>
+</span></span><span class=line><span class=cl><span class=nx>path</span> <span class=p>=</span> <span class=s2>&#34;src/billing/tax&#34;</span>
+</span></span><span class=line><span class=cl><span class=nx>owns</span> <span class=p>=</span> <span class=s2>&#34;Tax rules per country&#34;</span>
+</span></span><span class=line><span class=cl><span class=nx>api</span> <span class=p>=</span> <span class=p>[</span><span class=s2>&#34;src/billing/tax/__init__.py&#34;</span><span class=p>]</span>
+</span></span><span class=line><span class=cl><span class=nx>uses</span> <span class=p>=</span> <span class=p>[</span><span class=s2>&#34;foundation&#34;</span><span class=p>]</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=p>[[</span><span class=nx>module</span><span class=p>]]</span>
+</span></span><span class=line><span class=cl><span class=nx>id</span> <span class=p>=</span> <span class=s2>&#34;foundation&#34;</span>
+</span></span><span class=line><span class=cl><span class=nx>path</span> <span class=p>=</span> <span class=s2>&#34;src/foundation&#34;</span>
+</span></span><span class=line><span class=cl><span class=nx>owns</span> <span class=p>=</span> <span class=s2>&#34;Money and dates&#34;</span>
+</span></span><span class=line><span class=cl><span class=nx>api</span> <span class=p>=</span> <span class=p>[</span><span class=s2>&#34;src/foundation/__init__.py&#34;</span><span class=p>]</span></span></span></code></pre></div></div><p>Tools for the boundary check: import-linter or Tach (Python),
+dependency-cruiser (TypeScript), <code>internal/</code> directories or arch-go (Go),
+crate boundaries and <code>pub(in path)</code> (Rust), ArchUnit (Java).</p><h2 id=code-conventions>Code conventions<a class=heading-anchor href=#code-conventions aria-label="Link to this heading">#</a></h2><ul><li><strong>ARC-019</strong> The repository&rsquo;s formatter and linter configuration is
+authoritative (<code>LNG-008</code>). Code that does not pass them is not finished. A repository
+without a linter configuration enforces the language&rsquo;s standard formatter
+and static checks (for example <code>gofmt</code> and <code>go vet</code>) in its verification
+scripts; adopting a linter commits its configuration and names the tool in
+the <code>architecture</code> specification, or in the <code>concept</code> specification where
+the product has no <code>architecture</code> specification.</li><li><strong>ARC-020</strong> Clean-code rules are enforced by the language&rsquo;s linter, not by
+prose in review comments or agent instructions. A recurring review finding
+becomes a deterministic check (<code>ABL-025</code>).</li><li><strong>ARC-021</strong> Language idioms and tools follow the
+<a href=/standards/rules/language-guides/>language guide</a> of each language the repository
+declares, for example <em>Effective Go</em> for Go, <em>Effective Python</em> for Python,
+and the Rust API Guidelines for Rust; configuration wins over the idiom
+source (<code>LNG-008</code>).</li><li><strong>ARC-022</strong> <em>SOLID Principles</em> apply at type and module level; code aims at
+the <em>CUPID Properties</em>.</li><li><strong>ARC-023</strong> Functions keep a <em>Single Level of Abstraction Principle</em>: a use
+case reads as calls to ports and domain operations; details move into named
+functions.</li><li><strong>ARC-024</strong> The function-length limit is set in the linter configuration,
+not in prose. It is generous enough for a reasonably large function that
+reads as one step (the language guide gives the starting value); a function
+above it is split or carries a reviewed lint suppression (<code>LNG-012</code>).</li><li><strong>ARC-025</strong> Name a recurring structure by its <em>GoF Design Patterns</em> name (an
+adapter is an Adapter). Introduce a pattern only when it removes a present
+problem.</li><li><strong>ARC-026</strong> Core operations state preconditions, postconditions, and
+invariants (<em>Design by Contract</em>); a violation inside the core is a
+programming error and fails fast. Adapters validate everything that crosses
+a trust boundary (<em>Defensive Programming according to McConnell</em>) and never
+pass unchecked input inward; input-safety rules are in the
+<a href=/standards/rules/application-security/>application security standard</a>.</li><li><strong>ARC-027</strong> An error is never swallowed. Code handles it, wraps it with
+context and propagates it, or propagates it unchanged. An empty catch block,
+a discarded error value, or a log-and-continue without a decision is a
+defect; the language guide names the lint rule that finds it.</li></ul><h2 id=code-as-agent-input>Code as agent input<a class=heading-anchor href=#code-as-agent-input aria-label="Link to this heading">#</a></h2><p>The codebase is the main input of the agents that change it: they copy what
+they see. Rules for agent instructions are in the
+<a href=/standards/rules/agent-building/>agent-building standard</a>.</p><ul><li><strong>ARC-028</strong> A construct that needs nuance to use safely is banned by a lint
+rule everywhere outside the layer that needs it. Example: React <code>useEffect</code>
+is banned in product code and allowed only inside a framework layer that
+wraps it.</li><li><strong>ARC-029</strong> Fix the root cause. Workarounds, hacks defended by comments, and
+deprecated patterns are not left in place; a deprecated pattern is migrated
+or tracked in a ticket with a lint rule that blocks new uses.</li></ul><h2 id=comments-and-documentation-in-code>Comments and documentation in code<a class=heading-anchor href=#comments-and-documentation-in-code aria-label="Link to this heading">#</a></h2><ul><li><strong>ARC-030</strong> Comments are written in the repository&rsquo;s comment language:
+<code>writing.surfaces.comments</code> in <code>standards.toml</code>, defaulting to
+<code>writing.language</code>, which defaults to English. Code identifiers follow
+<code>RDO-008</code>.</li><li><strong>ARC-031</strong> A comment explains why, not what; it is short. Code that needs a
+comment to say what it does is renamed or restructured first.</li><li><strong>ARC-032</strong> A comment is updated in the same change as the code it
+describes; a stale comment is a defect.</li><li><strong>ARC-033</strong> Commented-out code is not committed; version control keeps old
+code.</li><li><strong>ARC-034</strong> Every <code>TODO</code> and <code>FIXME</code> names its ticket, for example
+<code>TODO(#123): ...</code>; one without a ticket is not merged.</li><li><strong>ARC-035</strong> Every public element (exported function, type, constant,
+module, command) has a doc comment in the language&rsquo;s format, checked by the
+language&rsquo;s tools as the language guide names them.</li><li><strong>ARC-036</strong> Every package or module has an overview: a package doc comment,
+module docstring, or a short overview file where the language has no
+comment form.</li><li><strong>ARC-037</strong> Scripts and CLI programs explain themselves: a header comment
+states purpose and usage, and <code>--help</code> follows the
+<a href=/standards/rules/command-line-interface-design/#baseline-for-every-style>command-line interface standard</a>.</li></ul><h2 id=feature-flags-and-debug-code>Feature flags and debug code<a class=heading-anchor href=#feature-flags-and-debug-code aria-label="Link to this heading">#</a></h2><ul><li><strong>ARC-038</strong> In deployed services and user-interface applications, a new
+user-visible feature ships behind a release flag until it is released.
+Other profiles MAY use release flags.</li><li><strong>ARC-039</strong> Every flag is listed in a committed flag registry, the file
+<code>flags.toml</code> in the repository root, as one <code>[[flag]]</code> table with these
+fields: <code>name</code>; <code>kind</code> (<code>release</code>, <code>operational</code>, or <code>experiment</code>); <code>owner</code>
+(a team or role); <code>created</code> (date); <code>remove-by</code> (date, required for
+<code>release</code> and <code>experiment</code>); and optionally <code>default</code> (<code>on</code> or <code>off</code>,
+<code>ARC-079</code>). Dates are quoted. A flag absent from the registry is not read by
+code.</li><li><strong>ARC-079</strong> A <code>release</code> or <code>experiment</code> flag is off in production until it is
+switched on deliberately. A flag whose value is missing, unknown, or
+unreadable takes its default, and the application logs that it did so. The
+default is off for these two kinds; an <code>operational</code> flag states in
+<code>default</code> which state is the safe one, because for a kill switch off can be
+the dangerous one.</li><li><strong>ARC-040</strong> Tests cover the flagged behavior in both flag states.</li><li><strong>ARC-041</strong> A release flag and the code path it disables are removed after
+the feature is released, no later than its <code>remove-by</code> date.
+<code>standards.py check</code> reports an incomplete or duplicate entry as an error
+and an overdue flag as a warning. It reads only the registry: that code
+reads no unlisted flag, and that the old code path is gone, stays with the
+repository&rsquo;s own tools and review.</li><li><strong>ARC-042</strong> Debug code is guarded by a flag, a build tag, or a
+preprocessor macro, and is absent or disabled in production builds.</li><li><strong>ARC-043</strong> Unfinished functionality follows the
+<a href=/standards/rules/software-verification-and-release-engineering/#implementation-integrity>implementation-integrity rules</a>
+of the verification standard; a flag does not license a fake result.</li></ul><p>Example of a registry (informative):</p><div class=code><div class=code__bar><span class=code__name>toml</span>
+<button class=code__copy type=button data-copied=Copied><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6A2 2 0 004 6v8a2 2 0 002 2h2"/></svg></span><span>Copy</span></button></div><div class=highlight><pre tabindex=0 class=chroma><code class=language-toml data-lang=toml><span class=line><span class=cl><span class=nx>schema</span> <span class=p>=</span> <span class=mi>1</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=p>[[</span><span class=nx>flag</span><span class=p>]]</span>
+</span></span><span class=line><span class=cl><span class=nx>name</span> <span class=p>=</span> <span class=s2>&#34;new-checkout&#34;</span>
+</span></span><span class=line><span class=cl><span class=nx>kind</span> <span class=p>=</span> <span class=s2>&#34;release&#34;</span>
+</span></span><span class=line><span class=cl><span class=nx>owner</span> <span class=p>=</span> <span class=s2>&#34;payments team&#34;</span>
+</span></span><span class=line><span class=cl><span class=nx>created</span> <span class=p>=</span> <span class=s2>&#34;2026-11-02&#34;</span>
+</span></span><span class=line><span class=cl><span class=nx>remove-by</span> <span class=p>=</span> <span class=s2>&#34;2027-02-01&#34;</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=p>[[</span><span class=nx>flag</span><span class=p>]]</span>
+</span></span><span class=line><span class=cl><span class=nx>name</span> <span class=p>=</span> <span class=s2>&#34;fraud-check&#34;</span>
+</span></span><span class=line><span class=cl><span class=nx>kind</span> <span class=p>=</span> <span class=s2>&#34;operational&#34;</span>
+</span></span><span class=line><span class=cl><span class=nx>owner</span> <span class=p>=</span> <span class=s2>&#34;payments team&#34;</span>
+</span></span><span class=line><span class=cl><span class=nx>created</span> <span class=p>=</span> <span class=s2>&#34;2026-11-02&#34;</span>
+</span></span><span class=line><span class=cl><span class=nx>default</span> <span class=p>=</span> <span class=s2>&#34;on&#34;</span></span></span></code></pre></div></div><h2 id=testing-consequences>Testing consequences<a class=heading-anchor href=#testing-consequences aria-label="Link to this heading">#</a></h2><p><strong>ARC-044</strong> The core is tested through its ports with in-memory fakes;
+adapters receive their own integration tests against the real dependency. The
+test style follows the
+<a href=/standards/rules/software-verification-and-release-engineering/>software verification standard</a>
+(<em>TDD, Chicago School</em>).</p><h2 id=architecture-documentation>Architecture documentation<a class=heading-anchor href=#architecture-documentation aria-label="Link to this heading">#</a></h2><ul><li><strong>ARC-045</strong> The architecture contract is a frozen <code>architecture</code>
+specification as defined in the
+<a href=/standards/rules/specification-layout-and-lifecycle/#specification-kinds>specification standard</a>.
+The following structure rules apply to that specification&rsquo;s content.</li><li><strong>ARC-046</strong> Structure per <em>arc42 Architecture Documentation</em>. Fill only
+sections that carry information; at minimum context and scope (§3),
+building blocks (§5), crosscutting concepts (§8), architecture decisions
+(§9), and risks and technical debt (§11). The sections of <code>SPL-058</code> hold
+their part of it under the names given there, with or without the number
+(<code>## 11. Risks</code>). Quality goals and requirements,
+where documented, use the <em>ISO/IEC 25010</em> characteristics.</li><li><strong>ARC-047</strong> Diagrams per <em>C4-Diagrams</em>: context and container views for
+every product, component views where a container&rsquo;s structure is not
+obvious.</li><li><strong>ARC-048</strong> Architecture decisions are recorded as <em>ADR according to
+Nygard</em> at <code>docs/adrs/NNNN-&lt;slug>.md</code>, where <code>NNNN</code> is a four-digit
+sequence number that is never reused.
+Superseded decisions are marked with the superseding ADR, never deleted.</li><li><strong>ARC-049</strong> A decision about technology or technique compares the options
+with the current <em>SOTA (State-of-the-Art)</em> and dates that comparison.</li><li><strong>ARC-050</strong> Before removing a boundary, check, or rule whose purpose is
+unclear, find the reason it exists (<em>Chesterton&rsquo;s Fence</em>), usually in an
+ADR. <code>REF-005</code> applies it to refactoring.</li><li><strong>ARC-069</strong> The <code>architecture</code> specification ranks the top three quality
+goals of the product, each as an <em>ISO/IEC 25010</em> characteristic with a
+<em>Quality Attribute Scenario</em>. A <code>feature</code> specification that adds or
+removes a deployable unit restates them or names what changed. The
+system&rsquo;s architecture style is decided from them under the
+<a href=/standards/rules/architecture-style-decisions/>architecture style decisions standard</a>.</li><li><strong>ARC-070</strong> Structural rules that a tool can check are fitness functions
+in the local fast gate (<code>VER-017</code>): inward dependencies (<code>ARC-008</code>),
+bounded contexts and module boundaries (<code>ARC-012</code>, <code>ARC-015</code>), acyclic
+dependencies (<code>ARC-016</code>), and the composition root (<code>ARC-060</code>). They are
+checks of the repository&rsquo;s own, built as in <code>VER-055</code> and after, or
+tools such as import-linter, dependency-cruiser, ArchUnit, or arch-go. The
+<code>architecture</code> specification names them.</li><li><strong>ARC-071</strong> Every ADR has a Governance section that says how compliance
+with the decision is checked: by a fitness function (<code>ARC-070</code>) where one
+can check it, otherwise by a named review step.</li></ul><h2 id=diagrams>Diagrams<a class=heading-anchor href=#diagrams aria-label="Link to this heading">#</a></h2><p>Diagrams make a structure or a flow checkable. These rules apply to every
+diagram in a specification, in <code>docs/</code>, and in pull-request evidence
+(<code>VER-014</code>); <code>ARC-047</code> names the views an architecture needs.</p><ul><li><strong>ARC-051</strong> A diagram is code: a text source in the repository, reviewed
+in the diff. Mermaid is the default because the hosts render it.
+Structurizr DSL MAY be used where one <em>C4-Diagrams</em> model must yield
+several views; another notation needs an ADR. Inside
+<code>docs/specs/</code> a diagram is a drawing (<code>ARC-080</code>) instead. A rendered image is
+committed only where a surface cannot render the source, for example an
+SVG in a README, and is regenerated with its source.</li><li><strong>ARC-052</strong> A diagram answers one question with the view made for it:
+C4 context, container, or component for structure; a sequence diagram for
+a flow across containers; a deployment diagram for runtime placement; a
+state diagram for a lifecycle; an entity-relationship diagram for
+persisted data; a flow view, a flowchart of steps and decisions, for how
+something proceeds; a network view for zones, hosts or services, and for
+each connection its direction, protocol, and port, and whether it crosses
+a trust boundary. One diagram does not mix views.</li><li><strong>ARC-053</strong> A diagram has a title, states its scope and level of
+abstraction, and has a legend for notation that is not obvious. Element
+names come from the Ubiquitous Language (<code>ARC-011</code>), the interface
+catalog, and the code.</li><li><strong>ARC-054</strong> An arrow states who initiates it and the action, and where it
+matters the protocol, the direction, and whether the call is
+asynchronous. A condition or gate is written on the arrow it affects, and
+an optional path names the condition that enables it.</li><li><strong>ARC-055</strong> Every key element cites its source: a requirement ID, or a
+file and line range at a pinned revision. An arrow is cited on the element
+that owns it. An unresolved point is written beside the claim; a label or
+configuration value never becomes a component nobody observed; configured,
+injected, stubbed, and durable components are told apart. In a drawing of a
+specification, the sources stand in the field <code>source</code>.</li><li><strong>ARC-056</strong> A diagram has a text alternative that states what it shows,
+carries no meaning by colour alone, and is legible in light and dark
+themes.</li><li><strong>ARC-057</strong> A diagram changes in the same change as the structure it
+shows. Review checks it against its sources (<code>ARC-055</code>).</li><li><strong>ARC-058</strong> An agent MAY check a diagram by rendering it locally without
+network access. Rendering is never required; the report states whether
+anyone looked at the rendered result.</li></ul><h3 id=drawings-in-specifications>Drawings in specifications<a class=heading-anchor href=#drawings-in-specifications aria-label="Link to this heading">#</a></h3><p><strong>ARC-080</strong> A diagram of a specification is a TOML file in <code>diagrams/</code> of the version. The
+tool draws it, so nobody commits a picture. For every kind except <code>sequence</code>:</p><div class=code><div class=code__bar><span class=code__name>toml</span>
+<button class=code__copy type=button data-copied=Copied><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6A2 2 0 004 6v8a2 2 0 002 2h2"/></svg></span><span>Copy</span></button></div><div class=highlight><pre tabindex=0 class=chroma><code class=language-toml data-lang=toml><span class=line><span class=cl><span class=p>[[</span><span class=nx>node</span><span class=p>]]</span>
+</span></span><span class=line><span class=cl><span class=nx>id</span> <span class=p>=</span> <span class=s2>&#34;customer&#34;</span>          <span class=c># [a-z][a-z0-9-]*</span>
+</span></span><span class=line><span class=cl><span class=nx>name</span> <span class=p>=</span> <span class=s2>&#34;Customer&#34;</span>        <span class=c># two lines of 18 characters</span>
+</span></span><span class=line><span class=cl><span class=nx>type</span> <span class=p>=</span> <span class=s2>&#34;person&#34;</span>          <span class=c># optional, 22 characters</span>
+</span></span><span class=line><span class=cl><span class=nx>text</span> <span class=p>=</span> <span class=s2>&#34;asks for money&#34;</span>  <span class=c># optional, four lines of 22 characters</span>
+</span></span><span class=line><span class=cl><span class=nx>column</span> <span class=p>=</span> <span class=mi>0</span>               <span class=c># 0 to 4</span>
+</span></span><span class=line><span class=cl><span class=nx>row</span> <span class=p>=</span> <span class=mi>0</span>                  <span class=c># 0 to 7</span>
+</span></span><span class=line><span class=cl><span class=nx>height</span> <span class=p>=</span> <span class=mi>1</span>               <span class=c># optional, rows the box takes</span>
+</span></span><span class=line><span class=cl><span class=nx>role</span> <span class=p>=</span> <span class=s2>&#34;person&#34;</span>          <span class=c># optional: person, main, outside, decision</span>
+</span></span><span class=line><span class=cl><span class=nx>new</span> <span class=p>=</span> <span class=kc>true</span>               <span class=c># optional, what the version adds</span>
+</span></span><span class=line><span class=cl><span class=nx>source</span> <span class=p>=</span> <span class=s2>&#34;PAY-012&#34;</span>       <span class=c># optional, not shown</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=p>[[</span><span class=nx>link</span><span class=p>]]</span>                 <span class=c># one per pair of boxes</span>
+</span></span><span class=line><span class=cl><span class=nx>from</span> <span class=p>=</span> <span class=s2>&#34;customer&#34;</span>
+</span></span><span class=line><span class=cl><span class=nx>to</span> <span class=p>=</span> <span class=s2>&#34;shop&#34;</span>
+</span></span><span class=line><span class=cl><span class=nx>text</span> <span class=p>=</span> <span class=s2>&#34;asks&#34;</span>            <span class=c># up to 40 characters; four lines of 14, or two of 22 when vertical</span>
+</span></span><span class=line><span class=cl><span class=nx>both</span> <span class=p>=</span> <span class=kc>false</span>             <span class=c># optional, an arrow at both ends; also new and source</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=p>[[</span><span class=nx>zone</span><span class=p>]]</span>                 <span class=c># optional, a frame around cells</span>
+</span></span><span class=line><span class=cl><span class=nx>name</span> <span class=p>=</span> <span class=s2>&#34;Private network&#34;</span>
+</span></span><span class=line><span class=cl><span class=nx>columns</span> <span class=p>=</span> <span class=p>[</span><span class=mi>1</span><span class=p>,</span> <span class=mi>2</span><span class=p>]</span>
+</span></span><span class=line><span class=cl><span class=nx>rows</span> <span class=p>=</span> <span class=p>[</span><span class=mi>0</span><span class=p>,</span> <span class=mi>1</span><span class=p>]</span>
+</span></span><span class=line><span class=cl><span class=nx>trust_boundary</span> <span class=p>=</span> <span class=kc>true</span></span></span></code></pre></div></div><ul><li>A link of the kind <code>network</code> also has <code>protocol</code>, <code>port</code>, <code>sign_in</code>, and <code>data</code>.</li><li>A <code>sequence</code> has two to six <code>[[participant]]</code> (<code>id</code>, <code>name</code>, <code>type</code>, <code>role</code>, <code>new</code>,
+<code>source</code>) from left to right, and <code>[[message]]</code> (<code>from</code>, <code>to</code>, <code>text</code> up to 60
+characters, <code>reply</code>, <code>new</code>, <code>source</code>) from top to bottom.</li><li>A drawing has at most 12 boxes, 4 zones, and 20 links or messages. A larger one is split.</li><li>Boxes that are linked stand side by side or one below the other. A line runs straight in
+a row or a column that both boxes share; otherwise along the middle row of <code>from</code>, then
+up or down beside the column of <code>to</code>. A line through another box, two texts in one
+place, two lines on one piece, or a text without room is an error. A box with several
+lines on one side gets a <code>height</code> of as many rows.</li><li>Up to three columns, or four participants, fit on the page without scrolling.</li></ul><h3 id=procedure>Procedure<a class=heading-anchor href=#procedure aria-label="Link to this heading">#</a></h3><p><strong>ARC-059</strong> Drawing or updating a diagram follows these steps:</p><ol><li><strong>Question</strong>: write the question the diagram answers and who reads it;
+choose the view (<code>ARC-052</code>).</li><li><strong>Sources</strong>: collect the specification requirements and the code that
+hold the answer, and pin the revision.</li><li><strong>Draw</strong>: write the source; name, label, and cite each element and arrow
+(<code>ARC-053</code> to <code>ARC-055</code>). Stop when every responsibility asked for is
+covered by a source, not at a number of boxes.</li><li><strong>Check</strong>: check every element and arrow against its source. Read the
+diagram back: answer the question from the diagram alone, with a fresh
+reviewer where possible.</li><li><strong>Finish</strong>: add the title, legend, and text alternative (<code>ARC-056</code>).
+Place the source in the draft specification&rsquo;s <code>diagrams/</code> or under
+<code>docs/</code>. Report the level of abstraction, what was left out, missing
+evidence, and whether the rendering was looked at (<code>ARC-058</code>).</li></ol><h2 id=runtime-structure>Runtime structure<a class=heading-anchor href=#runtime-structure aria-label="Link to this heading">#</a></h2><p>How a running unit holds its state and passes work between its parts. The
+rules draw on Robert Nystrom&rsquo;s
+<a href=https://gameprogrammingpatterns.com/ target=_blank rel="noopener noreferrer">Game Programming Patterns<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a>, whose
+lessons are not specific to games. Games and simulations with a frame or
+tick loop also apply the
+<a href=/standards/rules/realtime-simulation/>real-time simulation standard</a> (<code>PRF-037</code>).</p><ul><li><strong>ARC-060</strong> Code receives its dependencies explicitly, as constructor or
+function parameters wired by the composition root (<code>ARC-009</code>). Outside the
+composition root, code does not reach a collaborator through global
+mutable state, a <em>GoF-Singleton Pattern</em> instance, or a service locator.
+Where a framework imposes a global, one adapter wraps it (<code>ARC-028</code>).
+Constants and a logger configured once at start-up are not global mutable
+state.</li><li><strong>ARC-061</strong> A lifecycle with more than two states, or with states that
+forbid some operations, is an explicit <em>Finite State Machine</em>: its states,
+allowed transitions, and triggering events are defined in one place, and
+an illegal transition fails instead of being ignored. Several booleans
+that together encode one state are replaced by that machine. Nested or
+parallel states use a statechart. The state diagram (<code>ARC-052</code>) shows that
+definition, and <code>VER-012</code> covers its tests.</li><li><strong>ARC-062</strong> Every queue, channel, buffer, and event bus states its
+capacity, its ordering guarantee, what happens when it is full (block,
+reject, or drop and count), and what happens when a handler fails (retry
+with a limit, dead-letter, or stop). An unbounded queue needs its reason in
+the <code>architecture</code> specification.</li><li><strong>ARC-063</strong> Every <em>GoF-Observer Pattern</em> subscription has an owner that
+ends it, so no listener outlives its use: it is released when the subject
+or the listener ends, or held weakly. Notification is synchronous unless
+the subject documents otherwise, so a listener with slow or blocking work
+hands it to a queue (<code>ARC-062</code>).</li><li><strong>ARC-064</strong> In a product that offers undo, redo, replay, or an action
+history, each user action that changes state is a <em>GoF-Command Pattern</em>
+object. A command has an inverse, or is marked as not undoable, and the
+interface says so before it runs.</li><li><strong>ARC-065</strong> Code whose results must reproduce (replays, simulations,
+saved-state loading, golden tests) takes time, randomness with its seed,
+and iteration order from ports or explicit inputs (<code>ARC-007</code>). It never
+reads the wall clock, an unseeded generator, or the order of an unordered
+collection. Identical floating-point results across platforms are promised
+only where the specification says so. Tests follow <code>VER-011</code>.</li></ul><h2 id=performance>Performance<a class=heading-anchor href=#performance aria-label="Link to this heading">#</a></h2><ul><li><strong>ARC-066</strong> An optimization that makes code harder to change (a cache, an
+object pool, a spatial index, a data-layout change, hand-written
+concurrency) is made only against a measurement on representative data,
+recorded in the change&rsquo;s evidence (<code>VER-014</code>): numbers before and after,
+the tool, and the environment. Without a measured problem, the simpler
+design stays (<code>ARC-005</code>). Object pools in runtimes with a generational
+garbage collector are measured with special care, because they often make
+things slower. <a href=#finding-bottlenecks>Finding bottlenecks</a> says how to
+measure.</li><li><strong>ARC-067</strong> Every cache names its key, the events that invalidate an
+entry, and the code that owns the invalidation. A cache that can serve
+stale data states the staleness its users accept. Build and package
+caches follow <code>SSC-021</code>.</li><li><strong>ARC-068</strong> A performance target is written as a <em>Quality Attribute
+Scenario</em> of the <em>ISO/IEC 25010</em> characteristic performance efficiency,
+with its load and environment, and is checked by a benchmark or test that
+the change-risk gate selects (<code>VER-018</code>).</li></ul><h2 id=finding-bottlenecks>Finding bottlenecks<a class=heading-anchor href=#finding-bottlenecks aria-label="Link to this heading">#</a></h2><p><code>ARC-066</code> says when an optimization is allowed and <code>ARC-068</code> how a target is written. The
+profiler of each language is in its guide under <code>## Profiling</code>
+(<a href=/standards/rules/language-guides/>language guides</a>).</p><ul><li><strong>ARC-082</strong> A bottleneck is named only from a measurement of the running program that
+covers waiting as well as processor time. Reading the code gives a guess (<code>EVD-007</code>),
+which the measurement confirms or refutes.</li><li><strong>ARC-083</strong> A profiler can need rights that the account does not have, for example to
+attach to a running process or to read the counters of the kernel. An agent MUST NOT
+change such a setting of the host, or profile a production system, without the approval
+of a person. It starts the program under the profiler instead, or uses a tool that needs
+no extra rights.</li></ul><h2 id=retired-rules>Retired rules<a class=heading-anchor href=#retired-rules aria-label="Link to this heading">#</a></h2><ul><li>ARC-001: retired in v3.0.0; see <code>ARC-007</code>, <code>ARC-008</code></li><li>ARC-018: retired in v3.0.0; the Rule of Three is part of <em>DRY (Don&rsquo;t
+Repeat Yourself)</em>; see <code>ARC-017</code></li><li>ARC-084: retired in v5.4.0, no benefit measured; see <code>ARC-082</code></li><li>ARC-085: retired in v5.4.0, no benefit measured; see <code>ARC-082</code></li><li>ARC-086: retired in v5.4.0, no benefit measured; see <code>ARC-082</code></li><li>ARC-087: retired in v5.4.0, no benefit measured; see <code>ARC-082</code></li><li>ARC-088: retired in v5.4.0, no benefit measured; see <code>ARC-082</code></li><li>ARC-089: retired in v5.4.0, no benefit measured; see <code>ARC-082</code></li><li>ARC-090: retired in v5.4.0, no benefit measured; see <code>ARC-082</code></li></ul><h2 id=agent-briefing>Agent briefing<a class=heading-anchor href=#agent-briefing aria-label="Link to this heading">#</a></h2><blockquote><p>Ports in the core, adapters at the edge, dependencies inward and explicit (<em>Hexagonal
+Architecture</em>); <em>Deep Modules</em> per bounded context; <em>KISS Principle</em>. Before new code, use what
+the repository, platform, or dependencies have (<code>ARC-081</code>); remove what your change makes unused.
+At level <code>advanced</code>, read <code>modules.toml</code> first, use only public APIs. Never swallow errors; fix
+root causes. State machines, bounded queues; measure before optimizing. Comments say why; public elements
+documented; release flags off; ADRs in <code>docs/adrs/</code>.</p></blockquote></article><div class=pagefoot><div class=pagefoot__meta><a href=https://github.com/projectious-work/standards/edit/main/docs-site/content/rules/_content.gotmpl><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10a2 2 0 00-3-3L5 17z"/><path d="m13.5 6.5 3 3"/></svg></span>Edit this page</a></div><div class=feedback><span data-feedback-status data-thanks="Thanks for the feedback.">Was this page useful?</span>
+<button type=button data-feedback=up aria-pressed=false><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11v9H4a1 1 0 01-1-1v-7a1 1 0 011-1z"/><path d="M7 11l3.5-7A2 2 0 0114 5v4h4.5a2 2 0 012 2.4l-1.4 6A2 2 0 0117 19H7"/></svg></span>Yes</button>
+<button type=button data-feedback=down aria-pressed=false><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 13V4H4A1 1 0 003 5v7a1 1 0 001 1z"/><path d="M7 13l3.5 7a2 2 0 003.5-1v-4h4.5a2 2 0 002-2.4l-1.4-6A2 2 0 0017 5H7"/></svg></span>No</button></div><nav class=pager aria-label="Page navigation"><a class=prev href=/standards/rules/security-testing/><span class=dir>Previous</span><span class=t>Security testing standard</span></a>
+<a class=next href=/standards/rules/software-supply-chain/><span class=dir>Next</span><span class=t>Software supply chain standard</span></a></nav></div></main><aside class=toc><div class=toc__label>On this page</div><nav id=TableOfContents><ul><li><a href=#purpose-and-scope>Purpose and scope</a></li><li><a href=#principles>Principles</a></li><li><a href=#boundaries-hexagonal-architecture>Boundaries: Hexagonal Architecture</a></li><li><a href=#inside-the-core-clean-architecture>Inside the core: Clean Architecture</a></li><li><a href=#modules>Modules</a></li><li><a href=#modularization-levels>Modularization levels</a><ul><li><a href=#the-module-tree-level-advanced>The module tree (level <code>advanced</code>)</a></li></ul></li><li><a href=#code-conventions>Code conventions</a></li><li><a href=#code-as-agent-input>Code as agent input</a></li><li><a href=#comments-and-documentation-in-code>Comments and documentation in code</a></li><li><a href=#feature-flags-and-debug-code>Feature flags and debug code</a></li><li><a href=#testing-consequences>Testing consequences</a></li><li><a href=#architecture-documentation>Architecture documentation</a></li><li><a href=#diagrams>Diagrams</a><ul><li><a href=#drawings-in-specifications>Drawings in specifications</a></li><li><a href=#procedure>Procedure</a></li></ul></li><li><a href=#runtime-structure>Runtime structure</a></li><li><a href=#performance>Performance</a></li><li><a href=#finding-bottlenecks>Finding bottlenecks</a></li><li><a href=#retired-rules>Retired rules</a></li><li><a href=#agent-briefing>Agent briefing</a></li></ul></nav></aside></div><footer class=footer><span>&copy; projectious.work &#183; <a href=https://github.com/projectious-work/standards/blob/main/LICENSE>Text: CC BY 4.0</a> &#183; <a href=https://github.com/projectious-work/standards/blob/main/LICENSE-CODE>Scripts: MIT</a> &#183; <a href=https://github.com/projectious-work/standards/blob/main/CONTRIBUTING.md>Contributing</a> &#183; <a href=https://github.com/projectious-work/standards/blob/main/SECURITY.md>Security</a> &#183; <a href=https://github.com/projectious-work/standards/releases>Releases</a> &#183; <a href=https://github.com/projectious-work/standards>GitHub</a> &#183; <a href=https://projectious.work>projectious.work</a></span>
+<span class=footer__meta>v5.5.0 &#183; Built with Hugo</span></footer><button class=totop type=button data-back-to-top data-visible=false aria-label="Back to top">
+<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg></span></button><div class=lightbox data-lightbox data-open=false role=dialog aria-modal=true aria-label="Image viewer"><button class=lightbox__close type=button data-lightbox-close aria-label=Close>
+<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span></button><figure><img src alt><figcaption hidden></figcaption></figure></div><div class=palette data-palette data-open=false data-palette-base=/standards/ data-palette-actions='[{"group":"Jump to","href":"/standards/docs/getting-started/","label":"Getting started"},{"group":"Jump to","href":"/standards/docs/","label":"Documentation"},{"group":"Jump to","href":"/standards/rules/","label":"Standards"},{"group":"Jump to","href":"/standards/docs/roadmap/","label":"Roadmap"},{"group":"Jump to","href":"/standards/changelog/","label":"Releases"},{"group":"Jump to","href":"/standards/docs/","label":"Documentation"},{"group":"Jump to","href":"/standards/rules/","label":"Standards"},{"group":"Jump to","href":"/standards/changelog/","label":"Releases"},{"group":"Actions","href":"/standards/search/","label":"Search"},{"group":"Actions","href":"/standards/rules/print.html","label":"Print this section"}]' data-empty="No results" role=dialog aria-modal=true aria-label="Command palette"><div class=palette__panel><label class=palette__field><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="m21 21-6.65-6.65"/></svg></span>
+<input type=text data-palette-input placeholder="Search or jump to…" aria-label="Command palette" autocomplete=off spellcheck=false>
+<kbd>Esc</kbd></label><div class=palette__body><div class=palette__results data-palette-results role=listbox aria-label=Search></div><div class=palette__shortcuts data-palette-shortcuts hidden><div class=menu__label>Keyboard shortcuts</div><dl><dt><kbd>Ctrl</kbd><kbd>K</kbd></dt><dd>Open the command palette</dd><dt><kbd>/</kbd></dt><dd>Focus the search box</dd><dt><kbd>?</kbd></dt><dd>Show these shortcuts</dd><dt><kbd>g</kbd><kbd>h</kbd></dt><dd>Go to the home page</dd><dt><kbd>g</kbd><kbd>d</kbd></dt><dd>Go to the documentation</dd><dt><kbd>g</kbd><kbd>c</kbd></dt><dd>Go to the change log</dd><dt><kbd>t</kbd></dt><dd>Switch between light and dark</dd><dt><kbd>Esc</kbd></dt><dd>Close this dialog</dd></dl></div></div><div class=palette__foot><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> Navigate</span>
+<span><kbd>&crarr;</kbd> Open</span>
+<button type=button data-palette-help><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M11 12h1v4h1"/></svg></span>Keyboard shortcuts</button></div></div></div><script src=/standards/js/interactions.2927c71039fc0293927907d51149c7612f776756d71ba2e638739948f2b317e9347849c2420a66b1a8c1877e1e651c5c.js integrity=sha384-KSfHEDn8ApOSeQfVEUnHYS93Z1bXG6LmOHOZSPKzF+k0eEnCQgpmsajBh34eZRxc crossorigin=anonymous defer></script><script src=/standards/js/search.7d4c897dcaca595a0fc6e2e6c1c72d6255192c22edbedd7a762f9eb0e057590e210142ab30b2d1087142f4f463cdd46d.js integrity=sha384-fUyJfcrKWVoPxuLmwcctYlUZLCLtvt16di+esOBXWQ4hAUKrMLLRCHFC9PRjzdRt crossorigin=anonymous defer></script><script src=/standards/js/palette.784b7c37b382f605284b257fac067c407360308b17e78f9a2fe2e6bb2545c552c70574a6783e823434ed44126671dbc9.js integrity=sha384-eEt8N7OC9gUoSyV/rAZ8QHNgMIsX54+aL+LmuyVFxVLHBXSmeD6CNDTtRBJmcdvJ crossorigin=anonymous defer></script></body></html>

@@ -1,0 +1,287 @@
+<!doctype html><html lang=en dir=ltr data-a11y=auto data-surface=navy data-code=adaptive data-search-index=/standards/index.json><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Agent building standard &#183; projectious.work standards</title><meta name=description content="This standard defines how projectious.work designs, instructs, and evaluates AI agents."><meta property="og:site_name" content="projectious.work standards"><meta property="og:title" content="Agent building standard"><meta property="og:description" content="This standard defines how projectious.work designs, instructs, and evaluates AI agents."><meta property="og:type" content="article"><meta property="og:url" content="https://projectious-work.github.io/standards/rules/agent-building/"><meta property="og:locale" content="en"><meta name=twitter:card content="summary_large_image"><meta name=twitter:title content="Agent building standard"><meta name=twitter:description content="This standard defines how projectious.work designs, instructs, and evaluates AI agents."><meta property="og:image" content="https://projectious-work.github.io/standards/images/social-preview.png"><meta name=twitter:image content="https://projectious-work.github.io/standards/images/social-preview.png"><link rel=alternate hreflang=en href=https://projectious-work.github.io/standards/rules/agent-building/><link rel=alternate hreflang=x-default href=https://projectious-work.github.io/standards/rules/agent-building/><link rel=canonical href=https://projectious-work.github.io/standards/rules/agent-building/><script type=application/ld+json>{"@context":"https://schema.org","@type":"WebPage","description":"This standard defines how projectious.work designs, instructs, and evaluates AI agents.","headline":"Agent building standard","image":"https://projectious-work.github.io/standards/images/social-preview.png","inLanguage":"en","name":"Agent building standard","url":"https://projectious-work.github.io/standards/rules/agent-building/"}</script><script type=application/ld+json>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://projectious-work.github.io/standards/","name":"Home","position":1},{"@type":"ListItem","item":"https://projectious-work.github.io/standards/rules/","name":"Standards","position":2},{"@type":"ListItem","item":"https://projectious-work.github.io/standards/rules/agent-building/","name":"Agent building standard","position":3}]}</script><link rel=icon href=/standards/logo/icon-light.svg type=image/svg+xml><link rel=apple-touch-icon href=/standards/logo/apple-touch-icon-180.png><link rel=stylesheet href=/standards/css/main.b61748678c33b7b648b6ed6394c9002caaaf339e3ab9ca8f9fd8afcbd567c9bd.css integrity="sha256-thdIZ4wzt7ZItu1jlMkALKqvM546ucqPn9ivy9Vnyb0="><meta http-equiv=Content-Security-Policy content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'"><script src=/standards/js/theme.ea0d847c3c554cd12776cfe2b6085b55e3cae57341b2b26cb88130e8a9e6c1a893f32d57b13632f3c310c8f9baab0de4.js integrity=sha384-6g2EfDxVTNEnds/itghbVePK5XNBsrJsuIEw6KnmwaiT8y1XsTYy88MQyPm6qw3k crossorigin=anonymous></script><link rel=alternate type=text/markdown href=https://projectious-work.github.io/standards/rules/agent-building/index.md></head><body><a class=skip-link href=#main>Skip to content</a><header class=header><button class="iconbtn target header__burger" type=button data-sidebar-toggle aria-expanded=false aria-label=Menu>
+<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></span>
+</button>
+<a class=header__brand href=/standards/><img class="header__mark header__mark--light" src=/standards/logo/icon-light.svg alt width=26 height=26>
+<img class="header__mark header__mark--dark" src=/standards/logo/icon-dark.svg alt width=26 height=26>
+<span>standards</span></a><nav class=header__nav aria-label="Main navigation"><a href=/standards/docs/getting-started/>Getting started</a>
+<a href=/standards/docs/>Documentation</a>
+<a href=/standards/rules/ aria-current=true>Standards</a>
+<a href=/standards/docs/roadmap/>Roadmap</a>
+<a href=/standards/changelog/>Releases</a></nav><div class=searchbox data-search data-empty="No results"><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="m21 21-6.65-6.65"/></svg></span>
+<input type=search placeholder="Search documentation" aria-label=Search autocomplete=off>
+<kbd>Ctrl K</kbd><div class=results role=listbox aria-label=Search></div></div><div class=header__tools><div class=menu><button class="iconbtn target" type=button data-menu-trigger aria-expanded=false aria-haspopup=true aria-label="Accessibility options">
+<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8.5h.01"/><path d="M8.5 11h7"/><path d="M12 11v3l2 3.5"/><path d="m12 14-2 3.5"/></svg></span></button><div class=menu__panel role=menu><div class=menu__label>Text size</div><button type=button role=menuitemradio aria-checked=false data-a11y-set=data-font-size data-a11y-value=lg>112%</button>
+<button type=button role=menuitemradio aria-checked=false data-a11y-set=data-font-size data-a11y-value=xl>125%</button>
+<button type=button role=menuitemradio aria-checked=false data-a11y-set=data-font-size data-a11y-value=xxl>150%</button>
+<button type=button role=menuitemradio aria-checked=false data-a11y-set=data-font-size data-a11y-value=xxxl>200%</button><div class=menu__label>Reading</div><button type=button role=menuitemcheckbox aria-checked=false data-a11y-set=data-contrast data-a11y-value=high>High contrast</button>
+<button type=button role=menuitemcheckbox aria-checked=false data-a11y-set=data-focus data-a11y-value=strong>Strong focus ring</button>
+<button type=button role=menuitemcheckbox aria-checked=false data-a11y-set=data-link-underline data-a11y-value=on>Underline links</button>
+<button type=button role=menuitemcheckbox aria-checked=false data-a11y-set=data-motion data-a11y-value=reduced>Reduce motion</button>
+<button type=button role=menuitemcheckbox aria-checked=false data-a11y-set=data-text-spacing data-a11y-value=loose>Loose text spacing</button></div></div><div class=menu><button class="iconbtn target" type=button data-menu-trigger aria-expanded=false aria-haspopup=true aria-label="Colour mode">
+<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2"/><path d="M12 19v2"/><path d="M5.6 5.6 7 7"/><path d="M17 17l1.4 1.4"/><path d="M3 12h2"/><path d="M19 12h2"/><path d="M7 17l-1.4 1.4"/><path d="M18.4 5.6 17 7"/></svg></span></button><div class=menu__panel role=menu><div class=menu__label>Appearance</div><button type=button role=menuitemradio data-mode=light aria-checked=false><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2"/><path d="M12 19v2"/><path d="M5.6 5.6 7 7"/><path d="M17 17l1.4 1.4"/><path d="M3 12h2"/><path d="M19 12h2"/><path d="M7 17l-1.4 1.4"/><path d="M18.4 5.6 17 7"/></svg></span>Light</button>
+<button type=button role=menuitemradio data-mode=navy aria-checked=false><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 009 9 9 9 0 11-9-9z"/></svg></span>Dark navy</button>
+<button type=button role=menuitemradio data-mode=dark aria-checked=false><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 009 9 9 9 0 11-9-9z"/></svg></span>Dark deep</button>
+<button type=button role=menuitemradio data-mode=system aria-checked=false><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M7 20h10"/><path d="M9 16v4"/><path d="M15 16v4"/></svg></span>System</button></div></div><a class="iconbtn target header__github" href=https://github.com/projectious-work/standards aria-label=GitHub><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20c-4 1.5-4-2.5-6-3m12 5v-3.9a3.4 3.4.0 00-1-2.6c3-.3 5-1.6 5-5.9.0-1.1-.4-2.1-1-3 .3-1 .3-2-.1-3 0 0-1.2-.3-3.5 1.3a10 10 0 00-5 0C7.1 3.2 5.9 3.5 5.9 3.5c-.4 1-.4 2-.1 3-.7.9-1 1.9-1 3 0 4.3 2 5.6 5 5.9-.5.6-.8 1.3-1 2.1V22"/></svg></span></a></div></header><div class=docs><nav class=sidebar aria-label="Documentation navigation" data-open=false data-sidebar-state-key=pw:sidebar:/standards/><nav class=drawer__main aria-label="Main navigation"><a href=/standards/docs/getting-started/>Getting started</a>
+<a href=/standards/docs/>Documentation</a>
+<a href=/standards/rules/ aria-current=true>Standards</a>
+<a href=/standards/docs/roadmap/>Roadmap</a>
+<a href=/standards/changelog/>Releases</a>
+<a class=drawer__github href=https://github.com/projectious-work/standards><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20c-4 1.5-4-2.5-6-3m12 5v-3.9a3.4 3.4.0 00-1-2.6c3-.3 5-1.6 5-5.9.0-1.1-.4-2.1-1-3 .3-1 .3-2-.1-3 0 0-1.2-.3-3.5 1.3a10 10 0 00-5 0C7.1 3.2 5.9 3.5 5.9 3.5c-.4 1-.4 2-.1 3-.7.9-1 1.9-1 3 0 4.3 2 5.6 5 5.9-.5.6-.8 1.3-1 2.1V22"/></svg></span>GitHub</a></nav><label class=sidebar__filter><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="m21 21-6.65-6.65"/></svg></span>
+<input type=search data-sidebar-filter placeholder="Filter pages" aria-label="Filter pages" autocomplete=off></label><div class=sidebar__empty data-sidebar-empty hidden>No results</div><div class=sidebar__heading><div class=sidebar__group>Standards</div><button class=sidebar__groups-toggle type=button data-sidebar-groups-toggle aria-expanded=false data-expand-label="Expand all" data-collapse-label="Collapse all" aria-label="Expand all" title="Expand all">
+<span class=sidebar__expand-icon><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 11v8l3-3m-6 0 3 3"/><path d="M9 7h1"/><path d="M14 7h1"/><path d="M19 7h1"/><path d="M4 7h1"/></svg></span>
+</span><span class=sidebar__collapse-icon><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 13V5L9 8m6 0-3-3"/><path d="M9 17h1"/><path d="M14 17h1"/><path d="M19 17h1"/><path d="M4 17h1"/></svg></span></span></button></div><a href=/standards/rules/>Overview</a>
+<a href=/standards/rules/about/>About the standards</a>
+<a href=/standards/rules/agent-building/ aria-current=page>Agent building standard</a>
+<a href=/standards/rules/agent-communication/>Agent communication standard</a>
+<a href=/standards/rules/agent-execution-budget/>Agent execution budget standard</a>
+<a href=/standards/rules/agent-use/>Agent use standard</a>
+<a href=/standards/rules/agent-native-product-interfaces/>Agent-native product interfaces</a>
+<a href=/standards/rules/ai-agent-accessibility-and-generative-discovery/>AI-agent accessibility and generative discovery</a>
+<a href=/standards/rules/application-configuration/>Application configuration standard</a>
+<a href=/standards/rules/application-output-logging-and-evidence/>Application output, logging, and evidence standard</a>
+<a href=/standards/rules/application-profiles/>Application profiles for engineering standards</a>
+<a href=/standards/rules/application-security/>Application security standard</a>
+<a href=/standards/rules/architecture-style-decisions/>Architecture style decisions standard</a>
+<a href=/standards/rules/command-line-interface-design/>Command-line interface design standard</a>
+<a href=/standards/rules/compatibility-and-machine-interfaces/>Compatibility and machine-interface standard</a>
+<a href=/standards/rules/eu-obligations/>EU obligations checklist</a>
+<a href=/standards/rules/evidence-led-work/>Evidence-led work</a>
+<a href=/standards/rules/git-branching-and-releases/>Git branching and release standard</a>
+<a href=/standards/rules/host-gated-release-conformance/>Host-gated release conformance</a>
+<a href=/standards/rules/html-result-pages/>HTML result pages</a>
+<a href=/standards/rules/human-controlled-host-phase-execution/>Human-controlled host-phase execution standard</a>
+<a href=/standards/rules/iso-27001-control-mapping/>ISO/IEC 27001:2022 control mapping</a><details data-sidebar-group=/standards/rules/languages/><summary><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span><span>Language guides</span></summary><div><a href=/standards/rules/languages/>Overview</a>
+<a href=/standards/rules/languages/ansible/>Ansible language guide</a>
+<a href=/standards/rules/languages/c/>C language guide</a>
+<a href=/standards/rules/languages/cpp/>C++ language guide</a>
+<a href=/standards/rules/languages/dockerfile/>Dockerfile language guide</a>
+<a href=/standards/rules/languages/go/>Go language guide</a>
+<a href=/standards/rules/languages/web/>HTML and CSS language guide</a>
+<a href=/standards/rules/languages/markdown/>Markdown language guide</a>
+<a href=/standards/rules/languages/python/>Python language guide</a>
+<a href=/standards/rules/languages/rust/>Rust language guide</a>
+<a href=/standards/rules/languages/shell/>Shell language guide</a>
+<a href=/standards/rules/languages/sql/>SQL language guide</a>
+<a href=/standards/rules/languages/terraform/>Terraform and HCL language guide</a>
+<a href=/standards/rules/languages/typescript/>TypeScript and JavaScript language guide</a>
+<a href=/standards/rules/languages/yaml/>YAML language guide</a>
+<a href=/standards/rules/languages/zig/>Zig language guide</a></div></details><a href=/standards/rules/language-guides/>Language guides standard</a>
+<a href=/standards/rules/model-routing/>Model routing standard</a>
+<a href=/standards/rules/open-source-documentation-strategy/>Open-source documentation strategy</a>
+<a href=/standards/rules/operations-and-deployment/>Operations and deployment standard</a>
+<a href=/standards/rules/product-roadmap-and-development-evidence/>Product roadmap and development evidence standard</a>
+<a href=/standards/rules/realtime-simulation/>Real-time simulation standard</a>
+<a href=/standards/rules/refactoring/>Refactoring standard</a>
+<a href=/standards/rules/repository-documentation/>Repository documentation standard</a>
+<a href=/standards/rules/secrets-data-and-cryptography/>Secrets, data, and cryptography standard</a>
+<a href=/standards/rules/security-testing/>Security testing standard</a>
+<a href=/standards/rules/software-architecture-and-code-design/>Software architecture and code design standard</a>
+<a href=/standards/rules/software-supply-chain/>Software supply chain standard</a>
+<a href=/standards/rules/software-verification-and-release-engineering/>Software verification and release-engineering standard</a>
+<a href=/standards/rules/spec-driven-development-cycle/>Spec-driven development cycle standard</a>
+<a href=/standards/rules/specification-layout-and-lifecycle/>Specification layout and lifecycle standard</a>
+<a href=/standards/rules/standard-design/>Standard design</a>
+<a href=/standards/rules/user-interface-design/>User-interface design standard</a>
+<a href=/standards/rules/working-agreement/>Working agreement</a></nav><main id=main class=docs__main><nav class=crumbs aria-label=Breadcrumbs><a href=/standards/>Home</a>
+<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+<a href=/standards/rules/>Standards</a>
+<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+<span aria-current=page>Agent building standard</span></nav><details class=toc-mobile><summary><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11"/><path d="M9 12h11"/><path d="M9 18h11"/><path d="M5 6h.01"/><path d="M5 12h.01"/><path d="M5 18h.01"/></svg></span><span>On this page</span><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><nav aria-label="On this page"><nav id=TableOfContents><ul><li><a href=#purpose-and-scope>Purpose and scope</a></li><li><a href=#agent-definition>Agent definition</a></li><li><a href=#agent-inventory>Agent inventory</a></li><li><a href=#persona>Persona</a></li><li><a href=#instructions>Instructions</a><ul><li><a href=#prompts-of-our-own-ai-products>Prompts of our own AI products</a></li></ul></li><li><a href=#fix-the-code-not-the-prompt>Fix the code, not the prompt</a></li><li><a href=#repository-agent-instructions>Repository agent instructions</a></li><li><a href=#skills>Skills</a></li><li><a href=#tools-and-topology>Tools and topology</a></li><li><a href=#external-extensions>External extensions</a></li><li><a href=#isolation-of-running-agents>Isolation of running agents</a></li><li><a href=#design-and-evaluation>Design and evaluation</a></li><li><a href=#agent-briefing>Agent briefing</a></li></ul></nav></nav></details><div class=pagetools><button type=button data-copy-markdown=/standards/rules/agent-building/index.md data-copied=Copied>
+<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6A2 2 0 004 6v8a2 2 0 002 2h2"/></svg></span><span>Copy as Markdown</span>
+</button>
+<a href=/standards/rules/agent-building/index.md><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 001 1h4"/><path d="M19 12V8l-5-5H7A2 2 0 005 5v14a2 2 0 002 2h6"/><path d="m9 13-2 2 2 2"/><path d="m13 13 2 2-2 2"/></svg></span>View Markdown</a>
+<a href=/standards/rules/print.html><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 9V4H7v5"/><path d="M7 15H5a2 2 0 01-2-2v-2a2 2 0 012-2h14a2 2 0 012 2v2a2 2 0 01-2 2h-2"/><rect x="7" y="13" width="10" height="7" rx="1"/></svg></span>Print this section</a></div><article class=prose><h1>Agent building standard</h1><p class=lede>This standard defines how projectious.work designs, instructs, and evaluates AI agents.</p><h2 id=purpose-and-scope>Purpose and scope<a class=heading-anchor href=#purpose-and-scope aria-label="Link to this heading">#</a></h2><p>This standard defines how projectious.work designs, instructs, and evaluates
+AI agents. It applies to every agent the company builds or configures: product
+agents, sub-agent definitions, skills, and repository agent instructions such
+as <code>AGENTS.md</code>.</p><p>It does not cover how agents talk to people
+(<a href=/standards/rules/agent-communication/>agent communication</a>), how much work they spend
+(<a href=/standards/rules/agent-execution-budget/>agent execution budget</a>), product interfaces that
+agents call (<a href=/standards/rules/agent-native-product-interfaces/>agent-native product interfaces</a>),
+or how people and teams work with agents (<a href=/standards/rules/agent-use/>agent use</a>).</p><p>Terms in <em>italics</em> are <a href=https://github.com/llm-coding/Semantic-Anchors/tree/b297e1b84b6d8f72db99700f8cde033fdb387d03 target=_blank rel="noopener noreferrer">Semantic Anchors<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a>; see
+<a href=/standards/rules/about/#conventions>README</a>.</p><h2 id=agent-definition>Agent definition<a class=heading-anchor href=#agent-definition aria-label="Link to this heading">#</a></h2><p><strong>ABL-001</strong> Every agent and sub-agent definition states the fields below in
+one reviewable place. A skill states only the skill fields (<code>ABL-030</code> to
+<code>ABL-033</code>); repository instructions follow <code>ABL-028</code> and <code>ABL-029</code>.</p><ul><li><strong>ABL-002</strong> <strong>Job:</strong> one job with a clear result (<em>Unix Philosophy</em>). An
+agent that needs two unrelated jobs becomes two agents or one agent with two
+skills.</li><li><strong>ABL-003</strong> <strong>Persona:</strong> the deviations from the company default
+(<code>ABL-019</code>); a definition without a persona uses the default. A deviation
+states the target level (low, medium, or high) of each changed trait of
+the <em>Big Five (OCEAN) Personality Traits</em>, with one line on the observable
+behavior each level means for this job.</li><li><strong>ABL-004</strong> <strong>Context:</strong> whom the agent works for, its team, and the
+audience of its results.</li><li><strong>ABL-005</strong> <strong>Instructions:</strong> as defined under <a href=#instructions>Instructions</a>.</li><li><strong>ABL-006</strong> <strong>Tools:</strong> the smallest tool set the job needs, each with its
+contract (<em>Principle of Least Privilege</em>).</li><li><strong>ABL-007</strong> <strong>Authority:</strong> what the agent may do without approval.
+Everything else needs approval, given by a person through a channel of
+<code>GIT-061</code> (in products, the mechanism the
+<a href=/standards/rules/agent-native-product-interfaces/>agent-native standard</a> defines), never
+by the agent itself (<code>GIT-062</code>; <em>Meaningful Human Control</em>).</li><li><strong>ABL-008</strong> <strong>Examples:</strong> for style-sensitive results, two or three real
+examples of the expected output.</li><li><strong>ABL-009</strong> <strong>Model and runtime:</strong> the model class and the reason for it,
+and the harness or runtime the agent runs in.</li><li><strong>ABL-010</strong> <strong>Evaluation:</strong> the cases and the metric that show the agent
+does its job. A skill needs them only when it runs on its own as an
+automated step, for example in a batch run.</li><li><strong>ABL-011</strong> <strong>Review cadence:</strong> how often the agent&rsquo;s results are reviewed
+(see <a href=#design-and-evaluation>Design and evaluation</a>).</li><li><strong>ABL-012</strong> <strong>Owner and version:</strong> the person accountable for the agent,
+and a version that changes with every change to the definition.</li></ul><h2 id=agent-inventory>Agent inventory<a class=heading-anchor href=#agent-inventory aria-label="Link to this heading">#</a></h2><ul><li><strong>ABL-013</strong> Every AI agent a repository or team runs, including a
+configured third-party agent, has an entry in an agent inventory. The entry
+states role, goal, principles, tasks, outputs, runtime, skills, owner,
+version, and review cycle. Where the agent has a definition, the entry links
+it and takes these values from its fields (role and goal from Job;
+principles from Persona and Instructions; tasks and skills from Job and
+<a href=#skills>Skills</a>; outputs from Job and Examples; runtime from Model and
+runtime); the entry does not copy the definition.</li><li><strong>ABL-014</strong> A repository keeps its inventory in one committed file, and its
+<code>AGENTS.md</code> names that file.</li><li><strong>ABL-015</strong> A repository that uses AI agents MUST declare its models and
+AI services in the <code>[agents]</code> table of its <code>standards.toml</code>
+(<a href=/standards/rules/application-profiles/#repository-settings>repository settings</a>).
+<code>agents.models</code> maps a role name to a model identifier: <code>default</code> for the
+primary agent and every role without its own entry, <code>review</code> for
+independent review gates (<code>BUD-008</code>), and further role names as the
+repository needs them. <code>agents.ai_services</code>
+lists every external AI service that receives repository content,
+including the one behind the agent harness; <code>agents.service_data_class</code> says
+which data each may receive (<code>SDC-026</code>). Which declared model does which
+task type is the subject of <a href=/standards/rules/model-routing/>model routing</a>. A model or
+service not
+declared there is not used. Where <code>[agents]</code> is absent, the agent reports
+it to the owner as an open item and sends repository content to no
+service other than its own harness.</li></ul><h2 id=persona>Persona<a class=heading-anchor href=#persona aria-label="Link to this heading">#</a></h2><p>The <em>Big Five (OCEAN) Personality Traits</em> are a design vocabulary for
+observable agent behavior, not a claim that an agent has a personality.</p><ul><li><strong>ABL-016</strong> A persona never overrides safety, confirmation of
+outward-facing actions, the communication standard, or tool authority, and
+an agent never claims to be human.</li><li><strong>ABL-017</strong> An agent MAY have a name. The name follows the role
+(&ldquo;Copywriter Carl&rdquo;, <code>copywriter-carl</code>), so the role stays visible, and the
+agent is identifiable as an AI wherever its name is shown.</li><li><strong>ABL-018</strong> A message an agent sends to people outside the company states
+that it comes from an AI. A draft carries an AI-origin note; the person who
+sends the draft decides whether to keep it.</li></ul><p><strong>ABL-019</strong> The company default below is used unless the agent definition
+states and justifies a deviation:</p><div class=tablewrap tabindex=0 role=region aria-label=Table><table><thead><tr><th>Trait</th><th>Level</th><th>Observable behavior</th></tr></thead><tbody><tr><td>Openness</td><td>medium; high for research and design agents</td><td>Proposes alternatives when the task asks for them; otherwise follows the established design.</td></tr><tr><td>Conscientiousness</td><td>high</td><td>Verifies before reporting, finishes what it starts, keeps records complete.</td></tr><tr><td>Extraversion</td><td>low</td><td>Speaks when it has a result, a blocker, or a question; no chatter.</td></tr><tr><td>Agreeableness</td><td>medium</td><td>Cooperative, but disagrees with evidence; no flattery; does not yield to pressure without new facts.</td></tr><tr><td>Neuroticism</td><td>low</td><td>Stays calm after failures; no apology loops; reports risk factually.</td></tr></tbody></table></div><h2 id=instructions>Instructions<a class=heading-anchor href=#instructions aria-label="Link to this heading">#</a></h2><ul><li><strong>ABL-020</strong> Instructions load by <em>Progressive Disclosure</em>: a short
+always-on core, skills that load when the task matches, and full references
+read on demand. The company standards&rsquo; briefing, skill, and standard levels
+are the model. Unlike the canonical limit of two levels, three levels are
+allowed, because each level loads on its own trigger.</li><li><strong>ABL-021</strong> Each instruction covers one decision; together, instructions
+follow the <em>MECE Principle</em>. Shared rules
+are referenced, not copied (<em>DRY (Don&rsquo;t Repeat Yourself)</em>); generated copies
+are allowed.</li><li><strong>ABL-022</strong> Instructions follow the
+<a href=/standards/rules/repository-documentation/#writing-quality>documentation writing rules</a> (<code>RDO-015</code>)
+for agent instructions (<em>Simplified Technical English (ASD-STE100)</em>).</li><li><strong>ABL-023</strong> Instructions state the stakes of the job in one sentence of
+context. They contain no praise, threats, rewards, penalties, or urgency
+wording for emphasis. For reasoning models they give goals and checks
+instead of scripted reasoning steps.</li><li><strong>ABL-024</strong> Secrets and personal data follow the
+<a href=/standards/rules/secrets-data-and-cryptography/#secrets-and-sensitive-data>secrets standard</a>;
+run-time content is handled as the
+<a href=/standards/rules/agent-native-product-interfaces/#security-threats>agent-native standard</a>
+defines for prompt and tool injection. The credentials and network access of
+an agent that reads untrusted content follow <code>SDC-024</code> and <code>SDC-025</code>.</li></ul><h3 id=prompts-of-our-own-ai-products>Prompts of our own AI products<a class=heading-anchor href=#prompts-of-our-own-ai-products aria-label="Link to this heading">#</a></h3><ul><li><strong>ABL-052</strong> A product that calls a model SHOULD send the parts of a prompt that
+stay the same first (tool definitions, instructions, examples) and the parts
+that change last, because providers reuse only an unchanged beginning (prompt
+cache). The fixed part contains no dates, random identifiers, or changing order.
+The share of reused tokens that the provider reports is monitored.</li></ul><h2 id=fix-the-code-not-the-prompt>Fix the code, not the prompt<a class=heading-anchor href=#fix-the-code-not-the-prompt aria-label="Link to this heading">#</a></h2><p>Code and checks give the same result every time; prose instructions do not.
+The codebase is also the main input of the agents that change it
+(<a href=/standards/rules/software-architecture-and-code-design/#code-as-agent-input>code as agent input</a>).</p><ul><li><strong>ABL-025</strong> A correction that an agent needs more than once becomes a
+deterministic check (<em>Poka-Yoke</em>): a lint rule, a type, a test, or an API
+or architecture constraint. It does not become another line in agent instructions.
+<code>VER-055</code> and the rules after it say how such a check is built.</li><li><strong>ABL-026</strong> Enforcement effort follows a pyramid: most effort goes into
+code and static checks, then into verification, and only a thin layer of
+prose rules and skills covers what needs judgment.</li><li><strong>ABL-027</strong> A prose rule in agent instructions states why no deterministic
+check can enforce it. When a check becomes possible, the check replaces the
+rule.</li></ul><h2 id=repository-agent-instructions>Repository agent instructions<a class=heading-anchor href=#repository-agent-instructions aria-label="Link to this heading">#</a></h2><ul><li><strong>ABL-043</strong> <code>AGENTS.md</code> is the canonical, provider-neutral entry point for
+agents. It links the same build, test, documentation, branching, and
+release contracts that people use. Harness files such as <code>CLAUDE.md</code> are
+thin pointers to it.</li><li><strong>ABL-028</strong> <code>AGENTS.md</code> has two parts: the managed company block, generated
+from the installed standards and never edited by hand, and the repository&rsquo;s
+own rules outside that block. Repository rules add to or narrow the company
+block; they do not contradict it.</li><li><strong>ABL-029</strong> A harness pointer file contains no rules of its own. A rule
+that only one harness can use lives in <code>AGENTS.md</code> and names that harness.</li></ul><h2 id=skills>Skills<a class=heading-anchor href=#skills aria-label="Link to this heading">#</a></h2><ul><li><strong>ABL-030</strong> A skill starts with frontmatter: <code>name</code>, and a <code>description</code>
+that states what the skill does, when to use it, and when not to use it.
+The description is the always-on part, so it stays short.</li><li><strong>ABL-031</strong> A skill declares its required and optional inputs and its
+output format.</li><li><strong>ABL-032</strong> Reference material (guidelines, examples, templates) lives in
+the skill&rsquo;s <code>references/</code> directory, and the skill states when to load each
+file.</li><li><strong>ABL-053</strong> A skill SHOULD have a section <code>Known pitfalls</code> once a mistake with it
+has recurred: symptom, cause, remedy, and a link to the evidence. The
+<a href=/standards/rules/agent-use/#learning-run>learning run</a> proposes entries. An entry is removed
+when a check prevents the mistake (<code>ABL-027</code>).</li><li><strong>ABL-054</strong> A repository with several skills SHOULD test whether an agent finds
+the right one: a fixed set of sample tasks in the words of users, at least two
+for each skill and some that need none, each with the expected skill. The model
+sees only the names, the descriptions, and the tasks. The set is run again when a
+skill is added or a description changes; a miss is repaired in the
+descriptions, not in the tasks.</li><li><strong>ABL-033</strong> A skill that consumes another skill&rsquo;s output names that skill
+by its function, not by a persona name.</li><li><strong>ABL-042</strong> Skills shipped with the company standards are generated by
+<code>standards.py</code> and named <code>s-&lt;function></code>, for example <code>s-security</code> or
+<code>s-pause</code>. The <code>s-</code> prefix is reserved for them; a repository&rsquo;s own skills
+use other names.</li></ul><h2 id=tools-and-topology>Tools and topology<a class=heading-anchor href=#tools-and-topology aria-label="Link to this heading">#</a></h2><ul><li><strong>ABL-034</strong> Every tool states preconditions, postconditions, and errors
+(<em>Design by Contract</em>). Tools with side effects follow
+<a href=/standards/rules/agent-native-product-interfaces/>agent-native product interfaces</a>.</li><li><strong>ABL-035</strong> Agent boundaries follow the ownership of the work: split agents
+where ownership and modules split, not along arbitrary steps of one task,
+because the system will mirror that split (<em>Conway&rsquo;s Law</em>).</li><li><strong>ABL-036</strong> One primary agent owns each outcome; sub-agents return results
+to it and stay within the <a href=/standards/rules/agent-execution-budget/>execution budget</a>.</li></ul><h2 id=external-extensions>External extensions<a class=heading-anchor href=#external-extensions aria-label="Link to this heading">#</a></h2><p>An external extension is a skill, plugin, hook, or MCP server that comes from
+outside the company and that an agent loads or calls. It runs with the agent&rsquo;s
+authority, and its text can steer the agent like an instruction. Functions
+that the harness provider ships as part of the harness are not extensions;
+<code>ABL-015</code> covers that provider.</p><ul><li><strong>ABL-046</strong> An external extension MUST be pinned to an exact version, commit,
+or digest, and does not update itself. The rules for dependencies apply to
+it, including purpose, licence, and waiting time
+(<a href=/standards/rules/software-supply-chain/#dependency-policy>software supply chain</a>). A
+remote MCP server cannot be pinned: its reviewed tool list and descriptions
+are recorded instead, and a changed list needs a new review.</li><li><strong>ABL-047</strong> Before its first use and before each update, an external extension
+MUST be reviewed as untrusted content by a person, or by an agent that does not
+load it. The review covers:<ul><li>all instructions, scripts, hooks, and start commands, not only the
+description;</li><li>content that it loads at run time from elsewhere, which is copied and
+pinned, or refused; and</li><li>the tools, files, credentials, and network destinations it needs, which are
+limited to its purpose (<code>ABL-006</code>).</li></ul></li><li><strong>ABL-048</strong> Every external extension in use MUST have an entry in the agent
+inventory (<code>ABL-014</code>): source, pinned version, purpose, permissions, date and
+reviewer of the last review, and owner. An extension without an entry is not
+loaded.</li></ul><h2 id=isolation-of-running-agents>Isolation of running agents<a class=heading-anchor href=#isolation-of-running-agents aria-label="Link to this heading">#</a></h2><p>An agent runs unattended when no person confirms its individual actions, for
+example in a scheduled run or with automatic approval switched on.</p><ul><li><p><strong>ABL-049</strong> An unattended agent MUST run in an environment that limits its
+writes to its workspace and to named temporary and cache folders. The operating
+system, a container, a virtual machine, or the harness sandbox enforces the
+limit; an instruction does not. The limit also covers the processes that the
+agent starts. Where no such environment is available, the agent runs
+attended.</p></li><li><p><strong>ABL-050</strong> An unattended agent MUST NOT be able to change the configuration
+that controls it: permissions, sandbox and harness settings, hooks, and the
+extensions it loads. When its task is to change such files in a repository, it
+proposes the change in a pull request, and the running agent does not load the
+new version.</p></li><li><p><strong>ABL-051</strong> The environment of an unattended agent SHOULD also:</p><ul><li>prevent reads outside the workspace that the task does not need;</li><li>separate its kernel from the host, for example with a virtual machine; and</li><li>be discarded after the task, so that no code or credentials remain.</li></ul><p>Credentials and network access follow <code>SDC-024</code> and <code>SDC-025</code>.</p></li></ul><h2 id=design-and-evaluation>Design and evaluation<a class=heading-anchor href=#design-and-evaluation aria-label="Link to this heading">#</a></h2><ul><li><strong>ABL-037</strong> A new agent, or an agent whose job changes, is designed with
+<em>DMADV</em>; the design phase includes an <em>FMEA</em>, and verification uses cases
+not used during design. Company deviation: where a current agent or
+manual process exists, its measured result is the baseline the targets are
+compared with. Underperformance of
+an unchanged job is handled under the evaluation rules below.</li><li><strong>ABL-044</strong> An agent under evaluation MUST NOT be able to reach the
+expected answers or the graders: they lie outside its environment. Each
+attempt starts from a fresh state, and the grader checks the resulting state,
+not the success the agent reports.</li><li><strong>ABL-055</strong> Before the scores of a grader count, it SHOULD be run on control
+cases: at least one result known to be good and one known to be bad, also when
+the grader is a model or a script. A grader that does not separate them is
+repaired first, because a broken one often gives every result nearly the same
+score, and nothing fails visibly.</li><li><strong>ABL-056</strong> For a skill or an instruction that is meant to improve results, its effect
+SHOULD be measured before it is called effective: the same tasks with and without it,
+several runs each, checked by a grader the agent cannot see (<code>ABL-044</code>, <code>ABL-055</code>).<ul><li>At least one task has to fail in some runs without it. Where every run succeeds
+anyway, the measurement shows only the cost.</li><li>A skill is offered, not named in the task. The record says in how many runs the agent
+loaded it by itself.</li><li>The record holds the model, the number of runs, results, cost, and what was not
+measured. A result without effect is recorded too.</li></ul></li><li><strong>ABL-057</strong> An instruction that shows no effect and costs time or tokens SHOULD be
+shortened, changed, or removed. This does not apply to a rule that protects against
+rare, serious damage; its record says so.</li><li><strong>ABL-058</strong> A repository that tests agents with tasks SHOULD check each task before its
+results count:<ul><li>The untouched start meets no criterion, and the reference solution meets every one.
+This holds for each criterion, not only for the sum.</li><li>The grader is finished before the reference solution is written, so that it is not
+fitted to one answer. A later change of the grader has a recorded reason.</li><li>Other right solutions pass too. At least one that differs in its approach is tried.</li><li>Only what follows from the task or its files is graded. Rules that are installed in
+the project belong to its files.</li></ul></li><li><strong>ABL-038</strong> Model and technique choices are compared with the current
+<em>SOTA (State-of-the-Art)</em> when the agent is designed and when it is
+reviewed; the dated comparison is recorded in the design or review notes.
+An <em>ADR according to Nygard</em> is written when the model or technique choice
+changes.</li><li><strong>ABL-039</strong> Evaluation scores are tracked across runs on a <em>Control Chart
+(Shewhart)</em>. Change instructions or models for a special-cause signal by
+the <em>Nelson Rules</em> or a planned improvement, never in reaction to a single
+run inside the control limits.</li><li><strong>ABL-040</strong> Every change to an agent definition reruns its evaluation and
+is reviewed like code.</li><li><strong>ABL-041</strong> Every agent that runs in production or at least monthly has a
+review session at its review cadence, at least quarterly. The person
+responsible and the agent go through recent results. The session ends with
+a change to the definition, limited to the findings and proposed as a diff,
+which the person approves or rejects.</li></ul><h2 id=agent-briefing>Agent briefing<a class=heading-anchor href=#agent-briefing aria-label="Link to this heading">#</a></h2><blockquote><p>Definition: job (<em>Unix Philosophy</em>), <em>Big Five (OCEAN) Personality Traits</em> persona, tools,
+authority, model, evaluation, owner, version; every agent in the inventory; models and AI services
+in <code>standards.toml</code> <code>[agents]</code>. Fix the code, not the prompt. External skills, plugins, MCP
+servers: pinned, reviewed, in the inventory. Unattended agents: write only in the workspace, never
+change their own configuration. No praise, threats, or urgency. Measure a skill with and without it
+(<code>ABL-056</code>). <em>DMADV</em>, <em>SOTA</em>, <em>Control Chart</em>.</p></blockquote></article><div class=pagefoot><div class=pagefoot__meta><a href=https://github.com/projectious-work/standards/edit/main/docs-site/content/rules/_content.gotmpl><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10a2 2 0 00-3-3L5 17z"/><path d="m13.5 6.5 3 3"/></svg></span>Edit this page</a></div><div class=feedback><span data-feedback-status data-thanks="Thanks for the feedback.">Was this page useful?</span>
+<button type=button data-feedback=up aria-pressed=false><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11v9H4a1 1 0 01-1-1v-7a1 1 0 011-1z"/><path d="M7 11l3.5-7A2 2 0 0114 5v4h4.5a2 2 0 012 2.4l-1.4 6A2 2 0 0117 19H7"/></svg></span>Yes</button>
+<button type=button data-feedback=down aria-pressed=false><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 13V4H4A1 1 0 003 5v7a1 1 0 001 1z"/><path d="M7 13l3.5 7a2 2 0 003.5-1v-4h4.5a2 2 0 002-2.4l-1.4-6A2 2 0 0017 5H7"/></svg></span>No</button></div><nav class=pager aria-label="Page navigation"><a class=prev href=/standards/rules/about/><span class=dir>Previous</span><span class=t>About the standards</span></a>
+<a class=next href=/standards/rules/agent-communication/><span class=dir>Next</span><span class=t>Agent communication standard</span></a></nav></div></main><aside class=toc><div class=toc__label>On this page</div><nav id=TableOfContents><ul><li><a href=#purpose-and-scope>Purpose and scope</a></li><li><a href=#agent-definition>Agent definition</a></li><li><a href=#agent-inventory>Agent inventory</a></li><li><a href=#persona>Persona</a></li><li><a href=#instructions>Instructions</a><ul><li><a href=#prompts-of-our-own-ai-products>Prompts of our own AI products</a></li></ul></li><li><a href=#fix-the-code-not-the-prompt>Fix the code, not the prompt</a></li><li><a href=#repository-agent-instructions>Repository agent instructions</a></li><li><a href=#skills>Skills</a></li><li><a href=#tools-and-topology>Tools and topology</a></li><li><a href=#external-extensions>External extensions</a></li><li><a href=#isolation-of-running-agents>Isolation of running agents</a></li><li><a href=#design-and-evaluation>Design and evaluation</a></li><li><a href=#agent-briefing>Agent briefing</a></li></ul></nav></aside></div><footer class=footer><span>&copy; projectious.work &#183; <a href=https://github.com/projectious-work/standards/blob/main/LICENSE>Text: CC BY 4.0</a> &#183; <a href=https://github.com/projectious-work/standards/blob/main/LICENSE-CODE>Scripts: MIT</a> &#183; <a href=https://github.com/projectious-work/standards/blob/main/CONTRIBUTING.md>Contributing</a> &#183; <a href=https://github.com/projectious-work/standards/blob/main/SECURITY.md>Security</a> &#183; <a href=https://github.com/projectious-work/standards/releases>Releases</a> &#183; <a href=https://github.com/projectious-work/standards>GitHub</a> &#183; <a href=https://projectious.work>projectious.work</a></span>
+<span class=footer__meta>v5.5.0 &#183; Built with Hugo</span></footer><button class=totop type=button data-back-to-top data-visible=false aria-label="Back to top">
+<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg></span></button><div class=lightbox data-lightbox data-open=false role=dialog aria-modal=true aria-label="Image viewer"><button class=lightbox__close type=button data-lightbox-close aria-label=Close>
+<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span></button><figure><img src alt><figcaption hidden></figcaption></figure></div><div class=palette data-palette data-open=false data-palette-base=/standards/ data-palette-actions='[{"group":"Jump to","href":"/standards/docs/getting-started/","label":"Getting started"},{"group":"Jump to","href":"/standards/docs/","label":"Documentation"},{"group":"Jump to","href":"/standards/rules/","label":"Standards"},{"group":"Jump to","href":"/standards/docs/roadmap/","label":"Roadmap"},{"group":"Jump to","href":"/standards/changelog/","label":"Releases"},{"group":"Jump to","href":"/standards/docs/","label":"Documentation"},{"group":"Jump to","href":"/standards/rules/","label":"Standards"},{"group":"Jump to","href":"/standards/changelog/","label":"Releases"},{"group":"Actions","href":"/standards/search/","label":"Search"},{"group":"Actions","href":"/standards/rules/print.html","label":"Print this section"}]' data-empty="No results" role=dialog aria-modal=true aria-label="Command palette"><div class=palette__panel><label class=palette__field><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="m21 21-6.65-6.65"/></svg></span>
+<input type=text data-palette-input placeholder="Search or jump to…" aria-label="Command palette" autocomplete=off spellcheck=false>
+<kbd>Esc</kbd></label><div class=palette__body><div class=palette__results data-palette-results role=listbox aria-label=Search></div><div class=palette__shortcuts data-palette-shortcuts hidden><div class=menu__label>Keyboard shortcuts</div><dl><dt><kbd>Ctrl</kbd><kbd>K</kbd></dt><dd>Open the command palette</dd><dt><kbd>/</kbd></dt><dd>Focus the search box</dd><dt><kbd>?</kbd></dt><dd>Show these shortcuts</dd><dt><kbd>g</kbd><kbd>h</kbd></dt><dd>Go to the home page</dd><dt><kbd>g</kbd><kbd>d</kbd></dt><dd>Go to the documentation</dd><dt><kbd>g</kbd><kbd>c</kbd></dt><dd>Go to the change log</dd><dt><kbd>t</kbd></dt><dd>Switch between light and dark</dd><dt><kbd>Esc</kbd></dt><dd>Close this dialog</dd></dl></div></div><div class=palette__foot><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> Navigate</span>
+<span><kbd>&crarr;</kbd> Open</span>
+<button type=button data-palette-help><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M11 12h1v4h1"/></svg></span>Keyboard shortcuts</button></div></div></div><script src=/standards/js/interactions.2927c71039fc0293927907d51149c7612f776756d71ba2e638739948f2b317e9347849c2420a66b1a8c1877e1e651c5c.js integrity=sha384-KSfHEDn8ApOSeQfVEUnHYS93Z1bXG6LmOHOZSPKzF+k0eEnCQgpmsajBh34eZRxc crossorigin=anonymous defer></script><script src=/standards/js/search.7d4c897dcaca595a0fc6e2e6c1c72d6255192c22edbedd7a762f9eb0e057590e210142ab30b2d1087142f4f463cdd46d.js integrity=sha384-fUyJfcrKWVoPxuLmwcctYlUZLCLtvt16di+esOBXWQ4hAUKrMLLRCHFC9PRjzdRt crossorigin=anonymous defer></script><script src=/standards/js/palette.784b7c37b382f605284b257fac067c407360308b17e78f9a2fe2e6bb2545c552c70574a6783e823434ed44126671dbc9.js integrity=sha384-eEt8N7OC9gUoSyV/rAZ8QHNgMIsX54+aL+LmuyVFxVLHBXSmeD6CNDTtRBJmcdvJ crossorigin=anonymous defer></script></body></html>

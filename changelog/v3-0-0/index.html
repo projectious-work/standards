@@ -1,0 +1,307 @@
+<!doctype html><html lang=en dir=ltr data-a11y=auto data-surface=navy data-code=adaptive data-search-index=/standards/index.json><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>v3.0.0 &#183; projectious.work standards</title><meta name=description content="Major release: standards gain rule IDs, repository settings, and new standards for security, operations, language guides, and governance."><meta property="og:site_name" content="projectious.work standards"><meta property="og:title" content="v3.0.0"><meta property="og:description" content="Major release: standards gain rule IDs, repository settings, and new standards for security, operations, language guides, and governance."><meta property="og:type" content="article"><meta property="og:url" content="https://projectious-work.github.io/standards/changelog/v3-0-0/"><meta property="og:locale" content="en"><meta name=twitter:card content="summary_large_image"><meta name=twitter:title content="v3.0.0"><meta name=twitter:description content="Major release: standards gain rule IDs, repository settings, and new standards for security, operations, language guides, and governance."><meta property="og:image" content="https://projectious-work.github.io/standards/images/social-preview.png"><meta name=twitter:image content="https://projectious-work.github.io/standards/images/social-preview.png"><link rel=alternate hreflang=en href=https://projectious-work.github.io/standards/changelog/v3-0-0/><link rel=alternate hreflang=x-default href=https://projectious-work.github.io/standards/changelog/v3-0-0/><link rel=canonical href=https://projectious-work.github.io/standards/changelog/v3-0-0/><script type=application/ld+json>{"@context":"https://schema.org","@type":"Article","dateModified":"2026-12-06","datePublished":"2026-12-06","description":"Major release: standards gain rule IDs, repository settings, and new standards for security, operations, language guides, and governance.","headline":"v3.0.0","image":"https://projectious-work.github.io/standards/images/social-preview.png","inLanguage":"en","name":"v3.0.0","url":"https://projectious-work.github.io/standards/changelog/v3-0-0/"}</script><script type=application/ld+json>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://projectious-work.github.io/standards/","name":"Home","position":1},{"@type":"ListItem","item":"https://projectious-work.github.io/standards/changelog/","name":"Releases","position":2},{"@type":"ListItem","item":"https://projectious-work.github.io/standards/changelog/v3-0-0/","name":"v3.0.0","position":3}]}</script><link rel=icon href=/standards/logo/icon-light.svg type=image/svg+xml><link rel=apple-touch-icon href=/standards/logo/apple-touch-icon-180.png><link rel=stylesheet href=/standards/css/main.b61748678c33b7b648b6ed6394c9002caaaf339e3ab9ca8f9fd8afcbd567c9bd.css integrity="sha256-thdIZ4wzt7ZItu1jlMkALKqvM546ucqPn9ivy9Vnyb0="><meta http-equiv=Content-Security-Policy content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'"><script src=/standards/js/theme.ea0d847c3c554cd12776cfe2b6085b55e3cae57341b2b26cb88130e8a9e6c1a893f32d57b13632f3c310c8f9baab0de4.js integrity=sha384-6g2EfDxVTNEnds/itghbVePK5XNBsrJsuIEw6KnmwaiT8y1XsTYy88MQyPm6qw3k crossorigin=anonymous></script><link rel=alternate type=text/markdown href=https://projectious-work.github.io/standards/changelog/v3-0-0/index.md></head><body><a class=skip-link href=#main>Skip to content</a><header class=header><button class="iconbtn target header__burger" type=button data-sidebar-toggle aria-expanded=false aria-label=Menu>
+<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></span>
+</button>
+<a class=header__brand href=/standards/><img class="header__mark header__mark--light" src=/standards/logo/icon-light.svg alt width=26 height=26>
+<img class="header__mark header__mark--dark" src=/standards/logo/icon-dark.svg alt width=26 height=26>
+<span>standards</span></a><nav class=header__nav aria-label="Main navigation"><a href=/standards/docs/getting-started/>Getting started</a>
+<a href=/standards/docs/>Documentation</a>
+<a href=/standards/rules/>Standards</a>
+<a href=/standards/docs/roadmap/>Roadmap</a>
+<a href=/standards/changelog/ aria-current=true>Releases</a></nav><div class=searchbox data-search data-empty="No results"><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="m21 21-6.65-6.65"/></svg></span>
+<input type=search placeholder="Search documentation" aria-label=Search autocomplete=off>
+<kbd>Ctrl K</kbd><div class=results role=listbox aria-label=Search></div></div><div class=header__tools><div class=menu><button class="iconbtn target" type=button data-menu-trigger aria-expanded=false aria-haspopup=true aria-label="Accessibility options">
+<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8.5h.01"/><path d="M8.5 11h7"/><path d="M12 11v3l2 3.5"/><path d="m12 14-2 3.5"/></svg></span></button><div class=menu__panel role=menu><div class=menu__label>Text size</div><button type=button role=menuitemradio aria-checked=false data-a11y-set=data-font-size data-a11y-value=lg>112%</button>
+<button type=button role=menuitemradio aria-checked=false data-a11y-set=data-font-size data-a11y-value=xl>125%</button>
+<button type=button role=menuitemradio aria-checked=false data-a11y-set=data-font-size data-a11y-value=xxl>150%</button>
+<button type=button role=menuitemradio aria-checked=false data-a11y-set=data-font-size data-a11y-value=xxxl>200%</button><div class=menu__label>Reading</div><button type=button role=menuitemcheckbox aria-checked=false data-a11y-set=data-contrast data-a11y-value=high>High contrast</button>
+<button type=button role=menuitemcheckbox aria-checked=false data-a11y-set=data-focus data-a11y-value=strong>Strong focus ring</button>
+<button type=button role=menuitemcheckbox aria-checked=false data-a11y-set=data-link-underline data-a11y-value=on>Underline links</button>
+<button type=button role=menuitemcheckbox aria-checked=false data-a11y-set=data-motion data-a11y-value=reduced>Reduce motion</button>
+<button type=button role=menuitemcheckbox aria-checked=false data-a11y-set=data-text-spacing data-a11y-value=loose>Loose text spacing</button></div></div><div class=menu><button class="iconbtn target" type=button data-menu-trigger aria-expanded=false aria-haspopup=true aria-label="Colour mode">
+<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2"/><path d="M12 19v2"/><path d="M5.6 5.6 7 7"/><path d="M17 17l1.4 1.4"/><path d="M3 12h2"/><path d="M19 12h2"/><path d="M7 17l-1.4 1.4"/><path d="M18.4 5.6 17 7"/></svg></span></button><div class=menu__panel role=menu><div class=menu__label>Appearance</div><button type=button role=menuitemradio data-mode=light aria-checked=false><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2"/><path d="M12 19v2"/><path d="M5.6 5.6 7 7"/><path d="M17 17l1.4 1.4"/><path d="M3 12h2"/><path d="M19 12h2"/><path d="M7 17l-1.4 1.4"/><path d="M18.4 5.6 17 7"/></svg></span>Light</button>
+<button type=button role=menuitemradio data-mode=navy aria-checked=false><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 009 9 9 9 0 11-9-9z"/></svg></span>Dark navy</button>
+<button type=button role=menuitemradio data-mode=dark aria-checked=false><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 009 9 9 9 0 11-9-9z"/></svg></span>Dark deep</button>
+<button type=button role=menuitemradio data-mode=system aria-checked=false><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M7 20h10"/><path d="M9 16v4"/><path d="M15 16v4"/></svg></span>System</button></div></div><a class="iconbtn target header__github" href=https://github.com/projectious-work/standards aria-label=GitHub><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20c-4 1.5-4-2.5-6-3m12 5v-3.9a3.4 3.4.0 00-1-2.6c3-.3 5-1.6 5-5.9.0-1.1-.4-2.1-1-3 .3-1 .3-2-.1-3 0 0-1.2-.3-3.5 1.3a10 10 0 00-5 0C7.1 3.2 5.9 3.5 5.9 3.5c-.4 1-.4 2-.1 3-.7.9-1 1.9-1 3 0 4.3 2 5.6 5 5.9-.5.6-.8 1.3-1 2.1V22"/></svg></span></a></div></header><div class=navdrawer data-open=false><nav class=drawer__main aria-label="Main navigation"><a href=/standards/docs/getting-started/>Getting started</a>
+<a href=/standards/docs/>Documentation</a>
+<a href=/standards/rules/>Standards</a>
+<a href=/standards/docs/roadmap/>Roadmap</a>
+<a href=/standards/changelog/ aria-current=true>Releases</a>
+<a class=drawer__github href=https://github.com/projectious-work/standards><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20c-4 1.5-4-2.5-6-3m12 5v-3.9a3.4 3.4.0 00-1-2.6c3-.3 5-1.6 5-5.9.0-1.1-.4-2.1-1-3 .3-1 .3-2-.1-3 0 0-1.2-.3-3.5 1.3a10 10 0 00-5 0C7.1 3.2 5.9 3.5 5.9 3.5c-.4 1-.4 2-.1 3-.7.9-1 1.9-1 3 0 4.3 2 5.6 5 5.9-.5.6-.8 1.3-1 2.1V22"/></svg></span>GitHub</a></nav></div><div class=shell><main id=main><nav class=crumbs aria-label=Breadcrumbs><a href=/standards/>Home</a>
+<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+<a href=/standards/changelog/>Releases</a>
+<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+<span aria-current=page>v3.0.0</span></nav><article class=prose><div class=postlist__meta><span>December 6, 2026</span>
+<span>14 min read</span></div><h1>v3.0.0</h1><p class=lede>Major release: standards gain rule IDs, repository settings, and new standards for security, operations, language guides, and governance.</p><p>Major release: standards gain rule IDs, repository settings, and new
+standards for security, operations, language guides, and governance.
+All new rules apply from adoption. Items marked <strong>Breaking</strong> need changes to
+existing files or settings; see <em>Migration</em>.</p><h2 id=added>Added<a class=heading-anchor href=#added aria-label="Link to this heading">#</a></h2><ul><li>Rule IDs for every normative rule (<code>&lt;PREFIX>-&lt;NNN></code>, <code>LNG-&lt;LANG>-&lt;NNN></code>),
+with a prefix table, reference and retirement rules in <code>standards/README.md</code>;
+<code>standards.py</code> checks format, uniqueness, prefixes, and references.
+<strong>Breaking</strong></li><li>Repository settings file <code>standards.toml</code> (profiles, languages, reviewed
+rule exceptions with expiry, writing language, merge approval mode, ticket
+system, agent models and services, repository classification), schema
+<code>schemas/repository-settings-v1.schema.json</code>, validated by
+<code>standards.py check</code>. <strong>Breaking</strong></li><li><code>working-agreement.md</code>: always-on working agreement with the
+non-negotiables, written into every <code>AGENTS.md</code>.</li><li><code>application-security.md</code>, <code>secrets-data-and-cryptography.md</code>,
+<code>software-supply-chain.md</code> (split from the former security standard, see
+<em>Removed</em>), adding: threat model per external surface, security headers,
+CORS, cookies, no authorization by client IP or forwarded headers,
+identity-and-tenant allowlists, neutral host names, gates that never install
+system packages or elevate; a step-by-step security review with severities
+and dispositions; secrets distinct per environment and instance,
+least-privilege expiring tokens, redaction in every profile; a class for
+every repository (<code>repository.classification</code>) and data store, retention and
+deletion per store; cryptography allow and forbidden tables, verified TLS
+1.2 or newer; a licence table, licence scan, SBOM for every published
+package, image, binary, and archive, dependency alerts, static security
+analysis on every pull request that changes code or dependencies, and
+vulnerability fix deadlines.</li><li><code>operations-and-deployment.md</code>: health endpoints, hardened containers,
+resource limits, default-deny ingress, HTTPS only, no debug endpoints or
+seeding in production, runbooks with required sections, synthetic-only test
+instances, and database migrations.</li><li><code>language-guides.md</code> and <code>languages/</code> guides for Python,
+TypeScript/JavaScript, Go, Rust, Zig, C, Shell, SQL, Dockerfile,
+Terraform/HCL, and Ansible: style sources, doc comments, toolchain,
+verification commands, library lists, and language rules.
+Library lists cover validation, HTTP, CLI, database, logging, and tests
+where the language has an established choice.</li><li><code>repository-documentation.md</code> (prefix <code>RDO</code>): documentation rules for
+every repository (documentation as code, <code>docs/</code> layout, writing language,
+documentation impact, changelog, writing quality), split from the
+open-source documentation strategy, which keeps public presentation
+(<code>DOC-002</code>, <code>DOC-009</code> to <code>DOC-015</code>, <code>DOC-056</code> to <code>DOC-059</code>, <code>DOC-068</code>,
+<code>DOC-073</code> to <code>DOC-075</code> become <code>RDO-001</code> to <code>RDO-016</code>; former IDs stay
+resolvable). <code>RDO-017</code> (new) carries &ldquo;documentation follows
+implementation&rdquo; from the retired <code>DOC-001</code>. The <code>s-public-docs</code> skill
+lists it.</li><li><code>migrations.md</code> (prefix <code>MIG</code>): the one-time migrations and the legacy
+states they leave, moved out of the Git, layout, and roadmap standards
+(<code>GIT-072</code>, <code>SPL-043</code> to <code>SPL-045</code>, <code>RMP-043</code> to <code>RMP-045</code> become
+<code>MIG-001</code> to <code>MIG-007</code>; former IDs stay resolvable). The skills
+<code>s-git-branching</code>, <code>s-spec-driven-development</code>, and <code>s-roadmap</code> list it.</li><li><code>iso-27001-control-mapping.md</code>: informative mapping of rules to ISO/IEC
+27001:2022 Annex A controls, with conformity evidence; no certification
+claim.</li><li><code>security-testing.md</code> (prefix <code>SCT</code>): defensive security testing of our own
+systems only: default-deny target scope, no active tests on production
+without an exception, a security test plan per vulnerability class and
+profile (<code>SCT-007</code>, <code>SCT-008</code>; every repository), fuzz tests for untrusted
+parsers, an authorization matrix across tenants or principals, advisory
+lookups that send only package coordinates, verification status <code>reproduced</code>, <code>static</code>, or <code>unconfirmed</code>,
+differential evidence, suppressions with approver and release review. The
+<code>s-security</code> skill lists it; the procedure skill <code>s-security-test</code> carries
+the test run. The ISO mapping covers 8.34 and a security-test-run check.
+<strong>Breaking</strong>: every repository needs a security test plan.</li><li>Application security: SSRF allowlist after DNS and on redirects, output
+encoding per context, CSRF token or origin check, open-redirect allowlist,
+request size, rate, and concurrency limits, and token verification
+(<code>SEC-029</code> to <code>SEC-034</code>); review findings state their verification status
+(<code>SEC-035</code>); static sites whose host cannot set headers use the headers
+the platform allows and a <code>meta</code> Content-Security-Policy (<code>SEC-036</code>). The
+review steps form the procedure skill <code>s-security-review</code>. <strong>Breaking</strong>:
+<code>SEC-029</code> to <code>SEC-034</code> are new MUST rules.</li><li>Agent-native product interfaces: adversarial tests run from a versioned
+corpus with deterministic oracles (<code>ANI-052</code>).</li><li>Procedure skills rewrite relative Markdown links to bundle paths.</li><li>Architecture: lint-enforced code quality and function length, Rule of
+Three, never swallow errors, never cross bounded contexts, code as agent
+input (no workarounds; nuance-heavy constructs lint-banned outside their
+layer), comments and doc comments, feature-flag registry and guarded debug
+code (release flags required in deployed services and user interfaces),
+ADRs at <code>docs/adrs/NNNN-&lt;slug>.md</code>. <strong>Breaking</strong> for the ADR location.</li><li>Session pause and resume (<code>AUS-021</code> to <code>AUS-027</code>) with the procedure
+skills <code>s-pause</code> and <code>s-resume</code>: a verified handover in
+<code>.agents/handover.md</code> on the work branch.</li><li>The standards are self-sufficient: rules, skills, and scripts depend on no
+external process tool or agent framework.</li><li>Execution budget: models and cost (<code>BUD-015</code> to <code>BUD-020</code>): cheapest
+model that does the task reliably, default reasoning effort, do small work
+yourself or continue the agent holding the context before starting a fresh
+one, narrow self-sufficient briefs, disjoint file ownership for parallel
+writers, and recorded usage per delegated batch. Replaces <code>SDD-025</code>.</li><li>Agents: fix the code, not the prompt (repeated corrections become
+deterministic checks), <code>AGENTS.md</code> as canonical instructions, agent
+inventory entries.</li><li>Specifications: kinds <code>concept</code>, <code>architecture</code>, and <code>feature</code> linked by a
+required <code>basis</code> in <code>SPEC.toml</code>; changes start at the highest affected
+kind; a required <code>## Security and data</code> section. <strong>Breaking</strong></li><li>Git: merge approval modes <code>owner</code> (default), <code>second-person</code>, and
+<code>pre-approved</code> for bounded change classes; risky changes and failing checks
+always need a person; feature, fix, and hotfix workflows; Boy Scout
+cleanups in their own commit; release candidates deploy only to integration
+or staging.</li><li>History view <code>scripts/git-graph.py</code> (installed as <code>.standards/git-graph.py</code>):
+one self-contained HTML page with history graph, releases, and
+specifications.</li><li>Verification: review the proof, not the diff; agents drive the running
+application for UI work; property-based tests (SHOULD) and formal methods
+(MAY); all gates are local. Parsers, decoders, and archive readers of
+untrusted input MUST have fuzz or property tests (<code>VER-044</code>). <strong>Breaking</strong></li><li>Documentation: configurable writing language (default English, code
+identifiers always English), managed <code>docs/specs/</code>, <code>docs/adrs/</code>,
+<code>docs/dev-notes/</code> kept out of user navigation, inverted pyramid, changelog
+entry for every user-visible change.</li><li>User-interface design: a product design file <code>DESIGN.md</code> for the <code>ui</code>
+profile and for documentation sites that depart from the company theme
+(<code>UID-010</code> to <code>UID-014</code>: fixed sections, product decisions only, brand
+version recorded, brand wins), design tokens by role instead of literals
+(<code>UID-015</code>, <code>UID-016</code>), component states and empty, loading, error, and
+no-permission views (<code>UID-017</code>, <code>UID-018</code>), light and dark appearances
+(<code>UID-019</code>), layout and touch targets (<code>UID-020</code>, <code>UID-021</code>), tabular
+figures (<code>UID-022</code>), motion, icons, and synthetic screenshots (<code>UID-023</code> to
+<code>UID-025</code>), charts (<code>UID-026</code>, <code>UID-027</code>), usability reviews with
+<em>Nielsen&rsquo;s 10 Usability Heuristics</em> (<code>UID-028</code>), UI evidence per
+appearance (<code>UID-029</code>), prohibited patterns (<code>UID-030</code> to <code>UID-035</code>), and
+ANSI terminal colors (<code>UID-036</code>). New procedure skill <code>s-design-system</code>.
+<strong>Breaking</strong> for repositories with the <code>ui</code> profile.</li><li>Optional <code>[design]</code> table in <code>standards.toml</code> (<code>file</code>, <code>brand</code>); existing
+settings files stay valid. <code>standards.py check</code> checks the design file
+(exists, sections in order, brand version) for the <code>ui</code> profile or a
+<code>[design]</code> table, and warns on hex and <code>rgb()</code> color literals in it.</li><li>Agent-native product interfaces: new section <em>Building an MCP server</em>
+(<code>ANI-053</code> to <code>ANI-071</code>) for every MCP server the company builds,
+read-only resource servers included: task-shaped, prefixed tools;
+descriptions written for the model; error-preventing parameter types;
+result size caps, cursors, <code>outputSchema</code> with a text copy, <code>isError</code>
+results; progress and cancellation; annotations mapped to side-effect
+classes, hints only; resources, tools, prompts, and elicitation; no startup
+scan, stdio hygiene, startup and exit times; the official SDK pinned, new
+majors within 6 months, the previous protocol revision kept for 6 months;
+conformance tests with the MCP Inspector or an SDK client, core unit
+tests, list golden fixtures, agent evaluations; lockfile-pinned releases,
+a registration snippet without secret values, generated tool reference.
+Targets MCP specification <code>2026-07-28</code> (checked 2026-12-06; sources in
+the standard&rsquo;s <em>References</em>). New procedure skill <code>s-mcp-server</code>;
+<code>PRF-012</code> and <code>AIA</code> point to it, and the official MCP SDKs join
+<code>LNG-PY-010</code>, <code>LNG-TS-010</code>, <code>LNG-GO-009</code>, and <code>LNG-RS-009</code>. <strong>Breaking</strong>
+for repositories with the <code>mcp-server</code> profile.</li></ul><h2 id=changed>Changed<a class=heading-anchor href=#changed aria-label="Link to this heading">#</a></h2><ul><li><p>Specifications move from <code>spec/&lt;slug>/vN/</code> to <code>docs/specs/&lt;slug>/vN/</code>;
+branch names, tags, and <code>&lt;slug>@vN</code> references are unchanged. <strong>Breaking</strong></p></li><li><p>Development notes move to <code>docs/dev-notes/</code> with dated entries; the roadmap
+standard alone owns them. <strong>Breaking</strong></p></li><li><p>Rules stated in two standards now have one owner; the other side points to
+it and its ID is listed under <code>## Retired rules</code>.</p></li><li><p>Host-gated release rules have one owner each: retries (<code>VER-025</code>) and
+missing prerequisites (<code>SEC-028</code>). The general rules on separate evidence
+and journals (<code>LOG-013</code>), portable locators (<code>CMP-012</code>), and
+operator-interface rendering tests (<code>VER-037</code>) stay in their standards;
+<code>HCP-014</code>, <code>HCP-010</code>, and <code>HCP-027</code> apply them to host-gated releases.</p></li><li><p>Specification lifecycle rules live in the layout standard and the cycle:
+concept first (<code>SPL-006</code>), <code>Spec:</code> lines (<code>SPL-039</code>), phase merge
+(<code>SDD-039</code>), roadmap status after merge (<code>RMP-029</code>); the Git standard points
+to them.</p></li><li><p>Force-pushes to <code>release/*</code> are prohibited (<code>GIT-068</code>). <strong>Breaking</strong></p></li><li><p>Pushing is deliberately relaxed (<code>GIT-073</code>, new): agents push their own
+<code>feat/</code>, <code>fix/</code>, <code>chore/</code>, and <code>spec/</code> branches and push a <code>release/*</code>
+branch to open its pull request without asking. The old rule &ldquo;an agent
+pushes only when the owner asked&rdquo; (<code>AUS-024</code>) no longer applies. Merging,
+and pushing to <code>main</code>, <code>lts/*</code>, or a tag, still need approval under
+<code>approval.mode</code>.</p></li><li><p>Contradictions resolved: <code>agents.models</code>
+role names are <code>default</code>, <code>review</code>, or repository-defined, and <code>[agents]</code>
+is required only where the repository uses AI agents (<code>ABL-015</code>); the
+<code>AGENTS.md</code> entry-point rule moves to <code>ABL-043</code> (was <code>DOC-079</code>); outcome
+words follow <code>CMP-005</code>; &ldquo;profile&rdquo; now means only an application profile.</p></li><li><p><code>PRF-036</code> (new) owns &ldquo;not applicable&rdquo; (reason stated where the artifact
+lives, no approval) versus &ldquo;exception&rdquo; (<code>repository.exceptions</code> with a
+person&rsquo;s approval and expiry; <code>accepted</code> findings and quarantined tests are
+time-boxed exceptions); the verification, cycle, security, and data
+standards cite it.</p></li><li><p>Always-on briefings are shorter: the communication briefing drops from
+131 to about 110 words with the same meaning; <code>COM-024</code> and <code>COM-025</code> own
+sub-agent briefs and reports (was also <code>BUD-018</code>); <code>BUD-007</code> merges into
+<code>BUD-017</code>; <code>COM-016</code> repeated <code>COM-001</code> and is retired.</p></li><li><p>&ldquo;Records and where they live&rdquo; (<code>RMP-046</code>, new): one table of where the
+cycle record, usage, Mikado graph, verification checks, threat model, flag
+registry (<code>flags.toml</code>), agent inventory (<code>.agents/inventory.toml</code>), and
+handover are kept. &ldquo;Non-trivial&rdquo; roadmap items are defined (<code>RMP-036</code>).</p></li><li><p>Principles that only repeated later rules are un-numbered prose citing
+those rules (<code>BUD-001</code>, <code>BUD-004</code>, <code>SDD-006</code> to <code>SDD-009</code>, <code>ARC-001</code>
+retired); the uncheckable <code>AUS-012</code>, <code>AUS-019</code>, <code>AUS-020</code> become
+informative.</p></li><li><p>Smaller duplicates have one owner: test isolation (<code>VER-011</code>), release
+record (<code>VER-038</code> to <code>VER-040</code>), accessibility (<code>UID-008</code>), &ldquo;planned is
+not released&rdquo; (<code>RMP-006</code>), MCP tool contracts (<code>ANI-020</code>), roadmap and
+development-note rules (<code>RMP</code>), Ubiquitous Language (<code>ARC-011</code>), tool
+configuration and suppressions (<code>LNG-008</code>, <code>LNG-012</code>), secrets in
+configuration (<code>SDC-001</code>), <em>Definition of Done</em> (<code>RMP-025</code>, extended by
+<code>SDD-048</code>), machine-output streams (<code>LOG-008</code>), and <code>--dry-run</code> (<code>CLI-031</code>,
+new). Retired: <code>GIT-024</code>, <code>GIT-040</code>, <code>VER-033</code>, <code>AIA-026</code>, <code>AIA-028</code>,
+<code>AIA-036</code>, <code>DOC-001</code>, <code>DOC-005</code>, <code>DOC-006</code>, <code>DOC-053</code>, <code>DOC-055</code>,
+<code>CFG-013</code>, <code>ISO-003</code>, <code>LNG-006</code>. <code>SDC-001</code> now covers every configuration
+file and layer.</p></li><li><p>Shorter text: the ISO mapping lists ISMS-only controls in one paragraph;
+approval channels (<code>GIT-061</code> to <code>GIT-066</code>), the verification standard&rsquo;s
+release-identity prose, and the relationship sections of the AI-agent
+accessibility and agent-native standards are condensed; section
+references (§) become rule IDs. The shared MCP server rules that no
+repository could meet (<code>AIA-019</code>, <code>AIA-032</code> to <code>AIA-034</code>) are retired;
+<code>AIA-018</code> keeps the SHOULD and MAY; version reporting and startup time
+move to <code>ANI-063</code> and <code>ANI-064</code>.</p></li><li><p><code>VER-002</code> alone states the no-CI rule, now including &ldquo;no
+<code>.github/workflows/</code>&rdquo;; repository-host settings are not CI.</p></li><li><p>Architecture documentation is the content of a frozen <code>architecture</code>
+specification instead of free documentation. <strong>Breaking</strong></p></li><li><p>Language idioms move from the architecture standard to the language guides.</p></li><li><p>The application profiles&rsquo; applicability record becomes <code>standards.toml</code>.</p></li><li><p>Agent-native interface rules <code>PW-AGENT-*</code> are renumbered <code>ANI-*</code>; the old
+IDs stay resolvable through a former-ID table.</p></li><li><p>Generated skills are renamed from <code>standard-&lt;group></code> to <code>s-&lt;group></code>
+(<code>ABL-042</code> reserves the <code>s-</code> prefix); <code>sync</code> and <code>install</code> remove the old
+<code>standard-*</code> skills and links. New skills <code>s-operations</code> and
+<code>s-language-guides</code>; skill descriptions updated. <strong>Breaking</strong></p></li><li><p>Skills: each description has at most about 35 words, precise triggers, and
+a &ldquo;Not for &mldr; (s-x)&rdquo; clause. New <code>s-repository-settings</code> (application
+profiles, from <code>s-application-engineering</code>) and <code>s-host-gated-release</code>
+(host phases and their conformance cases, from <code>s-release-engineering</code>).
+<code>s-security</code> lists the ISO mapping to read on demand instead of inlining
+its briefing. Skills no longer list boilerplate sections such as
+<em>Purpose and scope</em> or <em>Retired rules</em>.</p></li><li><p>The bundle lint also checks the always-on size: a skill description has at
+most 40 words and a &ldquo;Not for&rdquo; clause, a briefing at most 80 words (140 for
+the communication briefing), and the always-on briefings plus all skill
+descriptions at most 900 words.</p></li><li><p>Deterministic checks in <code>standards.py</code>, each citing its rule ID.
+<code>check</code> and <code>sync --check</code> fail on <code>.github/workflows/</code> (<code>VER-002</code>,
+<code>DOC-070</code>), on a <code>roadmap.yaml</code> that breaks the new
+<code>schemas/roadmap-v1.schema.json</code> or its references (duplicate IDs, unknown
+dependencies, absent development notes, unresolved or unfrozen specs;
+<code>RMP-041</code>), and on a harness pointer file that does not link <code>AGENTS.md</code>
+(<code>ABL-029</code>). They warn on a missing <code>[agents]</code> table (<code>ABL-015</code>) and on a
+TODO or FIXME without a ticket (<code>ARC-034</code>). <code>check-specs</code> fails on ADR file
+names or reused numbers (<code>ARC-048</code>), unresolved <code>decisions</code> in <code>SPEC.toml</code>
+(<code>SPL-027</code>), development-note names and undated or out-of-order entries
+(<code>RMP-037</code>, <code>RMP-038</code>), and <code>.agents/handover.md</code> on or at <code>main</code>
+(<code>AUS-021</code>). The bundle lint warns on retired IDs in the ISO mapping
+(<code>ISO-002</code>); <code>sync --check</code> warns on near-duplicate rules. <strong>Breaking</strong>
+for repositories with such files.</p></li><li><p>The checks also report files that are not UTF-8 or that resolve outside
+the repository, duplicate keys in <code>roadmap.yaml</code>, and a cancelled item with
+an empty <code>decisions</code> and no <code>rationale</code> (<code>RMP-020</code>). The roadmap schema
+accepts GitHub issue numbers in <code>issues</code> (<code>RMP-015</code>); an unquoted version
+or date in <code>target</code> gets a &ldquo;quote it&rdquo; fix (<code>RMP-013</code>). Without PyYAML, the
+YAML subset reader rejects input it would read differently from PyYAML. A
+ticket for <code>ARC-034</code> is <code>#123</code>, a key such as <code>PROJ-123</code>, or a URL;
+<code>UTF-8</code> and similar names do not count. A handover file on an unknown
+branch (detached HEAD) warns instead of failing.</p></li><li><p>AI-agent accessibility: the read-only MCP resource server becomes SHOULD
+(MAY until the shared server exists); the Markdown product guide and
+generative-discovery files stay required.</p></li><li><p>Agent building: skills state only the skill fields; a missing persona means
+the company default; skills need evaluation cases only when they run on
+their own; a model or technique comparison becomes an ADR only when the
+choice changes.</p></li><li><p>Accessibility: <em>WCAG 2.2 AA</em> is the binding level, plus reduced motion
+(<code>UID-008</code>); the documentation and AI-agent accessibility standards cite
+<code>UID-008</code> instead of restating it. <code>UID-006</code> no longer repeats the
+color rule of <code>UID-008</code>. <strong>Breaking</strong></p></li><li><p>Follow-ups in the brand repository, not part of this release: a chart
+palette for <code>UID-027</code>, and tokens in the <em>Design Tokens (W3C DTCG)</em>
+format.</p></li><li><p>Semantic Anchors catalog pin moved to <code>b297e1b</code> (2026-11-29). Risky
+changes (<code>GIT-058</code>), destructive CLI confirmation (<code>CLI-011</code>), and agent
+capability classes (<code>ANI-019</code>) use <em>One-Way Door / Two-Way Door Decisions</em>
+and <em>Blast Radius</em>; user documentation pages follow <em>Every Page is Page
+One</em> (<code>DOC-082</code>, new).</p></li><li><p>Semantic Anchors conventions: every standard that uses italic anchors
+links the catalog; the <em>GitHub Flow</em> deviations name the missing CI
+(<code>VER-002</code>); <code>ABL-020</code> states its three <em>Progressive Disclosure</em> levels as
+a deviation from the canonical two.</p></li><li><p>Rules that restated a Semantic Anchor now name it and keep only the
+company deviations: <code>ARC-010</code>, <code>ARC-017</code>, <code>ARC-048</code>, <code>VER-010</code>,
+<code>ABL-021</code>, <code>ABL-037</code> (<em>FMEA</em>), <code>ABL-039</code> (<em>Nelson Rules</em>), <code>AUS-013</code>
+(<em>P.A.R.A. Method</em>), <code>AUS-016</code>, <code>DOC-036</code>, <code>DOC-038</code> (<em>Inverted Pyramid
+Style</em>), <code>RDO-015</code>, <code>GIT-017</code>, <code>GIT-022</code>, <code>REF-001</code>, <code>REF-004</code>,
+<code>REF-007</code>, <code>REF-011</code>, <code>LOG-002</code>, <code>CLI-003</code>, and the EARS step of the
+spec-driven cycle.</p></li><li><p>Rules that use a catalog concept now name its Semantic Anchor: <em>Semantic
+Versioning (SemVer)</em> (<code>GIT-041</code>, <code>CMP-001</code>), <em>Property-Based Testing</em>
+(<code>VER-012</code>), <em>TDD, Chicago School</em> (<code>SDD-036</code>), <em>Testing Pyramid</em>
+(<code>SDD-020</code>), <em>Principle of Least Privilege</em> (<code>ABL-006</code>, <code>SSC-015</code>,
+<code>ANI-018</code>, <code>OPS-003</code> to <code>OPS-009</code>), <em>Poka-Yoke</em> (<code>ABL-025</code>), <em>Hemingway
+Bridge</em> (<code>AUS-023</code>), <em>50/72 Rule</em> (<code>COM-022</code>), <em>SSOT</em> (<code>DOC-080</code>),
+<em>Meaningful Human Control</em> (<code>GIT-058</code>, <code>ABL-007</code>), <em>Defense in Depth</em>
+(<code>SEC-022</code>, <code>SEC-031</code>), and <em>Blast Radius</em> (<code>SCT-004</code>).</p></li></ul><h2 id=removed>Removed<a class=heading-anchor href=#removed aria-label="Link to this heading">#</a></h2><ul><li><code>security-and-software-supply-chain.md</code>, split into the three security
+files above; no rule was dropped. <strong>Breaking</strong></li><li>The rule that vision and architecture are documentation, not contracts.</li><li><code>ARC-018</code> (Rule of Three), now part of <em>DRY (Don&rsquo;t Repeat Yourself)</em> in
+<code>ARC-017</code>.</li></ul><h2 id=migration>Migration<a class=heading-anchor href=#migration aria-label="Link to this heading">#</a></h2><ol><li>Install v3.0.0 (the scripts need Python 3.11 or newer), then create
+<code>standards.toml</code> in the repository root, including <code>[agents]</code> when the
+repository uses AI agents (<code>ABL-015</code>).</li><li>On one <code>chore/</code> branch: commit <code>mkdir -p docs && git mv spec docs/specs</code>
+alone, then commit <code>git mv dev-notes docs/dev-notes</code> with updated <code>devNote</code>
+paths, documentation links, and agent-instruction paths, and squash-merge
+per <code>MIG-002</code> and <code>MIG-007</code>. Frozen hash manifests and tags stay valid.</li><li>Move existing ADRs to <code>docs/adrs/NNNN-&lt;slug>.md</code>; move architecture
+documentation into an <code>architecture</code> specification at its next change.</li><li>Before the next specification version freezes, draft and freeze a
+<code>concept</code> or <code>architecture</code> specification (<code>SPL-005</code>; a small product MAY
+use one <code>architecture</code> specification with a <code>## Concept</code> section).</li><li>New specification versions carry <code>kind</code> and <code>basis</code> and a
+<code>## Security and data</code> section in <code>requirements.md</code>; frozen legacy
+versions stay valid as <code>feature</code>.</li><li>Update links to <code>security-and-software-supply-chain.md</code>.</li><li>Repositories with the <code>ui</code> profile: create <code>DESIGN.md</code> with the
+sections of <code>UID-012</code> and record the brand version (<code>UID-011</code>); use the
+<code>s-design-system</code> skill.</li><li>Create the security test plan of <code>SCT-007</code> with the verification checks,
+one row per applicable class of the <code>SCT</code> checklist and a reason for each
+class that does not apply.</li><li>Review the code against the new MUST rules <code>SEC-029</code> to <code>SEC-034</code> and
+<code>VER-044</code>, and fix gaps or record exceptions (<code>PRF-036</code>).</li><li>Repositories with the <code>mcp-server</code> profile: check each server against
+<code>ANI-053</code> to <code>ANI-070</code>; add the list fixtures, the conformance test, and
+the agent evaluation, and fix gaps or record exceptions
+(<code>PRF-036</code>). Use the <code>s-mcp-server</code> skill.</li><li>Run <code>python3 .standards/standards.py check</code> and
+<code>python3 .standards/standards.py check-specs --base main</code>.</li></ol><p><a href=https://github.com/projectious-work/standards/releases/tag/v3.0.0 target=_blank rel="noopener noreferrer">GitHub release v3.0.0<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a></p></article><div class=pagetools><button type=button data-copy-markdown=/standards/changelog/v3-0-0/index.md data-copied=Copied>
+<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6A2 2 0 004 6v8a2 2 0 002 2h2"/></svg></span><span>Copy as Markdown</span>
+</button>
+<a href=/standards/changelog/v3-0-0/index.md><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 001 1h4"/><path d="M19 12V8l-5-5H7A2 2 0 005 5v14a2 2 0 002 2h6"/><path d="m9 13-2 2 2 2"/><path d="m13 13 2 2-2 2"/></svg></span>View Markdown</a>
+<a href=/standards/changelog/print.html><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 9V4H7v5"/><path d="M7 15H5a2 2 0 01-2-2v-2a2 2 0 012-2h14a2 2 0 012 2v2a2 2 0 01-2 2h-2"/><rect x="7" y="13" width="10" height="7" rx="1"/></svg></span>Print this section</a></div><div class=pagefoot><div class=pagefoot__meta><a href=https://github.com/projectious-work/standards/edit/main/docs-site/content/changelog/_content.gotmpl><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10a2 2 0 00-3-3L5 17z"/><path d="m13.5 6.5 3 3"/></svg></span>Edit this page</a>
+<span><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Updated Dec 6, 2026</span></div><div class=feedback><span data-feedback-status data-thanks="Thanks for the feedback.">Was this page useful?</span>
+<button type=button data-feedback=up aria-pressed=false><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11v9H4a1 1 0 01-1-1v-7a1 1 0 011-1z"/><path d="M7 11l3.5-7A2 2 0 0114 5v4h4.5a2 2 0 012 2.4l-1.4 6A2 2 0 0117 19H7"/></svg></span>Yes</button>
+<button type=button data-feedback=down aria-pressed=false><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 13V4H4A1 1 0 003 5v7a1 1 0 001 1z"/><path d="M7 13l3.5 7a2 2 0 003.5-1v-4h4.5a2 2 0 002-2.4l-1.4-6A2 2 0 0017 5H7"/></svg></span>No</button></div><nav class=pager aria-label="Page navigation"><a class=prev href=/standards/changelog/v3-1-0/><span class=dir>Previous</span><span class=t>v3.1.0</span></a>
+<a class=next href=/standards/changelog/v2-3-0/><span class=dir>Next</span><span class=t>v2.3.0</span></a></nav></div></main></div><footer class=footer><span>&copy; projectious.work &#183; <a href=https://github.com/projectious-work/standards/blob/main/LICENSE>Text: CC BY 4.0</a> &#183; <a href=https://github.com/projectious-work/standards/blob/main/LICENSE-CODE>Scripts: MIT</a> &#183; <a href=https://github.com/projectious-work/standards/blob/main/CONTRIBUTING.md>Contributing</a> &#183; <a href=https://github.com/projectious-work/standards/blob/main/SECURITY.md>Security</a> &#183; <a href=https://github.com/projectious-work/standards/releases>Releases</a> &#183; <a href=https://github.com/projectious-work/standards>GitHub</a> &#183; <a href=https://projectious.work>projectious.work</a></span>
+<span class=footer__meta>v5.5.0 &#183; Built with Hugo</span></footer><button class=totop type=button data-back-to-top data-visible=false aria-label="Back to top">
+<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg></span></button><div class=lightbox data-lightbox data-open=false role=dialog aria-modal=true aria-label="Image viewer"><button class=lightbox__close type=button data-lightbox-close aria-label=Close>
+<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span></button><figure><img src alt><figcaption hidden></figcaption></figure></div><div class=palette data-palette data-open=false data-palette-base=/standards/ data-palette-actions='[{"group":"Jump to","href":"/standards/docs/getting-started/","label":"Getting started"},{"group":"Jump to","href":"/standards/docs/","label":"Documentation"},{"group":"Jump to","href":"/standards/rules/","label":"Standards"},{"group":"Jump to","href":"/standards/docs/roadmap/","label":"Roadmap"},{"group":"Jump to","href":"/standards/changelog/","label":"Releases"},{"group":"Jump to","href":"/standards/docs/","label":"Documentation"},{"group":"Jump to","href":"/standards/rules/","label":"Standards"},{"group":"Jump to","href":"/standards/changelog/","label":"Releases"},{"group":"Actions","href":"/standards/search/","label":"Search"},{"group":"Actions","href":"/standards/changelog/print.html","label":"Print this section"}]' data-empty="No results" role=dialog aria-modal=true aria-label="Command palette"><div class=palette__panel><label class=palette__field><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="m21 21-6.65-6.65"/></svg></span>
+<input type=text data-palette-input placeholder="Search or jump to…" aria-label="Command palette" autocomplete=off spellcheck=false>
+<kbd>Esc</kbd></label><div class=palette__body><div class=palette__results data-palette-results role=listbox aria-label=Search></div><div class=palette__shortcuts data-palette-shortcuts hidden><div class=menu__label>Keyboard shortcuts</div><dl><dt><kbd>Ctrl</kbd><kbd>K</kbd></dt><dd>Open the command palette</dd><dt><kbd>/</kbd></dt><dd>Focus the search box</dd><dt><kbd>?</kbd></dt><dd>Show these shortcuts</dd><dt><kbd>g</kbd><kbd>h</kbd></dt><dd>Go to the home page</dd><dt><kbd>g</kbd><kbd>d</kbd></dt><dd>Go to the documentation</dd><dt><kbd>g</kbd><kbd>c</kbd></dt><dd>Go to the change log</dd><dt><kbd>t</kbd></dt><dd>Switch between light and dark</dd><dt><kbd>Esc</kbd></dt><dd>Close this dialog</dd></dl></div></div><div class=palette__foot><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> Navigate</span>
+<span><kbd>&crarr;</kbd> Open</span>
+<button type=button data-palette-help><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M11 12h1v4h1"/></svg></span>Keyboard shortcuts</button></div></div></div><script src=/standards/js/interactions.2927c71039fc0293927907d51149c7612f776756d71ba2e638739948f2b317e9347849c2420a66b1a8c1877e1e651c5c.js integrity=sha384-KSfHEDn8ApOSeQfVEUnHYS93Z1bXG6LmOHOZSPKzF+k0eEnCQgpmsajBh34eZRxc crossorigin=anonymous defer></script><script src=/standards/js/search.7d4c897dcaca595a0fc6e2e6c1c72d6255192c22edbedd7a762f9eb0e057590e210142ab30b2d1087142f4f463cdd46d.js integrity=sha384-fUyJfcrKWVoPxuLmwcctYlUZLCLtvt16di+esOBXWQ4hAUKrMLLRCHFC9PRjzdRt crossorigin=anonymous defer></script><script src=/standards/js/palette.784b7c37b382f605284b257fac067c407360308b17e78f9a2fe2e6bb2545c552c70574a6783e823434ed44126671dbc9.js integrity=sha384-eEt8N7OC9gUoSyV/rAZ8QHNgMIsX54+aL+LmuyVFxVLHBXSmeD6CNDTtRBJmcdvJ crossorigin=anonymous defer></script></body></html>

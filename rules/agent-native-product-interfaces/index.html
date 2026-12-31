@@ -1,0 +1,309 @@
+<!doctype html><html lang=en dir=ltr data-a11y=auto data-surface=navy data-code=adaptive data-search-index=/standards/index.json><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Agent-native product interfaces &#183; projectious.work standards</title><meta name=description content="This standard defines how projectious.work products expose consequential capabilities to AI agents without making probabilistic model behavior the execution, authorization, or …"><meta property="og:site_name" content="projectious.work standards"><meta property="og:title" content="Agent-native product interfaces"><meta property="og:description" content="This standard defines how projectious.work products expose consequential capabilities to AI agents without making probabilistic model behavior the execution, authorization, or …"><meta property="og:type" content="article"><meta property="og:url" content="https://projectious-work.github.io/standards/rules/agent-native-product-interfaces/"><meta property="og:locale" content="en"><meta name=twitter:card content="summary_large_image"><meta name=twitter:title content="Agent-native product interfaces"><meta name=twitter:description content="This standard defines how projectious.work products expose consequential capabilities to AI agents without making probabilistic model behavior the execution, authorization, or …"><meta property="og:image" content="https://projectious-work.github.io/standards/images/social-preview.png"><meta name=twitter:image content="https://projectious-work.github.io/standards/images/social-preview.png"><link rel=alternate hreflang=en href=https://projectious-work.github.io/standards/rules/agent-native-product-interfaces/><link rel=alternate hreflang=x-default href=https://projectious-work.github.io/standards/rules/agent-native-product-interfaces/><link rel=canonical href=https://projectious-work.github.io/standards/rules/agent-native-product-interfaces/><script type=application/ld+json>{"@context":"https://schema.org","@type":"WebPage","description":"This standard defines how projectious.work products expose consequential capabilities to AI agents without making probabilistic model behavior the execution, authorization, or …","headline":"Agent-native product interfaces","image":"https://projectious-work.github.io/standards/images/social-preview.png","inLanguage":"en","name":"Agent-native product interfaces","url":"https://projectious-work.github.io/standards/rules/agent-native-product-interfaces/"}</script><script type=application/ld+json>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://projectious-work.github.io/standards/","name":"Home","position":1},{"@type":"ListItem","item":"https://projectious-work.github.io/standards/rules/","name":"Standards","position":2},{"@type":"ListItem","item":"https://projectious-work.github.io/standards/rules/agent-native-product-interfaces/","name":"Agent-native product interfaces","position":3}]}</script><link rel=icon href=/standards/logo/icon-light.svg type=image/svg+xml><link rel=apple-touch-icon href=/standards/logo/apple-touch-icon-180.png><link rel=stylesheet href=/standards/css/main.b61748678c33b7b648b6ed6394c9002caaaf339e3ab9ca8f9fd8afcbd567c9bd.css integrity="sha256-thdIZ4wzt7ZItu1jlMkALKqvM546ucqPn9ivy9Vnyb0="><meta http-equiv=Content-Security-Policy content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'"><script src=/standards/js/theme.ea0d847c3c554cd12776cfe2b6085b55e3cae57341b2b26cb88130e8a9e6c1a893f32d57b13632f3c310c8f9baab0de4.js integrity=sha384-6g2EfDxVTNEnds/itghbVePK5XNBsrJsuIEw6KnmwaiT8y1XsTYy88MQyPm6qw3k crossorigin=anonymous></script><link rel=alternate type=text/markdown href=https://projectious-work.github.io/standards/rules/agent-native-product-interfaces/index.md></head><body><a class=skip-link href=#main>Skip to content</a><header class=header><button class="iconbtn target header__burger" type=button data-sidebar-toggle aria-expanded=false aria-label=Menu>
+<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></span>
+</button>
+<a class=header__brand href=/standards/><img class="header__mark header__mark--light" src=/standards/logo/icon-light.svg alt width=26 height=26>
+<img class="header__mark header__mark--dark" src=/standards/logo/icon-dark.svg alt width=26 height=26>
+<span>standards</span></a><nav class=header__nav aria-label="Main navigation"><a href=/standards/docs/getting-started/>Getting started</a>
+<a href=/standards/docs/>Documentation</a>
+<a href=/standards/rules/ aria-current=true>Standards</a>
+<a href=/standards/docs/roadmap/>Roadmap</a>
+<a href=/standards/changelog/>Releases</a></nav><div class=searchbox data-search data-empty="No results"><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="m21 21-6.65-6.65"/></svg></span>
+<input type=search placeholder="Search documentation" aria-label=Search autocomplete=off>
+<kbd>Ctrl K</kbd><div class=results role=listbox aria-label=Search></div></div><div class=header__tools><div class=menu><button class="iconbtn target" type=button data-menu-trigger aria-expanded=false aria-haspopup=true aria-label="Accessibility options">
+<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8.5h.01"/><path d="M8.5 11h7"/><path d="M12 11v3l2 3.5"/><path d="m12 14-2 3.5"/></svg></span></button><div class=menu__panel role=menu><div class=menu__label>Text size</div><button type=button role=menuitemradio aria-checked=false data-a11y-set=data-font-size data-a11y-value=lg>112%</button>
+<button type=button role=menuitemradio aria-checked=false data-a11y-set=data-font-size data-a11y-value=xl>125%</button>
+<button type=button role=menuitemradio aria-checked=false data-a11y-set=data-font-size data-a11y-value=xxl>150%</button>
+<button type=button role=menuitemradio aria-checked=false data-a11y-set=data-font-size data-a11y-value=xxxl>200%</button><div class=menu__label>Reading</div><button type=button role=menuitemcheckbox aria-checked=false data-a11y-set=data-contrast data-a11y-value=high>High contrast</button>
+<button type=button role=menuitemcheckbox aria-checked=false data-a11y-set=data-focus data-a11y-value=strong>Strong focus ring</button>
+<button type=button role=menuitemcheckbox aria-checked=false data-a11y-set=data-link-underline data-a11y-value=on>Underline links</button>
+<button type=button role=menuitemcheckbox aria-checked=false data-a11y-set=data-motion data-a11y-value=reduced>Reduce motion</button>
+<button type=button role=menuitemcheckbox aria-checked=false data-a11y-set=data-text-spacing data-a11y-value=loose>Loose text spacing</button></div></div><div class=menu><button class="iconbtn target" type=button data-menu-trigger aria-expanded=false aria-haspopup=true aria-label="Colour mode">
+<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2"/><path d="M12 19v2"/><path d="M5.6 5.6 7 7"/><path d="M17 17l1.4 1.4"/><path d="M3 12h2"/><path d="M19 12h2"/><path d="M7 17l-1.4 1.4"/><path d="M18.4 5.6 17 7"/></svg></span></button><div class=menu__panel role=menu><div class=menu__label>Appearance</div><button type=button role=menuitemradio data-mode=light aria-checked=false><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2"/><path d="M12 19v2"/><path d="M5.6 5.6 7 7"/><path d="M17 17l1.4 1.4"/><path d="M3 12h2"/><path d="M19 12h2"/><path d="M7 17l-1.4 1.4"/><path d="M18.4 5.6 17 7"/></svg></span>Light</button>
+<button type=button role=menuitemradio data-mode=navy aria-checked=false><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 009 9 9 9 0 11-9-9z"/></svg></span>Dark navy</button>
+<button type=button role=menuitemradio data-mode=dark aria-checked=false><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 009 9 9 9 0 11-9-9z"/></svg></span>Dark deep</button>
+<button type=button role=menuitemradio data-mode=system aria-checked=false><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M7 20h10"/><path d="M9 16v4"/><path d="M15 16v4"/></svg></span>System</button></div></div><a class="iconbtn target header__github" href=https://github.com/projectious-work/standards aria-label=GitHub><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20c-4 1.5-4-2.5-6-3m12 5v-3.9a3.4 3.4.0 00-1-2.6c3-.3 5-1.6 5-5.9.0-1.1-.4-2.1-1-3 .3-1 .3-2-.1-3 0 0-1.2-.3-3.5 1.3a10 10 0 00-5 0C7.1 3.2 5.9 3.5 5.9 3.5c-.4 1-.4 2-.1 3-.7.9-1 1.9-1 3 0 4.3 2 5.6 5 5.9-.5.6-.8 1.3-1 2.1V22"/></svg></span></a></div></header><div class=docs><nav class=sidebar aria-label="Documentation navigation" data-open=false data-sidebar-state-key=pw:sidebar:/standards/><nav class=drawer__main aria-label="Main navigation"><a href=/standards/docs/getting-started/>Getting started</a>
+<a href=/standards/docs/>Documentation</a>
+<a href=/standards/rules/ aria-current=true>Standards</a>
+<a href=/standards/docs/roadmap/>Roadmap</a>
+<a href=/standards/changelog/>Releases</a>
+<a class=drawer__github href=https://github.com/projectious-work/standards><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20c-4 1.5-4-2.5-6-3m12 5v-3.9a3.4 3.4.0 00-1-2.6c3-.3 5-1.6 5-5.9.0-1.1-.4-2.1-1-3 .3-1 .3-2-.1-3 0 0-1.2-.3-3.5 1.3a10 10 0 00-5 0C7.1 3.2 5.9 3.5 5.9 3.5c-.4 1-.4 2-.1 3-.7.9-1 1.9-1 3 0 4.3 2 5.6 5 5.9-.5.6-.8 1.3-1 2.1V22"/></svg></span>GitHub</a></nav><label class=sidebar__filter><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="m21 21-6.65-6.65"/></svg></span>
+<input type=search data-sidebar-filter placeholder="Filter pages" aria-label="Filter pages" autocomplete=off></label><div class=sidebar__empty data-sidebar-empty hidden>No results</div><div class=sidebar__heading><div class=sidebar__group>Standards</div><button class=sidebar__groups-toggle type=button data-sidebar-groups-toggle aria-expanded=false data-expand-label="Expand all" data-collapse-label="Collapse all" aria-label="Expand all" title="Expand all">
+<span class=sidebar__expand-icon><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 11v8l3-3m-6 0 3 3"/><path d="M9 7h1"/><path d="M14 7h1"/><path d="M19 7h1"/><path d="M4 7h1"/></svg></span>
+</span><span class=sidebar__collapse-icon><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 13V5L9 8m6 0-3-3"/><path d="M9 17h1"/><path d="M14 17h1"/><path d="M19 17h1"/><path d="M4 17h1"/></svg></span></span></button></div><a href=/standards/rules/>Overview</a>
+<a href=/standards/rules/about/>About the standards</a>
+<a href=/standards/rules/agent-building/>Agent building standard</a>
+<a href=/standards/rules/agent-communication/>Agent communication standard</a>
+<a href=/standards/rules/agent-execution-budget/>Agent execution budget standard</a>
+<a href=/standards/rules/agent-use/>Agent use standard</a>
+<a href=/standards/rules/agent-native-product-interfaces/ aria-current=page>Agent-native product interfaces</a>
+<a href=/standards/rules/ai-agent-accessibility-and-generative-discovery/>AI-agent accessibility and generative discovery</a>
+<a href=/standards/rules/application-configuration/>Application configuration standard</a>
+<a href=/standards/rules/application-output-logging-and-evidence/>Application output, logging, and evidence standard</a>
+<a href=/standards/rules/application-profiles/>Application profiles for engineering standards</a>
+<a href=/standards/rules/application-security/>Application security standard</a>
+<a href=/standards/rules/architecture-style-decisions/>Architecture style decisions standard</a>
+<a href=/standards/rules/command-line-interface-design/>Command-line interface design standard</a>
+<a href=/standards/rules/compatibility-and-machine-interfaces/>Compatibility and machine-interface standard</a>
+<a href=/standards/rules/eu-obligations/>EU obligations checklist</a>
+<a href=/standards/rules/evidence-led-work/>Evidence-led work</a>
+<a href=/standards/rules/git-branching-and-releases/>Git branching and release standard</a>
+<a href=/standards/rules/host-gated-release-conformance/>Host-gated release conformance</a>
+<a href=/standards/rules/html-result-pages/>HTML result pages</a>
+<a href=/standards/rules/human-controlled-host-phase-execution/>Human-controlled host-phase execution standard</a>
+<a href=/standards/rules/iso-27001-control-mapping/>ISO/IEC 27001:2022 control mapping</a><details data-sidebar-group=/standards/rules/languages/><summary><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span><span>Language guides</span></summary><div><a href=/standards/rules/languages/>Overview</a>
+<a href=/standards/rules/languages/ansible/>Ansible language guide</a>
+<a href=/standards/rules/languages/c/>C language guide</a>
+<a href=/standards/rules/languages/cpp/>C++ language guide</a>
+<a href=/standards/rules/languages/dockerfile/>Dockerfile language guide</a>
+<a href=/standards/rules/languages/go/>Go language guide</a>
+<a href=/standards/rules/languages/web/>HTML and CSS language guide</a>
+<a href=/standards/rules/languages/markdown/>Markdown language guide</a>
+<a href=/standards/rules/languages/python/>Python language guide</a>
+<a href=/standards/rules/languages/rust/>Rust language guide</a>
+<a href=/standards/rules/languages/shell/>Shell language guide</a>
+<a href=/standards/rules/languages/sql/>SQL language guide</a>
+<a href=/standards/rules/languages/terraform/>Terraform and HCL language guide</a>
+<a href=/standards/rules/languages/typescript/>TypeScript and JavaScript language guide</a>
+<a href=/standards/rules/languages/yaml/>YAML language guide</a>
+<a href=/standards/rules/languages/zig/>Zig language guide</a></div></details><a href=/standards/rules/language-guides/>Language guides standard</a>
+<a href=/standards/rules/model-routing/>Model routing standard</a>
+<a href=/standards/rules/open-source-documentation-strategy/>Open-source documentation strategy</a>
+<a href=/standards/rules/operations-and-deployment/>Operations and deployment standard</a>
+<a href=/standards/rules/product-roadmap-and-development-evidence/>Product roadmap and development evidence standard</a>
+<a href=/standards/rules/realtime-simulation/>Real-time simulation standard</a>
+<a href=/standards/rules/refactoring/>Refactoring standard</a>
+<a href=/standards/rules/repository-documentation/>Repository documentation standard</a>
+<a href=/standards/rules/secrets-data-and-cryptography/>Secrets, data, and cryptography standard</a>
+<a href=/standards/rules/security-testing/>Security testing standard</a>
+<a href=/standards/rules/software-architecture-and-code-design/>Software architecture and code design standard</a>
+<a href=/standards/rules/software-supply-chain/>Software supply chain standard</a>
+<a href=/standards/rules/software-verification-and-release-engineering/>Software verification and release-engineering standard</a>
+<a href=/standards/rules/spec-driven-development-cycle/>Spec-driven development cycle standard</a>
+<a href=/standards/rules/specification-layout-and-lifecycle/>Specification layout and lifecycle standard</a>
+<a href=/standards/rules/standard-design/>Standard design</a>
+<a href=/standards/rules/user-interface-design/>User-interface design standard</a>
+<a href=/standards/rules/working-agreement/>Working agreement</a></nav><main id=main class=docs__main><nav class=crumbs aria-label=Breadcrumbs><a href=/standards/>Home</a>
+<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+<a href=/standards/rules/>Standards</a>
+<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+<span aria-current=page>Agent-native product interfaces</span></nav><details class=toc-mobile><summary><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11"/><path d="M9 12h11"/><path d="M9 18h11"/><path d="M5 6h.01"/><path d="M5 12h.01"/><path d="M5 18h.01"/></svg></span><span>On this page</span><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><nav aria-label="On this page"><nav id=TableOfContents><ul><li><a href=#purpose-and-scope>Purpose and scope</a></li><li><a href=#product-posture>Product posture</a></li><li><a href=#interface-architecture>Interface architecture</a></li><li><a href=#capability-design>Capability design</a></li><li><a href=#resources-results-and-next-actions>Resources, results, and next actions</a></li><li><a href=#identity-and-authorization>Identity and authorization</a></li><li><a href=#durable-operations-and-recovery>Durable operations and recovery</a></li><li><a href=#security-threats>Security threats</a></li><li><a href=#transport-and-deployment>Transport and deployment</a></li><li><a href=#verification-and-release>Verification and release</a></li><li><a href=#building-an-mcp-server>Building an MCP server</a><ul><li><a href=#procedure>Procedure</a></li></ul></li><li><a href=#relationship-to-other-standards>Relationship to other standards</a></li><li><a href=#references>References</a></li><li><a href=#former-rule-ids>Former rule IDs</a></li><li><a href=#agent-briefing>Agent briefing</a></li></ul></nav></nav></details><div class=pagetools><button type=button data-copy-markdown=/standards/rules/agent-native-product-interfaces/index.md data-copied=Copied>
+<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6A2 2 0 004 6v8a2 2 0 002 2h2"/></svg></span><span>Copy as Markdown</span>
+</button>
+<a href=/standards/rules/agent-native-product-interfaces/index.md><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 001 1h4"/><path d="M19 12V8l-5-5H7A2 2 0 005 5v14a2 2 0 002 2h6"/><path d="m9 13-2 2 2 2"/><path d="m13 13 2 2-2 2"/></svg></span>View Markdown</a>
+<a href=/standards/rules/print.html><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 9V4H7v5"/><path d="M7 15H5a2 2 0 01-2-2v-2a2 2 0 012-2h14a2 2 0 012 2v2a2 2 0 01-2 2h-2"/><rect x="7" y="13" width="10" height="7" rx="1"/></svg></span>Print this section</a></div><article class=prose><h1>Agent-native product interfaces</h1><p class=lede>This standard defines how projectious.work products expose consequential capabilities to AI agents without making probabilistic model behavior the execution, authorization, or evidence boundary.</p><h2 id=purpose-and-scope>Purpose and scope<a class=heading-anchor href=#purpose-and-scope aria-label="Link to this heading">#</a></h2><p>This standard defines how projectious.work products expose consequential
+capabilities to AI agents without making probabilistic model behavior the
+execution, authorization, or evidence boundary.</p><p>Terms in <em>italics</em> are <a href=https://github.com/llm-coding/Semantic-Anchors/tree/b297e1b84b6d8f72db99700f8cde033fdb387d03 target=_blank rel="noopener noreferrer">Semantic Anchors<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a>; see
+<a href=/standards/rules/about/#conventions>README</a>.</p><p>It applies when a product provides MCP tools or another agent-facing protocol
+for mutation, deployment, reconciliation, administration, or any operation that
+consumes credentials or authority or has external effects.
+<a href=#building-an-mcp-server>Building an MCP server</a> applies to every MCP server
+the company builds, read-only ones included. The read-only public
+documentation baseline remains governed by
+<a href=/standards/rules/ai-agent-accessibility-and-generative-discovery/>AI-agent accessibility and generative discovery</a>.</p><h2 id=product-posture>Product posture<a class=heading-anchor href=#product-posture aria-label="Link to this heading">#</a></h2><p><strong>ANI-001</strong> Product specifications MUST specialize this standard for their
+assets, actors, authority, credentials, state, recovery, and threat model.</p><p><strong>ANI-002</strong> Conformance with this standard does not by itself authorize a
+product operation.</p><p>An agent-native product separates work that benefits from probabilistic
+reasoning from work that requires a stable control protocol:</p><div class=tablewrap tabindex=0 role=region aria-label=Table><table><thead><tr><th>Activity</th><th>Appropriate mode</th></tr></thead><tbody><tr><td>Interpret goals, select approaches, synthesize artifacts, explain results, and propose remediation</td><td>Probabilistic agent reasoning</td></tr><tr><td>Validate contracts, bind reviewed inputs, verify authority, deliver credentials, execute mutations, recover, and retain evidence</td><td>Deterministic product mechanisms</td></tr></tbody></table></div><p><strong>ANI-003</strong> The product MUST state what it makes reproducible or
+deterministic.</p><p><strong>ANI-004</strong> The product MUST NOT claim that external systems or outcomes are
+deterministic merely because its own inputs and transitions are controlled.</p><p><strong>ANI-005</strong> Natural-language requests, model confidence, private reasoning,
+client UI confirmation, and protocol annotations are intent or presentation.
+They are not authenticated identity, approval, execution truth, or evidence.</p><ul><li><strong>ANI-006</strong> The product MUST define its probabilistic and deterministic
+responsibilities and the boundary between them.</li><li><strong>ANI-007</strong> Natural language MUST NOT bypass versioned inputs, validation,
+authorization, lifecycle, or recovery contracts.</li><li><strong>ANI-008</strong> Accepted institutional knowledge SHOULD become versioned
+templates, policy, schemas, packages, or other reviewable artifacts rather
+than remain hidden prompt context.</li></ul><h2 id=interface-architecture>Interface architecture<a class=heading-anchor href=#interface-architecture aria-label="Link to this heading">#</a></h2><p><strong>ANI-009</strong> MCP SHOULD be the primary agent experience when the protocol fits
+the product.</p><p><strong>ANI-010</strong> The durable product boundary is nevertheless the application core
+of a <em>Hexagonal Architecture</em>, not MCP itself: MCP and CLI are peer driving
+adapters.</p><p><strong>ANI-011</strong> The CLI remains a complete interface for direct human use,
+automation, diagnostics, recovery, migration, and break-glass operation.</p><p><strong>ANI-012</strong> A product MAY provide another administrative interface, but MUST
+NOT require an AI client to recover or inspect its canonical state.</p><ul><li><strong>ANI-013</strong> MCP, CLI, and other adapters MUST delegate overlapping
+operations to the same application use cases and preserve equivalent domain
+validation, authorization, effects, evidence, cancellation, and recovery.</li><li><strong>ANI-014</strong> Domain and application packages MUST NOT depend on MCP SDK
+types, transport sessions, tool annotations, model vendors, or client-
+specific conversation state (<code>ARC-008</code>).</li><li><strong>ANI-015</strong> Native underlying tools and formats MUST remain documented
+diagnosis or recovery paths when the product delegates authority to them.</li><li><strong>ANI-016</strong> Documentation MUST describe the product as MCP-first or
+agent-native only when released agent workflows provide meaningful product
+operations beyond document retrieval.</li></ul><h2 id=capability-design>Capability design<a class=heading-anchor href=#capability-design aria-label="Link to this heading">#</a></h2><p><strong>ANI-017</strong> Tools represent bounded application use cases, not shells or
+reconstructed CLI strings.</p><p><strong>ANI-018</strong> The default registry is read-only. Additional capabilities are
+allowlisted explicitly and absence means denial (<em>Principle of Least
+Privilege</em>).</p><p><strong>ANI-019</strong> Products SHOULD distinguish capability classes such as
+inspection, planning, content mutation, deployment, administration, and
+destruction when those classes have different authority or risk. Risk
+covers the <em>Blast Radius</em> and reversibility (<em>One-Way Door / Two-Way Door
+Decisions</em>).</p><ul><li><strong>ANI-020</strong> Every tool MUST have a strict versioned input and output
+schema, stable outcome codes, side-effect classification, affected-resource
+description, and bounded timeout/cancellation behavior.</li><li><strong>ANI-021</strong> A product MUST NOT expose arbitrary shell, executable, provider
+API, filesystem, or natural-language execution as a convenience tool around
+its contract.</li><li><strong>ANI-022</strong> Templates, extensions, project content, and remote results MUST
+NOT add or alter tool names, descriptions, schemas, annotations, capability
+membership, server policy, or authorization rules.</li><li><strong>ANI-023</strong> Tool and resource names MUST be namespaced or collision-
+checked; ambiguous, duplicate, shadowed, or deceptively replaced definitions
+MUST fail closed.</li><li><strong>ANI-024</strong> A running server MUST use a stable capability snapshot. Updates
+that change tools or policy require an explicit restart or negotiated
+version transition.</li></ul><h2 id=resources-results-and-next-actions>Resources, results, and next actions<a class=heading-anchor href=#resources-results-and-next-actions aria-label="Link to this heading">#</a></h2><p><strong>ANI-025</strong> Agent resources SHOULD expose version-matched schemas, product
+capabilities, documentation, safe status, and sanitized evidence.</p><p><strong>ANI-026</strong> Untrusted content is clearly attributed and remains data.</p><p><strong>ANI-027</strong> Structured results SHOULD identify:</p><ul><li>applicability and stable outcome;</li><li>blocking and advisory findings;</li><li>required authority or approval;</li><li>durable operation identity;</li><li>affected resource identity;</li><li>permitted next actions from a closed set; and</li><li>recovery state and evidence reference.</li></ul><p>Rules for results and resources:</p><ul><li><strong>ANI-028</strong> Human prose MUST NOT be the only representation of a
+machine-relevant result, refusal, partial failure, or recovery requirement.</li><li><strong>ANI-029</strong> Generated explanations MUST identify their factual source and
+MUST NOT replace or modify authoritative plans, records, or evidence.</li><li><strong>ANI-030</strong> A next action MUST NOT contain arbitrary executable text
+derived from untrusted content or grant broader authority than the result.</li><li><strong>ANI-031</strong> Resources MUST enforce the same authorization and sensitivity
+rules as the canonical source; indexing or projection MUST NOT broaden
+access.</li></ul><h2 id=identity-and-authorization>Identity and authorization<a class=heading-anchor href=#identity-and-authorization aria-label="Link to this heading">#</a></h2><p><strong>ANI-032</strong> Products distinguish authenticated runtime principal, logical
+product actor, requester, artifact author, approver, credential authority,
+and executor where those roles apply.</p><p><strong>ANI-033</strong> A project-controlled identity record may support attribution but
+cannot authenticate itself.</p><p><strong>ANI-034</strong> Starting a server with credentials or a capability enabled does
+not approve an individual mutation.</p><p><strong>ANI-035</strong> Consequential operations require authority independently
+verifiable by the product and bound to the relevant root, resource,
+operation, reviewed inputs, caller, intent, and expiry.</p><ul><li><strong>ANI-036</strong> The product MUST NOT infer authenticated identity or mutation
+authority solely from prompts, mutable project files, Git metadata, model
+identity, tool annotations, or environment variables.</li><li><strong>ANI-037</strong> Approval and capability discovery MUST be distinct; a tool
+being visible does not authorize its invocation.</li><li><strong>ANI-038</strong> Self-approval MUST be denied unless an explicit external policy
+authorizes the same principal for both roles and records that fact.</li><li><strong>ANI-072</strong> A model-based check MAY refuse an operation or escalate it to a
+person; it MUST NOT approve one. When the check fails or gives no clear
+answer, the operation is refused or escalated. The approval mode built into
+an agent harness, which decides on the harness&rsquo;s own tool calls, is exempt.
+It does not replace an approval that a product or a standard requires.</li><li><strong>ANI-039</strong> Secrets and credential values MUST NOT appear in tool schemas,
+arguments, resources, results, logs, evidence, or generated explanations.
+Product-specific secure delivery remains mandatory.</li></ul><h2 id=durable-operations-and-recovery>Durable operations and recovery<a class=heading-anchor href=#durable-operations-and-recovery aria-label="Link to this heading">#</a></h2><p><strong>ANI-040</strong> Transport sessions are not transaction boundaries. A mutation
+that can outlive a request or lose its client has a durable operation
+identity and an explicit state model.</p><ul><li><strong>ANI-041</strong> Mutating requests MUST be idempotent or carry a durable
+replay-resistant operation identity before effects begin.</li><li><strong>ANI-042</strong> Retry, cancellation, timeout, proxy failure, and session loss
+MUST NOT ambiguously duplicate a mutation or produce false success.</li><li><strong>ANI-043</strong> Another authorized client or the CLI MUST be able to inspect
+and recover an interrupted operation without private conversation state.</li><li><strong>ANI-044</strong> Partial failure MUST identify completed effects, unknown
+effects, prohibited automatic retries, cleanup status, and the next safe
+inspection action.</li></ul><h2 id=security-threats>Security threats<a class=heading-anchor href=#security-threats aria-label="Link to this heading">#</a></h2><p><strong>ANI-045</strong> Product threat models and negative tests MUST include, where
+applicable:</p><ul><li>prompt injection in project content, templates, documentation, logs,
+provider output, external references, and retrieved resources;</li><li>tool poisoning, rug pulls, name collisions, and tool shadowing;</li><li>capability, root, target, actor, credential, and operation substitution;</li><li>conversational approval and confused-deputy escalation;</li><li>secret extraction through diagnostics, explanations, or error reflection;</li><li>unsafe remediation generated from untrusted content;</li><li>request flooding, oversized inputs, cancellation, replay, and session loss;
+and</li><li>cross-project, cross-tenant, or cross-environment access.</li></ul><p><strong>ANI-046</strong> Tool definitions and security policy are trusted release assets.
+Content that contains instructions is executable agent policy only after the
+product&rsquo;s package, provenance, and project-policy contracts explicitly accept
+it.</p><h2 id=transport-and-deployment>Transport and deployment<a class=heading-anchor href=#transport-and-deployment aria-label="Link to this heading">#</a></h2><p><strong>ANI-047</strong> Local stdio is the preferred baseline. A local daemon MAY bind to
+a protected platform-native local transport or authenticated loopback
+endpoint when its product specification covers same-host threats.</p><p><strong>ANI-048</strong> A remote transport requires a separate threat model covering
+authenticated identities, authorization, TLS, origins, request isolation,
+rate and concurrency limits, tenant boundaries, credential handling, audit,
+deployment, revocation, and incident recovery.</p><p><strong>ANI-049</strong> A product MUST NOT expose local stdio assumptions directly on a
+network socket.</p><h2 id=verification-and-release>Verification and release<a class=heading-anchor href=#verification-and-release aria-label="Link to this heading">#</a></h2><p><strong>ANI-050</strong> Release conformance MUST include:</p><ul><li>protocol conformance and malformed/oversized request tests;</li><li>CLI/MCP adapter-equivalence tests over shared application fixtures;</li><li>immutable tool/resource manifest and collision tests;</li><li>capability and authorization denial before effects;</li><li>adversarial content and prompt/tool injection tests;</li><li>cancellation, retry, duplicate request, and lost-session recovery;</li><li>redaction across requests, results, logs, and explanations;</li><li>at least one documented agent workflow and equivalent CLI workflow; and</li><li>documentation and advertised-capability agreement with the released binary.</li></ul><p><strong>ANI-052</strong> Adversarial content and injection tests MUST run from a versioned
+corpus of cases kept with the tests. Each case has a deterministic oracle
+checked by code: an expected denial, the absence of an effect, or an exact
+result. A model&rsquo;s own assessment of whether it was manipulated is not an
+oracle.</p><p><strong>ANI-051</strong> The product roadmap MUST place agent-interface security,
+documentation, and acceptance in the phase that introduces consequential MCP
+tools. A read-only documentation server does not satisfy operational
+agent-interface acceptance.</p><h2 id=building-an-mcp-server>Building an MCP server<a class=heading-anchor href=#building-an-mcp-server aria-label="Link to this heading">#</a></h2><p>These rules apply to every MCP server the company builds, read-only ones
+included, and add only what the cited owners leave open; every tool already
+has the schemas and outcome codes of <code>ANI-020</code>.</p><ul><li><strong>ANI-053</strong> Each tool MUST serve one task a user would ask for, not mirror
+an API endpoint or CLI command; steps an agent always chains are one tool.</li><li><strong>ANI-054</strong> Tool names MUST match <code>^[a-z][a-z0-9_]{0,63}$</code>, start with the
+service prefix (<code>ANI-023</code>), and read as verb and noun
+(<code>billing_list_invoices</code>). Names SHOULD stay short: provider limits are 64
+characters, and clients add a prefix such as <code>mcp__&lt;server>__</code>.</li><li><strong>ANI-055</strong> A tool description MUST tell the model what the tool does, when
+to use it, when not to (naming the alternative), and the result size cap,
+and SHOULD give one example call. Each parameter&rsquo;s meaning, unit, and
+format go in its <code>inputSchema</code> property description.</li><li><strong>ANI-056</strong> Parameters MUST use enums for closed sets, units in the name
+(<code>timeout_seconds</code>), RFC 3339 timestamps, IDs instead of display names, and
+<code>additionalProperties: false</code>. State across calls uses opaque handles the
+server mints and binds to the caller, never connection state.</li><li><strong>ANI-057</strong> Every result MUST have a documented size cap; a cut result says
+what was left out and how to get it. Lists page with an opaque cursor and a
+bounded default size. Large results SHOULD offer a <code>concise</code> or <code>detailed</code>
+<code>response_format</code>.</li><li><strong>ANI-058</strong> A tool with a JSON result MUST declare the output schema of
+<code>ANI-020</code> as <code>outputSchema</code> and return <code>structuredContent</code> plus the same
+data as text, which the specification only recommends. Image and audio
+results are exempt.</li><li><strong>ANI-059</strong> Failures the model can correct (invalid input, unknown ID,
+business rule, upstream failure) MUST be results with <code>isError: true</code> that
+name the cause, the offending input, and the next step. Protocol errors are
+only for unknown tools, requests that fail the <code>CallToolRequest</code> schema,
+and server faults.</li><li><strong>ANI-060</strong> A tool that can run longer than 10 seconds MUST send progress
+notifications when the request carries a progress token. On cancellation
+it stops and sends nothing more for that request; its effects are recorded
+where <code>ANI-043</code> inspection finds them (<code>ANI-042</code>, <code>ANI-044</code>). Work that can
+outlive a request follows <code>ANI-040</code>; the tasks extension MAY carry its
+handle.</li><li><strong>ANI-061</strong> Annotations MUST match the side-effect class of <code>ANI-020</code>:
+<code>readOnlyHint</code> only without effects, <code>destructiveHint</code> for deletion or
+overwrite, <code>idempotentHint</code> only when a repeat has no further effect, and
+<code>openWorldHint</code> when the tool reaches outside systems. They are hints,
+never authority (<code>ANI-005</code>, <code>ANI-036</code>).</li><li><strong>ANI-062</strong> Addressable read-only content is a resource (<code>AIA-025</code>), a
+model-chosen action or query is a tool, and a user-invoked workflow is a
+prompt. Elicitation (an <code>InputRequiredResult</code>) MAY ask for missing input;
+form mode never asks for secrets, which the specification sends through
+URL mode, and no answer is approval (<code>ANI-005</code>, <code>ANI-035</code>). Features the
+current specification deprecates (Sampling, Roots, Logging) MUST NOT be
+added.</li><li><strong>ANI-063</strong> A server MUST NOT scan a whole repository or data store at
+startup; slow setup waits for first use. A stdio server MUST keep stdout
+for protocol messages (<code>LOG-002</code>) and never prompt or read a terminal.
+Installed, it SHOULD answer its first request within 2 seconds, because
+older clients probe and fall back on a timeout, and SHOULD exit within 5
+seconds after stdin closes or <code>SIGTERM</code>, before clients force a kill.</li><li><strong>ANI-064</strong> A server MUST use the official MCP SDK of its language
+(<code>LNG-PY-010</code>, <code>LNG-TS-010</code>, <code>LNG-GO-009</code>, <code>LNG-RS-009</code>) at a supported
+major, pinned and updated under <code>SSC-003</code> and <code>SSC-004</code>, and move to a new
+major within 6 months of its release. A language without an official SDK
+needs an exception (<code>PRF-036</code>). The server documents and tests the protocol
+revisions it supports, keeps the previous revision (now <code>2025-11-25</code>) for
+at least 6 months after a new one or while a supported client needs it, and
+reports its version in its server identity.</li><li><strong>ANI-065</strong> The local gate MUST run a conformance test with the MCP
+Inspector CLI or an SDK test client: list every tool, resource, and prompt,
+call each tool with valid and invalid input, and for stdio parse every
+stdout line as a protocol message. Consequential tools run against fake
+adapters; <code>ANI-050</code> adds the release cases.</li><li><strong>ANI-066</strong> Use cases MUST be unit tested without MCP (<code>ANI-010</code>).</li><li><strong>ANI-067</strong> The <code>tools/list</code> result, and <code>resources/list</code> and
+<code>prompts/list</code> where offered, MUST be committed golden fixtures without
+volatile fields (<code>ttlMs</code>, <code>cacheScope</code>); changes are reviewed and
+classified under <code>CMP-009</code> and <code>CMP-011</code> (manifest tests: <code>ANI-050</code>).</li><li><strong>ANI-068</strong> A server with tools MUST have an agent evaluation: a small
+fixed set of realistic tasks with code-checked outcomes, run before each
+release and whenever a tool name, description, or schema changes. A server
+with more than 5 tools or a consequential tool SHOULD pin the model and
+track scores under <code>ABL-039</code>. Tools that return untrusted content MUST run
+the <code>ANI-052</code> corpus.</li><li><strong>ANI-069</strong> A release MUST run on demand from a pinned version: a
+lockfile-pinned bundle or an image digest (<code>OPS-007</code>). <code>uvx &lt;pkg>@&lt;version></code>
+and <code>npx -y &lt;pkg>@&lt;version></code> leave transitive dependencies unpinned
+(<code>SSC-003</code>); the README states that risk when it offers them. The README
+gives the client registration snippet, which names environment variables
+or references (such as <code>${env:API_TOKEN}</code>) and never holds secret values
+(<code>SDC-001</code>).</li><li><strong>ANI-070</strong> The tool reference MUST be generated from the tool definitions
+and drift-checked (<code>DOC-080</code>).</li><li><strong>ANI-073</strong> A new server in Python SHOULD start from the
+<a href=https://github.com/projectious-work/mcp-server-template target=_blank rel="noopener noreferrer">MCP server template<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a>,
+a working read-only server that meets <code>ANI-053</code> to <code>ANI-070</code>. Its
+<code>TEMPLATE.md</code> names the file for each step below. The template covers
+neither consequential tools nor a remote transport.</li></ul><h3 id=procedure>Procedure<a class=heading-anchor href=#procedure aria-label="Link to this heading">#</a></h3><ul><li><strong>ANI-071</strong> The builder MUST follow these steps in order; each ends when
+its check passes:<ol><li>Assign each user task to a resource, tool, or prompt, and mark each tool
+consequential or not (<code>ANI-019</code>, <code>ANI-062</code>). Consequential tools need the
+application core and CLI parity (<code>ANI-010</code>, <code>ANI-013</code>). Check: the list
+is in the specification.</li><li>Pin the SDK and protocol revisions (<code>ANI-064</code>). Check: the lockfile is
+committed.</li><li>Write the use cases and their unit tests without MCP (<code>ANI-066</code>).</li><li>Write the evaluation tasks and their checks (<code>ANI-068</code>).</li><li>Define the tools (<code>ANI-053</code> to <code>ANI-058</code>, <code>ANI-061</code>). Check: the
+fixtures under <code>tests/fixtures/mcp/</code> are committed (<code>ANI-067</code>).</li><li>Implement runtime behavior: caps, error results, progress, and
+cancellation (<code>ANI-057</code>, <code>ANI-059</code>, <code>ANI-060</code>), and <code>ANI-063</code> for stdio.</li><li>Run the conformance test (<code>ANI-065</code>), for example
+<code>npx @modelcontextprotocol/inspector@&lt;version> --cli &lt;server command> --method tools/list --format json</code>. Check: the gate passes.</li><li>Run the evaluation, tune names, descriptions, and schemas, update the
+fixtures, and rerun until every task passes.</li><li>Package the release, write the registration snippet, and generate the
+tool reference (<code>ANI-069</code>, <code>ANI-070</code>). Check: the snippet starts the
+server on a clean machine.</li><li>Apply the rest of this standard to consequential tools, and <code>ANI-048</code>
+and the operations standard to a remote server.</li></ol></li></ul><h2 id=relationship-to-other-standards>Relationship to other standards<a class=heading-anchor href=#relationship-to-other-standards aria-label="Link to this heading">#</a></h2><p>Owners elsewhere: the read-only documentation and discovery baseline
+(<code>AIA</code>), machine contracts (<code>CMP</code>), results, redaction, and evidence (<code>LOG</code>),
+security (<code>SEC</code>), secrets (<code>SDC</code>), supply chain (<code>SSC</code>), and test depth and
+release evidence (<code>VER</code>).</p><h2 id=references>References<a class=heading-anchor href=#references aria-label="Link to this heading">#</a></h2><p>Checked on 2026-12-06. The rules target MCP specification revision
+<code>2026-07-28</code>, the current one on that date.</p><ul><li><a href=https://modelcontextprotocol.io/specification/2026-07-28 target=_blank rel="noopener noreferrer">MCP specification 2026-07-28<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a>
+and its <a href=https://modelcontextprotocol.io/specification/2026-07-28/changelog target=_blank rel="noopener noreferrer">changelog<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a>:
+stateless requests, <code>server/discover</code>, Sampling, Roots, and Logging
+deprecated.</li><li><a href=https://modelcontextprotocol.io/specification/2026-07-28/basic/security_best_practices target=_blank rel="noopener noreferrer">MCP security best practices<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a>
+and <a href=https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation target=_blank rel="noopener noreferrer">elicitation<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a>:
+form mode MUST NOT request passwords, API keys, or tokens; URL mode
+carries them.</li><li>Official SDKs: <a href=https://github.com/modelcontextprotocol/python-sdk target=_blank rel="noopener noreferrer">Python<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a>
+(<code>mcp</code> 2.3.0, 2026-10-02) and
+<a href=https://github.com/modelcontextprotocol/typescript-sdk target=_blank rel="noopener noreferrer">TypeScript<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a>
+(<code>@modelcontextprotocol/server</code> 2.4.0, 2026-10-23); further Tier 1 SDKs
+for <a href=https://github.com/modelcontextprotocol/go-sdk target=_blank rel="noopener noreferrer">Go<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a> (supports
+<code>2026-07-28</code> from v1.7.0) and
+<a href=https://github.com/modelcontextprotocol/rust-sdk target=_blank rel="noopener noreferrer">Rust<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a> (<code>rmcp</code>), listed
+on the <a href=https://modelcontextprotocol.io/docs/sdk target=_blank rel="noopener noreferrer">SDK page<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a>.</li><li><a href=https://github.com/modelcontextprotocol/inspector target=_blank rel="noopener noreferrer">MCP Inspector<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a>, with a
+CLI mode for scripted tests (<code>--cli ... --method tools/list --format json</code>).</li><li>Anthropic, <a href=https://www.anthropic.com/engineering/writing-tools-for-agents target=_blank rel="noopener noreferrer">Writing effective tools for agents<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a>,
+2025-09-11.</li></ul><h2 id=former-rule-ids>Former rule IDs<a class=heading-anchor href=#former-rule-ids aria-label="Link to this heading">#</a></h2><p>Before v3.0.0 these rules carried the former IDs below. They were renamed, not
+retired; the intent of each rule is unchanged.</p><div class=tablewrap tabindex=0 role=region aria-label=Table><table><thead><tr><th>Former ID</th><th>Rule ID</th></tr></thead><tbody><tr><td>PW-AGENT-001</td><td>ANI-006</td></tr><tr><td>PW-AGENT-002</td><td>ANI-007</td></tr><tr><td>PW-AGENT-003</td><td>ANI-008</td></tr><tr><td>PW-AGENT-010</td><td>ANI-013</td></tr><tr><td>PW-AGENT-011</td><td>ANI-014</td></tr><tr><td>PW-AGENT-012</td><td>ANI-015</td></tr><tr><td>PW-AGENT-013</td><td>ANI-016</td></tr><tr><td>PW-AGENT-020</td><td>ANI-020</td></tr><tr><td>PW-AGENT-021</td><td>ANI-021</td></tr><tr><td>PW-AGENT-022</td><td>ANI-022</td></tr><tr><td>PW-AGENT-023</td><td>ANI-023</td></tr><tr><td>PW-AGENT-024</td><td>ANI-024</td></tr><tr><td>PW-AGENT-030</td><td>ANI-028</td></tr><tr><td>PW-AGENT-031</td><td>ANI-029</td></tr><tr><td>PW-AGENT-032</td><td>ANI-030</td></tr><tr><td>PW-AGENT-033</td><td>ANI-031</td></tr><tr><td>PW-AGENT-040</td><td>ANI-036</td></tr><tr><td>PW-AGENT-041</td><td>ANI-037</td></tr><tr><td>PW-AGENT-042</td><td>ANI-038</td></tr><tr><td>PW-AGENT-043</td><td>ANI-039</td></tr><tr><td>PW-AGENT-050</td><td>ANI-041</td></tr><tr><td>PW-AGENT-051</td><td>ANI-042</td></tr><tr><td>PW-AGENT-052</td><td>ANI-043</td></tr><tr><td>PW-AGENT-053</td><td>ANI-044</td></tr></tbody></table></div><h2 id=agent-briefing>Agent briefing<a class=heading-anchor href=#agent-briefing aria-label="Link to this heading">#</a></h2><blockquote><p>Keep reasoning apart from validation, authority, mutation, and evidence. MCP
+and CLI are peer adapters over one <em>Hexagonal Architecture</em> core; the CLI is
+the recovery path. No shell tools; typed results, safe next actions. Language
+and annotations are never approval; no self-approval, no secrets out.
+Mutations idempotent or durable; partial failure reported. Every MCP server
+(<code>ANI-053</code> to <code>ANI-071</code>): task-shaped tools, capped results, clean stdout.</p></blockquote></article><div class=pagefoot><div class=pagefoot__meta><a href=https://github.com/projectious-work/standards/edit/main/docs-site/content/rules/_content.gotmpl><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10a2 2 0 00-3-3L5 17z"/><path d="m13.5 6.5 3 3"/></svg></span>Edit this page</a></div><div class=feedback><span data-feedback-status data-thanks="Thanks for the feedback.">Was this page useful?</span>
+<button type=button data-feedback=up aria-pressed=false><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11v9H4a1 1 0 01-1-1v-7a1 1 0 011-1z"/><path d="M7 11l3.5-7A2 2 0 0114 5v4h4.5a2 2 0 012 2.4l-1.4 6A2 2 0 0117 19H7"/></svg></span>Yes</button>
+<button type=button data-feedback=down aria-pressed=false><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 13V4H4A1 1 0 003 5v7a1 1 0 001 1z"/><path d="M7 13l3.5 7a2 2 0 003.5-1v-4h4.5a2 2 0 002-2.4l-1.4-6A2 2 0 0017 5H7"/></svg></span>No</button></div><nav class=pager aria-label="Page navigation"><a class=prev href=/standards/rules/agent-use/><span class=dir>Previous</span><span class=t>Agent use standard</span></a>
+<a class=next href=/standards/rules/ai-agent-accessibility-and-generative-discovery/><span class=dir>Next</span><span class=t>AI-agent accessibility and generative discovery</span></a></nav></div></main><aside class=toc><div class=toc__label>On this page</div><nav id=TableOfContents><ul><li><a href=#purpose-and-scope>Purpose and scope</a></li><li><a href=#product-posture>Product posture</a></li><li><a href=#interface-architecture>Interface architecture</a></li><li><a href=#capability-design>Capability design</a></li><li><a href=#resources-results-and-next-actions>Resources, results, and next actions</a></li><li><a href=#identity-and-authorization>Identity and authorization</a></li><li><a href=#durable-operations-and-recovery>Durable operations and recovery</a></li><li><a href=#security-threats>Security threats</a></li><li><a href=#transport-and-deployment>Transport and deployment</a></li><li><a href=#verification-and-release>Verification and release</a></li><li><a href=#building-an-mcp-server>Building an MCP server</a><ul><li><a href=#procedure>Procedure</a></li></ul></li><li><a href=#relationship-to-other-standards>Relationship to other standards</a></li><li><a href=#references>References</a></li><li><a href=#former-rule-ids>Former rule IDs</a></li><li><a href=#agent-briefing>Agent briefing</a></li></ul></nav></aside></div><footer class=footer><span>&copy; projectious.work &#183; <a href=https://github.com/projectious-work/standards/blob/main/LICENSE>Text: CC BY 4.0</a> &#183; <a href=https://github.com/projectious-work/standards/blob/main/LICENSE-CODE>Scripts: MIT</a> &#183; <a href=https://github.com/projectious-work/standards/blob/main/CONTRIBUTING.md>Contributing</a> &#183; <a href=https://github.com/projectious-work/standards/blob/main/SECURITY.md>Security</a> &#183; <a href=https://github.com/projectious-work/standards/releases>Releases</a> &#183; <a href=https://github.com/projectious-work/standards>GitHub</a> &#183; <a href=https://projectious.work>projectious.work</a></span>
+<span class=footer__meta>v5.5.0 &#183; Built with Hugo</span></footer><button class=totop type=button data-back-to-top data-visible=false aria-label="Back to top">
+<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg></span></button><div class=lightbox data-lightbox data-open=false role=dialog aria-modal=true aria-label="Image viewer"><button class=lightbox__close type=button data-lightbox-close aria-label=Close>
+<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span></button><figure><img src alt><figcaption hidden></figcaption></figure></div><div class=palette data-palette data-open=false data-palette-base=/standards/ data-palette-actions='[{"group":"Jump to","href":"/standards/docs/getting-started/","label":"Getting started"},{"group":"Jump to","href":"/standards/docs/","label":"Documentation"},{"group":"Jump to","href":"/standards/rules/","label":"Standards"},{"group":"Jump to","href":"/standards/docs/roadmap/","label":"Roadmap"},{"group":"Jump to","href":"/standards/changelog/","label":"Releases"},{"group":"Jump to","href":"/standards/docs/","label":"Documentation"},{"group":"Jump to","href":"/standards/rules/","label":"Standards"},{"group":"Jump to","href":"/standards/changelog/","label":"Releases"},{"group":"Actions","href":"/standards/search/","label":"Search"},{"group":"Actions","href":"/standards/rules/print.html","label":"Print this section"}]' data-empty="No results" role=dialog aria-modal=true aria-label="Command palette"><div class=palette__panel><label class=palette__field><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="m21 21-6.65-6.65"/></svg></span>
+<input type=text data-palette-input placeholder="Search or jump to…" aria-label="Command palette" autocomplete=off spellcheck=false>
+<kbd>Esc</kbd></label><div class=palette__body><div class=palette__results data-palette-results role=listbox aria-label=Search></div><div class=palette__shortcuts data-palette-shortcuts hidden><div class=menu__label>Keyboard shortcuts</div><dl><dt><kbd>Ctrl</kbd><kbd>K</kbd></dt><dd>Open the command palette</dd><dt><kbd>/</kbd></dt><dd>Focus the search box</dd><dt><kbd>?</kbd></dt><dd>Show these shortcuts</dd><dt><kbd>g</kbd><kbd>h</kbd></dt><dd>Go to the home page</dd><dt><kbd>g</kbd><kbd>d</kbd></dt><dd>Go to the documentation</dd><dt><kbd>g</kbd><kbd>c</kbd></dt><dd>Go to the change log</dd><dt><kbd>t</kbd></dt><dd>Switch between light and dark</dd><dt><kbd>Esc</kbd></dt><dd>Close this dialog</dd></dl></div></div><div class=palette__foot><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> Navigate</span>
+<span><kbd>&crarr;</kbd> Open</span>
+<button type=button data-palette-help><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M11 12h1v4h1"/></svg></span>Keyboard shortcuts</button></div></div></div><script src=/standards/js/interactions.2927c71039fc0293927907d51149c7612f776756d71ba2e638739948f2b317e9347849c2420a66b1a8c1877e1e651c5c.js integrity=sha384-KSfHEDn8ApOSeQfVEUnHYS93Z1bXG6LmOHOZSPKzF+k0eEnCQgpmsajBh34eZRxc crossorigin=anonymous defer></script><script src=/standards/js/search.7d4c897dcaca595a0fc6e2e6c1c72d6255192c22edbedd7a762f9eb0e057590e210142ab30b2d1087142f4f463cdd46d.js integrity=sha384-fUyJfcrKWVoPxuLmwcctYlUZLCLtvt16di+esOBXWQ4hAUKrMLLRCHFC9PRjzdRt crossorigin=anonymous defer></script><script src=/standards/js/palette.784b7c37b382f605284b257fac067c407360308b17e78f9a2fe2e6bb2545c552c70574a6783e823434ed44126671dbc9.js integrity=sha384-eEt8N7OC9gUoSyV/rAZ8QHNgMIsX54+aL+LmuyVFxVLHBXSmeD6CNDTtRBJmcdvJ crossorigin=anonymous defer></script></body></html>

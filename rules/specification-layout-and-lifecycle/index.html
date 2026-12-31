@@ -1,0 +1,437 @@
+<!doctype html><html lang=en dir=ltr data-a11y=auto data-surface=navy data-code=adaptive data-search-index=/standards/index.json><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Specification layout and lifecycle standard &#183; projectious.work standards</title><meta name=description content="This standard defines which specifications a product has, where they live, what one specification version contains, and how it is frozen and changed."><meta property="og:site_name" content="projectious.work standards"><meta property="og:title" content="Specification layout and lifecycle standard"><meta property="og:description" content="This standard defines which specifications a product has, where they live, what one specification version contains, and how it is frozen and changed."><meta property="og:type" content="article"><meta property="og:url" content="https://projectious-work.github.io/standards/rules/specification-layout-and-lifecycle/"><meta property="og:locale" content="en"><meta name=twitter:card content="summary_large_image"><meta name=twitter:title content="Specification layout and lifecycle standard"><meta name=twitter:description content="This standard defines which specifications a product has, where they live, what one specification version contains, and how it is frozen and changed."><meta property="og:image" content="https://projectious-work.github.io/standards/images/social-preview.png"><meta name=twitter:image content="https://projectious-work.github.io/standards/images/social-preview.png"><link rel=alternate hreflang=en href=https://projectious-work.github.io/standards/rules/specification-layout-and-lifecycle/><link rel=alternate hreflang=x-default href=https://projectious-work.github.io/standards/rules/specification-layout-and-lifecycle/><link rel=canonical href=https://projectious-work.github.io/standards/rules/specification-layout-and-lifecycle/><script type=application/ld+json>{"@context":"https://schema.org","@type":"WebPage","description":"This standard defines which specifications a product has, where they live, what one specification version contains, and how it is frozen and changed.","headline":"Specification layout and lifecycle standard","image":"https://projectious-work.github.io/standards/images/social-preview.png","inLanguage":"en","name":"Specification layout and lifecycle standard","url":"https://projectious-work.github.io/standards/rules/specification-layout-and-lifecycle/"}</script><script type=application/ld+json>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://projectious-work.github.io/standards/","name":"Home","position":1},{"@type":"ListItem","item":"https://projectious-work.github.io/standards/rules/","name":"Standards","position":2},{"@type":"ListItem","item":"https://projectious-work.github.io/standards/rules/specification-layout-and-lifecycle/","name":"Specification layout and lifecycle standard","position":3}]}</script><link rel=icon href=/standards/logo/icon-light.svg type=image/svg+xml><link rel=apple-touch-icon href=/standards/logo/apple-touch-icon-180.png><link rel=stylesheet href=/standards/css/main.b61748678c33b7b648b6ed6394c9002caaaf339e3ab9ca8f9fd8afcbd567c9bd.css integrity="sha256-thdIZ4wzt7ZItu1jlMkALKqvM546ucqPn9ivy9Vnyb0="><meta http-equiv=Content-Security-Policy content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'"><script src=/standards/js/theme.ea0d847c3c554cd12776cfe2b6085b55e3cae57341b2b26cb88130e8a9e6c1a893f32d57b13632f3c310c8f9baab0de4.js integrity=sha384-6g2EfDxVTNEnds/itghbVePK5XNBsrJsuIEw6KnmwaiT8y1XsTYy88MQyPm6qw3k crossorigin=anonymous></script><link rel=alternate type=text/markdown href=https://projectious-work.github.io/standards/rules/specification-layout-and-lifecycle/index.md></head><body><a class=skip-link href=#main>Skip to content</a><header class=header><button class="iconbtn target header__burger" type=button data-sidebar-toggle aria-expanded=false aria-label=Menu>
+<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></span>
+</button>
+<a class=header__brand href=/standards/><img class="header__mark header__mark--light" src=/standards/logo/icon-light.svg alt width=26 height=26>
+<img class="header__mark header__mark--dark" src=/standards/logo/icon-dark.svg alt width=26 height=26>
+<span>standards</span></a><nav class=header__nav aria-label="Main navigation"><a href=/standards/docs/getting-started/>Getting started</a>
+<a href=/standards/docs/>Documentation</a>
+<a href=/standards/rules/ aria-current=true>Standards</a>
+<a href=/standards/docs/roadmap/>Roadmap</a>
+<a href=/standards/changelog/>Releases</a></nav><div class=searchbox data-search data-empty="No results"><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="m21 21-6.65-6.65"/></svg></span>
+<input type=search placeholder="Search documentation" aria-label=Search autocomplete=off>
+<kbd>Ctrl K</kbd><div class=results role=listbox aria-label=Search></div></div><div class=header__tools><div class=menu><button class="iconbtn target" type=button data-menu-trigger aria-expanded=false aria-haspopup=true aria-label="Accessibility options">
+<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8.5h.01"/><path d="M8.5 11h7"/><path d="M12 11v3l2 3.5"/><path d="m12 14-2 3.5"/></svg></span></button><div class=menu__panel role=menu><div class=menu__label>Text size</div><button type=button role=menuitemradio aria-checked=false data-a11y-set=data-font-size data-a11y-value=lg>112%</button>
+<button type=button role=menuitemradio aria-checked=false data-a11y-set=data-font-size data-a11y-value=xl>125%</button>
+<button type=button role=menuitemradio aria-checked=false data-a11y-set=data-font-size data-a11y-value=xxl>150%</button>
+<button type=button role=menuitemradio aria-checked=false data-a11y-set=data-font-size data-a11y-value=xxxl>200%</button><div class=menu__label>Reading</div><button type=button role=menuitemcheckbox aria-checked=false data-a11y-set=data-contrast data-a11y-value=high>High contrast</button>
+<button type=button role=menuitemcheckbox aria-checked=false data-a11y-set=data-focus data-a11y-value=strong>Strong focus ring</button>
+<button type=button role=menuitemcheckbox aria-checked=false data-a11y-set=data-link-underline data-a11y-value=on>Underline links</button>
+<button type=button role=menuitemcheckbox aria-checked=false data-a11y-set=data-motion data-a11y-value=reduced>Reduce motion</button>
+<button type=button role=menuitemcheckbox aria-checked=false data-a11y-set=data-text-spacing data-a11y-value=loose>Loose text spacing</button></div></div><div class=menu><button class="iconbtn target" type=button data-menu-trigger aria-expanded=false aria-haspopup=true aria-label="Colour mode">
+<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2"/><path d="M12 19v2"/><path d="M5.6 5.6 7 7"/><path d="M17 17l1.4 1.4"/><path d="M3 12h2"/><path d="M19 12h2"/><path d="M7 17l-1.4 1.4"/><path d="M18.4 5.6 17 7"/></svg></span></button><div class=menu__panel role=menu><div class=menu__label>Appearance</div><button type=button role=menuitemradio data-mode=light aria-checked=false><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2"/><path d="M12 19v2"/><path d="M5.6 5.6 7 7"/><path d="M17 17l1.4 1.4"/><path d="M3 12h2"/><path d="M19 12h2"/><path d="M7 17l-1.4 1.4"/><path d="M18.4 5.6 17 7"/></svg></span>Light</button>
+<button type=button role=menuitemradio data-mode=navy aria-checked=false><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 009 9 9 9 0 11-9-9z"/></svg></span>Dark navy</button>
+<button type=button role=menuitemradio data-mode=dark aria-checked=false><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 009 9 9 9 0 11-9-9z"/></svg></span>Dark deep</button>
+<button type=button role=menuitemradio data-mode=system aria-checked=false><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M7 20h10"/><path d="M9 16v4"/><path d="M15 16v4"/></svg></span>System</button></div></div><a class="iconbtn target header__github" href=https://github.com/projectious-work/standards aria-label=GitHub><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20c-4 1.5-4-2.5-6-3m12 5v-3.9a3.4 3.4.0 00-1-2.6c3-.3 5-1.6 5-5.9.0-1.1-.4-2.1-1-3 .3-1 .3-2-.1-3 0 0-1.2-.3-3.5 1.3a10 10 0 00-5 0C7.1 3.2 5.9 3.5 5.9 3.5c-.4 1-.4 2-.1 3-.7.9-1 1.9-1 3 0 4.3 2 5.6 5 5.9-.5.6-.8 1.3-1 2.1V22"/></svg></span></a></div></header><div class=docs><nav class=sidebar aria-label="Documentation navigation" data-open=false data-sidebar-state-key=pw:sidebar:/standards/><nav class=drawer__main aria-label="Main navigation"><a href=/standards/docs/getting-started/>Getting started</a>
+<a href=/standards/docs/>Documentation</a>
+<a href=/standards/rules/ aria-current=true>Standards</a>
+<a href=/standards/docs/roadmap/>Roadmap</a>
+<a href=/standards/changelog/>Releases</a>
+<a class=drawer__github href=https://github.com/projectious-work/standards><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20c-4 1.5-4-2.5-6-3m12 5v-3.9a3.4 3.4.0 00-1-2.6c3-.3 5-1.6 5-5.9.0-1.1-.4-2.1-1-3 .3-1 .3-2-.1-3 0 0-1.2-.3-3.5 1.3a10 10 0 00-5 0C7.1 3.2 5.9 3.5 5.9 3.5c-.4 1-.4 2-.1 3-.7.9-1 1.9-1 3 0 4.3 2 5.6 5 5.9-.5.6-.8 1.3-1 2.1V22"/></svg></span>GitHub</a></nav><label class=sidebar__filter><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="m21 21-6.65-6.65"/></svg></span>
+<input type=search data-sidebar-filter placeholder="Filter pages" aria-label="Filter pages" autocomplete=off></label><div class=sidebar__empty data-sidebar-empty hidden>No results</div><div class=sidebar__heading><div class=sidebar__group>Standards</div><button class=sidebar__groups-toggle type=button data-sidebar-groups-toggle aria-expanded=false data-expand-label="Expand all" data-collapse-label="Collapse all" aria-label="Expand all" title="Expand all">
+<span class=sidebar__expand-icon><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 11v8l3-3m-6 0 3 3"/><path d="M9 7h1"/><path d="M14 7h1"/><path d="M19 7h1"/><path d="M4 7h1"/></svg></span>
+</span><span class=sidebar__collapse-icon><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 13V5L9 8m6 0-3-3"/><path d="M9 17h1"/><path d="M14 17h1"/><path d="M19 17h1"/><path d="M4 17h1"/></svg></span></span></button></div><a href=/standards/rules/>Overview</a>
+<a href=/standards/rules/about/>About the standards</a>
+<a href=/standards/rules/agent-building/>Agent building standard</a>
+<a href=/standards/rules/agent-communication/>Agent communication standard</a>
+<a href=/standards/rules/agent-execution-budget/>Agent execution budget standard</a>
+<a href=/standards/rules/agent-use/>Agent use standard</a>
+<a href=/standards/rules/agent-native-product-interfaces/>Agent-native product interfaces</a>
+<a href=/standards/rules/ai-agent-accessibility-and-generative-discovery/>AI-agent accessibility and generative discovery</a>
+<a href=/standards/rules/application-configuration/>Application configuration standard</a>
+<a href=/standards/rules/application-output-logging-and-evidence/>Application output, logging, and evidence standard</a>
+<a href=/standards/rules/application-profiles/>Application profiles for engineering standards</a>
+<a href=/standards/rules/application-security/>Application security standard</a>
+<a href=/standards/rules/architecture-style-decisions/>Architecture style decisions standard</a>
+<a href=/standards/rules/command-line-interface-design/>Command-line interface design standard</a>
+<a href=/standards/rules/compatibility-and-machine-interfaces/>Compatibility and machine-interface standard</a>
+<a href=/standards/rules/eu-obligations/>EU obligations checklist</a>
+<a href=/standards/rules/evidence-led-work/>Evidence-led work</a>
+<a href=/standards/rules/git-branching-and-releases/>Git branching and release standard</a>
+<a href=/standards/rules/host-gated-release-conformance/>Host-gated release conformance</a>
+<a href=/standards/rules/html-result-pages/>HTML result pages</a>
+<a href=/standards/rules/human-controlled-host-phase-execution/>Human-controlled host-phase execution standard</a>
+<a href=/standards/rules/iso-27001-control-mapping/>ISO/IEC 27001:2022 control mapping</a><details data-sidebar-group=/standards/rules/languages/><summary><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span><span>Language guides</span></summary><div><a href=/standards/rules/languages/>Overview</a>
+<a href=/standards/rules/languages/ansible/>Ansible language guide</a>
+<a href=/standards/rules/languages/c/>C language guide</a>
+<a href=/standards/rules/languages/cpp/>C++ language guide</a>
+<a href=/standards/rules/languages/dockerfile/>Dockerfile language guide</a>
+<a href=/standards/rules/languages/go/>Go language guide</a>
+<a href=/standards/rules/languages/web/>HTML and CSS language guide</a>
+<a href=/standards/rules/languages/markdown/>Markdown language guide</a>
+<a href=/standards/rules/languages/python/>Python language guide</a>
+<a href=/standards/rules/languages/rust/>Rust language guide</a>
+<a href=/standards/rules/languages/shell/>Shell language guide</a>
+<a href=/standards/rules/languages/sql/>SQL language guide</a>
+<a href=/standards/rules/languages/terraform/>Terraform and HCL language guide</a>
+<a href=/standards/rules/languages/typescript/>TypeScript and JavaScript language guide</a>
+<a href=/standards/rules/languages/yaml/>YAML language guide</a>
+<a href=/standards/rules/languages/zig/>Zig language guide</a></div></details><a href=/standards/rules/language-guides/>Language guides standard</a>
+<a href=/standards/rules/model-routing/>Model routing standard</a>
+<a href=/standards/rules/open-source-documentation-strategy/>Open-source documentation strategy</a>
+<a href=/standards/rules/operations-and-deployment/>Operations and deployment standard</a>
+<a href=/standards/rules/product-roadmap-and-development-evidence/>Product roadmap and development evidence standard</a>
+<a href=/standards/rules/realtime-simulation/>Real-time simulation standard</a>
+<a href=/standards/rules/refactoring/>Refactoring standard</a>
+<a href=/standards/rules/repository-documentation/>Repository documentation standard</a>
+<a href=/standards/rules/secrets-data-and-cryptography/>Secrets, data, and cryptography standard</a>
+<a href=/standards/rules/security-testing/>Security testing standard</a>
+<a href=/standards/rules/software-architecture-and-code-design/>Software architecture and code design standard</a>
+<a href=/standards/rules/software-supply-chain/>Software supply chain standard</a>
+<a href=/standards/rules/software-verification-and-release-engineering/>Software verification and release-engineering standard</a>
+<a href=/standards/rules/spec-driven-development-cycle/>Spec-driven development cycle standard</a>
+<a href=/standards/rules/specification-layout-and-lifecycle/ aria-current=page>Specification layout and lifecycle standard</a>
+<a href=/standards/rules/standard-design/>Standard design</a>
+<a href=/standards/rules/user-interface-design/>User-interface design standard</a>
+<a href=/standards/rules/working-agreement/>Working agreement</a></nav><main id=main class=docs__main><nav class=crumbs aria-label=Breadcrumbs><a href=/standards/>Home</a>
+<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+<a href=/standards/rules/>Standards</a>
+<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+<span aria-current=page>Specification layout and lifecycle standard</span></nav><details class=toc-mobile><summary><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11"/><path d="M9 12h11"/><path d="M9 18h11"/><path d="M5 6h.01"/><path d="M5 12h.01"/><path d="M5 18h.01"/></svg></span><span>On this page</span><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><nav aria-label="On this page"><nav id=TableOfContents><ul><li><a href=#purpose-and-scope>Purpose and scope</a></li><li><a href=#specification-kinds>Specification kinds</a></li><li><a href=#what-gets-a-specification>What gets a specification</a></li><li><a href=#names>Names</a></li><li><a href=#contents-of-a-version>Contents of a version</a><ul><li><a href=#parts-of-the-approval-page>Parts of the approval page</a></li><li><a href=#summary>Summary</a></li><li><a href=#required-sections>Required sections</a></li><li><a href=#views>Views</a></li><li><a href=#parts-that-the-reader-operates>Parts that the reader operates</a></li></ul></li><li><a href=#lifecycle>Lifecycle</a><ul><li><a href=#work-in-flight-when-a-new-version-freezes>Work in flight when a new version freezes</a></li></ul></li><li><a href=#specifications-as-a-whole>Specifications as a whole</a></li><li><a href=#reading-rule-for-agents>Reading rule for agents</a></li><li><a href=#validation>Validation</a></li><li><a href=#retired-rules>Retired rules</a></li><li><a href=#agent-briefing>Agent briefing</a></li></ul></nav></nav></details><div class=pagetools><button type=button data-copy-markdown=/standards/rules/specification-layout-and-lifecycle/index.md data-copied=Copied>
+<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6A2 2 0 004 6v8a2 2 0 002 2h2"/></svg></span><span>Copy as Markdown</span>
+</button>
+<a href=/standards/rules/specification-layout-and-lifecycle/index.md><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 001 1h4"/><path d="M19 12V8l-5-5H7A2 2 0 005 5v14a2 2 0 002 2h6"/><path d="m9 13-2 2 2 2"/><path d="m13 13 2 2-2 2"/></svg></span>View Markdown</a>
+<a href=/standards/rules/print.html><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 9V4H7v5"/><path d="M7 15H5a2 2 0 01-2-2v-2a2 2 0 012-2h14a2 2 0 012 2v2a2 2 0 01-2 2h-2"/><rect x="7" y="13" width="10" height="7" rx="1"/></svg></span>Print this section</a></div><article class=prose><h1>Specification layout and lifecycle standard</h1><p class=lede>This standard defines which specifications a product has, where they live, what one specification version contains, and how it is frozen and changed.</p><h2 id=purpose-and-scope>Purpose and scope<a class=heading-anchor href=#purpose-and-scope aria-label="Link to this heading">#</a></h2><p>This standard defines which specifications a product has, where they live,
+what one specification version contains, and how it is frozen and changed. It
+applies to every projectious.work repository that implements against
+specifications. The
+<a href=/standards/rules/spec-driven-development-cycle/>spec-driven development cycle</a> defines how
+work proceeds against them.</p><p>Terms in <em>italics</em> are <a href=https://github.com/llm-coding/Semantic-Anchors/tree/b297e1b84b6d8f72db99700f8cde033fdb387d03 target=_blank rel="noopener noreferrer">Semantic Anchors<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6A2 2 0 004 8v10a2 2 0 002 2h10a2 2 0 002-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></span></a>; see
+<a href=/standards/rules/about/#conventions>README</a>.</p><h2 id=specification-kinds>Specification kinds<a class=heading-anchor href=#specification-kinds aria-label="Link to this heading">#</a></h2><div class=tablewrap tabindex=0 role=region aria-label=Table><table><thead><tr><th>ID</th><th>Kind</th><th>Contract</th><th><code>basis</code></th></tr></thead><tbody><tr><td><strong>SPL-001</strong></td><td><code>concept</code></td><td>The product concept: problem, users, scope, and non-goals.</td><td>empty</td></tr><tr><td><strong>SPL-002</strong></td><td><code>architecture</code></td><td>The architecture contract. Its structure follows <em>arc42 Architecture Documentation</em> and <em>C4-Diagrams</em> as the <a href=/standards/rules/software-architecture-and-code-design/#architecture-documentation>architecture standard</a> defines.</td><td>the concept version it implements, or empty when it covers the concept itself (<code>SPL-005</code>)</td></tr><tr><td><strong>SPL-003</strong></td><td><code>feature</code></td><td>One feature, module, or element of the product: its observable behavior.</td><td>the architecture versions it builds on; the concept version only when the repository has no architecture specification</td></tr></tbody></table></div><ul><li><strong>SPL-004</strong> All three kinds are frozen, versioned, self-sufficient
+specifications with the same names, layout, lifecycle, and freeze rules
+(sections below). A slug keeps its kind in every version.</li><li><strong>SPL-005</strong> Minimum per product: before the first <code>feature</code> version
+freezes, the product has a frozen <code>concept</code> or <code>architecture</code>
+specification. A small product MAY have a single <code>architecture</code>
+specification that also covers the concept: its <code>basis</code> is empty, and its
+<code>requirements.md</code> states problem, users, scope, and non-goals in a
+<code>## Concept</code> section. A product with more than one <code>architecture</code>
+specification, or whose concept changes while its architecture does not,
+has a separate <code>concept</code> specification.</li><li><strong>SPL-006</strong> A change starts at the highest affected kind. It creates the
+next version there, then a new version of each lower specification it
+affects (concept, then architecture, then feature), each through its own
+<code>spec/</code> branch. A version freezes only after every version in its <code>basis</code>
+is frozen.</li><li><strong>SPL-007</strong> A new version cites in <code>basis</code> the latest frozen version of each
+specification it builds on. When a basis specification gets a new version,
+the owner of each dependent specification reads its <code>CHANGES.md</code>: if
+nothing the dependent specification relies on changed, the dependent
+version stays valid; otherwise it gets a new version.</li></ul><h2 id=what-gets-a-specification>What gets a specification<a class=heading-anchor href=#what-gets-a-specification aria-label="Link to this heading">#</a></h2><ul><li><strong>SPL-008</strong> Every <strong>feature</strong> gets a <code>feature</code> specification. It is the
+feature&rsquo;s contract.</li><li><strong>SPL-009</strong> A <strong>fix</strong> cites the specification version that already states
+the correct behavior. It adds a new version only when the specification was
+wrong or silent about the case.</li><li><strong>SPL-010</strong> A <strong>roadmap phase</strong> has no specification of its own. It
+references the specifications of its features (<code>specs</code> in <code>roadmap.yaml</code>,
+see the <a href=/standards/rules/product-roadmap-and-development-evidence/>roadmap standard</a>).</li><li><strong>SPL-011</strong> Concept and architecture are contracts (see
+<a href=#specification-kinds>Specification kinds</a>). A glossary, user guides, and
+architecture decision records are documentation, not contracts; they live
+under <code>docs/</code> as the
+<a href=/standards/rules/repository-documentation/#repository-documentation-layout>repository documentation standard</a>
+defines, and specifications may cite them.</li></ul><h2 id=names>Names<a class=heading-anchor href=#names aria-label="Link to this heading">#</a></h2><div class=tablewrap tabindex=0 role=region aria-label=Table><table><thead><tr><th>ID</th><th>Artefact</th><th>Pattern</th><th>Example</th></tr></thead><tbody><tr><td><strong>SPL-012</strong></td><td>Directory</td><td><code>docs/specs/&lt;slug>/v&lt;N>/</code></td><td><code>docs/specs/payments-api/v2/</code></td></tr><tr><td><strong>SPL-013</strong></td><td>Branch</td><td><code>spec/[&lt;issue>-]&lt;slug>-v&lt;N></code></td><td><code>spec/123-payments-api-v2</code></td></tr><tr><td><strong>SPL-014</strong></td><td>Tag</td><td><code>spec/&lt;slug>/v&lt;N></code></td><td><code>spec/payments-api/v2</code></td></tr><tr><td><strong>SPL-015</strong></td><td>Reference</td><td><code>&lt;slug>@v&lt;N></code></td><td><code>payments-api@v2</code></td></tr></tbody></table></div><ul><li><strong>SPL-016</strong> <code>&lt;slug></code> follows the branch-name rules of the
+<a href=/standards/rules/git-branching-and-releases/#branch-names>git standard</a>, must not end in
+<code>-v&lt;digits></code>, is unique in the repository across all kinds, and never
+changes or is reused.</li><li><strong>SPL-017</strong> Ticket numbers appear only in branch names and in <code>SPEC.toml</code>;
+tickets change, a frozen directory name cannot.</li><li><strong>SPL-018</strong> <code>N</code> starts at 1 and increases by 1. There are no minor or patch
+versions.</li><li><strong>SPL-019</strong> <code>docs/specs/</code> contains one directory per slug, and a slug
+directory contains only its version directories <code>v1</code> … <code>v&lt;N></code>. There are no
+month, <code>current/</code>, or <code>archive/</code> folders; all versions stay side by side.</li></ul><h2 id=contents-of-a-version>Contents of a version<a class=heading-anchor href=#contents-of-a-version aria-label="Link to this heading">#</a></h2><p><strong>SPL-020</strong> Every version directory is self-sufficient: reading it together
+with the exact versions named in its <code>basis</code> gives everything needed to
+implement and test it. It never depends on an earlier version of its own slug
+or on any other document; documents it cites, such as decision records
+(<code>SPL-027</code>) or a glossary, give context only.</p><div class=code><div class=code__bar><span class=code__name>text</span>
+<button class=code__copy type=button data-copied=Copied><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6A2 2 0 004 6v8a2 2 0 002 2h2"/></svg></span><span>Copy</span></button></div><div class=highlight><pre tabindex=0 class=chroma><code class=language-text data-lang=text><span class=line><span class=cl>docs/specs/&lt;slug&gt;/v&lt;N&gt;/
+</span></span><span class=line><span class=cl>  SPEC.toml         required  slug, kind, version, status, supersedes, basis,
+</span></span><span class=line><span class=cl>                              roadmap, issues, decisions, answers, views
+</span></span><span class=line><span class=cl>  summary.md        required  non-normative summary for the person who approves
+</span></span><span class=line><span class=cl>  requirements.md   required  normative EARS requirements with stable IDs,
+</span></span><span class=line><span class=cl>                              including the security and data section
+</span></span><span class=line><span class=cl>  interfaces.*      required  machine-readable interface catalog (TOML, YAML,
+</span></span><span class=line><span class=cl>                              or JSON), validated with the specification
+</span></span><span class=line><span class=cl>  journeys.md       required  acceptance journeys citing requirement IDs, and
+</span></span><span class=line><span class=cl>                              the proof of each requirement
+</span></span><span class=line><span class=cl>  overview.md       required  non-normative goal, scope, decisions, risks,
+</span></span><span class=line><span class=cl>                              open points, release
+</span></span><span class=line><span class=cl>  CHANGES.md        N &gt; 1     delta to v&lt;N-1&gt;
+</span></span><span class=line><span class=cl>  FREEZE.sha256     frozen    hash manifest of every other file
+</span></span><span class=line><span class=cl>  schemas/          optional  schemas referenced by the interface catalog
+</span></span><span class=line><span class=cl>  fixtures/         optional  test data and golden output
+</span></span><span class=line><span class=cl>  examples/         optional  maintained, runnable examples
+</span></span><span class=line><span class=cl>  diagrams/         by answer drawings as data
+</span></span><span class=line><span class=cl>  design/           if seen   screen designs, chosen and rejected; prototype
+</span></span><span class=line><span class=cl>  values.toml       optional  texts and numbers that the approver may set (`SPL-072`)
+</span></span><span class=line><span class=cl>  artifacts.toml    optional  large binaries by reference</span></span></code></pre></div></div><p><strong>SPL-021</strong> The required files above are required for every kind. Their
+content follows the kind: a <code>concept</code> catalogs the product&rsquo;s public surfaces
+and journeys at user level; an <code>architecture</code> catalogs its containers,
+module interfaces, and crosscutting rules; a <code>feature</code> catalogs what it makes
+observable. The required sections (<code>SPL-058</code>) are the same for every kind; the
+answers decide the parts of the summary and the views (<code>SPL-066</code>).</p><p><code>SPEC.toml</code>:</p><div class=code><div class=code__bar><span class=code__name>toml</span>
+<button class=code__copy type=button data-copied=Copied><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6A2 2 0 004 6v8a2 2 0 002 2h2"/></svg></span><span>Copy</span></button></div><div class=highlight><pre tabindex=0 class=chroma><code class=language-toml data-lang=toml><span class=line><span class=cl><span class=nx>slug</span> <span class=p>=</span> <span class=s2>&#34;payments-api&#34;</span>
+</span></span><span class=line><span class=cl><span class=nx>kind</span> <span class=p>=</span> <span class=s2>&#34;feature&#34;</span>                 <span class=c># concept | architecture | feature</span>
+</span></span><span class=line><span class=cl><span class=nx>version</span> <span class=p>=</span> <span class=mi>2</span>
+</span></span><span class=line><span class=cl><span class=nx>status</span> <span class=p>=</span> <span class=s2>&#34;frozen&#34;</span>                <span class=c># draft | frozen</span>
+</span></span><span class=line><span class=cl><span class=nx>supersedes</span> <span class=p>=</span> <span class=s2>&#34;payments-api@v1&#34;</span>   <span class=c># omitted for v1</span>
+</span></span><span class=line><span class=cl><span class=nx>basis</span> <span class=p>=</span> <span class=p>[</span><span class=s2>&#34;shop-architecture@v3&#34;</span><span class=p>]</span>
+</span></span><span class=line><span class=cl><span class=nx>roadmap</span> <span class=p>=</span> <span class=p>[</span><span class=s2>&#34;RM-31&#34;</span><span class=p>]</span>
+</span></span><span class=line><span class=cl><span class=nx>issues</span> <span class=p>=</span> <span class=p>[</span><span class=s2>&#34;123&#34;</span><span class=p>]</span>
+</span></span><span class=line><span class=cl><span class=nx>decisions</span> <span class=p>=</span> <span class=p>[</span><span class=s2>&#34;ADR-0007&#34;</span><span class=p>]</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=p>[</span><span class=nx>answers</span><span class=p>]</span>
+</span></span><span class=line><span class=cl><span class=nx>figures</span> <span class=p>=</span> <span class=kc>false</span>
+</span></span><span class=line><span class=cl><span class=nx>options</span> <span class=p>=</span> <span class=kc>false</span>
+</span></span><span class=line><span class=cl><span class=nx>plan</span> <span class=p>=</span> <span class=kc>false</span>
+</span></span><span class=line><span class=cl><span class=nx>concept</span> <span class=p>=</span> <span class=kc>false</span>
+</span></span><span class=line><span class=cl><span class=nx>incident</span> <span class=p>=</span> <span class=kc>false</span>
+</span></span><span class=line><span class=cl><span class=nx>running</span> <span class=p>=</span> <span class=kc>false</span>
+</span></span><span class=line><span class=cl><span class=nx>architecture</span> <span class=p>=</span> <span class=s2>&#34;Shop and bank stay as they are.&#34;</span>
+</span></span><span class=line><span class=cl><span class=nx>module</span> <span class=p>=</span> <span class=s2>&#34;The refund stands in the module orders.&#34;</span>
+</span></span><span class=line><span class=cl><span class=nx>network</span> <span class=p>=</span> <span class=s2>&#34;The connection to the bank exists.&#34;</span>
+</span></span><span class=line><span class=cl><span class=nx>data</span> <span class=p>=</span> <span class=s2>&#34;A refund is stored like an order.&#34;</span>
+</span></span><span class=line><span class=cl><span class=nx>process</span> <span class=p>=</span> <span class=kc>true</span>
+</span></span><span class=line><span class=cl><span class=nx>messages</span> <span class=p>=</span> <span class=s2>&#34;Only shop and bank talk.&#34;</span>
+</span></span><span class=line><span class=cl><span class=nx>code</span> <span class=p>=</span> <span class=kc>false</span>
+</span></span><span class=line><span class=cl><span class=nx>breaking</span> <span class=p>=</span> <span class=s2>&#34;Nothing stops working.&#34;</span>
+</span></span><span class=line><span class=cl><span class=nx>costs</span> <span class=p>=</span> <span class=kc>true</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=p>[[</span><span class=nx>view</span><span class=p>]]</span>
+</span></span><span class=line><span class=cl><span class=nx>kind</span> <span class=p>=</span> <span class=s2>&#34;flow&#34;</span>
+</span></span><span class=line><span class=cl><span class=nx>title</span> <span class=p>=</span> <span class=s2>&#34;How a refund runs&#34;</span>
+</span></span><span class=line><span class=cl><span class=nx>caption</span> <span class=p>=</span> <span class=s2>&#34;The money is there after two days.&#34;</span>
+</span></span><span class=line><span class=cl><span class=nx>file</span> <span class=p>=</span> <span class=s2>&#34;diagrams/refund.toml&#34;</span>
+</span></span><span class=line><span class=cl><span class=nx>alt</span> <span class=p>=</span> <span class=s2>&#34;The customer asks, the shop checks the amount, the bank pays back.&#34;</span></span></span></code></pre></div></div><div class=tablewrap tabindex=0 role=region aria-label=Table><table><thead><tr><th>ID</th><th>Field</th><th>Rule</th></tr></thead><tbody><tr><td><strong>SPL-022</strong></td><td><code>slug</code>, <code>version</code></td><td>Required; equal to the directory names.</td></tr><tr><td><strong>SPL-023</strong></td><td><code>kind</code></td><td>Required; <code>concept</code>, <code>architecture</code>, or <code>feature</code>; the same in every version of the slug.</td></tr><tr><td><strong>SPL-024</strong></td><td><code>status</code></td><td>Required; <code>draft</code> or <code>frozen</code>.</td></tr><tr><td><strong>SPL-025</strong></td><td><code>supersedes</code></td><td><code>&lt;slug>@v&lt;N-1></code> for <code>N > 1</code>; omitted for <code>v1</code>.</td></tr><tr><td><strong>SPL-026</strong></td><td><code>basis</code></td><td>Required list of <code>&lt;slug>@v&lt;N></code> references, which may be empty only where <a href=#specification-kinds>Specification kinds</a> allows it. A <code>concept</code> has an empty list. An <code>architecture</code> names at most one <code>concept</code>. A <code>feature</code> names one or more <code>architecture</code> versions, or exactly one <code>concept</code> when the repository has no <code>architecture</code> specification. Every reference resolves to an existing version of another slug of the required kind; in a frozen version, to a frozen one. A frozen <code>feature</code> version whose <code>basis</code> names a <code>concept</code> stays valid after an <code>architecture</code> specification is added; the requirement to name an <code>architecture</code> applies to draft versions and to versions frozen after it exists.</td></tr><tr><td><strong>SPL-027</strong></td><td><code>roadmap</code>, <code>issues</code>, <code>decisions</code></td><td>Optional lists of roadmap item IDs, ticket references, and architecture decision records; a decision is cited as <code>ADR-NNNN</code>, the number of <code>docs/adrs/NNNN-&lt;slug>.md</code>.</td></tr></tbody></table></div><ul><li><strong>SPL-028</strong> <strong>Requirement IDs</strong> (for example <code>PAY-012</code>) are unique per slug
+and never reused across versions; a removed requirement keeps its ID
+retired.</li><li><strong>SPL-029</strong> <strong>Security and data section:</strong> <code>requirements.md</code> of every
+version contains a section headed exactly <code>## Security and data</code>, with the
+content <code>SDC-015</code> requires. The section is never empty; a version that
+handles no secrets or data says so and why.</li><li><strong>SPL-030</strong> <strong>Interface catalog:</strong> everything the specification makes
+observable, such as operations, artifacts, options and defaults, result
+fields, error codes, supported targets, and the observable check for each
+effect, including absence when something is disabled.</li><li><strong>SPL-031</strong> <strong><code>CHANGES.md</code></strong> lists added, changed, and retired requirement
+IDs, every file that differs from <code>v&lt;N-1></code>, and one line of rationale.
+Every file it does not list is byte-identical to the previous version.</li><li><strong>SPL-032</strong> <strong><code>FREEZE.sha256</code></strong> uses <code>sha256sum</code> format, one line per file
+in the version directory except itself, sorted by path, each path relative
+to the version directory.</li><li><strong>SPL-033</strong> <strong>Large binaries</strong> (over 1 MB) are never copied into a version.
+They are referenced from <code>artifacts.toml</code> with URI, SHA-256, size, and media
+type.</li><li><strong>SPL-034</strong> Code, test implementations, and evidence ledgers are not part of
+a specification; they live in the repository&rsquo;s source, test, and evidence
+locations.</li></ul><h3 id=parts-of-the-approval-page>Parts of the approval page<a class=heading-anchor href=#parts-of-the-approval-page aria-label="Link to this heading">#</a></h3><p>The person who approves a version gets a page (<code>SDD-052</code>). The content decides which
+parts it has. <code>review-parts.toml</code> of the bundle, the rulebook, lists the parts, the
+question that brings each of them, and which parts need others.</p><ul><li><strong>SPL-065</strong> Five parts are on every page: what changes, what it looks like, what is
+open, the main risks, and what the person decides. Every other part is there if its
+question is answered with yes, or if a part that is there needs it. A part that is
+there has its content in the version, and content for a part that is not there is an
+error. A part that is only needed by another one and has nothing to say, says so in one
+row, or for a drawing in an entry <code>none</code> with the reason.</li><li><strong>SPL-066</strong> <code>[answers]</code> in <code>SPEC.toml</code> answers each question with <code>true</code>, <code>false</code>, or
+the reason of a no. An answer is about what this version changes; in a <code>v1</code>, compared
+with the state without it. A no needs the reason for a question that brings a drawing
+and for <code>breaking</code>. An <code>architecture</code> answers <code>architecture</code> with <code>true</code>. The questions
+<code>interaction</code>, <code>flags</code>, <code>tuning</code>, and <code>backlog</code> MAY stay without an answer; that counts
+as a no.<div class=tablewrap tabindex=0 role=region aria-label=Table><table><thead><tr><th>Question</th><th>Yes if</th><th>Parts</th></tr></thead><tbody><tr><td><code>figures</code></td><td>two or more numbers show the size of the change</td><td><code>Key figures</code> below the title, two to four</td></tr><tr><td><code>options</code></td><td>there was more than one serious way</td><td><code>Options with pros and cons</code></td></tr><tr><td><code>plan</code></td><td>it is delivered in two or more steps</td><td><code>Plan</code></td></tr><tr><td><code>concept</code></td><td>a term or an idea is new to the reader</td><td><code>Terms and idea explained</code></td></tr><tr><td><code>incident</code></td><td>it answers an incident</td><td><code>What happened</code>, <code>How it is tested</code></td></tr><tr><td><code>running</code></td><td>the work is already under way</td><td><code>Status</code></td></tr><tr><td><code>architecture</code></td><td>it changes what the system consists of or talks to</td><td>drawings <code>context</code> and <code>container</code></td></tr><tr><td><code>module</code></td><td>a module is added or removed</td><td>drawing <code>component</code>, and those of <code>architecture</code></td></tr><tr><td><code>network</code></td><td>it adds a connection, a port, or a zone</td><td>drawings <code>network</code> and <code>context</code></td></tr><tr><td><code>data</code></td><td>data is stored for the first time or in a new way</td><td>drawing <code>data</code>, sections <code>Data</code> and <code>What you or others have to do</code></td></tr><tr><td><code>process</code></td><td>it has three or more steps or a branch</td><td>drawing <code>flow</code></td></tr><tr><td><code>messages</code></td><td>three or more participants exchange messages</td><td>drawings <code>sequence</code> and <code>flow</code></td></tr><tr><td><code>code</code></td><td>the person approves code, or it holds important code</td><td><code>Walk through the code</code>, <code>How it is tested</code></td></tr><tr><td><code>breaking</code></td><td>something that works today stops working</td><td><code>What you or others have to do</code></td></tr><tr><td><code>costs</code></td><td>it costs money</td><td><code>Costs</code></td></tr><tr><td><code>interaction</code></td><td>one has to feel a movement or an interaction to judge it</td><td>view <code>prototype</code> (<code>SPL-070</code>)</td></tr><tr><td><code>flags</code></td><td>something can be switched on and off</td><td><code>Switches</code> (<code>SPL-071</code>)</td></tr><tr><td><code>tuning</code></td><td>the person is to choose a text or a number</td><td><code>values.toml</code> (<code>SPL-072</code>)</td></tr><tr><td><code>backlog</code></td><td>there are five or more tasks to put in order</td><td><code>Order of work</code> (<code>SPL-073</code>)</td></tr></tbody></table></div></li></ul><h3 id=summary>Summary<a class=heading-anchor href=#summary aria-label="Link to this heading">#</a></h3><p><code>summary.md</code> is the first thing a person reads who has to approve the version.</p><div class=code><div class=code__bar><span class=code__name>markdown</span>
+<button class=code__copy type=button data-copied=Copied><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6A2 2 0 004 6v8a2 2 0 002 2h2"/></svg></span><span>Copy</span></button></div><div class=highlight><pre tabindex=0 class=chroma><code class=language-markdown data-lang=markdown><span class=line><span class=cl><span class=gh># Customers can ask for a refund themselves
+</span></span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=gu>## In short
+</span></span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>One paragraph: what it is about and why.
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=gu>## What changes
+</span></span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>| Topic | Before | After |
+</span></span><span class=line><span class=cl>|---|---|---|
+</span></span><span class=line><span class=cl>| Refund | By e-mail | One button in the app |
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=gu>## What it looks like
+</span></span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>![<span class=nt>List of orders with the refund button</span>](<span class=na>https://github.com/projectious-work/standards/blob/v5.5.0/standards/design/orders.svg</span>)
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=gu>## What you decide
+</span></span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>| Point | What it means |
+</span></span><span class=line><span class=cl>|---|---|
+</span></span><span class=line><span class=cl>| Cost | The payment provider charges 0.20 euros for each refund. |
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=gu>## Costs
+</span></span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>| What | Once | Per month | Basis |
+</span></span><span class=line><span class=cl>|---|---|---|---|
+</span></span><span class=line><span class=cl>| Refunds | 0 euros | 40 euros | 200 refunds a month |
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=gu>## Promises
+</span></span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>| Promise | Kept by |
+</span></span><span class=line><span class=cl>|---|---|
+</span></span><span class=line><span class=cl>| Nobody is refunded twice. | <span class=sb>`PAY-015`</span> |
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=gu>## The contract in prose
+</span></span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>The whole contract told as a text.</span></span></code></pre></div></div><ul><li><p><strong>SPL-052</strong> Every version contains <code>summary.md</code> with a title, <code>In short</code>, one section for
+each part that is there and is not a drawing, a risk, or an open point, then <code>Promises</code>
+and <code>The contract in prose</code>. The sections have the names and the order of
+<code>review-parts.toml</code>, and none is empty. A section SHOULD have at most 200 words, the
+prose at most 800.</p></li><li><p><strong>SPL-053</strong> All sections except the last are written for a reader who does not know the
+code. They explain each technical term they cannot avoid and name no rule or
+requirement ID except in the column <code>Kept by</code>. A view on the page suits the same
+reader and shows no ID of the repository.</p></li><li><p><strong>SPL-054</strong> These sections have a table with exactly these columns. <code>What changes</code> has one
+row per topic. <code>What you decide</code> names every breaking change, cost, accepted risk, and
+rejected main alternative that the version adds, and every decision still open; if there
+is none, one row says so.</p><div class=tablewrap tabindex=0 role=region aria-label=Table><table><thead><tr><th>Section</th><th>Columns</th></tr></thead><tbody><tr><td><code>Key figures</code></td><td><code>Figure</code>, <code>What it says</code></td></tr><tr><td><code>What changes</code></td><td><code>Topic</code>, <code>Before</code>, <code>After</code></td></tr><tr><td><code>Plan</code></td><td><code>Step</code>, <code>Result</code>, <code>When</code></td></tr><tr><td><code>What you decide</code></td><td><code>Point</code>, <code>What it means</code></td></tr><tr><td><code>Order of work</code></td><td><code>Task</code>, <code>Why</code>, <code>Proposal</code></td></tr><tr><td><code>What happened</code></td><td><code>Time</code>, <code>What happened</code>; also a table <code>Topic</code>, <code>Finding</code> with the rows <code>Cause</code> and <code>Effect</code></td></tr><tr><td><code>Status</code></td><td><code>Step</code>, <code>State</code> (<code>done</code>, <code>in progress</code>, <code>not started</code>, <code>stopped</code>), <code>Deviation</code></td></tr><tr><td><code>Data</code></td><td><code>Data</code>, <code>Kept for</code>, <code>About people</code></td></tr><tr><td><code>How it is tested</code></td><td><code>What</code>, <code>How it is tested</code></td></tr><tr><td><code>What you or others have to do</code></td><td><code>Who</code>, <code>What to do</code></td></tr><tr><td><code>Costs</code></td><td><code>What</code>, <code>Once</code>, <code>Per month</code>, <code>Basis</code></td></tr></tbody></table></div></li><li><p><strong>SPL-055</strong> <code>Promises</code> is a table <code>Promise</code>, <code>Kept by</code> of what the user of the result
+can rely on, with at least one row. Each row cites
+at least one requirement that <code>requirements.md</code> of the version defines.</p></li><li><p><strong>SPL-056</strong> <code>summary.md</code> is non-normative. Where it contradicts <code>requirements.md</code> or
+the interface catalog, those apply, and the contradiction blocks the freeze.</p></li><li><p><strong>SPL-057</strong> <code>What it looks like</code> shows one to three views (<code>SPL-062</code>) as Markdown images,
+none of them a rejected alternative, and at least one screen if the version has screens.
+If the version changes something a person sees today, one of these screens has the picture
+of the state before. Without a screen it shows the drawing that gives the best overview,
+or an example of the output or use as fenced code.</p></li><li><p><strong>SPL-067</strong> <code>Options with pros and cons</code> has two to four options, each a level-3 heading
+with a paragraph and a list: <code>For: …</code> and <code>Against: …</code> at least once each, then the same
+further criteria in the same order (<code>Effort: high</code>). Exactly one heading ends with
+<code>(recommended)</code>. If the options differ in what a person sees, each has a picture. In
+<code>Plan</code> each step begins with <code>Step 1:</code>, <code>Step 2:</code>, and so on and names its result; a date
+stands there only if it is promised. With a plan, <code>By when</code> of each open point begins
+with the step before which it has to be settled. A place in <code>Walk through the code</code> is a
+level-3 heading <code>&lt;file>:&lt;line></code> with the code and one note.</p></li></ul><h3 id=required-sections>Required sections<a class=heading-anchor href=#required-sections aria-label="Link to this heading">#</a></h3><p><strong>SPL-058</strong> Every version has these level-2 sections, each with content. One that does
+not apply says why in one sentence. Their names, columns, levels, methods, and the word
+<code>None</code> are English in every <code>writing.language</code>; other sections MAY stand beside them.</p><div class=tablewrap tabindex=0 role=region aria-label=Table><table><thead><tr><th>File</th><th>Section</th><th>Content</th></tr></thead><tbody><tr><td><code>overview.md</code></td><td><code>Goal</code></td><td>the owner&rsquo;s goal (<code>SDD-017</code>)</td></tr><tr><td><code>overview.md</code></td><td><code>Scope and non-goals</code></td><td>also what a reader could expect and does not get</td></tr><tr><td><code>overview.md</code></td><td><code>Success criteria</code></td><td>results that can be measured or observed after the release, and how</td></tr><tr><td><code>overview.md</code></td><td><code>Assumptions and dependencies</code></td><td>what has to be true or present</td></tr><tr><td><code>overview.md</code></td><td><code>Decisions and alternatives</code></td><td>the choice, the rejected options, and why</td></tr><tr><td><code>overview.md</code></td><td><code>Risks</code></td><td>table <code>Risk</code>, <code>Level</code>, <code>Response</code> (<code>SPL-059</code>)</td></tr><tr><td><code>overview.md</code></td><td><code>Open points</code></td><td>table <code>Point</code>, <code>Who decides</code>, <code>By when</code> (<code>SPL-059</code>)</td></tr><tr><td><code>overview.md</code></td><td><code>Release and rollback</code></td><td>what existing users have to do, and how the change is taken back</td></tr><tr><td><code>requirements.md</code></td><td><code>Quality</code></td><td>see <code>SPL-061</code></td></tr><tr><td><code>requirements.md</code></td><td><code>Security and data</code></td><td>see <code>SPL-029</code></td></tr><tr><td><code>journeys.md</code></td><td><code>Verification</code></td><td>table <code>Requirements</code>, <code>Method</code>, <code>Proof</code> (<code>SPL-060</code>)</td></tr></tbody></table></div><ul><li><strong>SPL-059</strong> <code>Risks</code> and <code>Open points</code> hold one table each, or text that starts with the
+word <code>None</code>. The level of a risk is <code>high</code>, <code>medium</code>, or <code>low</code>, as it remains after the
+response. An open point that could change a requirement blocks the freeze
+(<code>SDD-011</code>); any other names who decides and by when (<code>SPL-067</code>).</li><li><strong>SPL-060</strong> <code>Verification</code> names for each requirement a method and the proof: an
+acceptance journey, a test layer, or a review step. Methods are <code>test</code> (run with
+expected results), <code>analysis</code> (calculation, static check, or model), <code>inspection</code>
+(someone reads), and <code>demonstration</code> (a person uses it). The first column holds IDs in
+backticks, separated by commas; <code>`PAY-001` to `PAY-009`</code> covers the IDs between. The
+journeys cover the normal case, the limits, and the failures of what the version adds.</li><li><strong>SPL-061</strong> <code>Quality</code> states each quality requirement with a measurable value, under
+its <em>ISO/IEC 25010</em> characteristic (<code>SDD-019</code>).</li></ul><h3 id=views>Views<a class=heading-anchor href=#views aria-label="Link to this heading">#</a></h3><ul><li><strong>SPL-062</strong> A view is a drawing or a screen design. <code>SPEC.toml</code> lists the views of the
+version as <code>[[view]]</code>. For each drawing that <code>SPL-066</code> asks for it has at least one view
+of that kind. A view whose kind belongs to a part that is not there is an error. The kinds
+<code>state</code>, <code>deployment</code>, and <code>screen</code> belong to no part; <code>prototype</code> follows <code>SPL-070</code>.</li><li><strong>SPL-063</strong> A view has <code>kind</code>, <code>title</code>, <code>caption</code> (one sentence), <code>alt</code> (the text
+alternative), and <code>file</code>: a drawing in <code>diagrams/</code> (<code>.toml</code>), or a screen in <code>design/</code>
+(<code>.svg</code>, <code>.png</code>, <code>.jpg</code>, <code>.webp</code>, or a text capture <code>.txt</code>). A screen MAY have <code>before</code>, a
+picture of the state before, with <code>before_alt</code>; the page shows both side by side. No file
+of a view is larger than 1,000,000 bytes, a link, or outside the version.</li><li><strong>SPL-068</strong> A drawing is data: what stands in the picture, where, and what connects it. It
+holds no color, typeface, or size; the tool draws it, and it refuses one that would be hard
+to read, such as a line through a box. Its format stands in the
+<a href=/standards/rules/software-architecture-and-code-design/#drawings-in-specifications>diagram rules</a>
+(<code>ARC-080</code>). What the version adds has <code>new = true</code>.</li><li><strong>SPL-064</strong> A <code>feature</code> version that changes what a person sees has a screen design of
+each new or changed view, terminal output included. A <code>feature</code> without a screen has an
+entry <code>none</code> for <code>screen</code> with the reason; it is allowed only where no person sees the
+result. A design that was not chosen (<code>SDD-013</code>) has
+<code>alternative = true</code>. Screens show invented data only.</li></ul><h3 id=parts-that-the-reader-operates>Parts that the reader operates<a class=heading-anchor href=#parts-that-the-reader-operates aria-label="Link to this heading">#</a></h3><p>On the page the reader can start a prototype, set switches, texts, and values, and sort
+tasks. Everything starts with the proposal of the version. The page puts all choices into
+one text to copy; it saves and sends nothing.</p><ul><li><p><strong>SPL-069</strong> An operated part is never the only place that says something the contract
+depends on: <code>requirements.md</code> states the same start values, texts, and numbers. What
+comes back changed follows <code>SDD-060</code>.</p></li><li><p><strong>SPL-070</strong> With <code>interaction</code> the version has exactly one view of the kind <code>prototype</code>: a
+small program that shows one interaction with invented data. <code>file</code> is HTML with the
+elements of the body only, <code>script</code> its program, <code>style</code> an optional style sheet, <code>still</code>
+a picture of its first state, all in <code>design/</code>; <code>height</code> is 200 to 900 CSS pixels
+(default 440). It loads nothing. The HTML has no <code>script</code>, <code>style</code>, <code>link</code>, <code>meta</code>,
+<code>base</code>, <code>title</code>, <code>iframe</code>, <code>frame</code>, <code>object</code>, <code>embed</code>, or <code>template</code>, and no attribute
+<code>style</code> or <code>on…</code>; the program contains no <code>&lt;/script</code> or <code>&lt;!--</code>, the style sheet no
+<code>&lt;/style</code>. The three files have at most 200,000 bytes together. The page runs it in a sealed frame, only after <em>Start</em>,
+and sends it the present switches and values as an event <code>message</code>, once after the start
+and after each change. The contract applies where the prototype differs from it.</p></li><li><p><strong>SPL-071</strong> <code>Switches</code> has one to eight switches, each a level-3 heading with one
+paragraph, a picture for off, one for on (both a <code>file</code> of a <code>screen</code> view), and the list
+<code>Key: `undo-bar`</code>, <code>Starts: on</code> or <code>Starts: off</code>, and <code>Removed: …</code>, which says when
+the switch goes away.</p></li><li><p><strong>SPL-072</strong> With <code>tuning</code> the version has <code>values.toml</code>: one to eight <code>[[value]]</code> and one
+to eight <code>[[example]]</code> that show them in use. Each value occurs in an example, and its
+start keeps its limits; the start of a number also lies on a step. An ID, as
+<code>[a-z][a-z0-9-]*</code>, is unique among the values and the keys of the switches. A name has at
+most 60 characters, a hint 120, a unit 20, the text of an example and <code>longest</code> 300;
+numbers have at most 15 decimal places.</p><div class=code><div class=code__bar><span class=code__name>toml</span>
+<button class=code__copy type=button data-copied=Copied><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6A2 2 0 004 6v8a2 2 0 002 2h2"/></svg></span><span>Copy</span></button></div><div class=highlight><pre tabindex=0 class=chroma><code class=language-toml data-lang=toml><span class=line><span class=cl><span class=nx>schema</span> <span class=p>=</span> <span class=mi>1</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=p>[[</span><span class=nx>value</span><span class=p>]]</span>
+</span></span><span class=line><span class=cl><span class=nx>id</span> <span class=p>=</span> <span class=s2>&#34;undo-time&#34;</span>
+</span></span><span class=line><span class=cl><span class=nx>name</span> <span class=p>=</span> <span class=s2>&#34;How long the bar stays&#34;</span>
+</span></span><span class=line><span class=cl><span class=nx>kind</span> <span class=p>=</span> <span class=s2>&#34;number&#34;</span>                  <span class=c># or &#34;text&#34;; then `longest` replaces least, most, step</span>
+</span></span><span class=line><span class=cl><span class=nx>start</span> <span class=p>=</span> <span class=mi>6</span>
+</span></span><span class=line><span class=cl><span class=nx>least</span> <span class=p>=</span> <span class=mi>2</span>
+</span></span><span class=line><span class=cl><span class=nx>most</span> <span class=p>=</span> <span class=mi>15</span>
+</span></span><span class=line><span class=cl><span class=nx>step</span> <span class=p>=</span> <span class=mi>1</span>
+</span></span><span class=line><span class=cl><span class=nx>unit</span> <span class=p>=</span> <span class=s2>&#34;seconds&#34;</span>                 <span class=c># optional, like `hint`</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=p>[[</span><span class=nx>example</span><span class=p>]]</span>
+</span></span><span class=line><span class=cl><span class=nx>name</span> <span class=p>=</span> <span class=s2>&#34;In the help text&#34;</span>
+</span></span><span class=line><span class=cl><span class=nx>text</span> <span class=p>=</span> <span class=s2>&#34;Choose Undo within {undo-time} seconds to get {note} back.&#34;</span>
+</span></span><span class=line><span class=cl><span class=nx>fill</span> <span class=p>=</span> <span class=p>{</span> <span class=nx>note</span> <span class=p>=</span> <span class=s2>&#34;Shopping list&#34;</span> <span class=p>}</span>   <span class=c># optional: words that are no value</span></span></span></code></pre></div></div></li><li><p><strong>SPL-073</strong> <code>Order of work</code> has five to twenty tasks, each once, the most important first.
+<code>Proposal</code> is <code>Now</code> (part of this version), <code>Next</code> (directly after it), <code>Later</code> (wanted,
+without a date), or <code>Not</code> (will not be done).</p></li></ul><h2 id=lifecycle>Lifecycle<a class=heading-anchor href=#lifecycle aria-label="Link to this heading">#</a></h2><ol><li><strong>SPL-035</strong> <strong>Draft.</strong> Create <code>docs/specs/&lt;slug>/v&lt;N>/</code> with
+<code>status = "draft"</code> on branch <code>spec/[&lt;issue>-]&lt;slug>-v&lt;N></code>. A draft is
+edited freely, and only on its <code>spec/</code> branch.</li><li><strong>SPL-036</strong> <strong>Review.</strong> The specification must be <strong>test-ready</strong>: an
+author who reads only this version and its <code>basis</code> versions can derive
+every acceptance test without reading code and without inventing an
+identifier, option, default, result field, error code, or supported
+target, and its security and data section is complete. Its answers, its
+summary, its sections, and its views agree with the requirements (<code>SDD-051</code>). The review
+follows
+the
+<a href=/standards/rules/spec-driven-development-cycle/#4-review-the-plan-against-the-complete-baseline>spec-driven cycle</a>;
+on its small-change path, the owner&rsquo;s request replaces the review, but the
+version must still be test-ready.</li><li><strong>SPL-037</strong> <strong>Freeze.</strong> After the owner approves the content (<code>SDD-032</code>),
+the last commit on the branch sets the line <code>status = "frozen"</code>, without a
+comment, and adds
+<code>FREEZE.sha256</code>. The branch is squash-merged into <code>main</code> with the title
+<code>docs(spec): freeze &lt;slug>@v&lt;N></code>, and the squash commit is tagged
+<code>spec/&lt;slug>/v&lt;N></code> by the agent or person who merged it. The frozen
+version is the contract. A freeze counts as a release under the
+<a href=/standards/rules/git-branching-and-releases/#approval-and-merge-authority>Git standard</a>:
+its merge always needs a person&rsquo;s approval (<code>GIT-074</code>).</li><li><strong>SPL-038</strong> <strong>Change.</strong> A frozen version is never edited, moved, or deleted.
+Every change, including a typo, creates <code>v&lt;N+1></code> as a full copy with its
+<code>CHANGES.md</code>, through its own <code>spec/</code> branch and the same review and
+freeze. All versions stay in the tree.</li><li><strong>SPL-039</strong> <strong>Implement.</strong> Implementation pull requests (<code>feat/</code>, <code>fix/</code>,
+<code>chore/</code>) carry one <code>Spec: &lt;slug>@v&lt;N></code> line per specification, naming a
+frozen version. They never change files under <code>docs/specs/</code>.</li></ol><h3 id=work-in-flight-when-a-new-version-freezes>Work in flight when a new version freezes<a class=heading-anchor href=#work-in-flight-when-a-new-version-freezes aria-label="Link to this heading">#</a></h3><p><strong>SPL-040</strong> The integration owner reads <code>CHANGES.md</code> for every open branch
+that cites the previous version. If no requirement the branch implements
+changed, the <code>Spec:</code> line moves to the new version without further review.
+Otherwise the affected work stops and the
+<a href=/standards/rules/spec-driven-development-cycle/#7-control-discoveries-and-baseline-changes>baseline-change rule</a>
+applies. Released work keeps citing the version it was released against.</p><h2 id=specifications-as-a-whole>Specifications as a whole<a class=heading-anchor href=#specifications-as-a-whole aria-label="Link to this heading">#</a></h2><p>Single specifications can be correct and still contradict or repeat each other.
+These rules keep the current specifications, that is the newest version of each
+slug, small and connected.</p><ul><li><strong>SPL-047</strong> Every requirement ID and every relative link in a current
+specification resolves. An ID is defined in the version itself, in its <code>basis</code>,
+or in another current specification. Cycles cannot occur, because a <code>basis</code>
+points only from <code>feature</code> to <code>architecture</code> to <code>concept</code> (<code>SPL-026</code>).</li><li><strong>SPL-048</strong> One requirement has one owner (<em>MECE Principle</em>). Other
+specifications cite its ID instead of repeating it. Each slug has its own prefix
+for requirement IDs.</li><li><strong>SPL-049</strong> A specification SHOULD have at most 80 requirements, 8,000 words in
+<code>requirements.md</code>, and three entries in <code>basis</code>. A larger one is split, or the
+next review records why it stays whole. The limits are starting values, not
+measured ones.</li><li><strong>SPL-050</strong> <strong>Review.</strong> Before each major release, and at least every 12 months, a
+repository with specifications MUST review them as a whole:<ol><li>Run <code>check-specs</code> and go through its warnings.</li><li>Compare the interface catalogs: two specifications that describe the same
+operation, format, or setting overlap, even with different words.</li><li>For each specification decide: keep, split, merge into another, or end.</li><li>Record the result with its date in a development note, and make each
+change a roadmap item. No specification changes in the review itself.</li></ol></li><li><strong>SPL-051</strong> A specification that ends or moves into another one gets a last
+version. It retires all requirements, and its <code>overview.md</code> names the successor or
+the reason. The slug stays in the tree and is not reused (<code>SPL-016</code>).</li></ul><h2 id=reading-rule-for-agents>Reading rule for agents<a class=heading-anchor href=#reading-rule-for-agents aria-label="Link to this heading">#</a></h2><p><strong>SPL-041</strong> Agents read the latest frozen version of a specification and its
+<code>basis</code> versions, or the draft they are working on. They read older versions
+only to compare, for example with
+<code>git diff --no-index docs/specs/&lt;slug>/v1 docs/specs/&lt;slug>/v2</code>.</p><h2 id=validation>Validation<a class=heading-anchor href=#validation aria-label="Link to this heading">#</a></h2><p><strong>SPL-042</strong> <code>python3 .standards/standards.py check-specs --base main</code> (in the
+standards repository: <code>python3 scripts/standards.py check-specs --base main</code>)
+runs locally before every merge, and without <code>--base</code> on <code>main</code> after tagging.
+It fails on:</p><ul><li>a <code>spec/</code> directory with specifications at the repository root (move them
+to <code>docs/specs/</code>);</li><li>directory, slug, or version-number violations, entries other than version
+directories in a slug directory, missing required files, or an invalid
+<code>SPEC.toml</code>, including <code>kind</code> and <code>basis</code> violations;</li><li>a <code>requirements.md</code> without a non-empty <code>## Security and data</code> section;</li><li>in a draft, and with <code>--base</code> in a version that is not frozen there: an answer, a
+section of the summary, a promise, a required section, a proof, a view, or a drawing
+that is missing or breaks its format (<code>SPL-052</code> to <code>SPL-073</code>). Too many words are a
+warning;</li><li>a frozen version whose files do not match <code>FREEZE.sha256</code>, or whose tag
+differs from its content;</li><li>on a release commit (<code>GIT-035</code>), a frozen version without its tag. On other
+commits this is a warning, so that a tag that a person has yet to set does not
+stop other changes. With <code>--base</code>, the tag is checked only for versions already
+frozen there, since it follows the merge;</li><li>a draft or frozen status that contradicts the presence of <code>FREEZE.sha256</code>;</li><li><code>CHANGES.md</code> missing, or not listing exactly the files that differ from the
+previous version;</li><li>an interface catalog that is not <code>interfaces.toml</code>, <code>.yaml</code>, <code>.yml</code>, or
+<code>.json</code>;</li><li>with <code>--base &lt;ref></code>: any change to a frozen version, or any deletion of a
+version directory, compared with <code>&lt;ref></code>.</li></ul><p>It also checks the newest version of each slug against <code>SPL-047</code> to <code>SPL-049</code>:
+broken references, requirements defined or worded twice, and size. A broken
+reference or an ID defined twice is an error in a draft. Everything else is a
+warning, because a frozen version changes only through the next one.</p><p><strong>SPL-046</strong> A frozen version stays valid under the rules it was frozen with. A
+version frozen before v5.0.0 needs no answers, summary, or views, and only the
+sections of that time. A version without <code>kind</code>, frozen before v3.0.0 of these standards, reads as a
+<code>feature</code> with an empty <code>basis</code> and needs no security and data section. A tag
+that stored a version under <code>spec/&lt;slug>/v&lt;N>/</code> is compared by content. Every
+new version meets all rules of this standard.</p><h2 id=retired-rules>Retired rules<a class=heading-anchor href=#retired-rules aria-label="Link to this heading">#</a></h2><ul><li>SPL-043: retired in v5.0.0; see <code>SPL-046</code></li><li>SPL-044: retired in v5.0.0; see <code>SPL-046</code></li><li>SPL-045: retired in v5.0.0; it was <code>MIG-002</code> since v3.0.0</li><li>MIG-002: retired in v5.0.0; the migration from <code>spec/</code> is complete</li><li>MIG-003: retired in v5.0.0; see <code>SPL-046</code></li><li>MIG-004: retired in v5.0.0; see <code>SPL-046</code></li></ul><h2 id=agent-briefing>Agent briefing<a class=heading-anchor href=#agent-briefing aria-label="Link to this heading">#</a></h2><blockquote><p>Kinds: <code>concept</code> → <code>architecture</code> → <code>feature</code>, linked by <code>basis</code> in <code>SPEC.toml</code>; a change
+starts at the highest. Self-sufficient <code>docs/specs/&lt;slug>/vN/</code>: <code>[answers]</code> to the questions
+of <code>SPL-066</code> decide the parts of <code>summary.md</code> for the approver and the drawings (data, no
+Mermaid); <em>EARS</em> requirements with one owner, interface catalog, journeys, a proof per
+requirement, risks, open points. Freeze = approval, <code>FREEZE.sha256</code>, squash merge, tag; any
+change is <code>vN+1</code>. Cite <code>Spec: &lt;slug>@vN</code>. Review all before a major release.</p></blockquote></article><div class=pagefoot><div class=pagefoot__meta><a href=https://github.com/projectious-work/standards/edit/main/docs-site/content/rules/_content.gotmpl><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10a2 2 0 00-3-3L5 17z"/><path d="m13.5 6.5 3 3"/></svg></span>Edit this page</a></div><div class=feedback><span data-feedback-status data-thanks="Thanks for the feedback.">Was this page useful?</span>
+<button type=button data-feedback=up aria-pressed=false><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11v9H4a1 1 0 01-1-1v-7a1 1 0 011-1z"/><path d="M7 11l3.5-7A2 2 0 0114 5v4h4.5a2 2 0 012 2.4l-1.4 6A2 2 0 0117 19H7"/></svg></span>Yes</button>
+<button type=button data-feedback=down aria-pressed=false><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 13V4H4A1 1 0 003 5v7a1 1 0 001 1z"/><path d="M7 13l3.5 7a2 2 0 003.5-1v-4h4.5a2 2 0 002-2.4l-1.4-6A2 2 0 0017 5H7"/></svg></span>No</button></div><nav class=pager aria-label="Page navigation"><a class=prev href=/standards/rules/spec-driven-development-cycle/><span class=dir>Previous</span><span class=t>Spec-driven development cycle standard</span></a>
+<a class=next href=/standards/rules/standard-design/><span class=dir>Next</span><span class=t>Standard design</span></a></nav></div></main><aside class=toc><div class=toc__label>On this page</div><nav id=TableOfContents><ul><li><a href=#purpose-and-scope>Purpose and scope</a></li><li><a href=#specification-kinds>Specification kinds</a></li><li><a href=#what-gets-a-specification>What gets a specification</a></li><li><a href=#names>Names</a></li><li><a href=#contents-of-a-version>Contents of a version</a><ul><li><a href=#parts-of-the-approval-page>Parts of the approval page</a></li><li><a href=#summary>Summary</a></li><li><a href=#required-sections>Required sections</a></li><li><a href=#views>Views</a></li><li><a href=#parts-that-the-reader-operates>Parts that the reader operates</a></li></ul></li><li><a href=#lifecycle>Lifecycle</a><ul><li><a href=#work-in-flight-when-a-new-version-freezes>Work in flight when a new version freezes</a></li></ul></li><li><a href=#specifications-as-a-whole>Specifications as a whole</a></li><li><a href=#reading-rule-for-agents>Reading rule for agents</a></li><li><a href=#validation>Validation</a></li><li><a href=#retired-rules>Retired rules</a></li><li><a href=#agent-briefing>Agent briefing</a></li></ul></nav></aside></div><footer class=footer><span>&copy; projectious.work &#183; <a href=https://github.com/projectious-work/standards/blob/main/LICENSE>Text: CC BY 4.0</a> &#183; <a href=https://github.com/projectious-work/standards/blob/main/LICENSE-CODE>Scripts: MIT</a> &#183; <a href=https://github.com/projectious-work/standards/blob/main/CONTRIBUTING.md>Contributing</a> &#183; <a href=https://github.com/projectious-work/standards/blob/main/SECURITY.md>Security</a> &#183; <a href=https://github.com/projectious-work/standards/releases>Releases</a> &#183; <a href=https://github.com/projectious-work/standards>GitHub</a> &#183; <a href=https://projectious.work>projectious.work</a></span>
+<span class=footer__meta>v5.5.0 &#183; Built with Hugo</span></footer><button class=totop type=button data-back-to-top data-visible=false aria-label="Back to top">
+<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg></span></button><div class=lightbox data-lightbox data-open=false role=dialog aria-modal=true aria-label="Image viewer"><button class=lightbox__close type=button data-lightbox-close aria-label=Close>
+<span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span></button><figure><img src alt><figcaption hidden></figcaption></figure></div><div class=palette data-palette data-open=false data-palette-base=/standards/ data-palette-actions='[{"group":"Jump to","href":"/standards/docs/getting-started/","label":"Getting started"},{"group":"Jump to","href":"/standards/docs/","label":"Documentation"},{"group":"Jump to","href":"/standards/rules/","label":"Standards"},{"group":"Jump to","href":"/standards/docs/roadmap/","label":"Roadmap"},{"group":"Jump to","href":"/standards/changelog/","label":"Releases"},{"group":"Jump to","href":"/standards/docs/","label":"Documentation"},{"group":"Jump to","href":"/standards/rules/","label":"Standards"},{"group":"Jump to","href":"/standards/changelog/","label":"Releases"},{"group":"Actions","href":"/standards/search/","label":"Search"},{"group":"Actions","href":"/standards/rules/print.html","label":"Print this section"}]' data-empty="No results" role=dialog aria-modal=true aria-label="Command palette"><div class=palette__panel><label class=palette__field><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="m21 21-6.65-6.65"/></svg></span>
+<input type=text data-palette-input placeholder="Search or jump to…" aria-label="Command palette" autocomplete=off spellcheck=false>
+<kbd>Esc</kbd></label><div class=palette__body><div class=palette__results data-palette-results role=listbox aria-label=Search></div><div class=palette__shortcuts data-palette-shortcuts hidden><div class=menu__label>Keyboard shortcuts</div><dl><dt><kbd>Ctrl</kbd><kbd>K</kbd></dt><dd>Open the command palette</dd><dt><kbd>/</kbd></dt><dd>Focus the search box</dd><dt><kbd>?</kbd></dt><dd>Show these shortcuts</dd><dt><kbd>g</kbd><kbd>h</kbd></dt><dd>Go to the home page</dd><dt><kbd>g</kbd><kbd>d</kbd></dt><dd>Go to the documentation</dd><dt><kbd>g</kbd><kbd>c</kbd></dt><dd>Go to the change log</dd><dt><kbd>t</kbd></dt><dd>Switch between light and dark</dd><dt><kbd>Esc</kbd></dt><dd>Close this dialog</dd></dl></div></div><div class=palette__foot><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> Navigate</span>
+<span><kbd>&crarr;</kbd> Open</span>
+<button type=button data-palette-help><span class="ico ico--sm" aria-hidden=true><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M11 12h1v4h1"/></svg></span>Keyboard shortcuts</button></div></div></div><script src=/standards/js/interactions.2927c71039fc0293927907d51149c7612f776756d71ba2e638739948f2b317e9347849c2420a66b1a8c1877e1e651c5c.js integrity=sha384-KSfHEDn8ApOSeQfVEUnHYS93Z1bXG6LmOHOZSPKzF+k0eEnCQgpmsajBh34eZRxc crossorigin=anonymous defer></script><script src=/standards/js/search.7d4c897dcaca595a0fc6e2e6c1c72d6255192c22edbedd7a762f9eb0e057590e210142ab30b2d1087142f4f463cdd46d.js integrity=sha384-fUyJfcrKWVoPxuLmwcctYlUZLCLtvt16di+esOBXWQ4hAUKrMLLRCHFC9PRjzdRt crossorigin=anonymous defer></script><script src=/standards/js/palette.784b7c37b382f605284b257fac067c407360308b17e78f9a2fe2e6bb2545c552c70574a6783e823434ed44126671dbc9.js integrity=sha384-eEt8N7OC9gUoSyV/rAZ8QHNgMIsX54+aL+LmuyVFxVLHBXSmeD6CNDTtRBJmcdvJ crossorigin=anonymous defer></script></body></html>
