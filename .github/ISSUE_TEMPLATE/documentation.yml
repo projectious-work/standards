@@ -1,0 +1,16 @@
+name: Documentation
+description: A page or the README is wrong, unclear, or missing something.
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: Its address or file.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong or missing
+    validations:
+      required: true

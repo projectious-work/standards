@@ -1,0 +1,41 @@
+{{- /* One page for each file of ../standards, so that the text exists once. The heading becomes the title,
+       and links to other standards become links between the pages. Links to other files go to the release. */ -}}
+{{- $release := printf "https://github.com/projectious-work/standards/blob/%s/standards/" site.Params.version -}}
+{{- range resources.Match "standards/**.md" }}
+  {{- $file := strings.TrimPrefix "/" .Name | strings.TrimPrefix "standards/" }}
+  {{- $folder := path.Dir $file }}{{ if eq $folder "." }}{{ $folder = "" }}{{ end }}
+  {{- if not (hasPrefix $file "sources/") }}
+    {{- $heading := index (findRE `(?m)^# .+$` .Content 1) 0 }}
+    {{- $title := strings.TrimPrefix "# " $heading }}
+    {{- $text := replace .Content $heading "" 1 }}
+    {{- /* Links in code stay as they are: only a link target directly after "](" is changed. */ -}}
+    {{- range findRESubmatch `\]\(([^)\s#:]+)(#[^)\s]*)?\)` $text | uniq }}
+      {{- $target := path.Join $folder (index . 1) }}
+      {{- $url := printf "%s%s" $release $target }}
+      {{- if eq $target "README.md" }}
+        {{- $url = "/rules/about/" }}
+      {{- else if and (strings.HasSuffix $target ".md") (not (hasPrefix $target "sources/")) (resources.Get (path.Join "standards" $target)) }}
+        {{- $url = printf "/rules/%s/" (strings.TrimSuffix ".md" $target) }}
+      {{- end }}
+      {{- $text = replace $text (index . 0) (printf "](%s%s)" $url (index . 2)) }}
+    {{- end }}
+    {{- $path := strings.TrimSuffix ".md" $file }}
+    {{- $weight := 20 }}
+    {{- $description := "" }}
+    {{- if eq $file "README.md" }}
+      {{- $path = "about" }}{{ $title = "About the standards" }}{{ $weight = 10 }}
+      {{- $description = "Rule IDs, their prefixes, conventions, and licences." }}
+    {{- else }}
+      {{- $briefing := index (findRE `(?s)## Purpose and scope\n+[^\n]+(\n[^\n]+)*` $text 1) 0 }}
+      {{- $description = $briefing | strings.TrimPrefix "## Purpose and scope" | replaceRE `\[([^\]]+)\]\([^)]*\)` "$1" | replaceRE "[*`]" "" | replaceRE `\s+` " " | strings.TrimSpace }}
+      {{- $description = index (findRE `(?s)^.+?\.(\s|$)` $description 1) 0 | default $description | strings.TrimSpace }}
+    {{- end }}
+    {{- $.AddPage (dict
+      "path" $path
+      "title" $title
+      "weight" $weight
+      "type" "docs"
+      "content" (dict "mediaType" "text/markdown" "value" $text)
+      "description" $description) }}
+  {{- end }}
+{{- end }}

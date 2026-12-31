@@ -1,0 +1,4 @@
+minimumReleaseAge: 10080 # a new version waits seven days (SSC-031)
+allowBuilds:
+  "@parcel/watcher": false # only for `tailwindcss --watch`, which the site does not use
+preferSymlinkedExecutables: true # Hugo starts only a Node.js script, not the shell script of pnpm

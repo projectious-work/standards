@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <title id="t">How an agent receives the standards</title>
+  <desc id="d">AGENTS.md is always loaded and holds three briefings. A skill, for example s-security, loads when the task matches. The full standard is read when the skill leaves a question open.</desc>
+  <rect width="960" height="300" rx="12" fill="#f8f9fb"/>
+  <g fill="#ffffff" stroke="#cdd0d5" stroke-width="1.5">
+    <rect x="24" y="24" width="272" height="252" rx="10"/>
+    <rect x="344" y="24" width="272" height="252" rx="10"/>
+    <rect x="664" y="24" width="272" height="252" rx="10"/>
+  </g>
+  <g stroke="#546a82" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M304 150h30m-8-7 8 7-8 7"/>
+    <path d="M624 150h30m-8-7 8 7-8 7"/>
+  </g>
+  <g fill="#c04424" font-size="16" font-weight="600">
+    <text x="44" y="60">1. Always loaded</text>
+    <text x="364" y="60">2. When the task matches</text>
+    <text x="684" y="60">3. When a question is open</text>
+  </g>
+  <g fill="#142438" font-size="24" font-weight="700">
+    <text x="44" y="100">AGENTS.md</text>
+    <text x="364" y="100">Skill</text>
+    <text x="684" y="100">Full standard</text>
+  </g>
+  <g fill="#546a82" font-size="17">
+    <text x="44" y="140">Three short briefings:</text>
+    <text x="44" y="168">communication,</text>
+    <text x="44" y="194">execution budget,</text>
+    <text x="44" y="220">working agreement</text>
+    <text x="364" y="140">The summary of a group,</text>
+    <text x="364" y="168">for example s-security,</text>
+    <text x="364" y="194">s-architecture, or</text>
+    <text x="364" y="220">s-git-branching</text>
+    <text x="684" y="140">All rules with their IDs,</text>
+    <text x="684" y="168">such as SEC-004.</text>
+    <text x="684" y="194">The skill names the file</text>
+    <text x="684" y="220">and its sections</text>
+  </g>
+</svg>

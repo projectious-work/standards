@@ -1,11 +1,115 @@
-# projectious.work standards
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs-site/static/images/logo-dark.svg">
+    <img src="docs-site/static/images/logo-light.svg" alt="" width="88">
+  </picture>
+</p>
 
-The engineering and agent-operation standards of
-[projectious.work](https://projectious.work), plus the tooling that delivers
-them to AI coding agents (Claude Code, Codex, and any harness that reads
-`AGENTS.md` and `.agents/skills/`).
+<h1 align="center">projectious.work standards</h1>
 
-## What is here
+<p align="center">Engineering and agent-operation standards of projectious.work, delivered to AI coding agents as
+<code>AGENTS.md</code> rules and skills.</p>
+
+<p align="center">
+  <a href="https://github.com/projectious-work/standards/releases/latest"><img src="https://img.shields.io/github/v/release/projectious-work/standards?label=release&color=1d3352" alt="Latest release"></a>
+  <a href="https://projectious-work.github.io/standards/"><img src="https://img.shields.io/badge/docs-website-1d3352" alt="Documentation"></a>
+  <a href="#licence"><img src="https://img.shields.io/badge/licence-CC%20BY%204.0%20and%20MIT-1d3352" alt="Licence: CC BY 4.0 and MIT"></a>
+</p>
+
+<p align="center">
+  <a href="https://projectious-work.github.io/standards/docs/getting-started/">Getting started</a> ·
+  <a href="https://projectious-work.github.io/standards/docs/">Documentation</a> ·
+  <a href="https://projectious-work.github.io/standards/rules/">Standards</a> ·
+  <a href="https://projectious-work.github.io/standards/docs/roadmap/">Roadmap</a> ·
+  <a href="https://projectious-work.github.io/standards/changelog/">Releases</a>
+</p>
+
+> **Status:** stable and in use in the repositories of projectious.work. The current release is v5.5.0. It runs on Linux
+> and macOS; Windows is not tested. Fixes go into the latest release only.
+
+AI coding agents write a lot of code quickly, and each one follows other habits. A long rule book in their context is
+expensive, and they overlook half of it.
+
+These standards give agents such as Claude Code and Codex, and the people who work with them, one set of engineering
+rules. One command installs them into a Git repository. An agent then loads the rules that fit its task, and a check
+finds edited rules, invalid settings, and missing proofs.
+
+![Three levels: AGENTS.md is always loaded, a skill loads when the task matches, and the full standard is read when the skill leaves a question open.](docs-site/static/images/levels.svg)
+
+*An agent starts with three short briefings and goes deeper only when its task needs it.*
+
+## What you get
+
+- **Rules that can be cited.** Each has a stable ID, such as `SEC-004`. They cover architecture, code, security, tests,
+  releases, documentation, user interfaces, operations, and work with agents, with guides for 15 languages.
+- **Little context.** Three briefings are always on; the rest are skills that load on demand.
+- **Local checks.** One Python file without dependencies. It opens no network connection.
+- **Settings per repository.** Profiles, languages, approval of merges, and limits. A deviation needs a reason, a person
+  who approved it, and an end date.
+- **Projects to start from.** Working templates for Python, TypeScript, Go, Rust, Zig, C, C++, and web pages.
+
+## Quick start
+
+You need Git and Python 3.11 or newer.
+
+1. Install a release into your repository:
+
+   ```sh
+   git clone --branch v5.5.0 https://github.com/projectious-work/standards /tmp/standards
+   python3 /tmp/standards/scripts/standards.py --version
+   python3 /tmp/standards/scripts/standards.py install /path/to/repo
+   ```
+
+2. Create `standards.toml` in the root of your repository:
+
+   ```toml
+   schema = 1
+
+   [repository]
+   profiles = ["cli"]
+   languages = ["python"]
+
+   [writing]
+   language = "en"
+
+   [approval]
+   mode = "owner"
+   ```
+
+3. Check it, and commit the files:
+
+   ```sh
+   cd /path/to/repo
+   python3 .standards/standards.py check
+   ```
+
+   The last line says `ok` and counts the standards, rules, and skills.
+
+[Getting started](https://projectious-work.github.io/standards/docs/getting-started/) explains each step.
+
+## Common tasks
+
+```sh
+python3 .standards/standards.py config                              # the settings in force
+python3 .standards/standards.py check-plan merge --base origin/main # the checks that a merge needs
+python3 .standards/standards.py change-review --base origin/main    # an empty review record
+python3 .standards/git-graph.py --output git-graph.html             # the history as a page
+python3 /tmp/standards/scripts/standards.py new-project ../billing-api --language python
+```
+
+To upgrade, run `install` from a newer tag. The
+[guides](https://projectious-work.github.io/standards/docs/guides/) cover settings, upgrades, new projects, reviews, and
+standards of your own; the [reference](https://projectious-work.github.io/standards/docs/reference/commands/) lists all
+commands.
+
+## Limits
+
+- The rules are instructions. An agent can overlook one, so a person still reviews its work.
+- The checks cover what a program can decide, not whether code is good.
+- `lock.json` finds accidental edits of the installed files. Releases are not signed.
+- There is no MCP server; agents read the files.
+
+## What is in this repository
 
 | Path | Content |
 |---|---|
@@ -22,91 +126,21 @@ them to AI coding agents (Claude Code, Codex, and any harness that reads
 | `scripts/check-templates.py` | Creates projects from the templates and runs their checks; needs the tools of the languages. |
 | `scripts/check-packages.py` | Checks licences and known vulnerabilities of the packages that the templates lock; needs a network. |
 | `scripts/macos-test.sh` | Tries the templates and the checks of this repository on a Mac; needs one command and installs nothing there. |
-| `standards.toml` | This repository's own settings (see below). |
+| `docs-site/` | The documentation site; `scripts/docs-site.py` previews, checks, and publishes it. |
+| `standards.toml` | This repository's own settings. |
 
-The standards cover agent communication, execution budget, working
-agreement, building, use, and the choice of models per task; Git branching (*GitHub Flow*), approval modes,
-and releases; specification kinds, layout, and spec-driven development;
-architecture, code design, refactoring, and language guides; application
-engineering (*Twelve-Factor App* alignment, CLI design); agent interfaces;
-application security, secrets, data, cryptography, and supply chain;
-operations and deployment; public documentation; user-interface design;
-roadmaps; and an informative ISO/IEC 27001:2022 control mapping. Every
-normative rule has a stable rule ID, such as `SEC-004`.
+## Help and contributing
 
-## How agents receive them
+- Questions and problems: [open an issue](https://github.com/projectious-work/standards/issues/new/choose), or see
+  [Troubleshooting](https://projectious-work.github.io/standards/docs/troubleshooting/).
+- Vulnerabilities: report them [in private](SECURITY.md).
+- Changes: [CONTRIBUTING.md](CONTRIBUTING.md) has the setup and the checks. Everyone follows the
+  [Code of Conduct](CODE_OF_CONDUCT.md).
+- What changed: [CHANGELOG.md](CHANGELOG.md).
 
-Each standard loads in three levels so only what a task needs enters context:
+## Licence
 
-1. **Always on:** the communication, execution-budget, and working-agreement
-   briefings, written
-   into the repository's `AGENTS.md` between `COMPANY_STANDARDS` markers.
-2. **Skills:** one `s-*` skill per standard group, plus the procedure
-   skills `s-pause`, `s-resume`, and `s-design-system`, in
-   `.agents/skills/` (with `.claude/skills/` symlinks), loaded when the task
-   matches. The standards
-   depend on no external process tool.
-3. **Full standard:** the file the skill names; it is authoritative.
-
-## Use in a repository
-
-From a clean checkout of a release tag:
-
-```sh
-git clone --branch <tag> https://github.com/projectious-work/standards /tmp/standards
-python3 /tmp/standards/scripts/standards.py install /path/to/repo
-```
-
-This vendors the bundle into `.standards/` (with `lock.json` recording version,
-commit, and file hashes), generates the skills, and writes the always-on block
-into `AGENTS.md`. It also copies `git-graph.py`. Then create `standards.toml`
-in the repository root (profiles, languages, writing language, merge approval
-mode, ticket system; see `standards/application-profiles.md` and
-`standards/schemas/repository-settings-v1.schema.json`). Commit the result
-through a `chore/` pull request.
-
-In the repository afterwards:
-
-```sh
-python3 .standards/standards.py check   # exit 1 on local edits or drift
-python3 .standards/standards.py sync    # regenerate skills and AGENTS.md block
-python3 .standards/standards.py check-specs --base main   # docs/specs/ rules
-python3 .standards/standards.py spec-page payments-api@v2 > review.html   # page for an approval
-python3 .standards/git-graph.py --output git-graph.html   # history view
-```
-
-`check` also validates rule IDs, briefings, links, and `standards.toml`.
-
-To upgrade, rerun `install` from a newer tag.
-
-## Start a project
-
-From the same checkout, `new-project` creates a repository with a small working program,
-the tools of the language guide, tests, and the installed standards:
-
-```sh
-python3 /tmp/standards/scripts/standards.py new-project ../billing-api --language python
-```
-
-The languages are `python`, `typescript`, `go`, `rust`, `zig`, `c`, `cpp`, and `web`
-(HTML and CSS). The command downloads nothing; it ends with the commands that install the
-libraries and run the checks. The guides recommend a library for each topic, and a project
-names another one in `standards.toml`:
-
-```toml
-[libraries.python]
-http-client = "aiohttp"
-```
-
-## Changing a standard
-
-1. Edit `standards/<file>.md` on a `chore/` branch, including its
-   `## Agent briefing`.
-2. Run `python3 scripts/standards.py sync`; `sync --check` exits 1 on drift.
-3. Merge after approval in the mode `standards.toml` declares (here: owner); releases follow
-   `standards/git-branching-and-releases.md` and are listed in `CHANGELOG.md`.
-
-## License
-
-Standards text: [CC BY 4.0](LICENSE). Scripts: [MIT](LICENSE-CODE).
-`standards/sources/` keeps its own licenses.
+Text of the standards and the documentation: [CC BY 4.0](LICENSE). Scripts: [MIT](LICENSE-CODE). Project templates:
+[0BSD](templates/projects/LICENSE). `standards/sources/` keeps its own licences. The terms in italics come from
+[Semantic Anchors](https://github.com/llm-coding/Semantic-Anchors). The logo belongs to
+[projectious.work](https://projectious-work.github.io/brand/).

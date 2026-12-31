@@ -1,0 +1,24 @@
+{{- /* The search index of the theme (v0.7.0), which holds the first 2,000 letters of each page, plus the IDs
+       of all rules that a standard defines, so that a search for an ID finds its standard. */ -}}
+{{- $out := slice -}}
+{{- $pages := where site.RegularPages "Params.private" "!=" true -}}
+{{- range $i, $p := $pages -}}
+  {{- $crumb := slice -}}
+  {{- range $p.Ancestors.Reverse -}}{{- if not .IsHome -}}{{- $crumb = $crumb | append .LinkTitle -}}{{- end -}}{{- end -}}
+  {{- $headings := partial "headings-flat.html" (dict "headings" $p.Fragments.Headings) -}}
+  {{- $rules := "" -}}
+  {{- if eq $p.Section "rules" -}}
+    {{- $rules = delimit (findRE `\*\*[A-Z]+(-[A-Z]+)?-\d{3}\*\*` $p.RawContent | uniq) " " | replaceRE `\*` "" -}}
+  {{- end -}}
+  {{- $out = $out | append (dict
+      "id" $i
+      "title" $p.LinkTitle
+      "href" $p.RelPermalink
+      "crumb" (delimit $crumb " · ")
+      "section" $p.Section
+      "description" (or $p.Description "")
+      "tags" (or $p.Params.tags slice)
+      "headings" $headings
+      "content" (printf "%s %s" ($p.Plain | truncate 2000 "") $rules)) -}}
+{{- end -}}
+{{- $out | jsonify -}}

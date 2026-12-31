@@ -1,0 +1,20 @@
+{{- /* One page for each released version of ../CHANGELOG.md, so that the text exists once. Relative links
+       go to the files of that version. */ -}}
+{{- range $index, $entry := after 1 (split (resources.Get "changelog.md").Content "\n## [") }}
+  {{- range findRESubmatch `(?s)^(\d+\.\d+\.\d+)\] - (\d{4}-\d\d-\d\d)[^\n]*\n(.*)$` $entry 1 }}
+    {{- $version := printf "v%s" (index . 1) }}
+    {{- $files := printf "](https://github.com/projectious-work/standards/blob/%s/$1)" $version }}
+    {{- $body := index . 3 | replaceRE `\]\(([^)\s:#]+(?:#[^)\s]*)?)\)` $files }}
+    {{- $body = $body | replaceRE `(?m)^###` "##" }}
+    {{- $summary := index (findRE `(?s)^[^#]+?\.(\s|$)` (strings.TrimSpace $body) 1) 0 | default (printf "All changes of version %s." $version) }}
+    {{- $summary = $summary | replaceRE `\[([^\]]+)\]\([^)]*\)` "$1" | replaceRE "[*`]" "" | replaceRE `\s+` " " | strings.TrimSpace }}
+    {{- /* Two releases of one day: the newer one, which stands first, gets the later minute. */ -}}
+    {{- $date := time.AsTime (printf "%sT12:%02d:00Z" (index . 2) (sub 59 $index)) }}
+    {{- $.AddPage (dict
+      "path" (replace $version "." "-")
+      "title" $version
+      "dates" (dict "date" $date)
+      "content" (dict "mediaType" "text/markdown" "value" (printf "%s\n\n[GitHub release %s](https://github.com/projectious-work/standards/releases/tag/%s)\n" $body $version $version))
+      "description" $summary) }}
+  {{- end }}
+{{- end }}
