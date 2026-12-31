@@ -3,7 +3,8 @@
 The plan that `SCT-007` asks for. It covers `scripts/standards.py`,
 `scripts/git-graph.py`, `scripts/build-standards.py`, and the scripts of this repository
 that read answers of registries or of agents (`check-packages.py`, `trials`, `macos-test.sh`).
-Run it in full before each release, on a local clone of the exact candidate and disposable
+The documentation site is static: `scripts/docs-site.py check` demands a content security policy on
+each page and finds broken links. Run the plan in full before each release, on a local clone of the exact candidate and disposable
 repositories. Only the scan of the packages needs a network; no test needs an account or real
 data.
 
@@ -21,7 +22,7 @@ data.
 | Themes and drawings of the approval page | Unit tests: values outside the format, contrast, paths, symlinks, wrong types | change and release |
 | Answers of registries (`check-packages.py`) | Unit tests: hostile licences and advisories, wrong checksums, unreadable lockfiles | change and release |
 | Secrets | Secret scan of the files git tracks | release |
-| Dependencies and licences | None in the tool: the scripts use the Python standard library and git; PyYAML is optional. `scripts/check-packages.py` scans the packages that the project templates lock | release |
+| Dependencies and licences | None in the tool: the scripts use the Python standard library and git; PyYAML is optional. `scripts/check-packages.py` scans the packages that the project templates and the documentation site lock | release |
 | Cryptography | Review: SHA-256 for `lock.json` and `FREEZE.sha256` only | release |
 
 Not applicable (`PRF-036`): server-side request forgery, CSRF, headers, CORS,

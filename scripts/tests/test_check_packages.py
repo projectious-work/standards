@@ -217,6 +217,19 @@ class PartsTest(unittest.TestCase):
                 with self.assertRaises(cp.NotChecked):
                     cp.READERS[language](folder)
 
+    def test_the_documentation_site_is_read_too(self):
+        found = {(p.source, p.name.rsplit("/", 1)[-1]) for p in cp.read_site(cp.SITE)}
+        self.assertLessEqual({("npm", "cli"), ("go", "brand-theme-hugo-vanilla")}, found)
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp, "docs-site")
+            folder.mkdir()
+            for name in ("go.mod", "pnpm-lock.yaml"):
+                shutil.copy(cp.SITE / name, folder)
+            with (folder / "go.mod").open("a") as module:
+                module.write("replace example.com/a => ../a\n")
+            with self.assertRaises(cp.NotChecked):
+                cp.read_site(folder)
+
 
 if __name__ == "__main__":
     unittest.main()

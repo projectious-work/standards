@@ -1,0 +1,34 @@
+{{- /* Renders the canonical roadmap.yaml, which hugo.yaml mounts as site data: the open items first, then
+       what is released, one table per group. */ -}}
+{{- $labels := dict "idea" "Idea" "planned" "Planned" "in_progress" "In progress" "done" "Done, awaiting release" "released" "Released" "cancelled" "Cancelled" -}}
+{{- $groups := slice }}{{ with hugo.Data.roadmap }}{{ $groups = .groups }}{{ else }}{{ errorf "roadmap shortcode: roadmap.yaml is not mounted" }}{{ end -}}
+{{- $open := slice -}}
+{{- range $groups }}{{ range .items }}{{ if not (in (slice "released" "cancelled") .status) }}{{ $open = $open | append . }}{{ end }}{{ end }}{{ end -}}
+<h2 id="open">Open</h2>
+{{ with $open -}}
+<table>
+<thead><tr><th>Item</th><th>Outcome</th><th>Status</th></tr></thead>
+<tbody>
+{{- range . }}
+<tr><td>{{ .id }}: {{ .title }}</td><td>{{ .summary }}</td><td>{{ index $labels .status }}</td></tr>
+{{- end }}
+</tbody>
+</table>
+{{- else -}}
+<p>No item is open. New ones start as an idea.</p>
+{{- end }}
+<h2 id="released">Released</h2>
+{{- range $groups }}
+{{- $done := where .items "status" "released" }}
+{{- if $done }}
+<h3 id="{{ .id }}">{{ .title }}</h3>
+<table>
+<thead><tr><th>Item</th><th>Outcome</th><th>Release</th></tr></thead>
+<tbody>
+{{- range $done }}
+<tr><td>{{ .id }}: {{ .title }}</td><td>{{ .summary }}</td><td>{{ .release }}</td></tr>
+{{- end }}
+</tbody>
+</table>
+{{- end }}
+{{- end }}

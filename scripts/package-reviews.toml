@@ -1,4 +1,4 @@
-# Licence reviews for the packages in the lockfiles of templates/projects/ (SSC-009, SSC-011).
+# Licence reviews for the packages in the lockfiles of templates/projects/ and docs-site/ (SSC-009, SSC-011).
 # scripts/check-packages.py reads this file; an entry that fits no package is a finding.
 # packages: patterns of <source>:<name>. row: the row of SSC-007 that the licence belongs to.
 
@@ -7,7 +7,7 @@ packages = ["npm:lightningcss", "npm:lightningcss-*"]
 licence = "MPL-2.0"
 row = "SSC-009"
 date = 2026-12-29
-reason = "Used only by the test runner Vitest; unmodified, and never shipped with a project."
+reason = "Used only by the test runner Vitest and by Tailwind CSS, which builds the documentation site; unmodified, and never shipped with a project or the site."
 
 [[review]]
 packages = ["npm:axe-core", "npm:@axe-core/playwright"]

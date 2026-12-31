@@ -20,7 +20,8 @@ password in a sentence. `lint` checks syntax, warnings of the compiler, the modu
 boundaries, and the rules that ruff.toml selects, not style or types; it needs uv, which
 downloads Ruff the first time. `risk` drives the approval page in a browser; attacks on the
 command line are part of the unit tests. `dependencies` needs a network; what it does not
-see stands in scripts/check-packages.py. Nothing here runs scripts/check-templates.py.
+see stands in scripts/check-packages.py. `docs` builds the documentation site when the site
+changed or the changelog names a new release; that needs the tools of docs-site/README.md. Nothing here runs scripts/check-templates.py.
 """
 import argparse, ast, os, re, shutil, subprocess, sys, tempfile, tomllib, warnings
 from concurrent.futures import ThreadPoolExecutor
@@ -35,6 +36,7 @@ SECRET = re.compile(
     rb"|\bgithub_pat_[A-Za-z0-9_]{50}|\bsk-(?:ant|proj)-[A-Za-z0-9_-]{20}|\bAIza[0-9A-Za-z_-]{35}"
     rb"|\bxox[abprs]-[0-9A-Za-z-]{10}|\bglpat-[0-9A-Za-z_-]{20}|\bnpm_[A-Za-z0-9]{36}"
     rb"|\bpypi-[A-Za-z0-9_-]{50}")
+SITE = ("docs-site/", "scripts/docs-site.py")
 # Small projects for trials with agents, and the templates for new projects: not part of the tool.
 SAMPLES = ("scripts/tests/tasks/", "scripts/tests/skill_trials/tasks/", "templates/projects/")
 SLOW = ("tests", "platforms")   # they run last, so that a quick finding comes first
@@ -176,7 +178,18 @@ def standards(base):
     return number(r"(\d+) rules", tool("sync", "--check"))
 
 
+def site_is_due(base):
+    """Whether the documentation site changed, or a new release stands in the changelog."""
+    if not base:
+        return True
+    changed = run("git", "diff", "--name-only", f"{base}...HEAD", "--", *SITE)
+    release = run("git", "diff", f"{base}...HEAD", "--", "CHANGELOG.md")
+    return bool(changed or re.search(r"^\+## \[\d", release, re.M))
+
+
 def docs(base):
+    if site_is_due(base):
+        say("  " + run(sys.executable, "scripts/docs-site.py", "check").strip())
     return number(r"(\d+) versions? checked", tool("check-specs", *(["--base", base] if base else [])))
 
 
@@ -199,7 +212,8 @@ def compatibility(base):
 
 
 def dependencies(base):
-    found = [f for f in files() if Path(f).name in MANIFESTS and not f.startswith(SAMPLES)]
+    found = [f for f in files() if Path(f).name in MANIFESTS
+             and not f.startswith((*SAMPLES, "docs-site/"))]   # check-packages.py reads those
     known = sys.stdlib_module_names | OPTIONAL_IMPORTS | {
         p.stem for p in (ROOT / TESTS).glob("*.py")}
     for name in (f for f in python_files() if not f.startswith(SAMPLES)):
@@ -210,7 +224,7 @@ def dependencies(base):
     if found:
         raise Failed("a dependency without a check of its licence and vulnerabilities; extend "
                      "scripts/check:\n" + "\n".join(found))
-    # The tool itself has none. The rest are the packages that the project templates lock.
+    # The tool itself has none. The rest are the packages that the project templates and the documentation site lock.
     raw = Path(tempfile.mkdtemp(prefix="packages-")) / "raw"   # it stays, as evidence (SSC-018)
     out = run(sys.executable, "scripts/check-packages.py", "--raw", raw)
     say("".join(f"  {line}\n" for line in out.splitlines() if line.startswith("warning: "))
@@ -250,11 +264,12 @@ CHECKS = {"secrets": secrets, "lint": lint, "tests": tests, "standards": standar
 # For the value `changed`: the paths that touch the subject of a check, and what to say if none did.
 SUBJECTS = {
     "tests": (CODE, "no program, rule, or template changed"),
-    "docs": (("docs/", "standards/", "README.md", "CHANGELOG.md"), "no document changed"),
+    "docs": (("docs/", "standards/", *SITE, "README.md", "CHANGELOG.md", "CONTRIBUTING.md",
+              "SECURITY.md", "CODE_OF_CONDUCT.md", "roadmap.yaml"), "no document changed"),
     "risk": (PAGES, "nothing changed that makes or shows the approval page"),
     "compatibility": (("standards/", "src/", "scripts/standards.py", "CHANGELOG.md"),
                       "no rule and no command changed"),
-    "dependencies": (("src/", "scripts/", "templates/projects/", *MANIFESTS),
+    "dependencies": (("src/", "scripts/", "templates/projects/", "docs-site/", *MANIFESTS),
                      "no import and no manifest changed"),
     "performance": ((), "this repository has no performance target"),
 }

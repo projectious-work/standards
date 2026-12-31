@@ -6,6 +6,19 @@ All notable changes to the standards are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Documentation site at <https://projectious-work.github.io/standards/> with the projectious.work Hugo
+  theme: getting started, guides, reference, the full text of all standards with a search by rule ID,
+  releases, roadmap, and `llms.txt`. Standards, releases, and roadmap are made from their files in the
+  repository. `scripts/docs-site.py` previews, checks, and publishes it. Roadmap: RM-82.
+- `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, issue forms, and a template for pull
+  requests. Roadmap: RM-82.
+
+### Changed
+
+- The README leads to a first success and names status, limits, and help (`DOC-042`). Roadmap: RM-82.
+
 ## [5.5.0] - 2026-12-30
 
 Minor release: a review shows which tests and checks a change touches, a change cannot switch off a

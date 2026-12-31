@@ -1,0 +1,19 @@
+name: Rule
+description: A rule is wrong, unclear, or missing.
+body:
+  - type: input
+    id: rule
+    attributes:
+      label: Rule ID
+      description: For example SEC-004. Leave it empty for a missing rule.
+  - type: textarea
+    id: example
+    attributes:
+      label: What happened
+      description: The task, what the rule asks for, and what you or the agent did. Remove private data.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What should the rule say

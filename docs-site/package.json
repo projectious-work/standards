@@ -1,0 +1,12 @@
+{
+  "name": "standards-docs",
+  "private": true,
+  "description": "Build dependency of the documentation site: Hugo calls the Tailwind CLI for the theme",
+  "license": "MIT",
+  "packageManager": "pnpm@12.30.1",
+  "engines": { "node": ">=22" },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.3",
+    "tailwindcss": "4.3.3"
+  }
+}

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 projectious.work
-"""Check the packages that the project templates lock: licences and known vulnerabilities.
+"""Check the packages of the project templates and of docs-site/: licences and known vulnerabilities.
 
 Usage: python3 scripts/check-packages.py [--raw <new folder>]
 
-It reads the lockfiles in templates/projects/ and asks the registries. A licence must
+It reads the lockfiles in templates/projects/ and docs-site/ and asks the registries. A licence must
 stand in the table of SSC-007; one that needs a review, or that the table does not name,
 needs an entry in scripts/package-reviews.toml. A vulnerability with a fix stops the
 check from the severity `high` on, and also when nobody states the severity (SSC-019);
@@ -27,6 +27,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PROJECTS = ROOT / "templates" / "projects"
+SITE = ROOT / "docs-site"
 REVIEWS = ROOT / "scripts" / "package-reviews.toml"
 TABLE = ROOT / "standards" / "software-supply-chain.md"
 OSV = "https://osv-vulnerabilities.storage.googleapis.com"
@@ -126,6 +127,15 @@ def read_zig(folder):
     if ".dependencies = .{}," not in (folder / "build.zig.zon").read_text(encoding="utf-8"):
         raise NotChecked(f"{folder.name}/build.zig.zon: packages of Zig cannot be checked yet")
     return set()
+
+
+def read_site(folder):
+    """The packages of the documentation site: what builds it, and the theme, a Hugo module."""
+    text = (folder / "go.mod").read_text(encoding="utf-8")
+    modules = re.findall(r"^\s*(?:require\s+)?([\w.-]+\.[\w-]+/\S+) (v\d\S*)", text, re.M)
+    if not modules or re.search(r"^\s*replace\b", text, re.M):
+        raise NotChecked(f"{folder.name}/go.mod: no module, or one that is replaced")
+    return read_pnpm(folder) | {Package("go", *m) for m in modules}
 
 
 READERS = {"c": read_cmake, "cpp": read_cmake, "go": read_go, "python": read_uv,
@@ -416,11 +426,12 @@ def judge_licences(licences, rows, reviews):
 
 
 def locked():
-    """{language: its packages}, for every template."""
+    """{language: its packages} for every template, and the documentation site."""
     languages = sorted(p.parent.name for p in PROJECTS.glob("*/template.toml"))
     if not languages or set(languages) - set(READERS):
         raise NotChecked(f"no reader for the lockfile of {sorted(set(languages) - set(READERS))}")
-    return {language: READERS[language](PROJECTS / language) for language in languages}
+    return {**{language: READERS[language](PROJECTS / language) for language in languages},
+            SITE.name: read_site(SITE)}
 
 
 def check(web):
@@ -428,7 +439,7 @@ def check(web):
     by_language = locked()
     packages = sorted(set().union(*by_language.values()))
     if not packages:
-        raise NotChecked("the templates lock no package (VER-045)")
+        raise NotChecked("no package is locked (VER-045)")
     rows, reviews = read_table(), read_reviews()
     with ThreadPoolExecutor(12) as pool:
         known = pool.submit(vulnerabilities, web, packages)

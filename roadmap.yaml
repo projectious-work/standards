@@ -411,6 +411,12 @@ groups:
         release: v5.2.0
         specs: []
         devNote: docs/dev-notes/RM-67-release-descriptions.md
+      - id: RM-82
+        title: Public documentation of the standards
+        summary: Whoever finds the repository understands what it offers, installs the standards from a guide, looks up each rule on a website, and knows where to ask and how to report a vulnerability.
+        status: in_progress
+        specs: []
+        devNote: docs/dev-notes/RM-82-public-documentation.md
   - id: product-assurance
     title: Security, design, and specifications of products
     items:
