@@ -47,6 +47,11 @@ an agent gets from a task to a reviewed design.
 - **UID-043** A finding SHOULD go back to the step that caused it: a missed task to
   the brief, a wrong structure to the variants, a wrong detail to the build. Color
   and spacing do not repair a wrong structure. `BUD-008` limits the rounds.
+- **UID-054** A rework of the look of an existing view SHOULD start with a list of
+  findings (steps 1 and 2 of `UID-040`), and the findings set its extent. Without a
+  finding, the view stays as it is. Single findings are repaired in place, and only a
+  wrong structure goes through the seven steps. Functions, content, and their order
+  stay, unless the task names them.
 
 | Step | Result |
 |---|---|
@@ -280,6 +285,13 @@ defect when nobody chose them. The brand release wins over this list (`UID-009`)
   | Icons and images | emoji or sparkles as icons; abstract 3D shapes in place of the product |
   | Motion | fade-in of every section on scroll; elements that lift, pulse, or glow without a reason |
 
+- **UID-055** These patterns SHOULD also be avoided, unless the brand defines them or the
+  design file gives a reason:
+  - a label in capital letters above a heading, in any typeface;
+  - a greeting in place of the title that says what the view shows;
+  - a change without what it is compared with, such as "+12%" alone;
+  - a small chart in every card that shows a single figure;
+  - several charts of the same size side by side, so that none of them leads.
 - **UID-039** Interface text MUST NOT claim what is not true or say what any
   product could say: invented figures, customers, ratings, or testimonials; status
   dots and "verified" marks without a real state behind them; advertising verbs
@@ -288,8 +300,8 @@ defect when nobody chose them. The brand release wins over this list (`UID-009`)
 - **UID-040** A change that adds a view or alters the visual language MUST pass a
   look review before merge, by a person or an agent that did not design it. The
   reviewer works on the screenshots of `UID-029`:
-  1. Compare each view with `UID-038` and `UID-039`. Each hit is a finding with
-     view, place, and rule.
+  1. Compare each view with `UID-038`, `UID-055`, and `UID-039`. Each hit is a finding
+     with view, place, and rule.
   2. Cover the name and logo. If the view could belong to any other product, name
      what is missing from the brand, the content, or the task.
   3. Check each repair again. Replacing one default look by the next one is not a
@@ -341,9 +353,9 @@ the evidence format.
 
 ## Agent briefing
 
-> Brand release wins; never restate its values. Read `DESIGN.md` first; keep it
-> current. New view: brief, real content, reference, variants, choice, build, review
-> (`UID-041`). Role tokens, never literals. Design every state and
-> empty/loading/error view; support every appearance. *WCAG 2.2 AA* plus reduced
-> motion; terminals: 80 columns, `NO_COLOR`. Review with *Nielsen's 10 Usability
-> Heuristics*; no deceptive patterns, no generic AI look (`UID-038`); evidence per appearance.
+> Brand release wins; never restate its values. Read `DESIGN.md` first; keep it current.
+> New view: brief, real content, reference, variants, choice, build, review (`UID-041`).
+> Rework: findings first; none, no change (`UID-054`). Role tokens, never literals. Design every
+> state and empty/loading/error view; support every appearance. *WCAG 2.2 AA* plus reduced motion;
+> terminals: 80 columns, `NO_COLOR`. Review with *Nielsen's 10 Usability Heuristics*; no deceptive
+> patterns, no generic AI look (`UID-038`); evidence per appearance.

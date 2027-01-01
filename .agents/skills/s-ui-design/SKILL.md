@@ -11,12 +11,12 @@ Binding company standard. The rules below are the summary; the linked file is au
 
 ## User-interface design standard
 
-Brand release wins; never restate its values. Read `DESIGN.md` first; keep it
-current. New view: brief, real content, reference, variants, choice, build, review
-(`UID-041`). Role tokens, never literals. Design every state and
-empty/loading/error view; support every appearance. *WCAG 2.2 AA* plus reduced
-motion; terminals: 80 columns, `NO_COLOR`. Review with *Nielsen's 10 Usability
-Heuristics*; no deceptive patterns, no generic AI look (`UID-038`); evidence per appearance.
+Brand release wins; never restate its values. Read `DESIGN.md` first; keep it current.
+New view: brief, real content, reference, variants, choice, build, review (`UID-041`).
+Rework: findings first; none, no change (`UID-054`). Role tokens, never literals. Design every
+state and empty/loading/error view; support every appearance. *WCAG 2.2 AA* plus reduced motion;
+terminals: 80 columns, `NO_COLOR`. Review with *Nielsen's 10 Usability Heuristics*; no deceptive
+patterns, no generic AI look (`UID-038`); evidence per appearance.
 
 Full standard: `standards/user-interface-design.md`. Sections:
 

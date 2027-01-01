@@ -14,6 +14,9 @@ All notable changes to the standards are listed here. The format follows
   repository. `scripts/docs-site.py` previews, checks, and publishes it. Roadmap: RM-82.
 - `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, issue forms, and a template for pull
   requests. Roadmap: RM-82.
+- `UID-054`: a rework of an existing view should start with findings; without a finding, the view
+  stays as it is. `UID-055`: five more patterns of generated designs that should have a reason, such
+  as a greeting as the title or a change without what it is compared with. Roadmap: RM-83.
 
 ### Changed
 
