@@ -441,6 +441,13 @@ groups:
         release: v5.0.0
         specs: []
         devNote: docs/dev-notes/RM-32-generic-ai-look.md
+      - id: RM-83
+        title: Existing interfaces are improved, not replaced
+        summary: Users keep a familiar interface, because a rework repairs what a review found and leaves a good view as it is.
+        status: in_progress
+        dependencies: [RM-32]
+        specs: []
+        devNote: docs/dev-notes/RM-83-rework-of-existing-views.md
       - id: RM-33
         title: Checks and reviews of all specifications together
         summary: Specifications stay small and connected, because broken references, repeated requirements, and size are reported and all are reviewed before a major release.
